@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.3
+  LU5DX Terrain Analyzer, v0.4
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -94,6 +94,26 @@ canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cu
 .stack { display: grid; gap: 10px; min-width: 0; }
 .scalebar { height: 12px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--accent), var(--panel), var(--hot)); }
 .scalelab { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
+button.btn { font: 500 13px var(--body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+button.btn:hover { border-color: var(--accent); }
+button.btn:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px; }
+button.btn.on { background: var(--hot); border-color: var(--hot); color: var(--panel); }
+button.btn.x { padding: 2px 8px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+select { width: 100%; font: 14px var(--body); padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+#pmap { height: 560px; border-radius: 6px; border: 1px solid var(--line); z-index: 0; }
+#pmap.drawing { cursor: crosshair; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--soft); vertical-align: middle; white-space: nowrap; }
+th { font: 600 12px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+td.n, th.n { text-align: right; font-family: var(--mono); }
+td input[type=number] { width: 76px; }
+.pill { display: inline-block; font: 500 12px var(--body); padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.na { color: var(--muted); }
+.vx { background: #fff; border: 2px solid #cf4a12; border-radius: 2px; cursor: move; }
+.vx.cl { border-color: #13212c; border-radius: 50%; }
+.antm span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: #13212c; color: #fff; font: 600 11px/1.2 "IBM Plex Sans", sans-serif; padding: 2px 7px; border-radius: 99px; border: 2px solid #fff; cursor: grab; }
 footer { padding: 4px 20px 28px; color: var(--muted); font-size: 12.5px; max-width: 90ch; }
 footer a { color: var(--accent); }
 [hidden] { display: none !important; }
@@ -103,6 +123,7 @@ footer a { color: var(--accent); }
   aside.params { position: static; max-height: none; }
   h1 { font-size: 28px; }
   #map { height: 320px; min-height: 0; }
+  #pmap { height: 420px; }
 }
 </style>
 </head>
@@ -113,6 +134,10 @@ footer a { color: var(--accent); }
     <p class="sub" data-i="sub"></p>
   </div>
   <div class="tools">
+    <div class="seg" role="radiogroup" aria-label="View">
+      <label><input type="radio" name="tab" value="terrain" checked><span data-i="tabTerrain"></span></label>
+      <label><input type="radio" name="tab" value="plan"><span data-i="tabPlan"></span></label>
+    </div>
     <div class="seg" role="radiogroup" aria-label="Language">
       <label><input type="radio" name="lang" value="es" checked><span>ES</span></label>
       <label><input type="radio" name="lang" value="en"><span>EN</span></label>
@@ -120,7 +145,7 @@ footer a { color: var(--accent); }
   </div>
 </header>
 
-<div class="layout">
+<div class="layout" id="tabTerrain">
 <aside class="params" aria-label="Parameters">
   <fieldset>
     <legend data-i="gSite"></legend>
@@ -175,6 +200,38 @@ footer a { color: var(--accent); }
     <p class="readout" id="readout"></p>
     <p class="note" id="srcNote" hidden></p>
     <p class="note bad" id="errNote" hidden></p>
+  </section>
+</main>
+</div>
+
+<div class="layout" id="tabPlan" hidden>
+<aside class="params" aria-label="Planning">
+  <fieldset>
+    <legend data-i="gLot"></legend>
+    <div class="btnrow"><button class="btn" id="bLot" type="button"></button><button class="btn" id="bLotClr" type="button" data-i="clear"></button></div>
+    <p class="hint" id="lotInfo"></p>
+  </fieldset>
+  <fieldset>
+    <legend data-i="gCliff"></legend>
+    <div class="btnrow"><button class="btn" id="bCliff" type="button"></button><button class="btn" id="bCliffClr" type="button" data-i="clear"></button></div>
+    <p class="hint" data-i="cliffHint"></p>
+  </fieldset>
+  <fieldset>
+    <legend data-i="gAnt"></legend>
+    <div class="row full"><select id="antType" aria-label="Antenna type"></select></div>
+    <div class="row"><select id="antBand" aria-label="Band"></select><button class="btn" id="bAdd" type="button" data-i="add"></button></div>
+    <p class="hint" data-i="antHint"></p>
+  </fieldset>
+</aside>
+<main class="out">
+  <section class="card">
+    <div class="head"><h2 data-i="hPlan"></h2><span class="small muted" id="planTip"></span></div>
+    <div id="pmap"></div>
+  </section>
+  <section class="card">
+    <div class="head"><h2 data-i="hAnts"></h2></div>
+    <div class="scroll"><table id="antTable"></table></div>
+    <p class="note" data-i="planNote"></p>
   </section>
 </main>
 </div>
@@ -251,7 +308,47 @@ const GEO = (() => {
     }
     return out;
   }
-  return { dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, TS };
+  // local flat projection in metres around (lat0, lon0): x east, y north (fine for a few km)
+  function toXY(lat, lon, lat0, lon0) { return [(lon - lon0) * RAD * R * Math.cos(lat0 * RAD), (lat - lat0) * RAD * R]; }
+  function fromXY(x, y, lat0, lon0) { return [lat0 + y / R / RAD, lon0 + x / (R * Math.cos(lat0 * RAD)) / RAD]; }
+  function inPoly(p, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  function polyArea(poly) { let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1]; return Math.abs(a) / 2; }
+  function pathLength(path, closed) { let d = 0; for (let i = 1; i < path.length; i++) d += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); if (closed && path.length > 2) d += Math.hypot(path[0][0] - path[path.length - 1][0], path[0][1] - path[path.length - 1][1]); return d; }
+  // shortest distance from point p to an open path
+  function distToPath(p, path) {
+    let best = Infinity;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, ay] = path[i - 1], [bx, by] = path[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      const u = L2 ? Math.min(1, Math.max(0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L2)) : 0;
+      best = Math.min(best, Math.hypot(p[0] - ax - u * dx, p[1] - ay - u * dy));
+    }
+    return best;
+  }
+  // antenna footprint in metres around its centre; rot = degrees clockwise from north
+  //   vg / ve: one quarter-wave vertical, radials of a quarter wave
+  //   sq: four verticals on a quarter-wave square, each with quarter-wave radials
+  //   vda: two vertical dipoles 1/8 wave apart, firing towards rot; clear area of 0.15 wavelengths
+  function footprint(type, lambda, rot) {
+    const q = lambda / 4, a = (rot || 0) * RAD, tr = ([x, y]) => [x * Math.cos(a) + y * Math.sin(a), -x * Math.sin(a) + y * Math.cos(a)];
+    if (type === 'sq') { const els = [[-q / 2, q / 2], [q / 2, q / 2], [q / 2, -q / 2], [-q / 2, -q / 2]].map(tr); return { els, circles: els.map(([x, y]) => ({ x, y, r: q })) }; }
+    if (type === 'vda') return { els: [[0, lambda / 16], [0, -lambda / 16]].map(tr), circles: [{ x: 0, y: 0, r: 0.15 * lambda }], aim: tr([0, 0.15 * lambda]) };
+    return { els: [[0, 0]], circles: [{ x: 0, y: 0, r: q }] };
+  }
+  // true when every element and every radial field lies inside the polygon (same local frame)
+  function fits(fp, poly) {
+    if (poly.length < 3) return null;
+    for (const e of fp.els) if (!inPoly(e, poly)) return false;
+    for (const c of fp.circles) for (let k = 0; k < 24; k++) { const t = k * Math.PI / 12; if (!inPoly([c.x + c.r * Math.cos(t), c.y + c.r * Math.sin(t)], poly)) return false; }
+    return true;
+  }
+  return { dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;
 </script>
@@ -276,12 +373,21 @@ const T = {
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
     roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
+    tabTerrain: 'Terreno', tabPlan: 'Planificación',
+    gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
+    lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
+    gCliff: 'Borde del barranco', drawCliff: 'Dibujar borde', cliffHint: 'Opcional. Marcá la línea donde el terreno cae hacia el mar.',
+    gAnt: 'Antenas', add: 'Agregar', antHint: 'Cada antena aparece en el centro del lote; arrastrala a su lugar.',
+    hPlan: 'Lote y antenas', hAnts: 'Antenas del proyecto', tipLot: 'Clic para agregar esquinas del lote', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
+    ty_vg: 'Vertical, radiales en el piso', ty_ve: 'Vertical, radiales elevados', ty_sq: '4 Square', ty_vda: 'VDA (dipolos verticales)',
+    cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
+    planNote: 'La huella supone radiales de un cuarto de onda. En el 4 Square el rumbo gira el cuadrado (0° = lados norte–sur y este–oeste); en la VDA es la dirección de disparo. El cálculo de rendimiento por sector llega en la próxima versión.',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.3 · en desarrollo.',
-    attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap.'
+    foot: 'LU5DX Terrain Analyzer v0.4 · en desarrollo.',
+    attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
     sub: 'Effect of real terrain on HF antennas. Stage 1: profile reader.',
@@ -294,12 +400,21 @@ const T = {
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
     roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
+    tabTerrain: 'Terrain', tabPlan: 'Planning',
+    gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
+    lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
+    gCliff: 'Cliff edge', drawCliff: 'Draw edge', cliffHint: 'Optional. Mark the line where the ground drops towards the sea.',
+    gAnt: 'Antennas', add: 'Add', antHint: 'Each antenna appears at the centre of the lot; drag it into place.',
+    hPlan: 'Lot and antennas', hAnts: 'Project antennas', tipLot: 'Click to add lot corners', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
+    ty_vg: 'Vertical, ground radials', ty_ve: 'Vertical, elevated radials', ty_sq: '4 Square', ty_vda: 'VDA (vertical dipoles)',
+    cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
+    planNote: 'The footprint assumes quarter-wave radials. For the 4 Square the heading rotates the square (0° = sides north–south and east–west); for the VDA it is the firing direction. Per-sector performance comes in the next version.',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.3 · work in progress.',
-    attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors.'
+    foot: 'LU5DX Terrain Analyzer v0.4 · work in progress.',
+    attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
 let lang = 'es';
@@ -309,12 +424,12 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  render(); drawRose();
+  render(); drawRose(); renderPlan();
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
   lang = r.value; try { localStorage.setItem('ta-lang', lang); } catch (e) {} applyLang();
 }));
-const fmt = (x, d = 0) => x.toLocaleString(lang === 'es' ? 'es-AR' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d + 0).toLocaleString(lang === 'es' ? 'es-AR' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 
 /* ---------- state ---------- */
@@ -579,7 +694,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 let map = null, marker = null, ray = null, probe = null;
 if (window.L) {
   map = L.map('map').setView([S.lat, S.lon], 12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  baseLayers(map, false);
   L.control.scale({ imperial: false }).addTo(map);
   ray = L.polyline([], { color: '#cf4a12', weight: 3 }).addTo(map);
   marker = L.circleMarker([S.lat, S.lon], { radius: 7, color: '#cf4a12', fillColor: '#cf4a12', fillOpacity: 1 }).addTo(map);
@@ -593,6 +708,124 @@ function drawMap(recentre) {
   marker.setLatLng([S.lat, S.lon]); ray.setLatLngs(pts);
   if (recentre) map.fitBounds(ray.getBounds().pad(0.25));
 }
+
+/* ---------- base maps ---------- */
+function baseLayers(m, satellite) {
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 21, maxNativeZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const img = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 21, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' });
+  (satellite ? img : osm).addTo(m);
+  L.control.layers({ 'Mapa · Map': osm, 'Satélite · Satellite': img }, null, { position: 'topright' }).addTo(m);
+}
+
+/* ---------- planning tab ---------- */
+const BANDS = { 160: 1.83, 80: 3.65, 40: 7.1, 30: 10.12, 20: 14.15, 17: 18.1, 15: 21.2, 12: 24.94, 10: 28.4 };
+const TYPES = ['vg', 've', 'sq', 'vda'], TAG = { vg: 'V', ve: 'VE', sq: '4SQ', vda: 'VDA' };
+const lambda = b => 299.792458 / BANDS[b];
+let plan = { lot: [], cliff: [], ants: [] }, pmap = null, pmode = null, PL = null;
+try {
+  const j = JSON.parse(localStorage.getItem('ta-plan'));
+  if (j && Array.isArray(j.lot)) plan = { lot: j.lot, cliff: Array.isArray(j.cliff) ? j.cliff : [], ants: Array.isArray(j.ants) ? j.ants.filter(a => TYPES.includes(a.type) && BANDS[a.band]) : [] };
+} catch (e) {}
+const savePlan = () => { try { localStorage.setItem('ta-plan', JSON.stringify(plan)); } catch (e) {} };
+const lotXY = (lat0, lon0) => plan.lot.map(([la, lo]) => GEO.toXY(la, lo, lat0, lon0));
+function antInfo(a) {
+  const fp = GEO.footprint(a.type, lambda(a.band), a.rot), fit = GEO.fits(fp, lotXY(a.lat, a.lon));
+  const cliff = plan.cliff.length > 1 ? GEO.distToPath([0, 0], plan.cliff.map(([la, lo]) => GEO.toXY(la, lo, a.lat, a.lon))) : null;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const c of fp.circles) { x0 = Math.min(x0, c.x - c.r); x1 = Math.max(x1, c.x + c.r); y0 = Math.min(y0, c.y - c.r); y1 = Math.max(y1, c.y + c.r); }
+  return { fp, fit, cliff, w: x1 - x0, h: y1 - y0 };
+}
+function drawShapes() {
+  if (!pmap) return;
+  PL.lot.setLatLngs(plan.lot); PL.cliff.setLatLngs(plan.cliff); PL.shapes.clearLayers();
+  for (const a of plan.ants) {
+    const { fp, fit } = antInfo(a), col = fit === false ? '#b3261e' : fit ? '#2c7a4b' : '#0a6a94', ll = ([x, y]) => GEO.fromXY(x, y, a.lat, a.lon);
+    for (const c of fp.circles) L.circle(ll([c.x, c.y]), { radius: c.r, color: col, weight: 1.5, fillOpacity: .12, interactive: false }).addTo(PL.shapes);
+    if (fp.els.length > 2) L.polygon(fp.els.map(ll), { color: col, weight: 2, fill: false, interactive: false }).addTo(PL.shapes);
+    if (fp.aim) L.polyline([ll([0, 0]), ll(fp.aim)], { color: col, weight: 3, interactive: false }).addTo(PL.shapes);
+    for (const e of fp.els) L.circleMarker(ll(e), { radius: 3, color: '#fff', weight: 1, fillColor: col, fillOpacity: 1, interactive: false }).addTo(PL.shapes);
+  }
+}
+function drawMarkers() {
+  if (!pmap) return;
+  PL.marks.clearLayers();
+  const vertex = (arr, i, cls) => {
+    const m = L.marker(arr[i], { draggable: true, icon: L.divIcon({ className: cls, iconSize: [12, 12] }) }).addTo(PL.marks);
+    m.on('drag', e => { const p = e.target.getLatLng(); arr[i] = [p.lat, p.lng]; drawShapes(); });
+    m.on('dragend', () => { savePlan(); renderPlan(); });
+  };
+  plan.lot.forEach((_, i) => vertex(plan.lot, i, 'vx'));
+  plan.cliff.forEach((_, i) => vertex(plan.cliff, i, 'vx cl'));
+  for (const a of plan.ants) {
+    const m = L.marker([a.lat, a.lon], { draggable: true, icon: L.divIcon({ className: 'antm', iconSize: [0, 0], html: `<span>${TAG[a.type]} ${a.band}</span>` }) }).addTo(PL.marks);
+    m.on('drag', e => { const p = e.target.getLatLng(); a.lat = p.lat; a.lon = p.lng; drawShapes(); });
+    m.on('dragend', () => { savePlan(); renderPlan(); });
+  }
+}
+function initPlanMap() {
+  if (pmap || !window.L) return;
+  const start = plan.lot.length ? plan.lot[0] : [S.lat, S.lon];
+  pmap = L.map('pmap', { doubleClickZoom: false }).setView(start, 17);
+  baseLayers(pmap, true); L.control.scale({ imperial: false }).addTo(pmap);
+  PL = { lot: L.polygon([], { color: '#cf4a12', weight: 2.5, fillOpacity: .06, interactive: false }).addTo(pmap), cliff: L.polyline([], { color: '#13212c', weight: 3, dashArray: '6 5', interactive: false }).addTo(pmap), shapes: L.layerGroup().addTo(pmap), marks: L.layerGroup().addTo(pmap) };
+  pmap.on('click', e => {
+    if (!pmode) return;
+    plan[pmode].push([e.latlng.lat, e.latlng.lng]); savePlan(); drawShapes(); drawMarkers(); renderPlan();
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => pmap.invalidateSize()).observe($('pmap'));
+  if (plan.lot.length > 2) pmap.fitBounds(PL.lot.setLatLngs(plan.lot).getBounds().pad(0.6));
+  drawShapes(); drawMarkers();
+}
+function setMode(m) { pmode = pmode === m ? null : m; $('pmap').classList.toggle('drawing', !!pmode); renderPlan(); }
+function renderPlan() {
+  $('bLot').textContent = t(pmode === 'lot' ? 'finish' : 'drawLot'); $('bLot').classList.toggle('on', pmode === 'lot');
+  $('bCliff').textContent = t(pmode === 'cliff' ? 'finish' : 'drawCliff'); $('bCliff').classList.toggle('on', pmode === 'cliff');
+  $('planTip').textContent = t(pmode === 'lot' ? 'tipLot' : pmode === 'cliff' ? 'tipCliff' : 'tipIdle');
+  if (plan.lot.length > 2) { const xy = lotXY(plan.lot[0][0], plan.lot[0][1]); $('lotInfo').textContent = t('lotInfo')(fmt(GEO.polyArea(xy)), fmt(GEO.pathLength(xy, true))); }
+  else $('lotInfo').textContent = t('lotNone');
+  const keepT = $('antType').value, keepB = $('antBand').value;
+  $('antType').replaceChildren(...TYPES.map(k => new Option(t('ty_' + k), k)));
+  $('antBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b)));
+  if (keepT) $('antType').value = keepT; if (keepB) $('antBand').value = keepB;
+  const tb = $('antTable'); tb.replaceChildren();
+  const cell = (tr, text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; if (text != null) td.textContent = text; tr.append(td); return td; };
+  if (!plan.ants.length) { cell(tb.insertRow(), t('noAnts'), 'muted'); return; }
+  const hr = tb.createTHead().insertRow();
+  [['cAnt'], ['cBand', 'n'], ['cRot'], ['cSize', 'n'], ['cFit'], ['cCliff', 'n'], [null]].forEach(([k, c]) => { const th = document.createElement('th'); if (c) th.className = c; th.textContent = k ? t(k) : ''; hr.append(th); });
+  const body = tb.createTBody();
+  plan.ants.forEach((a, i) => {
+    const tr = body.insertRow(), info = antInfo(a);
+    cell(tr, t('ty_' + a.type)); cell(tr, a.band + ' m', 'n');
+    const rc = cell(tr);
+    if (a.type === 'sq' || a.type === 'vda') {
+      const inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = 359; inp.step = 5; inp.value = a.rot || 0; inp.setAttribute('aria-label', t('cRot'));
+      inp.addEventListener('change', () => { a.rot = ((Math.round(+inp.value || 0) % 360) + 360) % 360; savePlan(); drawShapes(); renderPlan(); });
+      rc.append(inp);
+    } else rc.textContent = '—';
+    cell(tr, `${fmt(info.w)} × ${fmt(info.h)} m`, 'n');
+    const pill = document.createElement('span'); pill.className = 'pill ' + (info.fit === null ? 'na' : info.fit ? 'ok' : 'bad'); pill.textContent = t(info.fit === null ? 'fitNa' : info.fit ? 'fitYes' : 'fitNo'); cell(tr).append(pill);
+    cell(tr, info.cliff == null ? '—' : fmt(info.cliff) + ' m', 'n');
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn x'; x.textContent = '×'; x.setAttribute('aria-label', t('clear'));
+    x.addEventListener('click', () => { plan.ants.splice(i, 1); savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
+    cell(tr).append(x);
+  });
+}
+$('bLot').addEventListener('click', () => setMode('lot'));
+$('bCliff').addEventListener('click', () => setMode('cliff'));
+$('bLotClr').addEventListener('click', () => { plan.lot = []; if (pmode === 'lot') pmode = null; savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
+$('bCliffClr').addEventListener('click', () => { plan.cliff = []; if (pmode === 'cliff') pmode = null; savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
+$('bAdd').addEventListener('click', () => {
+  let at = pmap ? pmap.getCenter() : { lat: S.lat, lng: S.lon };
+  if (plan.lot.length > 2) { const n = plan.lot.length; at = { lat: plan.lot.reduce((q, v) => q + v[0], 0) / n, lng: plan.lot.reduce((q, v) => q + v[1], 0) / n }; }
+  const [la, lo] = GEO.fromXY(6 * (plan.ants.length % 5), -6 * (plan.ants.length % 5), at.lat, at.lng);
+  plan.ants.push({ type: $('antType').value, band: $('antBand').value, lat: la, lon: lo, rot: 0 });
+  savePlan(); drawShapes(); drawMarkers(); renderPlan();
+});
+document.querySelectorAll('input[name=tab]').forEach(r => r.addEventListener('change', () => {
+  const p = r.value === 'plan' && r.checked;
+  $('tabPlan').hidden = !p; $('tabTerrain').hidden = p;
+  if (p) { initPlanMap(); if (pmap) pmap.invalidateSize(); } else if (map) map.invalidateSize();
+}));
 
 /* ---------- inputs ---------- */
 function syncInputs() {
