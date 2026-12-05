@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.1
+  LU5DX Terrain Analyzer, v0.2
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -81,19 +81,28 @@ main.out { display: grid; gap: 20px; min-width: 0; }
 svg { display: block; max-width: 100%; height: auto; }
 svg text { font-family: var(--mono); fill: var(--ink); }
 .sheet { border: 1px solid var(--soft); border-radius: 6px; background: var(--panel); }
-#map { height: 420px; border-radius: 6px; border: 1px solid var(--line); z-index: 0; }
+#map { height: 100%; min-height: 380px; border-radius: 6px; border: 1px solid var(--line); z-index: 0; }
+.duo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: stretch; }
+.duo > .card { grid-template-rows: auto 1fr; }
 #chart { touch-action: pan-y; cursor: crosshair; }
 .note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
 .note.bad { border-color: var(--bad); }
 .readout { font: 13px var(--mono); color: var(--muted); min-height: 1.5em; }
+.rosewrap { display: grid; gap: 12px; justify-items: center; align-content: start; }
+.rosewrap > .stack { width: 100%; }
+canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: pan-y; }
+.stack { display: grid; gap: 10px; min-width: 0; }
+.scalebar { height: 12px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--accent), var(--panel), var(--hot)); }
+.scalelab { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
 footer { padding: 4px 20px 28px; color: var(--muted); font-size: 12.5px; max-width: 90ch; }
 footer a { color: var(--accent); }
 [hidden] { display: none !important; }
+@media (max-width: 1100px) { .duo { grid-template-columns: 1fr; } #map { height: 400px; } }
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 16px; }
   aside.params { position: static; max-height: none; }
   h1 { font-size: 28px; }
-  #map { height: 320px; }
+  #map { height: 320px; min-height: 0; }
 }
 </style>
 </head>
@@ -129,10 +138,28 @@ footer a { color: var(--accent); }
 </aside>
 
 <main class="out">
+  <div class="duo">
   <section class="card">
     <div class="head"><h2 data-i="hMap"></h2><span class="small muted" data-i="mapTip"></span></div>
     <div id="map"></div>
   </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hRose"></h2><span class="small muted" id="roseStatus" role="status"></span></div>
+    <div class="rosewrap">
+      <canvas id="rose" role="img" aria-label="360° terrain view"></canvas>
+      <div class="stack">
+        <p class="small" data-i="roseNote"></p>
+        <div>
+          <div class="scalebar"></div>
+          <div class="scalelab"><span id="rsLo">—</span><span>0 m</span><span id="rsHi">—</span></div>
+        </div>
+        <p class="readout" id="roseRead"></p>
+        <p class="hint" data-i="roseTip"></p>
+      </div>
+    </div>
+  </section>
+  </div>
 
   <section class="card">
     <div class="head"><h2 data-i="hProfile"></h2><span class="small muted" id="status" role="status"></span></div>
@@ -212,7 +239,7 @@ if (typeof module !== 'undefined') module.exports = GEO;
 (() => {
 if (typeof document === 'undefined') return;
 const Z = 12;                       // ~30 m per pixel at mid latitudes, matches SRTM 1 arc-second
-const TILE_URL = (x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`;
+const TILE_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const $ = id => document.getElementById(id);
 
 /* ---------- language ---------- */
@@ -226,7 +253,10 @@ const T = {
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.1 · en desarrollo.',
+    hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
+    roseTip: 'Clic en una dirección para ver su perfil.', west: 'O',
+    roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
+    foot: 'LU5DX Terrain Analyzer v0.2 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap.'
   },
   en: {
@@ -238,7 +268,10 @@ const T = {
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.1 · work in progress.',
+    hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
+    roseTip: 'Click a direction to see its profile.', west: 'W',
+    roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
+    foot: 'LU5DX Terrain Analyzer v0.2 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors.'
   }
 };
@@ -249,7 +282,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  render();
+  render(); drawRose();
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
   lang = r.value; try { localStorage.setItem('ta-lang', lang); } catch (e) {} applyLang();
@@ -263,11 +296,12 @@ let profile = null, sources = [], runId = 0;
 
 /* ---------- elevation tiles ---------- */
 const cache = new Map();
-function loadTile(key) {
+function loadTile(z, xy) {
+  const key = z + '/' + xy;
   if (cache.has(key)) return cache.get(key);
-  const [x, y] = key.split('/');
+  const [x, y] = xy.split('/');
   const p = (async () => {
-    const r = await fetch(TILE_URL(x, y), { mode: 'cors' });
+    const r = await fetch(TILE_URL(z, x, y), { mode: 'cors' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const src = (r.headers.get('x-amz-meta-x-imagery-sources') || '').split(',').map(s => s.trim().split('/')[0]).filter(Boolean);
     const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -280,21 +314,26 @@ function loadTile(key) {
   cache.set(key, p); p.catch(() => cache.delete(key));
   return p;
 }
+// fills p.h for every point {px, py} (global pixels at zoom z); returns the list of data sources
+async function elevate(pts, z) {
+  const keys = [...GEO.tilesFor(pts, z)], tiles = await Promise.all(keys.map(k => loadTile(z, k)));
+  const byKey = new Map(keys.map((k, i) => [k, tiles[i]])), n = 2 ** z;
+  const get = (ix, iy) => {
+    const tx = ((ix >> 8) % n + n) % n, ty = Math.min(n - 1, Math.max(0, iy >> 8));
+    return byKey.get(tx + '/' + ty).h[(Math.min(255, Math.max(0, iy - ty * 256))) * 256 + (ix & 255)];
+  };
+  for (const p of pts) p.h = GEO.bilinear(p.px, p.py, get);
+  return [...new Set(tiles.flatMap(x => x.src))];
+}
 async function compute() {
   const id = ++runId;
   $('status').textContent = t('loading'); $('errNote').hidden = true;
   const dist = S.dist * 1000, step = Math.max(30, dist / 2000);
-  const pts = GEO.path(S.lat, S.lon, S.az, dist, step, Z), keys = [...GEO.tilesFor(pts, Z)];
+  const pts = GEO.path(S.lat, S.lon, S.az, dist, step, Z);
   try {
-    const tiles = await Promise.all(keys.map(loadTile));
+    const src = await elevate(pts, Z);
     if (id !== runId) return;
-    const byKey = new Map(keys.map((k, i) => [k, tiles[i]])), n = 2 ** Z;
-    const get = (ix, iy) => {
-      const tx = ((ix >> 8) % n + n) % n, ty = Math.min(n - 1, Math.max(0, iy >> 8));
-      return byKey.get(tx + '/' + ty).h[(Math.min(255, Math.max(0, iy - ty * 256))) * 256 + (ix & 255)];
-    };
-    for (const p of pts) p.h = GEO.bilinear(p.px, p.py, get);
-    profile = pts; sources = [...new Set(tiles.flatMap(x => x.src))];
+    profile = pts; sources = src;
     $('status').textContent = t('ready')(pts.length);
   } catch (e) {
     if (id !== runId) return;
@@ -376,6 +415,90 @@ $('chart').addEventListener('pointermove', hover);
 $('chart').addEventListener('pointerleave', unhover);
 if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = Math.round($('chart').parentElement.clientWidth); if (w !== lastW) { lastW = w; render(); } }).observe($('chart').parentElement); }
 
+/* ---------- 360 degree view ---------- */
+const ROSE = { rays: 180, rings: 100 };
+let rose = null, roseId = 0, roseKey = '', roseImg = null;
+// coarser tiles for long ranges, so the whole disc never needs more than about 6 x 6 tiles
+function roseZoom(dist, lat) { let z = Z; while (z > 8 && 2 * dist / (GEO.pixelSize(lat, z) * GEO.TS) > 6) z--; return z; }
+async function computeRose() {
+  const id = ++roseId, dist = S.dist * 1000, z = roseZoom(dist, S.lat), pts = [];
+  $('roseStatus').textContent = t('loading');
+  for (let i = 0; i < ROSE.rays; i++) for (let j = 1; j <= ROSE.rings; j++) {
+    const [la, lo] = GEO.dest(S.lat, S.lon, i * 360 / ROSE.rays, dist * j / ROSE.rings), [px, py] = GEO.pixel(la, lo, z);
+    pts.push({ px, py });
+  }
+  const [cx, cy] = GEO.pixel(S.lat, S.lon, z), centre = { px: cx, py: cy }; pts.push(centre);
+  try {
+    await elevate(pts, z);
+    if (id !== roseId) return;
+    const h = new Float32Array(ROSE.rays * ROSE.rings); for (let k = 0; k < h.length; k++) h[k] = pts[k].h;
+    let m = 10; for (const v of h) m = Math.max(m, Math.abs(v - centre.h));
+    rose = { h, h0: centre.h, dist, max: m }; $('roseStatus').textContent = '';
+  } catch (e) {
+    if (id !== roseId) return;
+    rose = null; $('roseStatus').textContent = t('err') + e.message;
+  }
+  roseImg = null; drawRose();
+}
+function cssRGB(name) {
+  const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
+}
+const roseGeom = size => ({ c: size / 2, R: size / 2 - 20 });
+function buildRoseImg(px) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = px;
+  const g = cv.getContext('2d'), { c, R } = roseGeom(px), dA = Math.PI / ROSE.rays, dr = R / ROSE.rings;
+  const base = cssRGB('--panel'), cold = cssRGB('--accent'), warm = cssRGB('--hot');
+  for (let i = 0; i < ROSE.rays; i++) {
+    const th = i * 2 * dA - Math.PI / 2;
+    for (let j = 0; j < ROSE.rings; j++) {
+      const rel = (rose.h[i * ROSE.rings + j] - rose.h0) / rose.max, to = rel < 0 ? cold : warm, k = Math.min(1, Math.abs(rel));
+      g.fillStyle = `rgb(${base.map((b, q) => Math.round(b + (to[q] - b) * k)).join(',')})`;
+      g.beginPath(); g.arc(c, c, (j + 1) * dr + 0.6, th - dA - 0.004, th + dA + 0.004); g.arc(c, c, j * dr, th + dA + 0.004, th - dA - 0.004, true); g.closePath(); g.fill();
+    }
+  }
+  return cv;
+}
+function drawRose() {
+  const cv = $('rose'), size = cv.clientWidth || 420, dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr);
+  if (cv.width !== px) { cv.width = cv.height = px; roseImg = null; }
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px);
+  if (rose) { if (!roseImg) roseImg = buildRoseImg(px); g.drawImage(roseImg, 0, 0); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { c, R } = roseGeom(size), ink = cssRGB('--ink').join(','), dist = S.dist;
+  g.font = '11px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  // range rings
+  const rs = niceStep(dist, 4);
+  for (let v = rs; v <= dist + 1e-9; v += rs) {
+    g.strokeStyle = `rgba(${ink},.28)`; g.lineWidth = 1; g.beginPath(); g.arc(c, c, R * v / dist, 0, 2 * Math.PI); g.stroke();
+    g.fillStyle = `rgba(${ink},.75)`; g.fillText(fmt(v, rs < 1 ? 1 : 0) + ' km', c + R * v / dist * Math.SQRT1_2, c + R * v / dist * Math.SQRT1_2 + 9);
+  }
+  g.strokeStyle = `rgba(${ink},.5)`; g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.stroke();
+  g.fillStyle = `rgb(${ink})`; g.font = '600 13px "Barlow Condensed", sans-serif';
+  [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], [t('west'), -1, 0]].forEach(([s, x, y]) => g.fillText(s, c + x * (R + 11), c + y * (R + 11)));
+  // selected azimuth
+  const a = S.az * Math.PI / 180, ex = c + R * Math.sin(a), ey = c - R * Math.cos(a), hot = cssRGB('--hot').join(',');
+  g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(ex, ey); g.stroke();
+  g.fillStyle = `rgb(${hot})`; g.strokeStyle = `rgb(${ink})`; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(c, c, 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
+  $('rsLo').textContent = rose ? '−' + fmt(rose.max) + ' m' : '—'; $('rsHi').textContent = rose ? '+' + fmt(rose.max) + ' m' : '—';
+}
+function rosePoint(ev) {
+  const cv = $('rose'), r = cv.getBoundingClientRect(), { c, R } = roseGeom(r.width), x = ev.clientX - r.left - c, y = ev.clientY - r.top - c;
+  return { az: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, f: Math.hypot(x, y) / R };
+}
+$('rose').addEventListener('pointermove', ev => {
+  const p = rosePoint(ev);
+  if (!rose || p.f > 1) { $('roseRead').textContent = ''; return; }
+  const i = Math.round(p.az / 360 * ROSE.rays) % ROSE.rays, j = Math.min(ROSE.rings - 1, Math.max(0, Math.round(p.f * ROSE.rings) - 1));
+  const h = rose.h[i * ROSE.rings + j];
+  $('roseRead').textContent = t('roseHover')(Math.round(p.az) % 360, fmt(p.f * S.dist, 2), fmt(h), signed(Math.round(h - rose.h0)));
+});
+$('rose').addEventListener('pointerleave', () => { $('roseRead').textContent = ''; });
+$('rose').addEventListener('click', ev => { const p = rosePoint(ev); if (p.f > 1.1) return; S.az = Math.round(p.az) % 360; syncInputs(); update(false); });
+if (window.ResizeObserver) new ResizeObserver(() => drawRose()).observe($('rose'));
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { roseImg = null; drawRose(); });
+
 /* ---------- map ---------- */
 let map = null, marker = null, ray = null, probe = null;
 if (window.L) {
@@ -385,6 +508,7 @@ if (window.L) {
   ray = L.polyline([], { color: '#cf4a12', weight: 3 }).addTo(map);
   marker = L.circleMarker([S.lat, S.lon], { radius: 7, color: '#cf4a12', fillColor: '#cf4a12', fillOpacity: 1 }).addTo(map);
   probe = L.circleMarker([S.lat, S.lon], { radius: 5, color: '#0a6a94', fillColor: '#fff', opacity: 0, fillOpacity: 0, interactive: false }).addTo(map);
+  if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
   map.on('click', e => { S.lat = e.latlng.lat; S.lon = ((e.latlng.lng + 540) % 360) - 180; syncInputs(); update(); });
 }
 function drawMap(recentre) {
@@ -400,7 +524,13 @@ function syncInputs() {
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist;
 }
 let timer = 0;
-function update(recentre) { drawMap(recentre); clearTimeout(timer); timer = setTimeout(compute, 150); }
+function update(recentre) {
+  drawMap(recentre); drawRose(); clearTimeout(timer);
+  timer = setTimeout(() => {
+    compute();
+    const key = [S.lat, S.lon, S.dist].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
+  }, 150);
+}
 function readInputs(recentre) {
   const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value), az = parseFloat($('az').value), dist = parseFloat($('dist').value);
   if (isFinite(lat) && Math.abs(lat) <= 85) S.lat = lat;
