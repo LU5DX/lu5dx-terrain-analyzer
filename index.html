@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.6
+  LU5DX Terrain Analyzer, v0.7
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -188,6 +188,7 @@ footer a { color: var(--accent); }
     <div class="row"><label for="az" data-i="az"></label><input type="number" id="az" min="0" max="359" step="1"></div>
     <div class="row full"><input type="range" id="azR" min="0" max="359" step="1" aria-label="Azimuth"></div>
     <div class="row"><label for="dist" data-i="dist"></label><input type="number" id="dist" min="0.5" max="50" step="0.5"></div>
+    <div class="row"><label for="back" data-i="back"></label><select id="back"></select></div>
     <p class="hint" data-i="pathHint"></p>
   </fieldset>
 </aside>
@@ -414,7 +415,7 @@ const GEO = (() => {
     const st = p.site && typeof p.site === 'object' ? p.site : {};
     return {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
-      site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5) },
+      site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250 },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
         .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)) })),
@@ -423,7 +424,7 @@ const GEO = (() => {
   }
   const r6 = v => Math.round(v * 1e6) / 1e6;
   function packProject(p) {
-    const o = { n: p.name, s: [r6(p.site.lat), r6(p.site.lon), p.site.az, p.site.dist], l: p.lot.map(v => v.map(r6)), c: p.cliff.map(v => v.map(r6)), a: p.ants.map(a => [a.type, a.band, r6(a.lat), r6(a.lon), a.rot]) };
+    const o = { n: p.name, s: [r6(p.site.lat), r6(p.site.lon), p.site.az, p.site.dist, p.site.back], l: p.lot.map(v => v.map(r6)), c: p.cliff.map(v => v.map(r6)), a: p.ants.map(a => [a.type, a.band, r6(a.lat), r6(a.lon), a.rot]) };
     const bytes = new TextEncoder().encode(JSON.stringify(o)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
@@ -431,7 +432,7 @@ const GEO = (() => {
     try {
       const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
       if (!o || !Array.isArray(o.s)) return null;
-      return sanitizeProject({ name: o.n, site: { lat: o.s[0], lon: o.s[1], az: o.s[2], dist: o.s[3] }, lot: o.l, cliff: o.c, ants: (Array.isArray(o.a) ? o.a : []).map(a => Array.isArray(a) ? { type: a[0], band: a[1], lat: a[2], lon: a[3], rot: a[4] } : null) }, types, bands);
+      return sanitizeProject({ name: o.n, site: { lat: o.s[0], lon: o.s[1], az: o.s[2], dist: o.s[3], back: o.s[4] }, lot: o.l, cliff: o.c, ants: (Array.isArray(o.a) ? o.a : []).map(a => Array.isArray(a) ? { type: a[0], band: a[1], lat: a[2], lon: a[3], rot: a[4] } : null) }, types, bands);
     } catch (e) { return null; }
   }
   return { sanitizeProject, packProject, unpackProject, toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
@@ -451,7 +452,7 @@ const T = {
   es: {
     sub: 'Efecto del terreno real sobre antenas de HF. Etapa 1: lector de perfil.',
     gSite: 'Emplazamiento', lat: 'Latitud (°)', lon: 'Longitud (°)', siteHint: 'Hacé clic en el mapa o escribí las coordenadas.',
-    gPath: 'Trayecto', az: 'Azimut (°)', dist: 'Distancia (km)', pathHint: 'Azimut geográfico, 0° = norte. Muestreo cada 30 m.',
+    gPath: 'Trayecto', az: 'Azimut (°)', dist: 'Distancia (km)', back: 'Hacia atrás', backNone: 'Nada', backSame: 'Igual que adelante', pathHint: 'Azimut geográfico, 0° = norte. Muestreo cada 30 m. Las casillas del perfil miden solo hacia adelante.',
     hMap: 'Mapa', mapTip: 'Clic para mover la antena', hProfile: 'Perfil de elevación',
     tSite: 'Altura del sitio', tSiteS: 'sobre el nivel del mar', tMax: 'Máxima', tMin: 'Mínima', tEnd: 'Al final',
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
@@ -475,13 +476,13 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.6 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.7 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
     sub: 'Effect of real terrain on HF antennas. Stage 1: profile reader.',
     gSite: 'Site', lat: 'Latitude (°)', lon: 'Longitude (°)', siteHint: 'Click the map or type the coordinates.',
-    gPath: 'Path', az: 'Azimuth (°)', dist: 'Distance (km)', pathHint: 'True azimuth, 0° = north. Sampled every 30 m.',
+    gPath: 'Path', az: 'Azimuth (°)', dist: 'Distance (km)', back: 'Behind', backNone: 'None', backSame: 'Same as ahead', pathHint: 'True azimuth, 0° = north. Sampled every 30 m. The profile tiles measure the forward path only.',
     hMap: 'Map', mapTip: 'Click to move the antenna', hProfile: 'Elevation profile',
     tSite: 'Site elevation', tSiteS: 'above sea level', tMax: 'Highest', tMin: 'Lowest', tEnd: 'At the end',
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
@@ -505,7 +506,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.6 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.7 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -517,6 +518,7 @@ function applyLang() {
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
   render(); drawRose(); renderPlan(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
+  $('back').replaceChildren(new Option(t('backNone'), 0), new Option('250 m', 250), new Option('500 m', 500), new Option('1 km', 1000), new Option(t('backSame'), -1)); $('back').value = S.back;
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
   lang = r.value; try { localStorage.setItem('ta-lang', lang); } catch (e) {} applyLang();
@@ -525,8 +527,10 @@ const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d + 0).toLocaleString
 const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 
 /* ---------- state ---------- */
-const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5 };
-let profile = null, sources = [], runId = 0;
+const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250 };
+const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back });
+const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
+let profile = null, profileBack = [], sources = [], runId = 0;
 
 /* ---------- elevation tiles ---------- */
 const cache = new Map();
@@ -563,15 +567,18 @@ async function compute() {
   const id = ++runId;
   $('status').textContent = t('loading'); $('errNote').hidden = true;
   const dist = S.dist * 1000, step = Math.max(30, dist / 2000);
-  const pts = GEO.path(S.lat, S.lon, S.az, dist, step, Z);
+  const pts = GEO.path(S.lat, S.lon, S.az, dist, step, Z), bd = backDist();
+  // terrain behind the antenna: same sampling, distances negative, nearest point first
+  const bpts = bd > 0 ? GEO.path(S.lat, S.lon, (S.az + 180) % 360, bd, step, Z).slice(1) : [];
+  for (const q of bpts) q.d = -q.d;
   try {
-    const src = await elevate(pts, Z);
+    const src = await elevate(pts.concat(bpts), Z);
     if (id !== runId) return;
-    profile = pts; sources = src;
+    profile = pts; profileBack = bpts; sources = src;
     $('status').textContent = t('ready')(pts.length);
   } catch (e) {
     if (id !== runId) return;
-    profile = null; sources = [];
+    profile = null; profileBack = []; sources = [];
     $('status').textContent = ''; $('errNote').hidden = false; $('errNote').textContent = t('err') + e.message;
   }
   render();
@@ -593,7 +600,7 @@ function render() {
   for (const id of ['vMaxS', 'vMinS', 'vEndS', 'vSeaS']) $(id).textContent = '';
   $('srcNote').hidden = true; $('readout').textContent = '';
   if (!profile) return;
-  const P = profile, h0 = P[0].h, D = P[P.length - 1].d;
+  const P = profile, h0 = P[0].h, D = P[P.length - 1].d, PB = profileBack, B = PB.length ? -PB[PB.length - 1].d : 0;
   let iMax = 0, iMin = 0;
   P.forEach((p, i) => { if (p.h > P[iMax].h) iMax = i; if (p.h < P[iMin].h) iMin = i; });
   $('vSite').textContent = fmt(h0) + ' m';
@@ -609,21 +616,22 @@ function render() {
   if (sources.length) { $('srcNote').hidden = false; $('srcNote').textContent = t('src') + sources.map(s => s.toUpperCase()).join(', '); }
 
   // y range: at least 50 m tall so flat ground does not look like mountains
-  let lo = P[iMin].h, hi = P[iMax].h; const mid = (lo + hi) / 2, span = Math.max(50, (hi - lo) * 1.15);
+  let lo = P[iMin].h, hi = P[iMax].h; for (const q of PB) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); } const mid = (lo + hi) / 2, span = Math.max(50, (hi - lo) * 1.15);
   const ys = niceStep(span, 5); lo = Math.floor((mid - span / 2) / ys) * ys; hi = Math.ceil((mid + span / 2) / ys) * ys;
-  const xs = niceStep(D / 1000, 8);
-  const X = d => M.l + (W - M.l - M.r) * d / D, Y = h => H - M.b - (H - M.t - M.b) * (h - lo) / (hi - lo);
-  scale = { X, D };
+  const xs = niceStep((D + B) / 1000, 8);
+  const X = d => M.l + (W - M.l - M.r) * (d + B) / (D + B), Y = h => H - M.b - (H - M.t - M.b) * (h - lo) / (hi - lo);
+  scale = { X, D, B };
   for (let v = lo; v <= hi + 1e-6; v += ys) {
     svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: 'var(--soft)' }));
     svg.append(el('text', { x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12 }, fmt(v)));
   }
-  for (let v = 0; v <= D / 1000 + 1e-6; v += xs) {
+  for (let v = -Math.floor(B / 1000 / xs + 1e-6) * xs; v <= D / 1000 + 1e-6; v += xs) {
     svg.append(el('line', { x1: X(v * 1000), x2: X(v * 1000), y1: H - M.b, y2: H - M.b + 5, stroke: 'var(--muted)' }));
     svg.append(el('text', { x: X(v * 1000), y: H - M.b + 19, 'text-anchor': 'middle', 'font-size': 12 }, fmt(v, xs < 1 ? 1 : 0)));
   }
-  const line = P.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.h).toFixed(1)).join('');
-  svg.append(el('path', { d: `${line}L${X(D)} ${H - M.b}L${X(0)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14 }));
+  const line = PB.slice().reverse().concat(P).map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.h).toFixed(1)).join('');
+  if (B > 0) svg.append(el('line', { x1: X(0), x2: X(0), y1: M.t, y2: H - M.b, stroke: 'var(--line)' }));
+  svg.append(el('path', { d: `${line}L${X(D)} ${H - M.b}L${X(-B)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14 }));
   if (lo < 0 && hi > 0) svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: 'var(--accent)', 'stroke-dasharray': '5 4' }));
   svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   svg.append(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, stroke: 'var(--muted)' }));
@@ -634,7 +642,7 @@ function render() {
   svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)' }));
   svg.append(el('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('xAxis')));
   svg.append(el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(M.t + H - M.b) / 2})` }, t('yAxis')));
-  const ex = ((H - M.t - M.b) / (hi - lo)) / ((W - M.l - M.r) / D);
+  const ex = ((H - M.t - M.b) / (hi - lo)) / ((W - M.l - M.r) / (D + B));
   svg.append(el('text', { x: W - M.r - 4, y: M.t + 12, 'text-anchor': 'end', 'font-size': 12, style: 'fill:var(--muted)' }, `${t('exag')} ×${fmt(ex, ex < 10 ? 1 : 0)}`));
   svg.append(el('line', { id: 'cur', x1: 0, x2: 0, y1: M.t, y2: H - M.b, stroke: 'var(--hot)', visibility: 'hidden' }));
   svg.append(el('circle', { id: 'curDot', r: 4, fill: 'var(--hot)', visibility: 'hidden' }));
@@ -643,8 +651,9 @@ function render() {
 function hover(ev) {
   if (!scale || !profile) return;
   const r = $('chart').getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
-  const d = Math.min(scale.D, Math.max(0, (x - M.l) / (W - M.l - M.r) * scale.D));
-  const i = Math.round(d / scale.D * (profile.length - 1)), p = profile[i];
+  const d = Math.min(scale.D, Math.max(-scale.B, (x - M.l) / (W - M.l - M.r) * (scale.D + scale.B) - scale.B));
+  const kb = d < 0 ? Math.round(-d / scale.B * profileBack.length) - 1 : -1;
+  const p = kb >= 0 ? profileBack[kb] : profile[Math.round(Math.max(0, d) / scale.D * (profile.length - 1))];
   const cur = $('cur'), dot = $('curDot');
   cur.setAttribute('x1', scale.X(p.d)); cur.setAttribute('x2', scale.X(p.d)); cur.setAttribute('visibility', 'visible');
   dot.setAttribute('cx', scale.X(p.d)); dot.setAttribute('cy', scale.Y(p.h)); dot.setAttribute('visibility', 'visible');
@@ -783,12 +792,13 @@ if (window.ResizeObserver) new ResizeObserver(() => drawRose()).observe($('rose'
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { roseImg = null; drawRose(); });
 
 /* ---------- map ---------- */
-let map = null, marker = null, ray = null, probe = null;
+let map = null, marker = null, ray = null, rayBack = null, probe = null;
 if (window.L) {
   map = L.map('map').setView([S.lat, S.lon], 12);
   baseLayers(map, false);
   L.control.scale({ imperial: false }).addTo(map);
   ray = L.polyline([], { color: '#cf4a12', weight: 3 }).addTo(map);
+  rayBack = L.polyline([], { color: '#cf4a12', weight: 2, dashArray: '5 6' }).addTo(map);
   marker = L.circleMarker([S.lat, S.lon], { radius: 7, color: '#cf4a12', fillColor: '#cf4a12', fillOpacity: 1 }).addTo(map);
   probe = L.circleMarker([S.lat, S.lon], { radius: 5, color: '#0a6a94', fillColor: '#fff', opacity: 0, fillOpacity: 0, interactive: false }).addTo(map);
   if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
@@ -798,6 +808,7 @@ function drawMap(recentre) {
   if (!map) return;
   const pts = []; for (let i = 0; i <= 32; i++) pts.push(GEO.dest(S.lat, S.lon, S.az, S.dist * 1000 * i / 32));
   marker.setLatLng([S.lat, S.lon]); ray.setLatLngs(pts);
+  const bd = backDist(); rayBack.setLatLngs(bd > 0 ? [[S.lat, S.lon], GEO.dest(S.lat, S.lon, (S.az + 180) % 360, bd)] : []);
   if (recentre) map.fitBounds(ray.getBounds().pad(0.25));
 }
 
@@ -940,7 +951,7 @@ function say(text) { $('pMsg').textContent = text; clearTimeout(msgTimer); msgTi
 function storeDB() { try { localStorage.setItem('ta-projects', JSON.stringify({ v: 1, current: DB.current, projects: DB.projects })); } catch (e) {} }
 function saveProject() {
   const p = curProj(); if (!p) return;
-  const next = { site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: clone(plan.lot), cliff: clone(plan.cliff), ants: clone(plan.ants) };
+  const next = { site: siteNow(), lot: clone(plan.lot), cliff: clone(plan.cliff), ants: clone(plan.ants) };
   if (JSON.stringify([p.site, p.lot, p.cliff, p.ants]) !== JSON.stringify([next.site, next.lot, next.cliff, next.ants])) { Object.assign(p, next); p.updated = Date.now(); }
   storeDB();
 }
@@ -988,13 +999,13 @@ function importText(text) {
 $('proj').addEventListener('change', () => { saveProject(); openProject($('proj').value); });
 $('projName').addEventListener('input', () => { const p = curProj(), v = $('projName').value.trim().slice(0, 80); if (p && v) { p.name = v; p.updated = Date.now(); storeDB(); const o = $('proj').selectedOptions[0]; if (o) o.textContent = v; } });
 $('projName').addEventListener('blur', renderProj);
-$('pNew').addEventListener('click', () => { saveProject(); const p = addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: [], cliff: [], ants: [], updated: Date.now() }, true); openProject(p.id); });
+$('pNew').addEventListener('click', () => { saveProject(); const p = addProject({ name: '', site: siteNow(), lot: [], cliff: [], ants: [], updated: Date.now() }, true); openProject(p.id); });
 $('pDup').addEventListener('click', () => { saveProject(); const c = clone(curProj()); c.name = t('copyOf')(c.name); c.updated = Date.now(); openProject(addProject(c, true).id); });
 $('pDel').addEventListener('click', () => {
   const b = $('pDel');
   if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = t('pDelSure'); setTimeout(() => { b.classList.remove('on'); b.textContent = t('pDel'); }, 4000); return; }
   DB.projects = DB.projects.filter(p => p.id !== DB.current);
-  if (!DB.projects.length) addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: [], cliff: [], ants: [], updated: Date.now() }, true);
+  if (!DB.projects.length) addProject({ name: '', site: siteNow(), lot: [], cliff: [], ants: [], updated: Date.now() }, true);
   openProject(DB.projects[0].id);
 });
 $('pExp').addEventListener('click', () => exportProjects([curProj()]));
@@ -1011,7 +1022,7 @@ try {
   const j = JSON.parse(localStorage.getItem('ta-projects'));
   if (j && Array.isArray(j.projects)) { DB.projects = j.projects.map(p => GEO.sanitizeProject(p, TYPES, BANDS)).filter(p => p && p.id && p.name); DB.current = j.current; }
 } catch (e) {}
-if (!DB.projects.length) addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: plan.lot, cliff: plan.cliff, ants: plan.ants, updated: Date.now() }, true);
+if (!DB.projects.length) addProject({ name: '', site: siteNow(), lot: plan.lot, cliff: plan.cliff, ants: plan.ants, updated: Date.now() }, true);
 let sharedIn = false;
 if (location.hash.startsWith('#p=')) {
   const sp = GEO.unpackProject(location.hash.slice(3), TYPES, BANDS);
@@ -1039,7 +1050,7 @@ $('q').addEventListener('input', () => { $('q').classList.remove('bad'); $('q').
 /* ---------- inputs ---------- */
 function syncInputs() {
   $('lat').value = S.lat.toFixed(5); $('lon').value = S.lon.toFixed(5);
-  $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist;
+  $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
 let timer = 0;
 function update(recentre) {
@@ -1060,6 +1071,7 @@ function readInputs(recentre) {
   $('azR').value = S.az; update(recentre);
 }
 for (const id of ['lat', 'lon', 'dist']) $(id).addEventListener('change', () => { readInputs(true); syncInputs(); });
+$('back').addEventListener('change', () => { S.back = +$('back').value; update(false); });
 $('az').addEventListener('input', () => readInputs(false));
 $('az').addEventListener('change', syncInputs);
 $('azR').addEventListener('input', () => { S.az = +$('azR').value; $('az').value = S.az; update(false); });
