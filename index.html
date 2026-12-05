@@ -377,7 +377,7 @@ const T = {
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
     gCliff: 'Borde del barranco', drawCliff: 'Dibujar borde', cliffHint: 'Opcional. Marcá la línea donde el terreno cae hacia el mar.',
-    gAnt: 'Antenas', add: 'Agregar', antHint: 'Cada antena aparece en el centro del lote; arrastrala a su lugar.',
+    gAnt: 'Antenas', add: 'Agregar', antHint: 'Cada antena aparece en el centro del lote (o del mapa, si todavía no hay lote); arrastrala a su lugar. El botón ⌖ de la tabla la trae al centro del mapa.', bring: 'Traer al centro del mapa', remove: 'Quitar',
     hPlan: 'Lote y antenas', hAnts: 'Antenas del proyecto', tipLot: 'Clic para agregar esquinas del lote', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
     ty_vg: 'Vertical, radiales en el piso', ty_ve: 'Vertical, radiales elevados', ty_sq: '4 Square', ty_vda: 'VDA (dipolos verticales)',
     cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
@@ -404,7 +404,7 @@ const T = {
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
     gCliff: 'Cliff edge', drawCliff: 'Draw edge', cliffHint: 'Optional. Mark the line where the ground drops towards the sea.',
-    gAnt: 'Antennas', add: 'Add', antHint: 'Each antenna appears at the centre of the lot; drag it into place.',
+    gAnt: 'Antennas', add: 'Add', antHint: 'Each antenna appears at the centre of the lot (or of the map, if there is no lot yet); drag it into place. The ⌖ button in the table brings it to the map centre.', bring: 'Bring to map centre', remove: 'Remove',
     hPlan: 'Lot and antennas', hAnts: 'Project antennas', tipLot: 'Click to add lot corners', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
     ty_vg: 'Vertical, ground radials', ty_ve: 'Vertical, elevated radials', ty_sq: '4 Square', ty_vda: 'VDA (vertical dipoles)',
     cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
@@ -806,8 +806,11 @@ function renderPlan() {
     const pill = document.createElement('span'); pill.className = 'pill ' + (info.fit === null ? 'na' : info.fit ? 'ok' : 'bad'); pill.textContent = t(info.fit === null ? 'fitNa' : info.fit ? 'fitYes' : 'fitNo'); cell(tr).append(pill);
     cell(tr, info.cliff == null ? '—' : fmt(info.cliff) + ' m', 'n');
     const x = document.createElement('button'); x.type = 'button'; x.className = 'btn x'; x.textContent = '×'; x.setAttribute('aria-label', t('clear'));
+    x.title = t('remove'); x.setAttribute('aria-label', t('remove'));
     x.addEventListener('click', () => { plan.ants.splice(i, 1); savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
-    cell(tr).append(x);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn x'; b.textContent = '⌖'; b.title = t('bring'); b.setAttribute('aria-label', t('bring'));
+    b.addEventListener('click', () => { if (!pmap) return; const c = pmap.getCenter(); a.lat = c.lat; a.lon = c.lng; savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
+    const last = cell(tr); last.append(b, ' ', x);
   });
 }
 $('bLot').addEventListener('click', () => setMode('lot'));
