@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.7
+  LU5DX Terrain Analyzer, v0.8
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -122,6 +122,7 @@ td input[type=number] { width: 76px; }
 .pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.na { color: var(--muted); }
 .vx { background: #fff; border: 2px solid #cf4a12; border-radius: 2px; cursor: move; }
 .vx.cl { border-color: #13212c; border-radius: 50%; }
+.sitem span { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #cf4a12; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #13212c; cursor: move; }
 .antm span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: #13212c; color: #fff; font: 600 11px/1.2 "IBM Plex Sans", sans-serif; padding: 2px 7px; border-radius: 99px; border: 2px solid #fff; cursor: grab; }
 footer { padding: 4px 20px 28px; color: var(--muted); font-size: 12.5px; max-width: 90ch; }
 footer a { color: var(--accent); }
@@ -471,12 +472,13 @@ const T = {
     hPlan: 'Lote y antenas', hAnts: 'Antenas del proyecto', tipLot: 'Clic para agregar esquinas del lote', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
     ty_vg: 'Vertical, radiales en el piso', ty_ve: 'Vertical, radiales elevados', ty_sq: '4 Square', ty_vda: 'VDA (dipolos verticales)',
     cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
-    planNote: 'La huella supone radiales de un cuarto de onda. En el 4 Square el rumbo gira el cuadrado (0° = lados norte–sur y este–oeste); en la VDA es la dirección de disparo. El cálculo de rendimiento por sector llega en la próxima versión.',
+    siteTip: 'Emplazamiento (el punto del tab Terreno). Se puede arrastrar.',
+    planNote: 'El punto naranja es el emplazamiento elegido en el tab Terreno; arrastrarlo lo mueve en los dos tabs. La huella supone radiales de un cuarto de onda. En el 4 Square el rumbo gira el cuadrado (0° = lados norte–sur y este–oeste); en la VDA es la dirección de disparo. El cálculo de rendimiento por sector llega en la próxima versión.',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.7 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.8 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -501,12 +503,13 @@ const T = {
     hPlan: 'Lot and antennas', hAnts: 'Project antennas', tipLot: 'Click to add lot corners', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
     ty_vg: 'Vertical, ground radials', ty_ve: 'Vertical, elevated radials', ty_sq: '4 Square', ty_vda: 'VDA (vertical dipoles)',
     cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
-    planNote: 'The footprint assumes quarter-wave radials. For the 4 Square the heading rotates the square (0° = sides north–south and east–west); for the VDA it is the firing direction. Per-sector performance comes in the next version.',
+    siteTip: 'Site (the point from the Terrain tab). It can be dragged.',
+    planNote: 'The orange dot is the site chosen in the Terrain tab; dragging it moves it in both tabs. The footprint assumes quarter-wave radials. For the 4 Square the heading rotates the square (0° = sides north–south and east–west); for the VDA it is the firing direction. Per-sector performance comes in the next version.',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.7 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.8 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -870,6 +873,8 @@ function initPlanMap() {
   pmap = L.map('pmap', { doubleClickZoom: false }).setView(planView ? planView.c : plan.lot.length ? plan.lot[0] : [S.lat, S.lon], planView ? planView.z : 17);
   baseLayers(pmap, true); L.control.scale({ imperial: false }).addTo(pmap);
   PL = { lot: L.polygon([], { color: '#cf4a12', weight: 2.5, fillOpacity: .06, interactive: false }).addTo(pmap), cliff: L.polyline([], { color: '#13212c', weight: 3, dashArray: '6 5', interactive: false }).addTo(pmap), shapes: L.layerGroup().addTo(pmap), marks: L.layerGroup().addTo(pmap) };
+  PL.site = L.marker([S.lat, S.lon], { draggable: true, zIndexOffset: -200, icon: L.divIcon({ className: 'sitem', iconSize: [0, 0], html: '<span></span>' }) }).addTo(pmap).bindTooltip(t('siteTip'));
+  PL.site.on('dragend', e => { const q = e.target.getLatLng(); S.lat = q.lat; S.lon = ((q.lng + 540) % 360) - 180; syncInputs(); update(false); });
   pmap.on('click', e => {
     if (!pmode) return;
     plan[pmode].push([e.latlng.lat, e.latlng.lng]); savePlan(); drawShapes(); drawMarkers(); renderPlan();
@@ -887,6 +892,7 @@ function planCursor(ll) {
 }
 function setMode(m) { pmode = pmode === m ? null : m; $('pmap').classList.toggle('drawing', !!pmode); renderPlan(); }
 function renderPlan() {
+  if (PL) PL.site.setTooltipContent(t('siteTip'));
   $('bLot').textContent = t(pmode === 'lot' ? 'finish' : 'drawLot'); $('bLot').classList.toggle('on', pmode === 'lot');
   $('bCliff').textContent = t(pmode === 'cliff' ? 'finish' : 'drawCliff'); $('bCliff').classList.toggle('on', pmode === 'cliff');
   $('planTip').textContent = t(pmode === 'lot' ? 'tipLot' : pmode === 'cliff' ? 'tipCliff' : 'tipIdle');
@@ -1054,7 +1060,7 @@ function syncInputs() {
 }
 let timer = 0;
 function update(recentre) {
-  drawMap(recentre); drawRose(); showHere(); clearTimeout(timer);
+  drawMap(recentre); drawRose(); showHere(); if (PL) PL.site.setLatLng([S.lat, S.lon]); clearTimeout(timer);
   timer = setTimeout(() => {
     compute();
     const key = [S.lat, S.lon, S.dist].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
