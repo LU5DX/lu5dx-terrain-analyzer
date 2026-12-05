@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.4
+  LU5DX Terrain Analyzer, v0.5
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -94,6 +94,10 @@ canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cu
 .stack { display: grid; gap: 10px; min-width: 0; }
 .scalebar { height: 12px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--accent), var(--panel), var(--hot)); }
 .scalelab { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
+form.search { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+form.search input { width: 190px; font: 14px var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); }
+form.search input.bad { border-color: var(--bad); outline: 1px solid var(--bad); }
+#here { font: 12.5px var(--mono); color: var(--muted); white-space: nowrap; }
 button.btn { font: 500 13px var(--body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
 button.btn:hover { border-color: var(--accent); }
 button.btn:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px; }
@@ -134,6 +138,11 @@ footer a { color: var(--accent); }
     <p class="sub" data-i="sub"></p>
   </div>
   <div class="tools">
+    <form class="search" id="search" autocomplete="off">
+      <span id="here"></span>
+      <input type="text" id="q" spellcheck="false">
+      <button class="btn" type="submit" data-i="go"></button>
+    </form>
     <div class="seg" role="radiogroup" aria-label="View">
       <label><input type="radio" name="tab" value="terrain" checked><span data-i="tabTerrain"></span></label>
       <label><input type="radio" name="tab" value="plan"><span data-i="tabPlan"></span></label>
@@ -227,6 +236,7 @@ footer a { color: var(--accent); }
   <section class="card">
     <div class="head"><h2 data-i="hPlan"></h2><span class="small muted" id="planTip"></span></div>
     <div id="pmap"></div>
+    <p class="readout" id="pCursor"></p>
   </section>
   <section class="card">
     <div class="head"><h2 data-i="hAnts"></h2></div>
@@ -348,7 +358,34 @@ const GEO = (() => {
     for (const c of fp.circles) for (let k = 0; k < 24; k++) { const t = k * Math.PI / 12; if (!inPoly([c.x + c.r * Math.cos(t), c.y + c.r * Math.sin(t)], poly)) return false; }
     return true;
   }
-  return { dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
+  // Maidenhead grid locator, 2 to 8 characters
+  function toLocator(lat, lon, len = 6) {
+    let x = ((lon + 180) % 360 + 360) % 360, y = Math.min(179.999999, Math.max(0, lat + 90));
+    let s = String.fromCharCode(65 + Math.floor(x / 20)) + String.fromCharCode(65 + Math.floor(y / 10)); x %= 20; y %= 10;
+    if (len >= 4) { s += Math.floor(x / 2) + '' + Math.floor(y); x %= 2; y %= 1; }
+    if (len >= 6) { s += String.fromCharCode(97 + Math.floor(x * 12)) + String.fromCharCode(97 + Math.floor(y * 24)); x = (x * 12) % 1; y = (y * 24) % 1; }
+    if (len >= 8) s += Math.floor(x * 10) + '' + Math.floor(y * 10);
+    return s;
+  }
+  // centre of the locator cell, or null when the text is not a locator
+  function fromLocator(q) {
+    const m = /^([A-R]{2})(?:(\d{2})(?:([A-X]{2})(\d{2})?)?)?$/i.exec(q.trim()); if (!m) return null;
+    const F = m[1].toUpperCase(); let lon = (F.charCodeAt(0) - 65) * 20 - 180, lat = (F.charCodeAt(1) - 65) * 10 - 90, w = 20, h = 10;
+    if (m[2]) { lon += +m[2][0] * 2; lat += +m[2][1]; w = 2; h = 1; }
+    if (m[3]) { const u = m[3].toUpperCase(); lon += (u.charCodeAt(0) - 65) / 12; lat += (u.charCodeAt(1) - 65) / 24; w = 1 / 12; h = 1 / 24; }
+    if (m[4]) { lon += +m[4][0] / 120; lat += +m[4][1] / 240; w = 1 / 120; h = 1 / 240; }
+    return { lat: lat + h / 2, lon: lon + w / 2, len: q.trim().length };
+  }
+  // a locator, or "lat, lon" (decimal point), or "lat lon" / "lat; lon" (decimal comma); null when not understood
+  function parsePlace(q) {
+    const l = fromLocator(q); if (l) return l;
+    let m = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(q);
+    if (!m) { m = /^\s*(-?\d+,\d+)\s*[;\s]\s*(-?\d+,\d+)\s*$/.exec(q); if (m) m = [0, m[1].replace(',', '.'), m[2].replace(',', '.')]; }
+    if (!m) return null;
+    const lat = +m[1], lon = +m[2];
+    return Math.abs(lat) > 85 || Math.abs(lon) > 180 ? null : { lat, lon, len: 0 };
+  }
+  return { toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;
 </script>
@@ -373,7 +410,7 @@ const T = {
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
     roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
-    tabTerrain: 'Terreno', tabPlan: 'Planificación',
+    tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
     gCliff: 'Borde del barranco', drawCliff: 'Dibujar borde', cliffHint: 'Opcional. Marcá la línea donde el terreno cae hacia el mar.',
@@ -386,7 +423,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.4 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.5 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -400,7 +437,7 @@ const T = {
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
     roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
-    tabTerrain: 'Terrain', tabPlan: 'Planning',
+    tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
     gCliff: 'Cliff edge', drawCliff: 'Draw edge', cliffHint: 'Optional. Mark the line where the ground drops towards the sea.',
@@ -413,7 +450,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.4 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.5 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -424,7 +461,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  render(); drawRose(); renderPlan();
+  render(); drawRose(); renderPlan(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor();
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
   lang = r.value; try { localStorage.setItem('ta-lang', lang); } catch (e) {} applyLang();
@@ -721,7 +758,7 @@ function baseLayers(m, satellite) {
 const BANDS = { 160: 1.83, 80: 3.65, 40: 7.1, 30: 10.12, 20: 14.15, 17: 18.1, 15: 21.2, 12: 24.94, 10: 28.4 };
 const TYPES = ['vg', 've', 'sq', 'vda'], TAG = { vg: 'V', ve: 'VE', sq: '4SQ', vda: 'VDA' };
 const lambda = b => 299.792458 / BANDS[b];
-let plan = { lot: [], cliff: [], ants: [] }, pmap = null, pmode = null, PL = null;
+let plan = { lot: [], cliff: [], ants: [] }, pmap = null, pmode = null, PL = null, planView = null;
 try {
   const j = JSON.parse(localStorage.getItem('ta-plan'));
   if (j && Array.isArray(j.lot)) plan = { lot: j.lot, cliff: Array.isArray(j.cliff) ? j.cliff : [], ants: Array.isArray(j.ants) ? j.ants.filter(a => TYPES.includes(a.type) && BANDS[a.band]) : [] };
@@ -764,8 +801,7 @@ function drawMarkers() {
 }
 function initPlanMap() {
   if (pmap || !window.L) return;
-  const start = plan.lot.length ? plan.lot[0] : [S.lat, S.lon];
-  pmap = L.map('pmap', { doubleClickZoom: false }).setView(start, 17);
+  pmap = L.map('pmap', { doubleClickZoom: false }).setView(planView ? planView.c : plan.lot.length ? plan.lot[0] : [S.lat, S.lon], planView ? planView.z : 17);
   baseLayers(pmap, true); L.control.scale({ imperial: false }).addTo(pmap);
   PL = { lot: L.polygon([], { color: '#cf4a12', weight: 2.5, fillOpacity: .06, interactive: false }).addTo(pmap), cliff: L.polyline([], { color: '#13212c', weight: 3, dashArray: '6 5', interactive: false }).addTo(pmap), shapes: L.layerGroup().addTo(pmap), marks: L.layerGroup().addTo(pmap) };
   pmap.on('click', e => {
@@ -773,8 +809,15 @@ function initPlanMap() {
     plan[pmode].push([e.latlng.lat, e.latlng.lng]); savePlan(); drawShapes(); drawMarkers(); renderPlan();
   });
   if (window.ResizeObserver) new ResizeObserver(() => pmap.invalidateSize()).observe($('pmap'));
-  if (plan.lot.length > 2) pmap.fitBounds(PL.lot.setLatLngs(plan.lot).getBounds().pad(0.6));
+  if (!planView && plan.lot.length > 2) pmap.fitBounds(PL.lot.setLatLngs(plan.lot).getBounds().pad(0.6));
+  pmap.on('mousemove', e => planCursor(e.latlng)); pmap.on('mouseout', () => planCursor()); pmap.on('moveend', () => planCursor()); planCursor();
   drawShapes(); drawMarkers();
+}
+const place = (lat, lon) => `${lat.toFixed(5)}, ${lon.toFixed(5)} · ${GEO.toLocator(lat, lon, 8)}`;
+function planCursor(ll) {
+  if (!pmap) return;
+  const c = ll || pmap.getCenter();
+  $('pCursor').textContent = `${t(ll ? 'pCur' : 'pCentre')}: ${place(c.lat, ((c.lng + 540) % 360) - 180)}`;
 }
 function setMode(m) { pmode = pmode === m ? null : m; $('pmap').classList.toggle('drawing', !!pmode); renderPlan(); }
 function renderPlan() {
@@ -791,7 +834,7 @@ function renderPlan() {
   const cell = (tr, text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; if (text != null) td.textContent = text; tr.append(td); return td; };
   if (!plan.ants.length) { cell(tb.insertRow(), t('noAnts'), 'muted'); return; }
   const hr = tb.createTHead().insertRow();
-  [['cAnt'], ['cBand', 'n'], ['cRot'], ['cSize', 'n'], ['cFit'], ['cCliff', 'n'], [null]].forEach(([k, c]) => { const th = document.createElement('th'); if (c) th.className = c; th.textContent = k ? t(k) : ''; hr.append(th); });
+  [['cAnt'], ['cBand', 'n'], ['cRot'], ['cSize', 'n'], ['cFit'], ['cCliff', 'n'], ['cPos', 'n'], [null]].forEach(([k, c]) => { const th = document.createElement('th'); if (c) th.className = c; th.textContent = k ? t(k) : ''; hr.append(th); });
   const body = tb.createTBody();
   plan.ants.forEach((a, i) => {
     const tr = body.insertRow(), info = antInfo(a);
@@ -805,6 +848,7 @@ function renderPlan() {
     cell(tr, `${fmt(info.w)} × ${fmt(info.h)} m`, 'n');
     const pill = document.createElement('span'); pill.className = 'pill ' + (info.fit === null ? 'na' : info.fit ? 'ok' : 'bad'); pill.textContent = t(info.fit === null ? 'fitNa' : info.fit ? 'fitYes' : 'fitNo'); cell(tr).append(pill);
     cell(tr, info.cliff == null ? '—' : fmt(info.cliff) + ' m', 'n');
+    cell(tr, `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}`, 'n');
     const x = document.createElement('button'); x.type = 'button'; x.className = 'btn x'; x.textContent = '×'; x.setAttribute('aria-label', t('clear'));
     x.title = t('remove'); x.setAttribute('aria-label', t('remove'));
     x.addEventListener('click', () => { plan.ants.splice(i, 1); savePlan(); drawShapes(); drawMarkers(); renderPlan(); });
@@ -830,6 +874,18 @@ document.querySelectorAll('input[name=tab]').forEach(r => r.addEventListener('ch
   if (p) { initPlanMap(); if (pmap) pmap.invalidateSize(); } else if (map) map.invalidateSize();
 }));
 
+/* ---------- search: locator or coordinates ---------- */
+function showHere() { $('here').textContent = place(S.lat, S.lon).replace(/(\w{6})\w{2}$/, '$1'); }
+$('search').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const p = GEO.parsePlace($('q').value);
+  if (!p) { $('q').classList.add('bad'); $('q').title = t('qBad'); $('here').textContent = t('qBad'); return; }
+  S.lat = p.lat; S.lon = p.lon; syncInputs(); update(true); $('q').value = '';
+  planView = { c: [p.lat, p.lon], z: { 2: 5, 4: 9, 6: 13, 8: 16 }[p.len] || 17 };
+  if (pmap) pmap.setView(planView.c, planView.z);
+});
+$('q').addEventListener('input', () => { $('q').classList.remove('bad'); $('q').title = ''; showHere(); });
+
 /* ---------- inputs ---------- */
 function syncInputs() {
   $('lat').value = S.lat.toFixed(5); $('lon').value = S.lon.toFixed(5);
@@ -837,7 +893,7 @@ function syncInputs() {
 }
 let timer = 0;
 function update(recentre) {
-  drawMap(recentre); drawRose(); clearTimeout(timer);
+  drawMap(recentre); drawRose(); showHere(); clearTimeout(timer);
   timer = setTimeout(() => {
     compute();
     const key = [S.lat, S.lon, S.dist].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
