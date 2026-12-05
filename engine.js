@@ -105,6 +105,11 @@ const TA_ENGINE = (() => {
   */
   function elevationPattern(o) {
     const { xs, zs, h, fMHz, pol } = o, n = xs.length, k = 2 * Math.PI * fMHz / C, EPS = 1e-6;
+    // comparison switches, used only to mimic the simplifications of HFTA when validating against it:
+    //   unitReflection: reflections keep full amplitude (only the Fresnel phase is applied), evaluated at the look angle
+    //   pecEdges: the wedge faces are treated as perfect conductors
+    const unitRefl = !!o.unitReflection, pecEdges = !!o.pecEdges, PEC = [pol === 'h' ? -1 : 1, 0];
+    const goR = (graz, g, lookAngle) => { if (!unitRefl) return fresnel(pol, graz, g.eps, g.sigma, fMHz); const R = fresnel(pol, Math.abs(lookAngle), g.eps, g.sigma, fMHz), m = cabs(R) || 1; return [R[0] / m, R[1] / m]; };
     const pattern = o.pattern || PATTERNS.iso, grounds = Array.isArray(o.grounds) ? o.grounds : null, g0 = (!grounds && o.grounds) || GROUND.land;
     const S = [0, groundAt(xs, zs, 0) + h];
     // facets: tangent, upward normal, and the source's height above the facet plane
@@ -140,8 +145,8 @@ const TA_ENGINE = (() => {
       const phip = mod2pi(thIn - v.thF), phi = mod2pi(thOut - v.thF);
       if (phip > v.ext || phi > v.ext) return null;
       const nearBack = phip > v.ext / 2;   // the face on the side the wave comes from uses the incidence angle, the other the departure angle
-      const Rf = fresnel(pol, grazing(nearBack ? phi : phip), v.ff.g.eps, v.ff.g.sigma, fMHz);
-      const Rb = fresnel(pol, grazing(nearBack ? v.ext - phip : v.ext - phi), v.fb.g.eps, v.fb.g.sigma, fMHz);
+      const Rf = pecEdges ? PEC : fresnel(pol, grazing(nearBack ? phi : phip), v.ff.g.eps, v.ff.g.sigma, fMHz);
+      const Rb = pecEdges ? PEC : fresnel(pol, grazing(nearBack ? v.ext - phip : v.ext - phi), v.fb.g.eps, v.fb.g.sigma, fMHz);
       return utdD(k, v.n, phi, phip, L, Rf, Rb);
     }
     // source-side legs that do not depend on the look angle: source -> vertex, and source -> facet -> vertex
@@ -192,7 +197,7 @@ const TA_ENGINE = (() => {
         const px = S[0] + s * ix, pz = S[1] + s * iz, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
         if (along < 0 || along > f.L) continue;
         if (!clearFromSource(px, pz) || !clearToSky(px, pz)) continue;
-        const R = fresnel(pol, Math.asin(Math.min(1, sg)), f.g.eps, f.g.sigma, fMHz);
+        const R = goR(Math.asin(Math.min(1, sg)), f.g, psi);
         const amp = pattern(Math.atan2(iz, Math.abs(ix)));
         sum = cadd(sum, cmul([R[0] * amp, R[1] * amp], cexp(-2 * k * f.d * sg)));
       }
@@ -210,7 +215,7 @@ const TA_ENGINE = (() => {
           const s1 = fa.d / -sga, p1x = i1x + s1 * wx, p1z = i1z + s1 * wz, al1 = (p1x - fa.x0) * fa.tx + (p1z - fa.z0) * fa.tz;
           if (s1 >= s2 || al1 < 0 || al1 > fa.L) continue;
           if (!clearFromSource(p1x, p1z) || !clearSeg(p1x, p1z, p2x, p2z) || !clearToSky(p2x, p2z)) continue;
-          const Ra = fresnel(pol, Math.asin(Math.min(1, -sga)), fa.g.eps, fa.g.sigma, fMHz), Rb = fresnel(pol, Math.asin(Math.min(1, sgb)), fb.g.eps, fb.g.sigma, fMHz);
+          const Ra = goR(Math.asin(Math.min(1, -sga)), fa.g, Math.atan2(wz, wx)), Rb = goR(Math.asin(Math.min(1, sgb)), fb.g, psi);
           const amp = pattern(Math.atan2(p1z - S[1], Math.abs(p1x - S[0]))), i2x = i1x - 2 * d2 * fb.nx, i2z = i1z - 2 * d2 * fb.nz;
           sum = cadd(sum, cmul(cmul([Ra[0] * amp, Ra[1] * amp], Rb), cexp(k * ((i2x - S[0]) * ux + (i2z - S[1]) * uz))));
         }
