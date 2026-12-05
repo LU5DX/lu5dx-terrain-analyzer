@@ -11,7 +11,9 @@
       Luebbers (IEEE Trans. AP-32, 1984): the two face terms carry the Fresnel coefficients of the faces
     - ray families: direct, reflected, reflected twice, diffracted, reflected-then-diffracted, diffracted-then-reflected
     - double diffraction (vertex to vertex), which carries the field into the shadow behind two ridges
-  Not included: three or more interactions other than those above.
+    - mixed second order: reflected-diffracted-diffracted and diffracted-diffracted-reflected
+  Not included: three or more diffractions, or a reflection between two diffractions. Over ground with many closely
+  spaced bends this is the limit of the method: expect errors of 1 to 3 dB there (see validation/README.md).
 
   Geometry: x is horizontal distance from the antenna (m), z is height (m). The terrain is a polyline through
   (xs[i], zs[i]) with xs increasing; the antenna stands at x = 0, h metres above the ground there.
@@ -113,11 +115,19 @@ const TA_ENGINE = (() => {
     const pattern = o.pattern || PATTERNS.iso, grounds = Array.isArray(o.grounds) ? o.grounds : null, g0 = (!grounds && o.grounds) || GROUND.land;
     const S = [0, groundAt(xs, zs, 0) + h];
     // facets: tangent, upward normal, and the source's height above the facet plane
+    // Consecutive stretches that lie on one straight line and share the same ground are one facet: a reflection point
+    // must never be able to fall on the joint between two pieces of the same plane.
     const F = [];
-    for (let i = 0; i < n - 1; i++) {
-      const dx = xs[i + 1] - xs[i], dz = zs[i + 1] - zs[i], L = Math.hypot(dx, dz); if (!(L > 0)) continue;
-      const nx = -dz / L, nz = dx / L, d = (S[0] - xs[i]) * nx + (S[1] - zs[i]) * nz;
-      F.push({ i, x0: xs[i], z0: zs[i], tx: dx / L, tz: dz / L, nx, nz, L, d, g: grounds ? grounds[i] : g0 });
+    for (let i = 0; i < n - 1; ) {
+      const g = grounds ? grounds[i] : g0; let j = i + 1;
+      const dx0 = xs[j] - xs[i], dz0 = zs[j] - zs[i], L0 = Math.hypot(dx0, dz0); if (!(L0 > 0)) { i++; continue; }
+      while (j < n - 1 && (grounds ? grounds[j] : g0) === g) {
+        const ex = xs[j + 1] - xs[i], ez = zs[j + 1] - zs[i], off = Math.abs(ex * dz0 - ez * dx0) / L0;      // distance of the next point from the line
+        if (off > 1e-6 * Math.max(1, Math.hypot(ex, ez)) || ex * dx0 + ez * dz0 <= 0) break; j++;
+      }
+      const dx = xs[j] - xs[i], dz = zs[j] - zs[i], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L, d = (S[0] - xs[i]) * nx + (S[1] - zs[i]) * nz;
+      F.push({ i, j, x0: xs[i], z0: zs[i], tx: dx / L, tz: dz / L, nx, nz, L, d, g });
+      i = j;
     }
     // is the straight path between two points clear of the terrain?
     function clearSeg(ax, az, bx, bz) {
@@ -134,7 +144,7 @@ const TA_ENGINE = (() => {
     // vertices that diffract: every interior vertex where the terrain bends
     const V = [];
     if (o.diffraction !== false) for (let m = 1; m < F.length; m++) {
-      const fb = F[m - 1], ff = F[m]; if (fb.i + 1 !== ff.i) continue;
+      const fb = F[m - 1], ff = F[m]; if (fb.j !== ff.i) continue;
       const thF = Math.atan2(ff.tz, ff.tx), ext = mod2pi(Math.atan2(-fb.tz, -fb.tx) - thF);
       if (Math.abs(ext - Math.PI) < 1e-4 || ext < 1e-3 || ext > TWO_PI - 1e-3) continue;
       V.push({ x: ff.x0, z: ff.z0, thF, ext, n: ext / Math.PI, fb, ff });
@@ -160,7 +170,7 @@ const TA_ENGINE = (() => {
         const ix = S[0] - 2 * f.d * f.nx, iz = S[1] - 2 * f.d * f.nz;            // image of the source in this facet
         const ex = v.x - ix, ez = v.z - iz, len = Math.hypot(ex, ez), tt = f.d / (f.d + dq);
         const px = ix + ex * tt, pz = iz + ez * tt, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
-        if (along < 0 || along > f.L || !clearFromSource(px, pz) || !clearSeg(px, pz, v.x, v.z)) continue;
+        if (along < 0 || along >= f.L || !clearFromSource(px, pz) || !clearSeg(px, pz, v.x, v.z)) continue;
         const R = fresnel(pol, Math.asin(Math.min(1, (f.d + dq) / len)), f.g.eps, f.g.sigma, fMHz), a = pattern(Math.atan2(pz - S[1], Math.abs(px - S[0])));
         legs.push({ v, sp: len, thIn: Math.atan2(-ez, -ex), amp: [R[0] * a, R[1] * a] });
       }
@@ -168,7 +178,7 @@ const TA_ENGINE = (() => {
     // double diffraction: source -> vertex A -> vertex B -> sky. The first coefficient does not depend on the look angle.
     const pairs = [];
     if (o.doubleDiffraction !== false) for (const g of legs) {
-      if (!g.direct) continue;
+      if (!g.direct && o.secondOrderMix === false) continue;
       const A = g.v;
       for (const B of V) {
         if (B === A || B.fb === A.ff || B.ff === A.fb) continue;          // neighbours: the ray would run along the ground
@@ -195,7 +205,7 @@ const TA_ENGINE = (() => {
         // incident direction that this facet turns into u, and where it lands on the facet line
         const ix = ux - 2 * sg * f.nx, iz = uz - 2 * sg * f.nz, s = f.d / sg;
         const px = S[0] + s * ix, pz = S[1] + s * iz, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
-        if (along < 0 || along > f.L) continue;
+        if (along < 0 || along >= f.L) continue;
         if (!clearFromSource(px, pz) || !clearToSky(px, pz)) continue;
         const R = goR(Math.asin(Math.min(1, sg)), f.g, psi);
         const amp = pattern(Math.atan2(iz, Math.abs(ix)));
@@ -211,9 +221,9 @@ const TA_ENGINE = (() => {
           const d2 = (i1x - fb.x0) * fb.nx + (i1z - fb.z0) * fb.nz; if (d2 <= EPS) continue;
           const sga = -(wx * fa.nx + wz * fa.nz); if (sga >= -EPS) continue;   // the ray must leave facet a upwards
           const s2 = d2 / sgb, p2x = i1x + s2 * wx, p2z = i1z + s2 * wz, al2 = (p2x - fb.x0) * fb.tx + (p2z - fb.z0) * fb.tz;
-          if (al2 < 0 || al2 > fb.L) continue;
+          if (al2 < 0 || al2 >= fb.L) continue;
           const s1 = fa.d / -sga, p1x = i1x + s1 * wx, p1z = i1z + s1 * wz, al1 = (p1x - fa.x0) * fa.tx + (p1z - fa.z0) * fa.tz;
-          if (s1 >= s2 || al1 < 0 || al1 > fa.L) continue;
+          if (s1 >= s2 || al1 < 0 || al1 >= fa.L) continue;
           if (!clearFromSource(p1x, p1z) || !clearSeg(p1x, p1z, p2x, p2z) || !clearToSky(p2x, p2z)) continue;
           const Ra = goR(Math.asin(Math.min(1, -sga)), fa.g, Math.atan2(wz, wx)), Rb = goR(Math.asin(Math.min(1, sgb)), fb.g, psi);
           const amp = pattern(Math.atan2(p1z - S[1], Math.abs(p1x - S[0]))), i2x = i1x - 2 * d2 * fb.nx, i2z = i1z - 2 * d2 * fb.nz;
@@ -229,16 +239,25 @@ const TA_ENGINE = (() => {
           if (f === v.fb || f === v.ff) continue;
           const sg = ux * f.nx + uz * f.nz, dq = (v.x - f.x0) * f.nx + (v.z - f.z0) * f.nz; if (sg <= EPS || dq <= EPS) continue;
           const mx = ux - 2 * sg * f.nx, mz = uz - 2 * sg * f.nz, s2 = dq / sg, px = v.x + s2 * mx, pz = v.z + s2 * mz, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
-          if (along < 0 || along > f.L || !clearSeg(v.x, v.z, px, pz) || !clearToSky(px, pz)) continue;
+          if (along < 0 || along >= f.L || !clearSeg(v.x, v.z, px, pz) || !clearToSky(px, pz)) continue;
           const D = wedge(v, g.thIn, Math.atan2(mz, mx), g.sp); if (!D) continue;
           const R = fresnel(pol, Math.asin(Math.min(1, sg)), f.g.eps, f.g.sigma, fMHz);
           sum = cadd(sum, cmul(cmul(cmul(g.amp, [D[0] * sq, D[1] * sq]), R), cexp(base - 2 * k * dq * sg)));
         }
       }
       for (const p of pairs) {
-        const B = p.B; if (!clearToSky(B.x, B.z)) continue;
-        const D = wedge(B, p.thIn, psi, p.s2); if (!D) continue;
-        sum = cadd(sum, cmul(cmul(p.amp, D), cexp(-k * (p.path - ((B.x - S[0]) * ux + (B.z - S[1]) * uz)))));
+        const B = p.B;
+        const base = -k * (p.path - ((B.x - S[0]) * ux + (B.z - S[1]) * uz));
+        if (clearToSky(B.x, B.z)) { const D = wedge(B, p.thIn, psi, p.s2); if (D) sum = cadd(sum, cmul(cmul(p.amp, D), cexp(base))); }
+        // ... -> vertex B -> facet -> sky
+        if (o.secondOrderMix !== false) for (const f of F) {
+          if (f === B.fb || f === B.ff) continue;
+          const sg = ux * f.nx + uz * f.nz, dq = (B.x - f.x0) * f.nx + (B.z - f.z0) * f.nz; if (sg <= EPS || dq <= EPS) continue;
+          const mx = ux - 2 * sg * f.nx, mz = uz - 2 * sg * f.nz, s2 = dq / sg, px = B.x + s2 * mx, pz = B.z + s2 * mz, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
+          if (along < 0 || along >= f.L || !clearSeg(B.x, B.z, px, pz) || !clearToSky(px, pz)) continue;
+          const D2 = wedge(B, p.thIn, Math.atan2(mz, mx), p.s2); if (!D2) continue;
+          sum = cadd(sum, cmul(cmul(cmul(p.amp, D2), goR(Math.asin(Math.min(1, sg)), f.g, psi)), cexp(base - 2 * k * dq * sg)));
+        }
       }
       return cabs(sum);
     });

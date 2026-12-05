@@ -38,3 +38,42 @@ El motor de la herramienta no usa esas simplificaciones: aplica el coeficiente d
 borde con las propiedades de sus dos caras.
 The tool's engine does not use those simplifications: it applies the full ground reflection coefficient and treats every
 edge with the properties of its two faces.
+
+## Árbitro independiente: solución de onda completa / Independent referee: full-wave solution
+
+Cuando el motor y OpenHFTA no coinciden, ¿quién tiene razón? `fullwave/mom.py` resuelve el mismo problema sin rayos ni
+coeficientes de difracción: trata el terreno como una lámina conductora y resuelve la ecuación integral del campo
+eléctrico por el método de momentos (unas 10 incógnitas por longitud de onda). Sirve de referencia para polarización
+horizontal sobre suelo conductor perfecto. Sobre suelo plano y en pendiente reproduce la fórmula exacta a 0,1 dB.
+When the engine and OpenHFTA disagree, who is right? `fullwave/mom.py` solves the same problem with no rays and no
+diffraction coefficients: the terrain is a conducting sheet and the electric-field integral equation is solved by the
+method of moments (about 10 unknowns per wavelength). It is the reference for horizontal polarisation over perfectly
+conducting ground. Over flat and sloping ground it reproduces the exact formula to 0.1 dB.
+
+    python3 validation/fullwave/compare_fullwave.py     # numpy, scipy, node; unos minutos / a few minutes
+
+Diferencia rms respecto de la solución de onda completa, en dB (2 a 35°, 14,2 MHz a 10 y 20 m, 7,1 MHz a 20 m):
+Rms difference from the full-wave solution, in dB (2 to 35 deg, 14.2 MHz at 10 and 20 m, 7.1 MHz at 20 m):
+
+| Perfil / Profile | Motor, perfil crudo / Engine, raw profile | Motor, perfil simplificado / Engine, simplified | OpenHFTA |
+|---|---|---|---|
+| flat | 0.12 | 0.12 | 0.37 |
+| hill | 0.13 | 0.13 | 1.77 |
+| cliff | 0.19 | 0.19 | 2.32 |
+| bluff_loanco | 0.20 | 0.20 | 1.71 |
+| slope_down3 | 0.45 | 0.25 | 0.56 |
+| slope_up2 | 1.02 | 0.03 | 1.90 |
+| rolling | 2.39 | 1.98 | 2.79 |
+| PR1T-torre1-270 | 2.55 | 1.93 | 2.47 |
+| PR1T-torre1-30 | 2.11 | 2.01 | 2.63 |
+| todos / all | 1.42 | 1.15 | 2.01 |
+
+"Simplificado" = se descartan los puntos que se apartan menos de λ/8 de la recta entre sus vecinos (Douglas-Peucker).
+"Simplified" = points deviating less than λ/8 from the line through their neighbours are dropped (Douglas-Peucker).
+
+Lectura / Reading: con uno o pocos quiebres marcados (loma, barranco, pendiente) el motor coincide con la solución de onda
+completa a 0,3 dB o menos. Con muchos quiebres seguidos (terreno ondulado, perfiles reales) el error es de unos 2 dB, y es
+el límite del método de rayos: tampoco OpenHFTA lo resuelve mejor.
+With one or a few sharp bends (hill, cliff, slope) the engine matches the full-wave solution to 0.3 dB or better. With many
+bends in a row (rolling ground, real profiles) the error is about 2 dB, which is the limit of the ray method: OpenHFTA does
+no better there.
