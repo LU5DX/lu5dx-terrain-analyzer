@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.5
+  LU5DX Terrain Analyzer, v0.6
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -94,6 +94,11 @@ canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cu
 .stack { display: grid; gap: 10px; min-width: 0; }
 .scalebar { height: 12px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--accent), var(--panel), var(--hot)); }
 .scalelab { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
+.projbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.projbar label { font: 600 15px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.projbar select { width: auto; min-width: 180px; max-width: 280px; }
+.projbar input[type=text] { width: 200px; font: 14px var(--body); padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.vsep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
 form.search { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 form.search input { width: 190px; font: 14px var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); }
 form.search input.bad { border-color: var(--bad); outline: 1px solid var(--bad); }
@@ -153,6 +158,22 @@ footer a { color: var(--accent); }
     </div>
   </div>
 </header>
+
+<div class="projbar">
+  <label for="proj" data-i="pProject"></label>
+  <select id="proj"></select>
+  <input type="text" id="projName" maxlength="80">
+  <button class="btn" id="pNew" type="button" data-i="pNew"></button>
+  <button class="btn" id="pDup" type="button" data-i="pDup"></button>
+  <button class="btn" id="pDel" type="button"></button>
+  <span class="vsep"></span>
+  <button class="btn" id="pLink" type="button" data-i="pLink"></button>
+  <button class="btn" id="pExp" type="button" data-i="pExp"></button>
+  <button class="btn" id="pExpAll" type="button" data-i="pExpAll"></button>
+  <button class="btn" id="pImp" type="button" data-i="pImp"></button>
+  <input type="file" id="pFile" accept=".json,application/json" hidden>
+  <span class="small muted" id="pMsg" role="status"></span>
+</div>
 
 <div class="layout" id="tabTerrain">
 <aside class="params" aria-label="Parameters">
@@ -385,7 +406,35 @@ const GEO = (() => {
     const lat = +m[1], lon = +m[2];
     return Math.abs(lat) > 85 || Math.abs(lon) > 180 ? null : { lat, lon, len: 0 };
   }
-  return { toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
+  // ----- projects: validation and the compact form used in share links
+  function sanitizeProject(p, types, bands) {
+    if (!p || typeof p !== 'object') return null;
+    const ok = v => typeof v === 'number' && isFinite(v), num = (v, lo, hi, d) => (ok(v) ? Math.min(hi, Math.max(lo, v)) : d);
+    const pts = a => (Array.isArray(a) ? a : []).filter(v => Array.isArray(v) && ok(v[0]) && ok(v[1]) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180).slice(0, 200).map(v => [v[0], v[1]]);
+    const st = p.site && typeof p.site === 'object' ? p.site : {};
+    return {
+      id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
+      site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5) },
+      lot: pts(p.lot), cliff: pts(p.cliff),
+      ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
+        .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)) })),
+      updated: num(p.updated, 0, 1e15, 0)
+    };
+  }
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  function packProject(p) {
+    const o = { n: p.name, s: [r6(p.site.lat), r6(p.site.lon), p.site.az, p.site.dist], l: p.lot.map(v => v.map(r6)), c: p.cliff.map(v => v.map(r6)), a: p.ants.map(a => [a.type, a.band, r6(a.lat), r6(a.lon), a.rot]) };
+    const bytes = new TextEncoder().encode(JSON.stringify(o)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unpackProject(str, types, bands) {
+    try {
+      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+      if (!o || !Array.isArray(o.s)) return null;
+      return sanitizeProject({ name: o.n, site: { lat: o.s[0], lon: o.s[1], az: o.s[2], dist: o.s[3] }, lot: o.l, cliff: o.c, ants: (Array.isArray(o.a) ? o.a : []).map(a => Array.isArray(a) ? { type: a[0], band: a[1], lat: a[2], lon: a[3], rot: a[4] } : null) }, types, bands);
+    } catch (e) { return null; }
+  }
+  return { sanitizeProject, packProject, unpackProject, toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;
 </script>
@@ -410,6 +459,9 @@ const T = {
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
     roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
+    pProject: 'Proyecto', pName: 'Nombre del proyecto', pNew: 'Nuevo', pDup: 'Duplicar', pDel: 'Borrar', pDelSure: '¿Borrar? Tocá de nuevo', pLink: 'Copiar enlace', pExp: 'Exportar', pExpAll: 'Exportar todos', pImp: 'Importar',
+    defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
+    mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
@@ -423,7 +475,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.5 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.6 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -437,6 +489,9 @@ const T = {
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
     roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
+    pProject: 'Project', pName: 'Project name', pNew: 'New', pDup: 'Duplicate', pDel: 'Delete', pDelSure: 'Delete? Press again', pLink: 'Copy link', pExp: 'Export', pExpAll: 'Export all', pImp: 'Import',
+    defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
+    mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -450,7 +505,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.5 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.6 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -461,7 +516,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  render(); drawRose(); renderPlan(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor();
+  render(); drawRose(); renderPlan(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
   lang = r.value; try { localStorage.setItem('ta-lang', lang); } catch (e) {} applyLang();
@@ -763,7 +818,7 @@ try {
   const j = JSON.parse(localStorage.getItem('ta-plan'));
   if (j && Array.isArray(j.lot)) plan = { lot: j.lot, cliff: Array.isArray(j.cliff) ? j.cliff : [], ants: Array.isArray(j.ants) ? j.ants.filter(a => TYPES.includes(a.type) && BANDS[a.band]) : [] };
 } catch (e) {}
-const savePlan = () => { try { localStorage.setItem('ta-plan', JSON.stringify(plan)); } catch (e) {} };
+const savePlan = () => saveProject();
 const lotXY = (lat0, lon0) => plan.lot.map(([la, lo]) => GEO.toXY(la, lo, lat0, lon0));
 function antInfo(a) {
   const fp = GEO.footprint(a.type, lambda(a.band), a.rot), fit = GEO.fits(fp, lotXY(a.lat, a.lon));
@@ -874,6 +929,101 @@ document.querySelectorAll('input[name=tab]').forEach(r => r.addEventListener('ch
   if (p) { initPlanMap(); if (pmap) pmap.invalidateSize(); } else if (map) map.invalidateSize();
 }));
 
+/* ---------- projects ---------- */
+const DB = { current: '', projects: [] };
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => JSON.parse(JSON.stringify(o));
+const curProj = () => DB.projects.find(p => p.id === DB.current);
+const content = p => JSON.stringify([p.name, p.site, p.lot, p.cliff, p.ants]);
+let msgTimer = 0;
+function say(text) { $('pMsg').textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('pMsg').textContent = t('mAuto'); }, 5000); }
+function storeDB() { try { localStorage.setItem('ta-projects', JSON.stringify({ v: 1, current: DB.current, projects: DB.projects })); } catch (e) {} }
+function saveProject() {
+  const p = curProj(); if (!p) return;
+  const next = { site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: clone(plan.lot), cliff: clone(plan.cliff), ants: clone(plan.ants) };
+  if (JSON.stringify([p.site, p.lot, p.cliff, p.ants]) !== JSON.stringify([next.site, next.lot, next.cliff, next.ants])) { Object.assign(p, next); p.updated = Date.now(); }
+  storeDB();
+}
+function addProject(p, makeCurrent) {
+  p.id = newId(); if (!p.name) p.name = t('defName')(DB.projects.length + 1);
+  const names = new Set(DB.projects.map(x => x.name)); if (names.has(p.name)) { let k = 2; while (names.has(`${p.name} (${k})`)) k++; p.name = `${p.name} (${k})`; }
+  DB.projects.push(p); if (makeCurrent) DB.current = p.id;
+  return p;
+}
+// load a project into the working state and redraw everything
+function openProject(id, initial) {
+  const p = DB.projects.find(x => x.id === id) || DB.projects[0];
+  DB.current = p.id; Object.assign(S, p.site); plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
+  pmode = null; planView = null; storeDB();
+  if (initial) return;
+  $('pmap').classList.remove('drawing');
+  if (pmap) { if (plan.lot.length > 2) pmap.fitBounds(L.polygon(plan.lot).getBounds().pad(0.6)); else pmap.setView([S.lat, S.lon], 17); }
+  syncInputs(); update(true); drawShapes(); drawMarkers(); renderPlan(); renderProj();
+}
+function renderProj() {
+  $('proj').replaceChildren(...DB.projects.map(p => new Option(p.name, p.id))); $('proj').value = DB.current;
+  const p = curProj(); if (document.activeElement !== $('projName')) $('projName').value = p ? p.name : '';
+  $('projName').setAttribute('aria-label', t('pName')); $('pDel').textContent = t('pDel'); $('pDel').classList.remove('on');
+  if (!$('pMsg').textContent) $('pMsg').textContent = t('mAuto');
+}
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportProjects(list) {
+  saveProject();
+  const body = { app: 'lu5dx-terrain-analyzer', format: 1, exported: new Date().toISOString(), projects: list.map(p => ({ name: p.name, site: p.site, lot: p.lot, cliff: p.cliff, ants: p.ants, updated: p.updated })) };
+  const slug = list.length === 1 ? list[0].name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proyecto' : 'proyectos';
+  download(`terrain-analyzer-${slug}.json`, JSON.stringify(body, null, 1)); say(t('mExp')(list.length));
+}
+function importText(text) {
+  let list = [];
+  try { const j = JSON.parse(text); list = (Array.isArray(j) ? j : j && Array.isArray(j.projects) ? j.projects : []).map(p => GEO.sanitizeProject(p, TYPES, BANDS)).filter(Boolean); } catch (e) {}
+  if (!list.length) { say(t('mImpBad')); return; }
+  saveProject();
+  // a project identical to one already here is not added twice
+  const got = list.map(p => DB.projects.find(x => content(x) === content(p)) || addProject(p, false));
+  openProject(got[0].id); say(t('mImp')(list.length));
+}
+$('proj').addEventListener('change', () => { saveProject(); openProject($('proj').value); });
+$('projName').addEventListener('input', () => { const p = curProj(), v = $('projName').value.trim().slice(0, 80); if (p && v) { p.name = v; p.updated = Date.now(); storeDB(); const o = $('proj').selectedOptions[0]; if (o) o.textContent = v; } });
+$('projName').addEventListener('blur', renderProj);
+$('pNew').addEventListener('click', () => { saveProject(); const p = addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: [], cliff: [], ants: [], updated: Date.now() }, true); openProject(p.id); });
+$('pDup').addEventListener('click', () => { saveProject(); const c = clone(curProj()); c.name = t('copyOf')(c.name); c.updated = Date.now(); openProject(addProject(c, true).id); });
+$('pDel').addEventListener('click', () => {
+  const b = $('pDel');
+  if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = t('pDelSure'); setTimeout(() => { b.classList.remove('on'); b.textContent = t('pDel'); }, 4000); return; }
+  DB.projects = DB.projects.filter(p => p.id !== DB.current);
+  if (!DB.projects.length) addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: [], cliff: [], ants: [], updated: Date.now() }, true);
+  openProject(DB.projects[0].id);
+});
+$('pExp').addEventListener('click', () => exportProjects([curProj()]));
+$('pExpAll').addEventListener('click', () => exportProjects(DB.projects));
+$('pImp').addEventListener('click', () => $('pFile').click());
+$('pFile').addEventListener('change', async () => { const f = $('pFile').files[0]; if (f) importText(await f.text()); $('pFile').value = ''; });
+$('pLink').addEventListener('click', async () => {
+  saveProject();
+  const url = location.href.split('#')[0] + '#p=' + GEO.packProject(curProj());
+  try { await navigator.clipboard.writeText(url); say(t('mLink')); } catch (e) { location.hash = url.split('#')[1]; say(t('mLinkManual')); }
+});
+// start-up: stored projects, then the one-project store of v0.4/v0.5, then a project carried by the link
+try {
+  const j = JSON.parse(localStorage.getItem('ta-projects'));
+  if (j && Array.isArray(j.projects)) { DB.projects = j.projects.map(p => GEO.sanitizeProject(p, TYPES, BANDS)).filter(p => p && p.id && p.name); DB.current = j.current; }
+} catch (e) {}
+if (!DB.projects.length) addProject({ name: '', site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist }, lot: plan.lot, cliff: plan.cliff, ants: plan.ants, updated: Date.now() }, true);
+let sharedIn = false;
+if (location.hash.startsWith('#p=')) {
+  const sp = GEO.unpackProject(location.hash.slice(3), TYPES, BANDS);
+  if (sp) {
+    if (!sp.name) sp.name = t('defName')(DB.projects.length + 1);
+    const same = DB.projects.find(p => content(p) === content(sp));
+    DB.current = same ? same.id : addProject(sp, true).id; sharedIn = !same;
+  }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+openProject(DB.current, true);
+
 /* ---------- search: locator or coordinates ---------- */
 function showHere() { $('here').textContent = place(S.lat, S.lon).replace(/(\w{6})\w{2}$/, '$1'); }
 $('search').addEventListener('submit', ev => {
@@ -898,6 +1048,7 @@ function update(recentre) {
     compute();
     const key = [S.lat, S.lon, S.dist].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
     const sk = [S.lat, S.lon].join(); if (sk !== seaKey) { seaKey = sk; sea = null; computeSea(); }
+    saveProject();
   }, 150);
 }
 function readInputs(recentre) {
@@ -914,6 +1065,7 @@ $('az').addEventListener('change', syncInputs);
 $('azR').addEventListener('input', () => { S.az = +$('azR').value; $('az').value = S.az; update(false); });
 
 syncInputs(); applyLang(); update(true);
+if (sharedIn) say(t('mShared'));
 })();
 </script>
 </body>
