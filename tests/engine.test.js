@@ -88,4 +88,11 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   const ref = angles.map(a => { const p = a * RAD, R = E.fresnel('h', p, g.eps, g.sigma, f); return cabs(cadd([1, 0], cmul(R, cexp(-2 * k * h * Math.sin(p))))); });
   ok('flat ground split in several facets: no spurious diffraction', maxDiff(r.field, ref) < 1e-9); }
 
+// 12. profile simplification and antenna table
+{ const xs = [], zs = []; for (let i = 0; i <= 100; i++) { xs.push(i * 30); zs.push(i < 40 ? 50 + (i % 2) * 0.4 : i < 50 ? 50 - (i - 40) * 5 : 0); }
+  const kept = E.simplify(xs, zs, 1); ok('simplify keeps the real bends and drops the ripple', kept.length === 4 && kept.includes(50) && Math.abs(kept[1] - 40) <= 1, 'kept ' + kept.join(','));
+  const y3 = E.ANTENNAS.y3.pattern; ok('3-element Yagi: half power at +-50 deg', Math.abs(y3(50 * RAD) - Math.SQRT1_2) < 1e-9 && y3(0) === 1 && y3(2) === 0);
+  const g = E.GROUND.land, r = E.elevationPattern({ ...flat(), h: 0.05 * lam, fMHz: f, pol: 'v', grounds: { eps: 1, sigma: 1e7 }, angles: [1], pattern: E.PATTERNS.vertical });
+  ok('ground vertical over perfect ground: 5.15 dBi at the horizon', Math.abs(20 * Math.log10(r.field[0]) + E.ANTENNAS.vg.gain - 5.15) < 0.05, (20 * Math.log10(r.field[0]) + E.ANTENNAS.vg.gain).toFixed(2) + ' dBi'); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

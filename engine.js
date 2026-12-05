@@ -264,6 +264,28 @@ const TA_ENGINE = (() => {
     return { angles: o.angles.slice(), field };
   }
 
-  return { fresnel, transitionF, utdD, elevationPattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  // Douglas-Peucker: indices of the points to keep so that no dropped point is further than tol from the simplified line.
+  // DEM noise and rounding create bends that are not there; the ray method is at its best with few, real bends.
+  function simplify(xs, zs, tol) {
+    const n = xs.length, keep = new Uint8Array(n), stack = [[0, n - 1]]; if (!n) return []; keep[0] = keep[n - 1] = 1;
+    while (stack.length) {
+      const [a, b] = stack.pop(); if (b - a < 2) continue;
+      const dx = xs[b] - xs[a], dz = zs[b] - zs[a], L = Math.hypot(dx, dz) || 1; let m = -1, md = tol;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((xs[i] - xs[a]) * dz - (zs[i] - zs[a]) * dx) / L; if (d > md) { md = d; m = i; } }
+      if (m >= 0) { keep[m] = 1; stack.push([a, m], [m, b]); }
+    }
+    const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(i); return out;
+  }
+  // antenna models: polarisation, free-space gain (dBi) and pattern in the vertical plane.
+  // Yagi figures are typical values (gain, and half-power width in the plane across the elements), not a specific design.
+  const cosPow = hp => { const p = Math.log(Math.SQRT1_2) / Math.log(Math.cos(hp / 2 * RAD)); return a => (Math.abs(a) < Math.PI / 2 ? Math.cos(a) ** p : 0); };
+  const ANTENNAS = {
+    dip: { pol: 'h', gain: 2.15, pattern: PATTERNS.iso },
+    y2: { pol: 'h', gain: 6.2, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.4, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
+    y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 10.3, pattern: cosPow(72) },
+    // quarter-wave vertical: the element and its image in the ground make one dipole, radiating into half the space
+    vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }
+  };
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;
