@@ -39,13 +39,53 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
 // 6. cliff: 100 m of plateau, then a 44 m drop to the sea. Antenna 10 m up at the start of the plateau.
 //    Geometry says: below 5.71 deg only the sea reflects, above it only the plateau.
 { const xs = [-1000, 0, 100, 100.001, 300000], zs = [0, 0, 0, -44, -44], g = { eps: 1, sigma: 1e7 }, h = 10;
-  const r = E.elevationPattern({ xs, zs, h, fMHz: f, pol: 'h', grounds: g, angles: [3, 5, 5.6, 5.8, 8, 12] });
+  const r = E.elevationPattern({ xs, zs, h, fMHz: f, pol: 'h', grounds: g, angles: [3, 5, 5.6, 5.8, 8, 12], diffraction: false });
   const two = (hh, a) => 2 * Math.abs(Math.sin(k * hh * Math.sin(a * RAD)));
   const ref = [two(54, 3), two(54, 5), two(54, 5.6), two(10, 5.8), two(10, 8), two(10, 12)];
-  ok('cliff: sea reflection below 5.7 deg, plateau above', maxDiff(r.field, ref) < 2e-3, r.field.map(v => v.toFixed(3)).join(' ')); }
+  ok('cliff, rays only: sea reflection below 5.7 deg, plateau above', maxDiff(r.field, ref) < 2e-3, r.field.map(v => v.toFixed(3)).join(' ')); }
 
 // 7. shadowing: a hill ahead taller than the antenna hides the low angles completely
-{ const xs = [-1000, 0, 500, 600, 700, 100000], zs = [0, 0, 0, 60, 0, 0], r = E.elevationPattern({ xs, zs, h: 15, fMHz: f, pol: 'h', angles: [1, 2, 4, 20] });
-  ok('hill 60 m high at 600 m: no field at 1-4 deg, field at 20 deg', r.field[0] === 0 && r.field[1] === 0 && r.field[2] === 0 && r.field[3] > 0, r.field.map(v => v.toFixed(3)).join(' ')); }
+{ const xs = [-1000, 0, 500, 600, 700, 100000], zs = [0, 0, 0, 60, 0, 0], r = E.elevationPattern({ xs, zs, h: 15, fMHz: f, pol: 'h', angles: [1, 2, 4, 20], diffraction: false });
+  ok('hill 60 m high at 600 m, rays only: no field at 1-4 deg, field at 20 deg', r.field[0] === 0 && r.field[1] === 0 && r.field[2] === 0 && r.field[3] > 0, r.field.map(v => v.toFixed(3)).join(' ')); }
+
+// ---------- diffraction ----------
+// 8. transition function against published values (Kouyoumjian and Pathak): F(0.1), F(1), F(10)
+{ const near = (X, re, im) => { const v = E.transitionF(X); return Math.abs(v[0] - re) < 2e-3 && Math.abs(v[1] - im) < 2e-3; };
+  ok('transition function F(X)', near(0.1, 0.368, 0.234) && near(1, 0.810, 0.232) && near(10, 0.993, 0.048)); }
+
+// 9. wedge coefficient against the exact Sommerfeld solution for a conducting half-plane (plane wave, both polarisations),
+//    including points 0.1 deg either side of the shadow and reflection boundaries
+{ const G = x => { const M = 20000, hh = Math.abs(x) / M; let re = 0, im = 0; for (let m = 0; m <= M; m++) { const t = m * hh, c = (m === 0 || m === M ? 1 : m % 2 ? 4 : 2); re += c * Math.cos(t * t); im -= c * Math.sin(t * t); } re *= hh / 3; im *= hh / 3; if (x < 0) { re = -re; im = -im; } const a = Math.sqrt(Math.PI) / 2 * Math.SQRT1_2; return [a - re, -a - im]; };
+  const exact = (kk, rho, phi, phip, hard) => { const pre = cmul(cexp(Math.PI / 4), [1 / Math.sqrt(Math.PI), 0]);
+    const t1 = cmul(cexp(kk * rho * Math.cos(phi - phip)), G(-Math.sqrt(2 * kk * rho) * Math.cos((phi - phip) / 2))), t2 = cmul(cexp(kk * rho * Math.cos(phi + phip)), G(-Math.sqrt(2 * kk * rho) * Math.cos((phi + phip) / 2))), sg = hard ? 1 : -1;
+    return cmul(pre, [t1[0] + sg * t2[0], t1[1] + sg * t2[1]]); };
+  const utd = (kk, rho, phi, phip, hard) => { const R = hard ? [1, 0] : [-1, 0]; let e = [0, 0];
+    if (Math.abs(phi - phip) < Math.PI) e = cadd(e, cexp(kk * rho * Math.cos(phi - phip)));
+    if (phi + phip < Math.PI) e = cadd(e, cmul(R, cexp(kk * rho * Math.cos(phi + phip))));
+    return cadd(e, cmul(E.utdD(kk, 2, phi, phip, rho, R, R), [Math.cos(-kk * rho) / Math.sqrt(rho), Math.sin(-kk * rho) / Math.sqrt(rho)])); };
+  let worst = 0; const kk = 2 * Math.PI;
+  for (const hard of [false, true]) for (const rho of [0.5, 3, 20]) for (const phip of [30, 75, 140]) for (const phi of [5, 60, 104.9, 105.1, 149.9, 150.1, 209.9, 210.1, 254.9, 255.1, 300, 355]) {
+    const a = exact(kk, rho, phi * RAD, phip * RAD, hard), b = utd(kk, rho, phi * RAD, phip * RAD, hard); worst = Math.max(worst, Math.hypot(a[0] - b[0], a[1] - b[1])); }
+  ok('wedge coefficient = exact half-plane solution (216 cases)', worst < 1e-4, 'max error ' + worst.toExponential(1)); }
+
+// 10. no steps: sweeping the look angle in 0.02 deg steps, the pattern must not jump
+{ const fine = []; for (let a = 0.2; a <= 35; a += 0.02) fine.push(+a.toFixed(2));
+  const step = o => { const r = E.elevationPattern({ fMHz: f, angles: fine, ...o }).field; let m = 0; for (let i = 1; i < r.length; i++) m = Math.max(m, Math.abs(r[i] - r[i - 1])); return m; };
+  const pec = { eps: 1, sigma: 1e7 }, L = E.GROUND.land, Sg = E.GROUND.sea;
+  const cliff = { xs: [-1000, 0, 100, 100.001, 300000], zs: [0, 0, 0, -44, -44], h: 10 };
+  const hill = { xs: [-1000, 0, 500, 600, 700, 100000], zs: [0, 0, 0, 60, 0, 0], h: 15 };
+  const valley = { xs: [-1000, 0, 200, 600, 1000, 100000], zs: [0, 0, 0, -40, 0, 0], h: 23 };
+  const rolling = { xs: [-1000, 0, 150, 400, 650, 900, 1300, 2000, 100000], zs: [0, 0, 8, -5, 12, 30, 10, -20, -20], h: 18 };
+  const cases = [['cliff, perfect ground, horizontal', { ...cliff, grounds: pec, pol: 'h' }], ['cliff, land over sea, horizontal', { ...cliff, grounds: [L, L, L, Sg], pol: 'h' }],
+    ['cliff, land over sea, vertical', { ...cliff, grounds: [L, L, L, Sg], pol: 'v', pattern: E.PATTERNS.vertical }], ['hill in front, horizontal', { ...hill, grounds: pec, pol: 'h' }],
+    ['hill in front, vertical', { ...hill, pol: 'v', pattern: E.PATTERNS.vertical }], ['valley, horizontal', { ...valley, pol: 'h' }], ['rolling ground, horizontal', { ...rolling, pol: 'h' }], ['rolling ground, vertical', { ...rolling, pol: 'v', pattern: E.PATTERNS.vertical }]];
+  // single edges must be clean; broken ground keeps small steps (under 0.1) where a doubly diffracted ray crosses a transition zone
+  for (const [name, o] of cases) { const withD = step(o), rays = step({ ...o, diffraction: false, doubleReflection: false }), lim = /valley|rolling/.test(name) ? 0.1 : 0.03;
+    ok('no steps: ' + name, withD < lim, `largest step ${withD.toFixed(3)}, limit ${lim} (rays only: ${rays.toFixed(3)})`); } }
+
+// 11. far from any edge nothing changes: flat ground with diffraction on equals the closed form
+{ const h = 20, g = E.GROUND.land, r = E.elevationPattern({ xs: [-50000, -20000, 0, 30000, 80000], zs: [0, 0, 0, 0, 0], h, fMHz: f, pol: 'h', grounds: g, angles });
+  const ref = angles.map(a => { const p = a * RAD, R = E.fresnel('h', p, g.eps, g.sigma, f); return cabs(cadd([1, 0], cmul(R, cexp(-2 * k * h * Math.sin(p))))); });
+  ok('flat ground split in several facets: no spurious diffraction', maxDiff(r.field, ref) < 1e-9); }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

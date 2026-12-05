@@ -6,8 +6,12 @@
   Written from the published theory, not from any existing program:
     - geometrical optics: direct ray plus one specular reflection per terrain facet (Fresnel coefficients)
     - shadowing: a ray counts only when the terrain does not cut it
-  Diffraction at the terrain vertices (uniform theory of diffraction) is the next layer and is not here yet,
-  so patterns over broken terrain still show steps where a reflection point crosses a vertex.
+    - diffraction at every terrain vertex by the uniform theory of diffraction for a wedge
+      (Kouyoumjian and Pathak, Proc. IEEE 62, 1974), with the finite-conductivity extension of
+      Luebbers (IEEE Trans. AP-32, 1984): the two face terms carry the Fresnel coefficients of the faces
+    - ray families: direct, reflected, reflected twice, diffracted, reflected-then-diffracted, diffracted-then-reflected
+    - double diffraction (vertex to vertex), which carries the field into the shadow behind two ridges
+  Not included: three or more interactions other than those above.
 
   Geometry: x is horizontal distance from the antenna (m), z is height (m). The terrain is a polyline through
   (xs[i], zs[i]) with xs increasing; the antenna stands at x = 0, h metres above the ground there.
@@ -31,6 +35,45 @@ const TA_ENGINE = (() => {
     if (pol === 'h') return cdiv(csub([s, 0], root), cadd([s, 0], root));
     const a = [n2[0] * s, n2[1] * s];
     return cdiv(csub(a, root), cadd(a, root));
+  }
+
+  // UTD transition function F(X) = 2j sqrt(X) e^{jX} * integral from sqrt(X) to infinity of e^{-j t^2} dt.
+  // Evaluated as 2 sqrt(X) e^{j pi/4} I(sqrt X), with I(a) = integral over t >= 0 of e^{-t^2} e^{-2 a t e^{j pi/4}},
+  // a smooth decaying integrand (steepest-descent form). Tabulated once on a logarithmic grid.
+  const FT = (() => {
+    const lo = Math.log(1e-6), hi = Math.log(60), N = 900, re = new Float64Array(N + 1), im = new Float64Array(N + 1), q = Math.SQRT1_2;
+    for (let i = 0; i <= N; i++) {
+      const X = Math.exp(lo + (hi - lo) * i / N), a = Math.sqrt(X), w = Math.SQRT2 * a, M = 1200, T = 7, hstep = T / M; let sr = 0, si = 0;
+      for (let m = 0; m <= M; m++) { const t = m * hstep, c = (m === 0 || m === M ? 1 : m % 2 ? 4 : 2) * Math.exp(-t * t - w * t); sr += c * Math.cos(w * t); si -= c * Math.sin(w * t); }
+      sr *= hstep / 3; si *= hstep / 3;
+      re[i] = 2 * a * q * (sr - si); im[i] = 2 * a * q * (sr + si);
+    }
+    return { lo, hi, N, re, im };
+  })();
+  function transitionF(X) {
+    if (X < 1e-6) { const r = Math.sqrt(Math.PI * X) * Math.SQRT1_2; return [r, r]; }
+    if (X > 60) return [1 - 0.75 / (X * X), 0.5 / X - 1.875 / (X * X * X)];
+    const p = (Math.log(X) - FT.lo) / (FT.hi - FT.lo) * FT.N, i = Math.min(FT.N - 1, Math.floor(p)), u = p - i;
+    return [FT.re[i] + (FT.re[i + 1] - FT.re[i]) * u, FT.im[i] + (FT.im[i + 1] - FT.im[i]) * u];
+  }
+  // one of the four terms of the wedge coefficient: cot((pi + sign*beta) / 2n) * F(k L a(beta)), finite at the shadow boundary
+  function utdTerm(n, beta, sign, kL) {
+    const N = Math.round((sign * Math.PI + beta) / (2 * Math.PI * n)), delta = 2 * Math.PI * n * N - beta - sign * Math.PI;
+    if (Math.abs(delta) < 1e-7) { const v = -sign * n * Math.sqrt(2 * Math.PI * kL) * (delta < 0 ? -1 : 1) * Math.SQRT1_2; return [v, v, N]; }
+    const a = 2 * Math.cos((2 * Math.PI * n * N - beta) / 2) ** 2, cot = 1 / Math.tan((Math.PI + sign * beta) / (2 * n)), F = transitionF(kL * a);
+    return [cot * F[0], cot * F[1], N];
+  }
+  // Wedge diffraction coefficient (dimension: square root of metres). Exterior angle n*pi; phi and phip measured from the 0-face.
+  // R0, Rn: reflection coefficients of the 0-face and of the n-face (complex). L: distance parameter.
+  function utdD(k, n, phi, phip, L, R0, Rn) {
+    const kL = k * L, d = phi - phip, s = phi + phip;
+    // The two (phi - phip) terms guard the shadow boundary of the direct wave. In a valley (n < 1) their N != 0 branch
+    // guards the boundary of the wave reflected by both faces, so it carries both reflection coefficients.
+    const both = n < 1 ? cmul(R0, Rn) : null, t1 = utdTerm(n, d, 1, kL), t2 = utdTerm(n, d, -1, kL);
+    let sum = cadd(both && t1[2] !== 0 ? cmul(both, t1) : t1, both && t2[2] !== 0 ? cmul(both, t2) : t2);
+    sum = cadd(sum, cmul(R0, utdTerm(n, s, -1, kL))); sum = cadd(sum, cmul(Rn, utdTerm(n, s, 1, kL)));
+    const c = -1 / (2 * n * Math.sqrt(2 * Math.PI * k));
+    return cmul([c * Math.SQRT1_2, -c * Math.SQRT1_2], sum);
   }
 
   const GROUND = { land: { eps: 13, sigma: 0.005 }, sea: { eps: 81, sigma: 5 } };
@@ -71,14 +114,64 @@ const TA_ENGINE = (() => {
       const nx = -dz / L, nz = dx / L, d = (S[0] - xs[i]) * nx + (S[1] - zs[i]) * nz;
       F.push({ i, x0: xs[i], z0: zs[i], tx: dx / L, tz: dz / L, nx, nz, L, d, g: grounds ? grounds[i] : g0 });
     }
-    // is the straight path from the source to point P clear of the terrain?
-    function clearFromSource(px, pz) {
-      const a = Math.min(S[0], px), b = Math.max(S[0], px); if (b - a < EPS) return true;
+    // is the straight path between two points clear of the terrain?
+    function clearSeg(ax, az, bx, bz) {
+      const a = Math.min(ax, bx), b = Math.max(ax, bx); if (b - a < EPS) return true;
       for (let j = 0; j < n; j++) {
         if (xs[j] <= a + EPS || xs[j] >= b - EPS) continue;
-        if (zs[j] > S[1] + (pz - S[1]) * (xs[j] - S[0]) / (px - S[0]) + 1e-4) return false;
+        if (zs[j] > az + (bz - az) * (xs[j] - ax) / (bx - ax) + 1e-4) return false;
       }
       return true;
+    }
+    const clearFromSource = (px, pz) => clearSeg(S[0], S[1], px, pz);
+    const TWO_PI = 2 * Math.PI, mod2pi = a => ((a % TWO_PI) + TWO_PI) % TWO_PI;
+    const grazing = a => Math.asin(Math.min(1, Math.abs(Math.sin(a))));
+    // vertices that diffract: every interior vertex where the terrain bends
+    const V = [];
+    if (o.diffraction !== false) for (let m = 1; m < F.length; m++) {
+      const fb = F[m - 1], ff = F[m]; if (fb.i + 1 !== ff.i) continue;
+      const thF = Math.atan2(ff.tz, ff.tx), ext = mod2pi(Math.atan2(-fb.tz, -fb.tx) - thF);
+      if (Math.abs(ext - Math.PI) < 1e-4 || ext < 1e-3 || ext > TWO_PI - 1e-3) continue;
+      V.push({ x: ff.x0, z: ff.z0, thF, ext, n: ext / Math.PI, fb, ff });
+    }
+    // wedge coefficient at vertex v for a wave arriving from direction thIn (pointing from the vertex back to where it comes from)
+    // and leaving towards thOut; null when either direction is inside the ground
+    function wedge(v, thIn, thOut, L) {
+      const phip = mod2pi(thIn - v.thF), phi = mod2pi(thOut - v.thF);
+      if (phip > v.ext || phi > v.ext) return null;
+      const nearBack = phip > v.ext / 2;   // the face on the side the wave comes from uses the incidence angle, the other the departure angle
+      const Rf = fresnel(pol, grazing(nearBack ? phi : phip), v.ff.g.eps, v.ff.g.sigma, fMHz);
+      const Rb = fresnel(pol, grazing(nearBack ? v.ext - phip : v.ext - phi), v.fb.g.eps, v.fb.g.sigma, fMHz);
+      return utdD(k, v.n, phi, phip, L, Rf, Rb);
+    }
+    // source-side legs that do not depend on the look angle: source -> vertex, and source -> facet -> vertex
+    const legs = [];
+    for (const v of V) {
+      const dx = v.x - S[0], dz = v.z - S[1], sp = Math.hypot(dx, dz);
+      if (sp > EPS && clearFromSource(v.x, v.z)) legs.push({ v, sp, thIn: Math.atan2(-dz, -dx), amp: [pattern(Math.atan2(dz, Math.abs(dx))), 0], direct: true });
+      for (const f of F) {
+        if (f === v.fb || f === v.ff || f.d <= EPS) continue;
+        const dq = (v.x - f.x0) * f.nx + (v.z - f.z0) * f.nz; if (dq <= EPS) continue;
+        const ix = S[0] - 2 * f.d * f.nx, iz = S[1] - 2 * f.d * f.nz;            // image of the source in this facet
+        const ex = v.x - ix, ez = v.z - iz, len = Math.hypot(ex, ez), tt = f.d / (f.d + dq);
+        const px = ix + ex * tt, pz = iz + ez * tt, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
+        if (along < 0 || along > f.L || !clearFromSource(px, pz) || !clearSeg(px, pz, v.x, v.z)) continue;
+        const R = fresnel(pol, Math.asin(Math.min(1, (f.d + dq) / len)), f.g.eps, f.g.sigma, fMHz), a = pattern(Math.atan2(pz - S[1], Math.abs(px - S[0])));
+        legs.push({ v, sp: len, thIn: Math.atan2(-ez, -ex), amp: [R[0] * a, R[1] * a] });
+      }
+    }
+    // double diffraction: source -> vertex A -> vertex B -> sky. The first coefficient does not depend on the look angle.
+    const pairs = [];
+    if (o.doubleDiffraction !== false) for (const g of legs) {
+      if (!g.direct) continue;
+      const A = g.v;
+      for (const B of V) {
+        if (B === A || B.fb === A.ff || B.ff === A.fb) continue;          // neighbours: the ray would run along the ground
+        const dx = B.x - A.x, dz = B.z - A.z, s2 = Math.hypot(dx, dz); if (s2 < EPS || !clearSeg(A.x, A.z, B.x, B.z)) continue;
+        const DA = wedge(A, g.thIn, Math.atan2(dz, dx), g.sp * s2 / (g.sp + s2)); if (!DA) continue;
+        const c = 1 / Math.sqrt(g.sp * s2);
+        pairs.push({ B, s2, thIn: Math.atan2(-dz, -dx), amp: cmul(g.amp, [DA[0] * c, DA[1] * c]), path: g.sp + s2 });
+      }
     }
     const field = o.angles.map(deg => {
       const psi = deg * RAD, ux = Math.cos(psi), uz = Math.sin(psi), tan = Math.tan(psi);
@@ -103,11 +196,50 @@ const TA_ENGINE = (() => {
         const amp = pattern(Math.atan2(iz, Math.abs(ix)));
         sum = cadd(sum, cmul([R[0] * amp, R[1] * amp], cexp(-2 * k * f.d * sg)));
       }
+      // double reflection: source -> facet a -> facet b -> sky (valleys and steps facing the antenna)
+      if (o.doubleReflection !== false) for (const fb of F) {
+        const sgb = ux * fb.nx + uz * fb.nz; if (sgb <= EPS) continue;
+        const wx = ux - 2 * sgb * fb.nx, wz = uz - 2 * sgb * fb.nz;          // direction of travel between the two reflections
+        for (const fa of F) {
+          if (fa === fb || fa.d <= EPS) continue;
+          const i1x = S[0] - 2 * fa.d * fa.nx, i1z = S[1] - 2 * fa.d * fa.nz;  // image of the source in facet a
+          const d2 = (i1x - fb.x0) * fb.nx + (i1z - fb.z0) * fb.nz; if (d2 <= EPS) continue;
+          const sga = -(wx * fa.nx + wz * fa.nz); if (sga >= -EPS) continue;   // the ray must leave facet a upwards
+          const s2 = d2 / sgb, p2x = i1x + s2 * wx, p2z = i1z + s2 * wz, al2 = (p2x - fb.x0) * fb.tx + (p2z - fb.z0) * fb.tz;
+          if (al2 < 0 || al2 > fb.L) continue;
+          const s1 = fa.d / -sga, p1x = i1x + s1 * wx, p1z = i1z + s1 * wz, al1 = (p1x - fa.x0) * fa.tx + (p1z - fa.z0) * fa.tz;
+          if (s1 >= s2 || al1 < 0 || al1 > fa.L) continue;
+          if (!clearFromSource(p1x, p1z) || !clearSeg(p1x, p1z, p2x, p2z) || !clearToSky(p2x, p2z)) continue;
+          const Ra = fresnel(pol, Math.asin(Math.min(1, -sga)), fa.g.eps, fa.g.sigma, fMHz), Rb = fresnel(pol, Math.asin(Math.min(1, sgb)), fb.g.eps, fb.g.sigma, fMHz);
+          const amp = pattern(Math.atan2(p1z - S[1], Math.abs(p1x - S[0]))), i2x = i1x - 2 * d2 * fb.nx, i2z = i1z - 2 * d2 * fb.nz;
+          sum = cadd(sum, cmul(cmul([Ra[0] * amp, Ra[1] * amp], Rb), cexp(k * ((i2x - S[0]) * ux + (i2z - S[1]) * uz))));
+        }
+      }
+      for (const g of legs) {
+        const v = g.v, base = -k * (g.sp - ((v.x - S[0]) * ux + (v.z - S[1]) * uz)), sq = 1 / Math.sqrt(g.sp);
+        // vertex -> sky
+        if (clearToSky(v.x, v.z)) { const D = wedge(v, g.thIn, psi, g.sp); if (D) sum = cadd(sum, cmul(cmul(g.amp, [D[0] * sq, D[1] * sq]), cexp(base))); }
+        // vertex -> facet -> sky
+        for (const f of F) {
+          if (f === v.fb || f === v.ff) continue;
+          const sg = ux * f.nx + uz * f.nz, dq = (v.x - f.x0) * f.nx + (v.z - f.z0) * f.nz; if (sg <= EPS || dq <= EPS) continue;
+          const mx = ux - 2 * sg * f.nx, mz = uz - 2 * sg * f.nz, s2 = dq / sg, px = v.x + s2 * mx, pz = v.z + s2 * mz, along = (px - f.x0) * f.tx + (pz - f.z0) * f.tz;
+          if (along < 0 || along > f.L || !clearSeg(v.x, v.z, px, pz) || !clearToSky(px, pz)) continue;
+          const D = wedge(v, g.thIn, Math.atan2(mz, mx), g.sp); if (!D) continue;
+          const R = fresnel(pol, Math.asin(Math.min(1, sg)), f.g.eps, f.g.sigma, fMHz);
+          sum = cadd(sum, cmul(cmul(cmul(g.amp, [D[0] * sq, D[1] * sq]), R), cexp(base - 2 * k * dq * sg)));
+        }
+      }
+      for (const p of pairs) {
+        const B = p.B; if (!clearToSky(B.x, B.z)) continue;
+        const D = wedge(B, p.thIn, psi, p.s2); if (!D) continue;
+        sum = cadd(sum, cmul(cmul(p.amp, D), cexp(-k * (p.path - ((B.x - S[0]) * ux + (B.z - S[1]) * uz)))));
+      }
       return cabs(sum);
     });
     return { angles: o.angles.slice(), field };
   }
 
-  return { fresnel, elevationPattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  return { fresnel, transitionF, utdD, elevationPattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;
