@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.2
+  LU5DX Terrain Analyzer, v0.3
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -155,6 +155,7 @@ footer a { color: var(--accent); }
           <div class="scalelab"><span id="rsLo">—</span><span>0 m</span><span id="rsHi">—</span></div>
         </div>
         <p class="readout" id="roseRead"></p>
+        <p class="note" id="seaSum" hidden></p>
         <p class="hint" data-i="roseTip"></p>
       </div>
     </div>
@@ -168,6 +169,7 @@ footer a { color: var(--accent); }
       <div class="tile"><span data-i="tMax"></span><b id="vMax">—</b><small id="vMaxS"></small></div>
       <div class="tile"><span data-i="tMin"></span><b id="vMin">—</b><small id="vMinS"></small></div>
       <div class="tile"><span data-i="tEnd"></span><b id="vEnd">—</b><small id="vEndS"></small></div>
+      <div class="tile"><span data-i="tSea"></span><b id="vSea">—</b><small id="vSeaS"></small></div>
     </div>
     <div class="sheet"><svg id="chart" viewBox="0 0 900 320" width="100%" role="img" aria-label="Elevation profile"></svg></div>
     <p class="readout" id="readout"></p>
@@ -230,7 +232,26 @@ const GEO = (() => {
   }
   // Terrarium decoding: metres = R*256 + G + B/256 - 32768
   function terrarium(r, g, b) { return r * 256 + g + b / 256 - 32768; }
-  return { dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, TS };
+  // index of the first sample at sea level (h <= thr) that stays there for `run` samples; -1 if none
+  function firstSea(hs, thr = 0.5, run = 3) {
+    for (let i = 0; i < hs.length; i++) {
+      if (hs[i] > thr) continue;
+      let ok = true; for (let k = 1; k < run && i + k < hs.length; k++) if (hs[i + k] > thr) { ok = false; break; }
+      if (ok) return i;
+    }
+    return -1;
+  }
+  // circular runs of true values -> [[firstIndex, lastIndex], ...]
+  function arcs(flags) {
+    const n = flags.length, out = []; if (flags.every(Boolean)) return [[0, n - 1]];
+    let start = flags.findIndex((f, i) => f && !flags[(i + n - 1) % n]); if (start < 0) return out;
+    for (let k = 0, i = start, a = -1; k < n; k++, i = (i + 1) % n) {
+      if (flags[i] && a < 0) a = i;
+      if (a >= 0 && !flags[(i + 1) % n]) { out.push([a, i]); a = -1; }
+    }
+    return out;
+  }
+  return { dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, TS };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;
 </script>
@@ -254,9 +275,12 @@ const T = {
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
-    roseTip: 'Clic en una dirección para ver su perfil.', west: 'O',
+    roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
+    tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
+    seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
+    seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.2 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.3 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap.'
   },
   en: {
@@ -269,9 +293,12 @@ const T = {
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
-    roseTip: 'Click a direction to see its profile.', west: 'W',
+    roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
+    tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
+    seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
+    seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.2 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.3 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors.'
   }
 };
@@ -355,8 +382,8 @@ let scale = null;
 function render() {
   const svg = $('chart'); svg.replaceChildren(); scale = null;
   W = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  for (const id of ['vSite', 'vMax', 'vMin', 'vEnd']) $(id).textContent = '—';
-  for (const id of ['vMaxS', 'vMinS', 'vEndS']) $(id).textContent = '';
+  for (const id of ['vSite', 'vMax', 'vMin', 'vEnd', 'vSea']) $(id).textContent = '—';
+  for (const id of ['vMaxS', 'vMinS', 'vEndS', 'vSeaS']) $(id).textContent = '';
   $('srcNote').hidden = true; $('readout').textContent = '';
   if (!profile) return;
   const P = profile, h0 = P[0].h, D = P[P.length - 1].d;
@@ -366,6 +393,12 @@ function render() {
   $('vMax').textContent = fmt(P[iMax].h) + ' m'; $('vMaxS').textContent = `${t('at')} ${fmt(P[iMax].d / 1000, 2)} km`;
   $('vMin').textContent = fmt(P[iMin].h) + ' m'; $('vMinS').textContent = `${t('at')} ${fmt(P[iMin].d / 1000, 2)} km`;
   $('vEnd').textContent = fmt(P[P.length - 1].h) + ' m'; $('vEndS').textContent = `${signed(Math.round(P[P.length - 1].h - h0))} m ${t('vsSite')}`;
+  // sea on this azimuth: from the profile itself, else from the 360 degree scan
+  let seaD = -1; const ks = GEO.firstSea(P.map(p => p.h));
+  if (ks >= 0) seaD = P[ks].d;
+  else if (sea && D < SEA.range) { const v = sea.d[Math.round(S.az / 360 * SEA.rays) % SEA.rays]; if (isFinite(v)) seaD = v; }
+  if (seaD >= 0) { $('vSea').textContent = fmt(Math.round(seaD / 10) * 10) + ' m'; $('vSeaS').textContent = t('seaS'); }
+  else $('vSeaS').textContent = t('seaFar')(fmt(Math.max(D, sea ? SEA.range : D) / 1000, 1));
   if (sources.length) { $('srcNote').hidden = false; $('srcNote').textContent = t('src') + sources.map(s => s.toUpperCase()).join(', '); }
 
   // y range: at least 50 m tall so flat ground does not look like mountains
@@ -387,6 +420,10 @@ function render() {
   if (lo < 0 && hi > 0) svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: 'var(--accent)', 'stroke-dasharray': '5 4' }));
   svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   svg.append(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, stroke: 'var(--muted)' }));
+  if (seaD > 0 && seaD <= D) {
+    svg.append(el('line', { x1: X(seaD), x2: X(seaD), y1: M.t + 20, y2: H - M.b, stroke: 'var(--ink)', 'stroke-dasharray': '4 3' }));
+    svg.append(el('text', { x: X(seaD) + 5, y: M.t + 30, 'font-size': 12 }, t('seaLab')));
+  }
   svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)' }));
   svg.append(el('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('xAxis')));
   svg.append(el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(M.t + H - M.b) / 2})` }, t('yAxis')));
@@ -440,6 +477,33 @@ async function computeRose() {
   }
   roseImg = null; drawRose();
 }
+// coast scan: first sea-level point on each ray, out to SEA.range, at full resolution
+const SEA = { rays: 180, n: 200, range: 5000, near: 2000 };
+let sea = null, seaId = 0, seaKey = '';
+async function computeSea() {
+  const id = ++seaId, pts = [];
+  for (let i = 0; i < SEA.rays; i++) for (let j = 0; j <= SEA.n; j++) {
+    const [la, lo] = GEO.dest(S.lat, S.lon, i * 360 / SEA.rays, SEA.range * j / SEA.n), [px, py] = GEO.pixel(la, lo, Z);
+    pts.push({ px, py });
+  }
+  try {
+    await elevate(pts, Z);
+    if (id !== seaId) return;
+    const d = new Float32Array(SEA.rays), w = SEA.n + 1;
+    for (let i = 0; i < SEA.rays; i++) { const k = GEO.firstSea(pts.slice(i * w, (i + 1) * w).map(p => p.h)); d[i] = k < 0 ? Infinity : SEA.range * k / SEA.n; }
+    sea = { d };
+  } catch (e) { if (id !== seaId) return; sea = null; }
+  drawRose(); render();
+}
+function seaSummary() {
+  const el = $('seaSum'); el.hidden = !sea; if (!sea) return;
+  let best = 0; sea.d.forEach((v, i) => { if (v < sea.d[best]) best = i; });
+  if (!isFinite(sea.d[best])) { el.textContent = t('seaNone')(fmt(SEA.range / 1000)); return; }
+  const step = 360 / SEA.rays, a = GEO.arcs(Array.from(sea.d, v => v <= SEA.near));
+  let txt = t('seaNear')(fmt(Math.round(sea.d[best] / 10) * 10), Math.round(best * step));
+  if (a.length) txt += t('seaArcs')(fmt(SEA.near / 1000)) + (a.length === 1 && a[0][0] === 0 && a[0][1] === SEA.rays - 1 ? t('seaAll') : t('seaBetween') + a.map(([x, y]) => `${x * step}°–${y * step}°`).join(t('seaAnd'))) + '.';
+  el.textContent = txt;
+}
 function cssRGB(name) {
   const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(1), 16);
   return [n >> 16, (n >> 8) & 255, n & 255];
@@ -476,6 +540,18 @@ function drawRose() {
   g.strokeStyle = `rgba(${ink},.5)`; g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.stroke();
   g.fillStyle = `rgb(${ink})`; g.font = '600 13px "Barlow Condensed", sans-serif';
   [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], [t('west'), -1, 0]].forEach(([s, x, y]) => g.fillText(s, c + x * (R + 11), c + y * (R + 11)));
+  // coast line
+  if (sea) {
+    g.strokeStyle = `rgb(${ink})`; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath();
+    for (let i = 0, pen = false; i <= SEA.rays; i++) {
+      const v = sea.d[i % SEA.rays] / 1000;
+      if (v > dist) { pen = false; continue; }
+      const an = i * 2 * Math.PI / SEA.rays, x = c + R * v / dist * Math.sin(an), y = c - R * v / dist * Math.cos(an);
+      if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true;
+    }
+    g.stroke(); g.setLineDash([]);
+  }
+  seaSummary();
   // selected azimuth
   const a = S.az * Math.PI / 180, ex = c + R * Math.sin(a), ey = c - R * Math.cos(a), hot = cssRGB('--hot').join(',');
   g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(ex, ey); g.stroke();
@@ -529,6 +605,7 @@ function update(recentre) {
   timer = setTimeout(() => {
     compute();
     const key = [S.lat, S.lon, S.dist].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
+    const sk = [S.lat, S.lon].join(); if (sk !== seaKey) { seaKey = sk; sea = null; computeSea(); }
   }, 150);
 }
 function readInputs(recentre) {
