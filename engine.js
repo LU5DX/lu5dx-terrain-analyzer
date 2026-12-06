@@ -285,8 +285,9 @@ const TA_ENGINE = (() => {
   const cosPow = hp => { const p = Math.log(Math.SQRT1_2) / Math.log(Math.cos(hp / 2 * RAD)); return a => (Math.abs(a) < Math.PI / 2 ? Math.cos(a) ** p : 0); };
   const ANTENNAS = {
     dip: { pol: 'h', gain: 2.15, pattern: PATTERNS.iso },
-    y2: { pol: 'h', gain: 6.2, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.4, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
-    y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 10.3, pattern: cosPow(72) },
+    // free-space gains as in HFTA (ARRL Antenna Book), so that results can be compared with it
+    y2: { pol: 'h', gain: 5.5, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.0, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
+    y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 11.0, pattern: cosPow(72) }, y8: { pol: 'h', gain: 12.0, pattern: cosPow(62) },
     // quarter-wave vertical: the element and its image in the ground make one dipole, radiating into half the space
     vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }
   };
