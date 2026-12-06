@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.10
+  LU5DX Terrain Analyzer, v0.11
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -265,6 +265,7 @@ footer a { color: var(--accent); }
     <div class="sheet"><svg id="pchart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Elevation pattern"></svg></div>
     <div class="legend"><span><i></i><span data-i="lgReal"></span></span><span><i class="dash"></i><span data-i="lgFlat"></span></span><span><i class="dot"></i><span data-i="lgVert"></span></span><span id="lgAoa" hidden><i class="bar"></i><span data-i="lgAoa"></span></span></div>
     <p class="readout" id="patRead"></p>
+    <div class="btnrow"><button class="btn" id="expPro" type="button" data-i="expPro"></button><button class="btn" id="expCase" type="button" data-i="expCase"></button></div>
     <p class="note" id="patNote"></p>
   </section>
 </main>
@@ -538,6 +539,7 @@ const T = {
     cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
     siteTip: 'Emplazamiento (el punto del tab Terreno). Se puede arrastrar.',
     planNote: 'El punto naranja es el emplazamiento elegido en el tab Terreno; arrastrarlo lo mueve en los dos tabs. La huella supone radiales de un cuarto de onda. En el 4 Square el rumbo gira el cuadrado (0° = lados norte–sur y este–oeste); en la VDA es la dirección de disparo. El cálculo de rendimiento por sector llega en la próxima versión.',
+    expPro: 'Exportar perfil .PRO', expCase: 'Exportar caso de cálculo',
     pAoa: 'Ángulos necesarios', aoaLoad: 'Cargar .PRN', aoaClr: 'Quitar', tFom: 'Figura de mérito', lgAoa: 'Porcentaje del tiempo en que hace falta cada ángulo',
     aoaNone: 'Sin estadísticas de ángulos. Cargá un archivo .PRN de los que acompañan a HFTA (ARRL Antenna Book) para ver qué ángulos hacen falta en este trayecto.',
     aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
@@ -553,7 +555,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.10 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.11 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -580,6 +582,7 @@ const T = {
     cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
     siteTip: 'Site (the point from the Terrain tab). It can be dragged.',
     planNote: 'The orange dot is the site chosen in the Terrain tab; dragging it moves it in both tabs. The footprint assumes quarter-wave radials. For the 4 Square the heading rotates the square (0° = sides north–south and east–west); for the VDA it is the firing direction. Per-sector performance comes in the next version.',
+    expPro: 'Export profile .PRO', expCase: 'Export calculation case',
     pAoa: 'Angles needed', aoaLoad: 'Load .PRN', aoaClr: 'Remove', tFom: 'Figure of merit', lgAoa: 'Share of the time each angle is needed',
     aoaNone: 'No elevation-angle statistics. Load one of the .PRN files that come with HFTA (ARRL Antenna Book) to see which angles this path needs.',
     aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
@@ -595,7 +598,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.10 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.11 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -808,6 +811,20 @@ function patControls() {
   $('aoaInfo').textContent = S.aoa ? t('aoaHave')(S.aoa.name, S.aoa.title) + (S.aoa.bands[S.ant.band] ? '' : t('aoaNoBand')(S.ant.band)) : t('aoaNone');
 }
 const aoaPct = () => (S.aoa && S.aoa.bands[S.ant.band]) || null;
+// exports: the forward profile in HFTA's .PRO format, and the whole calculation case for diagnosis
+const fileSlug = () => { const pr = curProj(); return ((pr ? pr.name : 'perfil').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'perfil') + '-az' + S.az; };
+$('expPro').addEventListener('click', () => {
+  if (!profile) return;
+  download(fileSlug() + '.PRO', 'meters\n' + profile.map(q => `${String(Math.round(q.d)).padStart(10)} ${q.h.toFixed(1).padStart(9)}`).join('\n') + '\n', 'text/plain');
+});
+$('expCase').addEventListener('click', () => {
+  if (!profile || !pat) return;
+  const g = engineProfile(), r1 = a => a.map(v => Math.round(v * 100) / 100);
+  download(fileSlug() + '-caso.json', JSON.stringify({ app: 'lu5dx-terrain-analyzer', kind: 'case', version: t('foot').match(/v[\d.]+/)[0], site: { lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back },
+    antenna: { ...S.ant }, freqMHz: elFreq(), centreHeight: elHeight(), tolerance: elTol(),
+    profile: { forward: profile.map(q => [Math.round(q.d * 10) / 10, Math.round(q.h * 100) / 100]), back: profileBack.map(q => [Math.round(q.d * 10) / 10, Math.round(q.h * 100) / 100]) },
+    engine: { xs: g.xs, zs: g.zs, ground: g.grounds.map(x => (x === TA_ENGINE.GROUND.sea ? 'sea' : 'land')) }, result: { angles: PANG, real: r1(pat.real), flat: r1(pat.flat) } }, null, 1));
+});
 $('aoaLoad').addEventListener('click', () => $('aoaFile').click());
 $('aoaFile').addEventListener('change', async () => {
   const f = $('aoaFile').files[0]; $('aoaFile').value = ''; if (!f) return;
@@ -1182,8 +1199,8 @@ function renderProj() {
   $('projName').setAttribute('aria-label', t('pName')); $('pDel').textContent = t('pDel'); $('pDel').classList.remove('on');
   if (!$('pMsg').textContent) $('pMsg').textContent = t('mAuto');
 }
-function download(name, text) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function exportProjects(list) {
