@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.33
+  LU5DX Terrain Analyzer, v0.34
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -187,7 +187,8 @@ tr.comp td { border-top: 2px solid var(--ink); }
   tr, .tiles, svg, .sheet { break-inside: avoid; }
   .scroll { overflow: visible; }
   h2 { break-after: avoid; }
-  footer { padding: 8px 0 0; }
+  footer { padding: 8px 0 0; break-before: avoid; }
+  main.out > .card:last-child { margin-bottom: 0; }
   input[type=number], select { border: 0; background: none; padding: 0; appearance: none; -moz-appearance: textfield; }
   .stale { opacity: 1; }
   table { font-size: 10.5px; }
@@ -465,7 +466,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.33"></script>
+<script src="engine.js?v=0.34"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -644,7 +645,7 @@ const GEO = (() => {
     return {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
       site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
-        dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, 12).map(d => { const a = d && sanitizeAoa(d); return a && { code: String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), name: a.name, title: a.title, bands: a.bands, az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited }; }).filter(Boolean),
+        dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, 12).map(d => { const a = d && sanitizeAoa(d); return a && { code: String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), name: a.name, title: a.title, bands: a.bands, az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited, w: Math.round(num(d.w, 0, 10, 1)) }; }).filter(Boolean),
         sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
         ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw), method: ['ray', 'pe', 'both'].includes(a.method) ? a.method : 'pe' }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
         more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop },
@@ -674,12 +675,14 @@ const GEO = (() => {
     return { ib, lo, hi };
   }
   // one height for several destinations: the one that loses least on average against each destination's own best
-  function compromise(foms) {
+  // weights: how much each destination counts (0 = ignore it); the worst case only looks at destinations that count
+  function compromise(foms, weights) {
     if (!foms.length) return null;
-    const best = foms.map(f => Math.max(...f)), n = foms[0].length; let pick = null;
+    let w = foms.map((_, k) => (weights && weights[k] >= 0 ? +weights[k] : 1)); if (!w.some(v => v > 0)) w = w.map(() => 1);
+    const best = foms.map(f => Math.max(...f)), n = foms[0].length, wsum = w.reduce((a, b) => a + b, 0); let pick = null;
     for (let i = 0; i < n; i++) {
-      const loss = foms.map((f, k) => best[k] - f[i]), mean = loss.reduce((a, b) => a + b, 0) / loss.length, worst = Math.max(...loss);
-      if (!pick || mean < pick.mean - 1e-9 || (Math.abs(mean - pick.mean) < 1e-9 && worst < pick.worst)) pick = { i, mean, worst, worstAt: loss.indexOf(worst) };
+      const loss = foms.map((f, k) => best[k] - f[i]), mean = loss.reduce((a, b, k) => a + b * w[k], 0) / wsum, worst = Math.max(...loss.filter((_, k) => w[k] > 0));
+      if (!pick || mean < pick.mean - 1e-9 || (Math.abs(mean - pick.mean) < 1e-9 && worst < pick.worst)) pick = { i, mean, worst, worstAt: loss.findIndex((v, k) => w[k] > 0 && v === worst) };
     }
     return pick;
   }
@@ -698,7 +701,7 @@ const $ = id => document.getElementById(id);
 /* ---------- language ---------- */
 const T = {
   es: {
-    sub: 'Efecto del terreno real sobre antenas de HF. Etapa 1: lector de perfil.',
+    sub: 'Efecto del terreno real sobre antenas de HF.',
     gSite: 'Emplazamiento', lat: 'Latitud (°)', lon: 'Longitud (°)', siteHint: 'Hacé clic en el mapa o escribí las coordenadas.',
     gPath: 'Trayecto', az: 'Azimut (°)', dist: 'Distancia (km)', back: 'Hacia atrás', backNone: 'Nada', backSame: 'Igual que adelante', pathHint: 'Azimut geográfico, 0° = norte. Muestreo cada 30 m. Las casillas del perfil miden solo hacia adelante.',
     hMap: 'Mapa', mapTip: 'Clic para mover la antena', hProfile: 'Perfil de elevación',
@@ -713,18 +716,18 @@ const T = {
     defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
-    pdf: 'PDF', dgBands: 'Bandas', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Mejor altura por destino',
+    pdf: 'PDF', dgBands: 'Bandas', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
     dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculando ${b} m: ${k} de ${n} corridas de onda completa…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
     dNoFiles: 'Cargá los archivos .PRN de tu origen, uno por destino (por ejemplo HC8-US.PRN, HC8-EU.PRN…), o elegí la carpeta donde están todos.',
     dHave: (n, o) => `${n} destinos${o ? ' de ' + o : ''}.`, dCfg: (km, tol) => `Usa el emplazamiento, la distancia (${km} km) y la simplificación (${tol} m) del tab Terreno.`,
-    dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Mejor altura', dcFom: 'Figura de mérito', dcRange: 'Rango útil', dcNow: h => `A ${h} m`, dcFlat: 'Sobre plano', dcSee: 'Ver',
+    dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Altura recomendada', dcFom: 'Figura de mérito', dcRange: 'Máximo absoluto', dcW: 'Peso (0 a 10)', dCompInfoW: (m, w, c) => `pierde ${m} dB en promedio ponderado; lo peor, ${w} dB hacia ${c}`, dcNow: h => `A ${h} m`, dcFlat: 'Sobre plano', dcSee: 'Ver',
     dNone: 'sin datos en esta banda', dErr: 'sin elevación', dComp: 'Una sola altura para todos', dCompInfo: (m, w, c) => `pierde ${m} dB en promedio; lo peor, ${w} dB hacia ${c}`,
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
     dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
     dVert: 'Con verticales no se barre la altura: para una vertical lo que cuenta es dónde está parada, no a qué altura. La tabla da la figura de mérito de cada destino con la base donde la pusiste en el tab Terreno (hasta 10 m para radiales elevados). Polarización vertical: experimental.',
-    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Rango útil" son las alturas a menos de 0,5 dB del máximo: dentro de ese rango las diferencias no son significativas. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
+    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Altura recomendada" es la más baja que queda a menos de 0,5 dB del máximo: el máximo absoluto suele estar en una loma lejana de la curva, unas décimas más arriba, y se muestra aparte (círculo vacío en el gráfico). El peso de cada destino (0 lo ignora) decide cuánto cuenta en la altura única para todos. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
@@ -757,11 +760,11 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.33 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.34 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
-    sub: 'Effect of real terrain on HF antennas. Stage 1: profile reader.',
+    sub: 'Effect of real terrain on HF antennas.',
     gSite: 'Site', lat: 'Latitude (°)', lon: 'Longitude (°)', siteHint: 'Click the map or type the coordinates.',
     gPath: 'Path', az: 'Azimuth (°)', dist: 'Distance (km)', back: 'Behind', backNone: 'None', backSame: 'Same as ahead', pathHint: 'True azimuth, 0° = north. Sampled every 30 m. The profile tiles measure the forward path only.',
     hMap: 'Map', mapTip: 'Click to move the antenna', hProfile: 'Elevation profile',
@@ -776,18 +779,18 @@ const T = {
     defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
-    pdf: 'PDF', dgBands: 'Bands', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Best height per destination',
+    pdf: 'PDF', dgBands: 'Bands', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
     dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculating ${b} m: ${k} of ${n} full-wave runs…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
     dNoFiles: 'Load the .PRN files for your origin, one per destination (for example HC8-US.PRN, HC8-EU.PRN…), or choose the folder that holds them all.',
     dHave: (n, o) => `${n} destinations${o ? ' from ' + o : ''}.`, dCfg: (km, tol) => `Uses the site, the distance (${km} km) and the simplification (${tol} m) from the Terrain tab.`,
-    dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Best height', dcFom: 'Figure of merit', dcRange: 'Useful range', dcNow: h => `At ${h} m`, dcFlat: 'Over flat ground', dcSee: 'View',
+    dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Recommended height', dcFom: 'Figure of merit', dcRange: 'Absolute maximum', dcW: 'Weight (0 to 10)', dCompInfoW: (m, w, c) => `loses ${m} dB on weighted average; at worst ${w} dB towards ${c}`, dcNow: h => `At ${h} m`, dcFlat: 'Over flat ground', dcSee: 'View',
     dNone: 'no data on this band', dErr: 'no elevation', dComp: 'One height for all', dCompInfo: (m, w, c) => `loses ${m} dB on average; at worst ${w} dB towards ${c}`,
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
     dVert: 'Verticals are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination with the base where you set it in the Terrain tab (up to 10 m for elevated radials). Vertical polarisation: experimental.',
-    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Useful range" is the heights within 0.5 dB of the maximum: inside it the differences are not significant. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
+    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the lowest one within 0.5 dB of the maximum: the absolute maximum is often on a far hump of the curve, a few tenths higher, and is shown apart (hollow circle on the chart). The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -820,7 +823,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.33 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.34 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1264,7 +1267,7 @@ async function readPRNs(files) {
   return out;
 }
 function useDests(list) {
-  S.dests = list.slice(0, 12).map(d => { const a = GEO.sanitizeAoa(d); return a && { code: d.code, name: a.name, title: a.title, bands: a.bands, az: 0, edited: false }; }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
+  S.dests = list.slice(0, 12).map(d => { const a = GEO.sanitizeAoa(d); return a && { code: d.code, name: a.name, title: a.title, bands: a.bands, az: 0, edited: false, w: 1 }; }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
   destRes = null; saveProject(); renderDest();
 }
 async function loadPRNs(files) {
@@ -1281,7 +1284,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.33')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.34')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1346,9 +1349,9 @@ async function runDest() {
       const g = engineProfile(profs[q.k].P, profs[q.k].PB, tol), pct = q.d.bands[band];
       for (let i = 0; i < hs.length; i++) { q.row.fom.push(rayAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
     }
-    for (const q of todo) { const b = GEO.bestHeight(q.row.fom); Object.assign(q.row, b, { flat: rayAt(flatG, hs[b.ib], q.d.bands[band]) }); }
-    const good = rows.filter(r => r.fom), comp = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom)) : null;
-    out.push({ band, rows, comp: comp && { ...comp, code: good[comp.worstAt].code } });
+    // recommended: the lowest height within 0.5 dB of the best one (the absolute maximum is often a far hump of the curve, a few tenths higher)
+    for (const q of todo) { const b = GEO.bestHeight(q.row.fom), f = q.row.fom, rec = f.findIndex(v => v >= f[b.ib] - 0.5); Object.assign(q.row, b, { rec, flat: rayAt(flatG, hs[rec], q.d.bands[band]) }); }
+    out.push({ band, rows });
   }
   destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
 }
@@ -1379,16 +1382,18 @@ function renderDest() {
   const c0 = card(t('hDests')), w0 = mk('div', 'scroll'), t0 = mk('table'); w0.append(t0); c0.append(w0);
   if (!S.dests.length) tdc(t0.insertRow(), t('dEmpty'), 'muted');
   else {
-    thead(t0, [[t('dcDest')], [t('dcAz')], [t('dcFile')]]); const b0 = t0.createTBody();
+    thead(t0, [[t('dcDest')], [t('dcAz')], [t('dcW')], [t('dcFile')]]); const b0 = t0.createTBody();
     for (const d of S.dests) { const tr = b0.insertRow(); tdc(tr, d.title || d.code);
       const inp = mk('input'); inp.type = 'number'; inp.min = 0; inp.max = 359; inp.step = 1; inp.value = d.az; inp.setAttribute('aria-label', t('dcAz'));
-      inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); tdc(tr).append(inp); tdc(tr, d.name, 'muted'); }
+      inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); tdc(tr).append(inp); const wi = mk('input'); wi.type = 'number'; wi.min = 0; wi.max = 10; wi.step = 1; wi.value = d.w == null ? 1 : d.w; wi.setAttribute('aria-label', t('dcW')); wi.addEventListener('change', () => { d.w = Math.round(Math.min(10, Math.max(0, +wi.value || 0))); saveProject(); renderDest(); }); tdc(tr).append(wi); tdc(tr, d.name, 'muted'); }
   }
   c0.append(mk('p', 'note', t(isVert() ? 'dVert' : 'dNote')));
   if (!R || !S.dests.length) { popSync(); return; }
   const fixed = R.type === 'vg' || R.type === 've', hs = R.hs, hNow = S.ant.h, name = code => { const d = S.dests.find(x => x.code === code); return d ? d.title || code : code; };
   const wrap = el2 => { if (stale) el2.classList.add('stale'); return el2; };
   // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
+  const wOf = code => { const d = S.dests.find(x => x.code === code); return d && d.w >= 0 ? d.w : 1; }, weighted = S.dests.some(d => d.w !== 1 && d.w != null);
+  for (const B of R.bands) { const good = B.rows.filter(r => r.fom), c = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom), good.map(r => wOf(r.code))) : null; B.comp = c && { ...c, code: good[c.worstAt].code }; }
   const hBest = i => (hs.length > 1 && i === hs.length - 1 ? '≥ ' : hs.length > 1 && i === 0 ? '≤ ' : '') + fmt(hs[i], 1) + ' m';
   // 2. summary: one line per band
   if (!fixed && R.bands.length > 1) {
@@ -1396,8 +1401,8 @@ function renderDest() {
     thead(ts, [[t('scBand')], [t('scComp'), 'n'], [t('scMean'), 'n'], [t('scWorst'), 'n'], [t('scBest')]]); const bs = ts.createTBody();
     for (const B of R.bands) { const tr = bs.insertRow(), good = B.rows.filter(r => r.fom); tdc(tr, B.band + ' m');
       if (!good.length) { tdc(tr, t('dNone'), 'muted').colSpan = 4; continue; }
-      tdc(tr, hBest(B.comp ? B.comp.i : good[0].ib), 'n hl'); tdc(tr, B.comp ? fmt(B.comp.mean, 1) + ' dB' : '—', 'n'); tdc(tr, B.comp ? `${fmt(B.comp.worst, 1)} dB (${B.comp.code})` : '—', 'n');
-      tdc(tr, good.map(r => `${r.code} ${hBest(r.ib).replace(' m', '')}`).join(' · '), 'small'); }
+      tdc(tr, hBest(B.comp ? B.comp.i : good[0].rec), 'n hl'); tdc(tr, B.comp ? fmt(B.comp.mean, 1) + ' dB' : '—', 'n'); tdc(tr, B.comp ? `${fmt(B.comp.worst, 1)} dB (${B.comp.code})` : '—', 'n');
+      tdc(tr, good.map(r => `${r.code} ${hBest(r.rec).replace(' m', '')}`).join(' · '), 'small'); }
   }
   // 3. one card per band: table and curves
   for (const B of R.bands) {
@@ -1407,14 +1412,14 @@ function renderDest() {
       const tr = body.insertRow(), d = S.dests.find(x => x.code === r.code); tdc(tr, name(r.code));
       if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = 7; continue; }
       const near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
-      tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? (R.type === 've' ? t('dBase')(fmt(hs[0], 1)) : t('dFixed')) : hBest(r.ib), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.ib], 1) + ' dBi', 'n');
-      tdc(tr, fixed ? '—' : `${fmt(hs[r.lo], 1)}–${fmt(hs[r.hi], 1)} m`, 'n');
-      tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.ib])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n');
+      tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? (R.type === 've' ? t('dBase')(fmt(hs[0], 1)) : t('dFixed')) : hBest(r.rec), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.rec], 1) + ' dBi', 'n');
+      tdc(tr, fixed || r.ib === r.rec ? '—' : `${hBest(r.ib)} (${signed1(r.fom[r.ib] - r.fom[r.rec])} dB)`, 'n');
+      tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.rec])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n');
       const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
-      bt.addEventListener('click', () => { if (!d) return; S.az = r.az; S.ant.band = B.band; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.ib]; syncInputs(); patControls(); showTab('terrain'); update(true); });
+      bt.addEventListener('click', () => { if (!d) return; S.az = r.az; S.ant.band = B.band; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
       tdc(tr).append(bt);
     }
-    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t('dComp')); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, t('dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
+    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t('dComp')); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
       drawSweep(svg, lg, B, hs, Math.round((cb.classList.contains('pop') ? cb.clientWidth - 4 : out.clientWidth) - 40) || 900);
@@ -1433,7 +1438,8 @@ function drawSweep(svg, lg, B, hs, width) {
   rows.forEach((r, k) => {
     const col = DCOL[k % DCOL.length], dash = DDASH[k % DDASH.length];
     svg.append(el('path', { d: hs.map((h, i) => (i ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(r.fom[i]).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': dash, 'stroke-linejoin': 'round' }));
-    svg.append(el('circle', { cx: X(hs[r.ib]), cy: Y(r.fom[r.ib]), r: 4, fill: col }));
+    svg.append(el('circle', { cx: X(hs[r.rec]), cy: Y(r.fom[r.rec]), r: 4, fill: col }));
+    if (r.ib !== r.rec) svg.append(el('circle', { cx: X(hs[r.ib]), cy: Y(r.fom[r.ib]), r: 4, fill: 'none', stroke: col, 'stroke-width': 1.5 }));
     const it = mk('span'), sw = mk('i'); sw.style.borderTopColor = col; if (dash) sw.style.borderTopStyle = 'dashed'; it.append(sw, r.code); lg.append(it);
   });
   svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: PH - m.b, y2: PH - m.b, stroke: 'var(--muted)' }));
