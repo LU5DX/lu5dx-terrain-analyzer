@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.14
+  LU5DX Terrain Analyzer, v0.15
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -302,6 +302,7 @@ footer a { color: var(--accent); }
   <section class="card">
     <div class="head"><h2 data-i="hDest"></h2><span class="small muted" id="dStatus" role="status"></span></div>
     <div class="scroll"><table id="dTable"></table></div>
+    <p class="note" id="dVert" data-i="dVert" hidden></p>
     <p class="note" data-i="dNote"></p>
   </section>
   <section class="card">
@@ -602,7 +603,8 @@ const T = {
     dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Mejor altura', dcFom: 'Figura de mérito', dcRange: 'Rango útil', dcNow: h => `A ${h} m`, dcFlat: 'Sobre plano', dcSee: 'Ver',
     dNone: 'sin datos en esta banda', dErr: 'sin elevación', dComp: 'Una sola altura para todos', dCompInfo: (m, w, c) => `pierde ${m} dB en promedio; lo peor, ${w} dB hacia ${c}`,
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
-    dFixed: 'altura fija', dNowBar: 'altura actual',
+    dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
+    dVert: 'Con verticales no se barre la altura: para una vertical lo que cuenta es dónde está parada, no a qué altura. La tabla da la figura de mérito de cada destino con la base donde la pusiste en el tab Terreno (hasta 10 m para radiales elevados). Polarización vertical: experimental.',
     dNote: 'Para cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Rango útil" son las alturas a menos de 0,5 dB del máximo: dentro de ese rango las diferencias no son significativas. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
@@ -630,7 +632,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.14 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.15 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -654,7 +656,8 @@ const T = {
     dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Best height', dcFom: 'Figure of merit', dcRange: 'Useful range', dcNow: h => `At ${h} m`, dcFlat: 'Over flat ground', dcSee: 'View',
     dNone: 'no data on this band', dErr: 'no elevation', dComp: 'One height for all', dCompInfo: (m, w, c) => `loses ${m} dB on average; at worst ${w} dB towards ${c}`,
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
-    dFixed: 'fixed height', dNowBar: 'current height',
+    dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
+    dVert: 'Verticals are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination with the base where you set it in the Terrain tab (up to 10 m for elevated radials). Vertical polarisation: experimental.',
     dNote: 'For each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Useful range" is the heights within 0.5 dB of the maximum: inside it the differences are not significant. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
@@ -682,7 +685,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.14 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.15 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -858,7 +861,9 @@ const elFreq = () => BANDS[S.ant.band], elLam = () => 299.792458 / elFreq();
 const elTol = () => (S.ant.tol > 0 ? S.ant.tol : Math.max(10, Math.round(elLam() / 8 * 10) / 10));
 const elTol0 = () => Math.max(10, Math.round(elLam() / 8 * 10) / 10);
 // height of the radiating centre above the ground under the antenna
-function elHeight() { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? S.ant.h + 0.1 * lam : S.ant.h; }
+// (an elevated-radial vertical has its base a few metres up: more than 10 m is a different antenna, so it is capped there)
+const VE_MAX = 10;
+function elHeight() { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) + 0.1 * lam : S.ant.h; }
 // terrain for the engine: behind and ahead of the antenna, sea flattened to zero, simplified separately on each stretch of land
 function engineProfile(P = profile, PB = profileBack) {
   const tol = elTol(), xs = [], zs = [], sea = [];
@@ -894,7 +899,7 @@ function patControls() {
   $('elType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('elType').value = S.ant.type;
   $('elBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('elBand').value = S.ant.band;
   $('elTol').replaceChildren(new Option(t('tolAuto')(fmt(elTol0(), 1)), 0), ...[1, 2, 3, 5, 10, 20].map(v => new Option(v + ' m', v))); $('elTol').value = S.ant.tol;
-  $('elH').value = S.ant.h; $('elH').disabled = S.ant.type === 'vg';
+  $('elH').max = S.ant.type === 've' ? VE_MAX : 100; $('elH').value = S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : S.ant.h; $('elH').disabled = S.ant.type === 'vg';
   $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : S.ant.type === 've' ? 'pHBase' : 'pH');
   $('patNote').textContent = t(TA_ENGINE.ANTENNAS[S.ant.type].pol === 'v' ? 'patNoteV' : 'patNoteH');
   $('aoaClr').hidden = !S.aoa;
@@ -972,7 +977,7 @@ $('pchart').addEventListener('pointermove', ev => {
 });
 $('pchart').addEventListener('pointerleave', () => { const c = $('pcur'); if (c) c.setAttribute('visibility', 'hidden'); $('patRead').textContent = ''; });
 for (const [id, key, num] of [['elType', 'type'], ['elBand', 'band'], ['elH', 'h', 1], ['elTol', 'tol', 1]]) $(id).addEventListener('change', () => {
-  let v = num ? +$(id).value : $(id).value; if (key === 'h') v = Math.min(100, Math.max(1, v || 15));
+  let v = num ? +$(id).value : $(id).value; if (key === 'h') v = Math.min(S.ant.type === 've' ? VE_MAX : 100, Math.max(1, v || 15));
   S.ant[key] = v; patControls(); computePattern(); saveProject(); renderDest();
 });
 if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('pchart').parentElement.clientWidth); if (w !== lw) { lw = w; renderPattern(); } }).observe($('pchart').parentElement); }
@@ -983,8 +988,10 @@ const REGION = { US: [39.8, -98.6], NA: [39.8, -98.6], EU: [50, 10], JA: [36, 13
 const DCOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', 'var(--bad)', 'var(--muted)', 'var(--ink)'], DDASH = ['', '', '', '', '', '6 4', '2 3'];
 let destRes = null, destRun = 0, destBusy = false, prnPool = null;
 const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, S.ant.type, S.ant.band, S.ant.tol, S.sweep, S.dests.map(d => [d.code, d.az])]);
-const sweepHeights = () => { if (S.ant.type === 'vg') return [0]; const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
-const centreAt = h => { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? h + 0.1 * lam : h; };
+const isVert = () => TA_ENGINE.ANTENNAS[S.ant.type].pol === 'v';
+// verticals are not swept: what matters for them is where they stand, not how high
+const sweepHeights = () => { if (isVert()) return [S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : 0]; const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
+const centreAt = h => { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? Math.min(VE_MAX, h) + 0.1 * lam : h; };
 async function fetchProfile(az) {
   const dist = S.dist * 1000, step = Math.max(30, dist / 2000), P = GEO.path(S.lat, S.lon, az, dist, step, Z), bd = backDist();
   const PB = bd > 0 ? GEO.path(S.lat, S.lon, (az + 180) % 360, bd, step, Z).slice(1) : []; for (const q of PB) q.d = -q.d;
@@ -1042,7 +1049,7 @@ function renderDest() {
   if ($('tabDest').hidden && !destBusy) return;
   $('dType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('dType').value = S.ant.type;
   $('dBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('dBand').value = S.ant.band;
-  $('dH0').value = S.sweep.h0; $('dH1').value = S.sweep.h1; $('dHs').value = S.sweep.hs; for (const id of ['dH0', 'dH1', 'dHs']) $(id).disabled = S.ant.type === 'vg';
+  $('dH0').value = S.sweep.h0; $('dH1').value = S.sweep.h1; $('dHs').value = S.sweep.hs; for (const id of ['dH0', 'dH1', 'dHs']) $(id).disabled = isVert();
   // azimuths: towards the region's reference point until the user types one
   for (const d of S.dests) if (!d.edited && REGION[d.code]) d.az = Math.round(GEO.bearing(S.lat, S.lon, REGION[d.code][0], REGION[d.code][1])) % 360;
   const org = S.dests.length ? S.dests[0].name.replace(/\.prn$/i, '').replace(/-[^-]*$/, '') : '';
@@ -1053,7 +1060,7 @@ function renderDest() {
   if (!destBusy) $('dStatus').textContent = !R ? '' : stale ? t('dStale') : t('dDone')(R.rows.length, fmt(R.secs, 1));
   const cell = (tr, text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; if (text != null) td.textContent = text; tr.append(td); return td; };
   if (!S.dests.length) { cell(tb.insertRow(), t('dEmpty'), 'muted'); drawSweep(null); return; }
-  const fixed = S.ant.type === 'vg', hNow = S.ant.h, hr = tb.createTHead().insertRow();
+  const fixed = isVert(), hNow = S.ant.h, hr = tb.createTHead().insertRow();
   [['dcDest'], ['dcAz'], ['dcBest', 'n'], ['dcFom', 'n'], ['dcRange', 'n'], [null, 'n'], ['dcFlat', 'n'], ['']].forEach(([k, c]) => { const th = document.createElement('th'); if (c) th.className = c; th.textContent = k === null ? t('dcNow')(fmt(hNow, 1)) : k ? t(k) : ''; hr.append(th); });
   const body = tb.createTBody(); if (stale) body.className = 'stale';
   S.dests.forEach((d, k) => {
@@ -1063,7 +1070,7 @@ function renderDest() {
     inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); cell(tr).append(inp);
     if (!r || !r.fom) { const c = cell(tr, r ? t(r.none ? 'dNone' : 'dErr') : '—', 'muted'); c.colSpan = 5; cell(tr); return; }
     const hs = R.hs, near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
-    cell(tr, fixed ? t('dFixed') : fmt(hs[r.ib], 1) + ' m', 'n hl'); cell(tr, fmt(r.fom[r.ib], 1) + ' dBi', 'n');
+    cell(tr, fixed ? (S.ant.type === 've' ? t('dBase')(fmt(hs[0], 1)) : t('dFixed')) : fmt(hs[r.ib], 1) + ' m', fixed ? 'n' : 'n hl'); cell(tr, fmt(r.fom[r.ib], 1) + ' dBi', 'n');
     cell(tr, fixed ? '—' : `${fmt(hs[r.lo], 1)}–${fmt(hs[r.hi], 1)} m`, 'n');
     cell(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.ib])})`, 'n'); cell(tr, fmt(r.flat, 1) + ' dBi', 'n');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn x'; b.textContent = t('dcSee');
@@ -1075,6 +1082,7 @@ function renderDest() {
     const c = cell(tr, t('dCompInfo')(fmt(R.comp.mean, 1), fmt(R.comp.worst, 1), R.comp.code)); c.colSpan = 5;
   }
   drawSweep(R && !fixed ? R : null, stale);
+  $('dVert').hidden = !fixed;
 }
 function drawSweep(R, stale) {
   const svg = $('dChart'), lg = $('dLegend'); svg.replaceChildren(); lg.replaceChildren(); svg.classList.toggle('stale', !!stale);
@@ -1096,7 +1104,7 @@ function drawSweep(R, stale) {
   svg.append(el('text', { x: (m.l + PW - m.r) / 2, y: PH - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('pH')));
   svg.append(el('text', { x: 14, y: (m.t + PH - m.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(m.t + PH - m.b) / 2})` }, t('tFom') + ' (dBi)'));
 }
-if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('dChart').parentElement.clientWidth); if (w !== lw) { lw = w; if (!$('tabDest').hidden) drawSweep(destRes && S.ant.type !== 'vg' ? destRes : null, destRes && destRes.key !== destKey()); } }).observe($('dChart').parentElement); }
+if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('dChart').parentElement.clientWidth); if (w !== lw) { lw = w; if (!$('tabDest').hidden) drawSweep(destRes && !isVert() ? destRes : null, destRes && destRes.key !== destKey()); } }).observe($('dChart').parentElement); }
 
 /* ---------- 360 degree view ---------- */
 const ROSE = { rays: 180, rings: 100 };
