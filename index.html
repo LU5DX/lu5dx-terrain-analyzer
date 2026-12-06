@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.35
+  LU5DX Terrain Analyzer, v0.36
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -468,7 +468,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.35"></script>
+<script src="engine.js?v=0.36"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -731,7 +731,7 @@ const T = {
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
     dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
     dVert: 'Con verticales no se barre la altura: para una vertical lo que cuenta es dónde está parada, no a qué altura. La tabla da la figura de mérito de cada destino con la base donde la pusiste en el tab Terreno (hasta 10 m para radiales elevados). Polarización vertical: experimental.',
-    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Altura recomendada" es la más baja que queda a menos de 0,5 dB del máximo: el máximo absoluto suele estar en una loma lejana de la curva, unas décimas más arriba, y se muestra aparte (círculo vacío en el gráfico). El peso de cada destino (0 lo ignora) decide cuánto cuenta en la altura única para todos. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
+    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Altura recomendada" es la cima de la primera loma de la curva que llega a menos de 0,5 dB del máximo: el máximo absoluto suele estar en una loma más lejana, unas décimas más arriba, y se muestra aparte (círculo vacío en el gráfico). El peso de cada destino (0 lo ignora) decide cuánto cuenta en la altura única para todos. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
@@ -764,7 +764,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.35 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.36 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -795,7 +795,7 @@ const T = {
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
     dVert: 'Verticals are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination with the base where you set it in the Terrain tab (up to 10 m for elevated radials). Vertical polarisation: experimental.',
-    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the lowest one within 0.5 dB of the maximum: the absolute maximum is often on a far hump of the curve, a few tenths higher, and is shown apart (hollow circle on the chart). The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. One antenna per band, no stacking.',
+    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the top of the first hump of the curve that comes within 0.5 dB of the maximum: the absolute maximum is often on a farther hump, a few tenths higher, and is shown apart (hollow circle on the chart). The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. One antenna per band, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -828,7 +828,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.35 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.36 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1291,7 +1291,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.35')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.36')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1356,8 +1356,8 @@ async function runDest() {
       const g = engineProfile(profs[q.k].P, profs[q.k].PB, tol), pct = q.d.bands[band];
       for (let i = 0; i < hs.length; i++) { q.row.fom.push(rayAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
     }
-    // recommended: the lowest height within 0.5 dB of the best one (the absolute maximum is often a far hump of the curve, a few tenths higher)
-    for (const q of todo) { const b = GEO.bestHeight(q.row.fom), f = q.row.fom, rec = f.findIndex(v => v >= f[b.ib] - 0.5); Object.assign(q.row, b, { rec, flat: rayAt(flatG, hs[rec], q.d.bands[band]) }); }
+    // recommended: the top of the first hump of the curve that comes within 0.5 dB of the best one (the absolute maximum is often a far hump, a few tenths higher)
+    for (const q of todo) { const b = GEO.bestHeight(q.row.fom), f = q.row.fom; let rec = f.findIndex(v => v >= f[b.ib] - 0.5); while (rec < f.length - 1 && f[rec + 1] > f[rec]) rec++; Object.assign(q.row, b, { rec, flat: rayAt(flatG, hs[rec], q.d.bands[band]) }); }
     out.push({ band, rows, type });
   }
   destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
@@ -1398,7 +1398,8 @@ function renderDest() {
   }
   c0.append(mk('p', 'note', t(isVert() ? 'dVert' : 'dNote')));
   if (!R || !S.dests.length) { popSync(); return; }
-  const fixed = R.type === 'vg' || R.type === 've', hs = R.hs, hNow = S.ant.h, name = code => { const d = S.dests.find(x => x.code === code); return d ? d.title || code : code; };
+  const fixed = R.type === 'vg' || R.type === 've', hs = R.hs, hNow = S.ant.h, pre = (() => { const tt = S.dests.map(d => d.title || ''); if (tt.length < 2 || tt.some(x => !x)) return 0; let n = 0; while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; return tt[0].lastIndexOf(' ', n - 1) + 1; })(),
+    name = code => { const d = S.dests.find(x => x.code === code), full = d ? d.title || code : code, cut = full.slice(pre).trim(); return cut ? cut[0].toUpperCase() + cut.slice(1) : full; };
   const wrap = el2 => { if (stale) el2.classList.add('stale'); return el2; };
   // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
   const wOf = code => { const d = S.dests.find(x => x.code === code); return d && d.w >= 0 ? d.w : 1; }, weighted = S.dests.some(d => d.w !== 1 && d.w != null);
