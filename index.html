@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.12
+  LU5DX Terrain Analyzer, v0.13
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -358,8 +358,10 @@ const GEO = (() => {
   }
   // Terrarium decoding: metres = R*256 + G + B/256 - 32768
   function terrarium(r, g, b) { return r * 256 + g + b / 256 - 32768; }
-  // index of the first sample at sea level (h <= thr) that stays there for `run` samples; -1 if none
-  function firstSea(hs, thr = 0.5, run = 3) {
+  // index of the first sample at sea level (h <= thr) that stays there for `run` samples; -1 if none.
+  // 1.5 m and two samples (60 m): the land data ends at the shore within a metre of zero, and just beyond it the
+  // coarse ocean data can show a false rise of 10 to 20 m before settling below zero (seen at San Cristobal, Galapagos).
+  function firstSea(hs, thr = 1.5, run = 2) {
     for (let i = 0; i < hs.length; i++) {
       if (hs[i] > thr) continue;
       let ok = true; for (let k = 1; k < run && i + k < hs.length; k++) if (hs[i + k] > thr) { ok = false; break; }
@@ -555,7 +557,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.12 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.13 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -598,7 +600,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.12 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.13 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
