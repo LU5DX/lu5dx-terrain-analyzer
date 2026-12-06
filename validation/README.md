@@ -138,3 +138,29 @@ entre 5 y 30 m baja de 1,35 dB rms ni elimina los saltos.
 v0.29: on 40 m the automatic tolerance becomes 20 m (λ/2). On the same profile, rms error between 1° and 3° against the full-wave
 solution, antenna at 30 / 45 / 60 m: 8.5 / 4.1 / 4.8 dB with 10.6 m and 2.2 / 1.9 / 1.7 dB with 20 m. On 30 m (10.1 MHz) no
 tolerance between 5 and 30 m gets under 1.35 dB rms or removes the jumps.
+
+## Modo de onda completa (ecuación parabólica) / Full-wave mode (parabolic equation), v0.30
+
+`engine.js` → `pePattern`: ecuación parabólica de ángulo ancho, paso partido (split-step), suelo en escalera de λ/8, pasos de λ/2,
+polarización horizontal sobre conductor perfecto, solo terreno hacia adelante. Es el método estándar para propagación sobre terreno
+irregular (Barrios 1994; Donohue y Kuttler 2000; Levy 2000). Comparación contra el método de momentos (`fullwave/height_sweep.py`
+genera `mom_<f>.json`; `node pe_compare.js` compara), mismo perfil de Córdoba, barrido de alturas de a 1 m:
+
+`pePattern` in `engine.js`: wide-angle split-step parabolic equation, staircase ground of λ/8, λ/2 steps, horizontal polarisation over
+a perfect conductor, forward terrain only. It is the standard method for propagation over irregular terrain. Against the method of
+moments, same Córdoba profile, height swept in 1 m steps:
+
+| banda / band | rayos: rms / saltos | onda completa: rms 2°–35° | 1°–3° | saltos / jumps | ms por antena |
+|---|---|---|---|---|---|
+| 160 m | 0.28 dB / 0 | 0.18 dB | 0.90 dB | 0 | 20 |
+| 80 m | 0.73 dB / 0 | 0.43 dB | 0.40 dB | 0 | 35 |
+| 40 m | 1.68 dB / 16 | 0.71 dB | 0.41 dB | 0 | 150 |
+| 30 m | 1.35–2.2 dB / 12+ | 1.04 dB | 0.35 dB | 0 | 215 |
+
+(saltos contados fuera de los nulos / jumps counted away from the nulls). Con escalones de λ/16 y pasos de λ/4 el error en 40 m baja a
+0,45 dB, a cinco veces el tiempo. Sobre terreno plano el resultado es exacto (3e-4) y los fasores coinciden con los del motor de rayos.
+Límites: suelo perfecto (los máximos quedan unos 0,3–0,5 dB por encima de los de suelo real y los nulos más profundos), sin terreno
+hacia atrás, sin polarización vertical.
+With λ/16 stairs and λ/4 steps the 40 m error drops to 0.45 dB, at five times the run time. Over flat ground the result is exact (3e-4)
+and the phasors equal those of the ray engine. Limits: perfect ground (peaks about 0.3–0.5 dB above those over real ground, deeper
+nulls), no terrain behind, no vertical polarisation.

@@ -101,4 +101,13 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   ok('stack of two over perfect flat ground = 2 |sin(k h1 sin a) + sin(k h2 sin a)|', maxDiff(got, ref) < 1e-3, 'max difference ' + maxDiff(got, ref).toExponential(1));
   ok('phasor magnitude equals field', maxDiff(r1.phasor.map(cabs), r1.field) < 1e-12); }
 
+// 14. full wave (parabolic equation): flat ground is exact, phasors agree with the ray engine, and a tilted plane follows its closed form
+{ const pec = { eps: 1, sigma: 1e7 }, h = 23, r = E.pePattern({ xs: [0, 14000], zs: [0, 0], h, fMHz: f, angles }), ray = E.elevationPattern({ ...flat(), h, fMHz: f, pol: 'h', grounds: pec, angles });
+  const ref = angles.map(a => 2 * Math.abs(Math.sin(k * h * Math.sin(a * RAD))));
+  ok('full wave over flat perfect ground = 2 |sin(k h sin a)|', maxDiff(r.field, ref) < 2e-3, 'max difference ' + maxDiff(r.field, ref).toExponential(1));
+  ok('full-wave phasors = ray phasors on flat ground', Math.max(...angles.map((_, i) => Math.hypot(r.phasor[i][0] - ray.phasor[i][0], r.phasor[i][1] - ray.phasor[i][1]))) < 2e-3);
+  const al = 3 * RAD, L = 14000, d = E.pePattern({ xs: [0, L], zs: [0, -L * Math.tan(al)], h, fMHz: f, angles }), sel = angles.map((a, i) => (a >= 4 && a <= 30 ? i : -1)).filter(i => i >= 0);
+  const refd = angles.map(a => 2 * Math.abs(Math.sin(k * h * Math.cos(al) * Math.sin(a * RAD + al)))), err = Math.max(...sel.map(i => Math.abs(d.field[i] - refd[i])));
+  ok('full wave over a 3 degree down slope = tilted-plane closed form within 0.16 of 2 (4 to 30 degrees; staircase ground)', err < 0.16, 'max difference ' + err.toFixed(3)); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

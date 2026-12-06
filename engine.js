@@ -290,6 +290,104 @@ const TA_ENGINE = (() => {
     // quarter-wave vertical: the element and its image in the ground make one dipole, radiating into half the space
     vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }
   };
-  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+
+  /* ---------- full-wave forward solution: split-step wide-angle parabolic equation ----------
+     Horizontal polarisation over perfectly conducting terrain (the field is zero on the ground), terrain in front of the
+     antenna only, flat beyond the last point. The profile is used as it is (no simplification): the ground is a staircase
+     of dz = lambda/8 steps and the field marches forward in dx = lambda/2 steps; each step is exact in free space at any angle.
+     The far field of each angle is read with a sine transform about the local ground: at the end of the profile for the low
+     angles, and earlier for the steep ones, while their part of the field is still inside the (short) computation window and
+     already above everything the terrain has left. No rays and no diffraction coefficients are involved.
+
+     pePattern({ xs, zs, h, fMHz, angles, pattern }) -> { angles, field, phasor }   same meaning as elevationPattern      */
+  const fftPlans = new Map();
+  function fftPlan(n) {
+    let pl = fftPlans.get(n); if (pl) return pl;
+    const rev = new Uint32Array(n), cos = new Float64Array(n / 2), sin = new Float64Array(n / 2); let bits = 0; while ((1 << bits) < n) bits++;
+    for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b); rev[i] = r; }
+    for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = -Math.sin(2 * Math.PI * i / n); }
+    pl = { rev, cos, sin }; if (fftPlans.size > 6) fftPlans.clear(); fftPlans.set(n, pl); return pl;
+  }
+  function fft(re, im) {
+    const n = re.length, { rev, cos, sin } = fftPlan(n);
+    for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1, step = n / len;
+      for (let i = 0; i < n; i += len) for (let j = 0, k = 0; j < half; j++, k += step) {
+        const a = i + j, b = a + half, wr = cos[k], wi = sin[k], xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+  // sine transform S[k] = sum_j x[j] sin(pi (j+1)(k+1) / M), j, k = 0..M-2, of a complex vector, in place (wr, wi: work arrays of 2M)
+  function dst1(xr, xi, M, wr, wi) {
+    const N = M - 1; wr[0] = wi[0] = wr[M] = wi[M] = 0;
+    for (let j = 0; j < N; j++) { wr[j + 1] = xr[j]; wi[j + 1] = xi[j]; wr[2 * M - 1 - j] = -xr[j]; wi[2 * M - 1 - j] = -xi[j]; }
+    fft(wr, wi);
+    for (let k = 0; k < N; k++) { xr[k] = -0.5 * wi[k + 1]; xi[k] = 0.5 * wr[k + 1]; }      // S = (i / 2) Y
+  }
+  function pePattern(o) {
+    const lam = C / o.fMHz, k = 2 * Math.PI / lam, hs = o.h, pattern = o.pattern || PATTERNS.iso, angles = o.angles;
+    const dz = lam * (o.dzWl || 0.125), TOP = 0.25, FZ = 4, HREF = 100, MARGIN = 2;
+    // forward part of the profile only, starting at the antenna
+    const X0 = [], Z0 = []; for (let i = 0; i < o.xs.length; i++) if (o.xs[i] >= 0) { X0.push(o.xs[i]); Z0.push(o.zs[i]); }
+    if (!X0.length || X0[0] > 0) { X0.unshift(0); Z0.unshift(groundAt(o.xs, o.zs, 0)); }
+    const L = Math.max(X0[X0.length - 1], 20 * lam), nx = Math.ceil(L / (lam * (o.dxWl || 0.5))), dx = L / nx;
+    const g = new Float64Array(nx + 1); { let q = 0; for (let i = 0; i <= nx; i++) { const x = i * dx; while (q < X0.length - 2 && X0[q + 1] < x) q++;
+      g[i] = X0.length < 2 || x >= X0[X0.length - 1] ? Z0[Z0.length - 1] : Z0[q] + (Z0[q + 1] - Z0[q]) * (x - X0[q]) / (X0[q + 1] - X0[q] || 1); } }
+    const g0 = g[0], gi = new Int32Array(nx + 1); let gmin = g0, gmax = g0; for (let i = 0; i <= nx; i++) { gi[i] = Math.round((g[i] - g0) / dz); gmin = Math.min(gmin, g[i]); gmax = Math.max(gmax, g[i]); }
+    // horizon seen from the ground at each step, looking forward (upper hull, from the far end)
+    const hor = new Float64Array(nx + 1); { const st = []; for (let i = nx; i >= 0; i--) {
+      while (st.length >= 2) { const a = st[st.length - 1], b = st[st.length - 2]; if ((g[a] - g[i]) * (b - i) <= (g[b] - g[i]) * (a - i)) st.pop(); else break; }
+      hor[i] = st.length ? Math.max(0, Math.atan2(g[st[st.length - 1]] - g[i], (st[st.length - 1] - i) * dx)) / RAD : 0; st.push(i); } }
+    // where each angle is read: the last step at which its part of the field is still under the absorbing top.
+    // The plan uses a fixed reference height, so that every antenna on this profile is read at the same places (stacks need that).
+    const amax = Math.max(...angles), tn = angles.map(a => Math.tan(a * RAD));
+    const Hfull = HREF + L * Math.tan(amax * RAD) + FZ * Math.sqrt(lam * L) * 2 + (g0 - gmin) + 4 * lam;
+    let Hc = Math.max(HREF + 4 * lam + (gmax - gmin), 40 * lam), idx = new Int32Array(angles.length);
+    for (;;) {
+      let ok = true;
+      for (let a = 0; a < angles.length && ok; a++) {
+        const t = tn[a], w = Math.pow(1 + t * t, 0.75); let i = nx;
+        for (; i > 0; i--) if (HREF + i * dx * t + (g0 - g[i]) + 4 * lam + FZ * Math.sqrt(lam * i * dx) * w <= Hc) break;
+        idx[a] = i; if (i < nx && (hor[i] + MARGIN > angles[a] || i * dx < 3 * HREF / Math.max(t, 1e-6))) ok = false;
+      }
+      if (ok) break; if (Hc >= Hfull) { idx.fill(nx); break; } Hc = Math.min(Hfull, Hc * 1.25);
+    }
+    let M = 256; while (M - 1 < Hc / dz / (1 - TOP) + 1) M *= 2; const N = M - 1;
+    const ur = new Float64Array(N), ui = new Float64Array(N), wr = new Float64Array(2 * M), wi = new Float64Array(2 * M), Pr = new Float64Array(N), Pi = new Float64Array(N), tap = new Float64Array(N).fill(1);
+    const s0 = k * Math.sin(42 * RAD), s1 = k * Math.sin(50 * RAD);
+    for (let n = 0; n < N; n++) {
+      const p = (n + 1) * Math.PI / (M * dz);
+      if (p >= s1) continue;                                  // nothing steeper than 50 degrees is carried
+      const kx = Math.sqrt(k * k - p * p), w = p < s0 ? 1 : Math.cos(0.5 * Math.PI * (p - s0) / (s1 - s0)) ** 2;
+      ur[n] = pattern(Math.asin(p / k)) * Math.sin(p * hs) / kx * w; Pr[n] = Math.cos((kx - k) * dx); Pi[n] = -Math.sin((kx - k) * dx);
+    }
+    dst1(ur, ui, M, wr, wi);                                  // the source and its image, as a field on the first column
+    for (let j = 0; j < N; j++) { ur[j] /= M; ui[j] /= M; }
+    const ntop = Math.floor(N * TOP); for (let j = 0; j < ntop; j++) tap[N - ntop + j] = Math.cos(0.5 * Math.PI * j / ntop) ** 2;
+    const at = new Map(); idx.forEach((i, a) => { if (!at.has(i)) at.set(i, []); at.get(i).push(a); });
+    const field = new Array(angles.length).fill(0), phasor = angles.map(() => [0, 0]), norm = 2 / M;
+    const read = i => { for (const a of at.get(i) || []) {
+      const p = k * Math.sin(angles[a] * RAD), kx = k * Math.cos(angles[a] * RAD), sp = Math.sin(p * dz), cp = Math.cos(p * dz); let sr = 0, si = 0, s = sp, c = cp;
+      for (let j = 0; j < N; j++) { sr += ur[j] * s; si += ui[j] * s; const s2 = s * cp + c * sp; c = c * cp - s * sp; s = s2; }
+      // back to the antenna: undo the march to this step and the change of ground level, so that every angle has the same reference
+      const ph = (kx - k) * i * dx + p * gi[i] * dz + Math.PI / 2, A = 4 * kx, re = A * sr, im = A * si, cr = Math.cos(ph), ci = Math.sin(ph);
+      phasor[a] = [re * cr - im * ci, re * ci + im * cr]; field[a] = Math.hypot(re, im);
+    } };
+    let cur = 0;
+    for (let i = 1; i <= nx; i++) {
+      dst1(ur, ui, M, wr, wi);
+      for (let n = 0; n < N; n++) { const a = ur[n], b = ui[n]; ur[n] = (a * Pr[n] - b * Pi[n]) * norm; ui[n] = (a * Pi[n] + b * Pr[n]) * norm; }
+      dst1(ur, ui, M, wr, wi);
+      for (let j = N - ntop; j < N; j++) { ur[j] *= tap[j]; ui[j] *= tap[j]; }
+      const sft = gi[i] - cur; cur = gi[i];
+      if (sft > 0) { ur.copyWithin(0, sft); ui.copyWithin(0, sft); ur.fill(0, Math.max(0, N - sft)); ui.fill(0, Math.max(0, N - sft)); }       // the ground rises: the lowest cells are underground now
+      else if (sft < 0) { ur.copyWithin(-sft, 0, N + sft); ui.copyWithin(-sft, 0, N + sft); ur.fill(0, 0, Math.min(N, -sft)); ui.fill(0, 0, Math.min(N, -sft)); }   // it falls: new cells start empty
+      if (at.has(i)) read(i);
+    }
+    return { angles: angles.slice(), field, phasor, info: { cells: N, steps: nx, window: Hc } };
+  }
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;
