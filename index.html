@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.34
+  LU5DX Terrain Analyzer, v0.35
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -166,7 +166,8 @@ i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; mar
 tr.best td { font-weight: 600; } td.hl { color: var(--ok); font-weight: 600; }
 tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
-.chks { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.chks { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.chks select { min-width: 0; width: 100%; padding: 4px 6px; font-size: 13px; }
 .chks label { display: inline-flex; gap: 5px; align-items: center; font-size: 13.5px; cursor: pointer; }
 .chks input { accent-color: var(--accent); }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 12.5px var(--body); cursor: pointer; text-decoration: underline; }
@@ -399,6 +400,7 @@ footer a { color: var(--accent); }
   <fieldset>
     <legend data-i="dgAnt"></legend>
     <div class="row full"><select id="dType" aria-label="Antenna"></select></div>
+    <p class="hint" data-i="dAntHint"></p>
   </fieldset>
   <fieldset>
     <legend data-i="dgBands"></legend>
@@ -466,7 +468,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.34"></script>
+<script src="engine.js?v=0.35"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -646,7 +648,8 @@ const GEO = (() => {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
       site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
         dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, 12).map(d => { const a = d && sanitizeAoa(d); return a && { code: String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), name: a.name, title: a.title, bands: a.bands, az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited, w: Math.round(num(d.w, 0, 10, 1)) }; }).filter(Boolean),
-        sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
+        sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12),
+          ants: Object.fromEntries(Object.entries(w.ants && typeof w.ants === 'object' ? w.ants : {}).filter(([b, ty]) => Object.prototype.hasOwnProperty.call(bands, b) && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8'].includes(ty))) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
         ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw), method: ['ray', 'pe', 'both'].includes(a.method) ? a.method : 'pe' }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
         more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop },
       lot: pts(p.lot), cliff: pts(p.cliff),
@@ -716,7 +719,8 @@ const T = {
     defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
-    pdf: 'PDF', dgBands: 'Bandas', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
+    dAntHint: 'Se aplica a todas las bandas. Después podés cambiar la antena de cada banda en la lista de abajo.', scAnt: 'Antena',
+    pdf: 'PDF', dgBands: 'Bandas y antena de cada una', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
     dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculando ${b} m: ${k} de ${n} corridas de onda completa…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
@@ -760,7 +764,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.34 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.35 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -779,7 +783,8 @@ const T = {
     defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
-    pdf: 'PDF', dgBands: 'Bands', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
+    dAntHint: 'Applies to every band. You can then change the antenna of each band in the list below.', scAnt: 'Antenna',
+    pdf: 'PDF', dgBands: 'Bands and the antenna of each', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
     dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculating ${b} m: ${k} of ${n} full-wave runs…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
@@ -790,7 +795,7 @@ const T = {
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
     dVert: 'Verticals are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination with the base where you set it in the Terrain tab (up to 10 m for elevated radials). Vertical polarisation: experimental.',
-    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the lowest one within 0.5 dB of the maximum: the absolute maximum is often on a far hump of the curve, a few tenths higher, and is shown apart (hollow circle on the chart). The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
+    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the lowest one within 0.5 dB of the maximum: the absolute maximum is often on a far hump of the curve, a few tenths higher, and is shown apart (hollow circle on the chart). The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. One antenna per band, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -823,7 +828,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.34 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.35 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -847,8 +852,8 @@ const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
 const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c]) => hr.append(mk('th', c, txt))); };
-const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '' }, more: [], oop: false, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [] } };
-const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands] } });
+const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '' }, more: [], oop: false, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [], ants: {} } };
+const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) } } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
 let profile = null, profileBack = [], sources = [], runId = 0;
 
@@ -1241,12 +1246,14 @@ const REGION = { US: [39.8, -98.6], NA: [39.8, -98.6], EU: [50, 10], JA: [36, 13
 const DCOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', 'var(--bad)', 'var(--muted)', 'var(--ink)'], DDASH = ['', '', '', '', '', '6 4', '2 3'];
 let destRes = null, destRun = 0, destBusy = false, prnPool = null;
 const isVert = () => TA_ENGINE.ANTENNAS[S.ant.type].pol === 'v';
+// Destinations: each band can have its own (horizontal) antenna; a band with none set uses the antenna chosen above
+const HOR = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8'], typeOf = b => (!isVert() && S.sweep.ants && HOR.includes(S.sweep.ants[b]) ? S.sweep.ants[b] : S.ant.type);
 const bandOrder = () => Object.keys(BANDS).sort((a, b) => b - a);
 const hasData = (d, b) => !!(d.bands[b] && d.bands[b].slice(1, 36).some(v => v > 0));
 // bands the loaded files have data for (all of 80-10 m while nothing is loaded)
 const bandsInFiles = () => (S.dests.length ? bandOrder().filter(b => S.dests.some(d => hasData(d, b))) : bandOrder().filter(b => b !== '160'));
 const destBands = () => { const have = bandsInFiles(), sel = S.sweep.bands.filter(b => have.includes(b)); return sel.length ? bandOrder().filter(b => sel.includes(b)) : have.includes(S.ant.band) ? [S.ant.band] : have.slice(0, 1); };
-const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, S.ant.type, S.ant.tol, S.ant.method === 'ray' ? 0 : 1, isVert() ? S.ant.h : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
+const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, destBands().map(typeOf), S.ant.tol, S.ant.method === 'ray' ? 0 : 1, isVert() ? S.ant.h : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
 const lamOf = b => 299.792458 / BANDS[b], tolOf = b => (S.ant.tol > 0 ? S.ant.tol : autoTol(lamOf(b)));
 // verticals are not swept: what matters for them is where they stand, not how high
 const sweepHeights = () => { if (isVert()) return [S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : 0]; const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
@@ -1284,7 +1291,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.34')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.35')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1307,7 +1314,7 @@ function peBatch(jobs, type, progress, alive) {
 }
 async function runDest() {
   if (destBusy) { destRun++; destBusy = false; renderDest(); return; }
-  const id = ++destRun, a = TA_ENGINE.ANTENNAS[S.ant.type], key = destKey(), hs = sweepHeights(), bl = destBands(), t0 = Date.now(), profs = [], out = [];
+  const id = ++destRun, key = destKey(), hs = sweepHeights(), bl = destBands(), t0 = Date.now(), profs = [], out = [];
   const flatG = { xs: [-50000, 0, 200000], zs: [0, 0, 0], grounds: undefined };
   destBusy = true; renderDest();
   // one terrain profile per destination, shared by every band
@@ -1317,7 +1324,7 @@ async function runDest() {
     if (id !== destRun) return;
   }
   for (const band of bl) {
-    const f = BANDS[band], tol = tolOf(band), rows = [], pe = usePE(S.ant);
+    const f = BANDS[band], tol = tolOf(band), rows = [], type = typeOf(band), a = TA_ENGINE.ANTENNAS[type], pe = usePE({ type });
     const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
     const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe ? PEC : g.grounds, h: centreAt(h, band), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
     const todo = [];
@@ -1333,7 +1340,7 @@ async function runDest() {
       const a0 = hs[0], a1 = hs[hs.length - 1], wL = 2 * Math.PI / lamOf(band) * Math.sin(35 * Math.PI / 180) * (a1 - a0) / 2, n = Math.ceil(wL + 2.5 * Math.cbrt(wL) + 3), interp = hs.length > n + 1;
       const nodes = interp ? Array.from({ length: n }, (_, j) => (a0 + a1) / 2 + (a1 - a0) / 2 * Math.cos((2 * j + 1) * Math.PI / (2 * n))) : hs, wts = nodes.map((_, j) => (j % 2 ? -1 : 1) * Math.sin((2 * j + 1) * Math.PI / (2 * n)));
       const jobs = []; for (const q of todo) { q.raw = peProfile(profs[q.k].P); for (const h of nodes) jobs.push({ ...q.raw, h, fMHz: f, angles: PGRID }); }
-      const res = await peBatch(jobs, S.ant.type, done => { $('dStatus').textContent = t('dWorkN')(band, done, jobs.length); }, () => id === destRun);
+      const res = await peBatch(jobs, type, done => { $('dStatus').textContent = t('dWorkN')(band, done, jobs.length); }, () => id === destRun);
       if (id !== destRun || !res) return;
       todo.forEach((q, qi) => {
         const ph = res.slice(qi * nodes.length, (qi + 1) * nodes.length), pct = q.d.bands[band], na = PGRID.length, field = new Array(na);
@@ -1351,22 +1358,24 @@ async function runDest() {
     }
     // recommended: the lowest height within 0.5 dB of the best one (the absolute maximum is often a far hump of the curve, a few tenths higher)
     for (const q of todo) { const b = GEO.bestHeight(q.row.fom), f = q.row.fom, rec = f.findIndex(v => v >= f[b.ib] - 0.5); Object.assign(q.row, b, { rec, flat: rayAt(flatG, hs[rec], q.d.bands[band]) }); }
-    out.push({ band, rows });
+    out.push({ band, rows, type });
   }
   destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
 }
 $('dRun').addEventListener('click', runDest);
 for (const [id, key] of [['dH0', 'h0'], ['dH1', 'h1'], ['dHs', 'hs']]) $(id).addEventListener('change', () => { const v = +$(id).value; if (isFinite(v) && v > 0) S.sweep[key] = Math.min(key === 'hs' ? 10 : 100, Math.max(key === 'hs' ? 0.5 : 1, v)); saveProject(); renderDest(); });
-$('dType').addEventListener('change', () => { S.ant.type = $('dType').value; patControls(); computePattern(); saveProject(); renderDest(); });
+$('dType').addEventListener('change', () => { S.ant.type = $('dType').value; S.sweep.ants = {}; patControls(); computePattern(); saveProject(); renderDest(); });
 $('dAll').addEventListener('click', () => { S.sweep.bands = bandsInFiles(); saveProject(); renderDest(); });
 $('dNoneB').addEventListener('click', () => { S.sweep.bands = [S.ant.band]; saveProject(); renderDest(); });
 function renderDest() {
   if ($('tabDest').hidden && !destBusy) return;
   $('dType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('dType').value = S.ant.type;
   const have = bandsInFiles(), sel = destBands();
-  $('dBands').replaceChildren(...have.map(b => { const l = mk('label'), c = mk('input'); c.type = 'checkbox'; c.checked = sel.includes(b);
+  $('dBands').replaceChildren(...have.flatMap(b => { const l = mk('label'), c = mk('input'), sl = mk('select'); c.type = 'checkbox'; c.checked = sel.includes(b);
+    sl.append(...HOR.map(k => new Option(t('el_' + k), k))); sl.value = HOR.includes(typeOf(b)) ? typeOf(b) : 'dip'; sl.disabled = isVert(); sl.setAttribute('aria-label', t('dgAnt') + ' ' + b + ' m');
+    sl.addEventListener('change', () => { S.sweep.ants[b] = sl.value; saveProject(); renderDest(); });
     c.addEventListener('change', () => { const cur = new Set(destBands()); if (c.checked) cur.add(b); else cur.delete(b); S.sweep.bands = cur.size ? [...cur] : [b]; saveProject(); renderDest(); });
-    l.append(c, b + ' m'); return l; }));
+    l.append(c, b + ' m'); return [l, sl]; }));
   $('dNoneB').textContent = t('dOnly')(S.ant.band); $('dNoneB').hidden = !have.includes(S.ant.band);
   $('dH0').value = S.sweep.h0; $('dH1').value = S.sweep.h1; $('dHs').value = S.sweep.hs; for (const id of ['dH0', 'dH1', 'dHs']) $(id).disabled = isVert();
   // azimuths: towards the region's reference point until the user types one
@@ -1398,15 +1407,15 @@ function renderDest() {
   // 2. summary: one line per band
   if (!fixed && R.bands.length > 1) {
     const cs = wrap(card(t('hSum'))), ws = mk('div', 'scroll'), ts = mk('table'); ws.append(ts); cs.append(ws);
-    thead(ts, [[t('scBand')], [t('scComp'), 'n'], [t('scMean'), 'n'], [t('scWorst'), 'n'], [t('scBest')]]); const bs = ts.createTBody();
-    for (const B of R.bands) { const tr = bs.insertRow(), good = B.rows.filter(r => r.fom); tdc(tr, B.band + ' m');
+    thead(ts, [[t('scBand')], [t('scAnt')], [t('scComp'), 'n'], [t('scMean'), 'n'], [t('scWorst'), 'n'], [t('scBest')]]); const bs = ts.createTBody();
+    for (const B of R.bands) { const tr = bs.insertRow(), good = B.rows.filter(r => r.fom); tdc(tr, B.band + ' m'); tdc(tr, t('el_' + (B.type || R.type)));
       if (!good.length) { tdc(tr, t('dNone'), 'muted').colSpan = 4; continue; }
       tdc(tr, hBest(B.comp ? B.comp.i : good[0].rec), 'n hl'); tdc(tr, B.comp ? fmt(B.comp.mean, 1) + ' dB' : '—', 'n'); tdc(tr, B.comp ? `${fmt(B.comp.worst, 1)} dB (${B.comp.code})` : '—', 'n');
       tdc(tr, good.map(r => `${r.code} ${hBest(r.rec).replace(' m', '')}`).join(' · '), 'small'); }
   }
   // 3. one card per band: table and curves
   for (const B of R.bands) {
-    const cb = wrap(card(t('bandHead')(B.band, fmt(BANDS[B.band], 2)))), wb = mk('div', 'scroll'), tb = mk('table'); wb.append(tb); cb.append(wb);
+    const cb = wrap(card(t('bandHead')(B.band, fmt(BANDS[B.band], 2)) + ' · ' + t('el_' + (B.type || R.type)))), wb = mk('div', 'scroll'), tb = mk('table'); wb.append(tb); cb.append(wb);
     thead(tb, [[t('dcDest')], [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n'], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n'], ['']]); const body = tb.createTBody();
     for (const r of B.rows) {
       const tr = body.insertRow(), d = S.dests.find(x => x.code === r.code); tdc(tr, name(r.code));
@@ -1416,7 +1425,10 @@ function renderDest() {
       tdc(tr, fixed || r.ib === r.rec ? '—' : `${hBest(r.ib)} (${signed1(r.fom[r.ib] - r.fom[r.rec])} dB)`, 'n');
       tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.rec])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n');
       const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
-      bt.addEventListener('click', () => { if (!d) return; S.az = r.az; S.ant.band = B.band; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
+      bt.addEventListener('click', () => { if (!d) return;
+        // the Terrain tab takes the antenna of this band; the other bands keep theirs
+        if (B.type && B.type !== S.ant.type && !isVert()) { for (const b of Object.keys(BANDS)) if (!HOR.includes(S.sweep.ants[b])) S.sweep.ants[b] = S.ant.type; S.ant.type = B.type; }
+        S.az = r.az; S.ant.band = B.band; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
       tdc(tr).append(bt);
     }
     if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t('dComp')); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
@@ -1842,7 +1854,7 @@ function addProject(p, makeCurrent) {
 // load a project into the working state and redraw everything
 function openProject(id, initial) {
   const p = DB.projects.find(x => x.id === id) || DB.projects[0];
-  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.more = (p.site.more || []).map(a => ({ ...a })); S.oop = !!p.site.oop; S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ...(p.site.sweep || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
+  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.more = (p.site.more || []).map(a => ({ ...a })); S.oop = !!p.site.oop; S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, ...(p.site.sweep || {}) }; S.sweep.ants = { ...(S.sweep.ants || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
   pmode = null; planView = null; storeDB();
   if (initial) return;
   $('pmap').classList.remove('drawing');
