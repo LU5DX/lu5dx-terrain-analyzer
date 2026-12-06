@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.36
+  LU5DX Terrain Analyzer, v0.37
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -172,11 +172,25 @@ tr.comp td { border-top: 2px solid var(--ink); }
 .chks input { accent-color: var(--accent); }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 12.5px var(--body); cursor: pointer; text-decoration: underline; }
 #printHead { display: none; }
+#report { width: 760px; max-width: 100%; margin: 0 auto; padding: 22px 30px 40px; display: grid; gap: 16px; }
+:root.reporting body > :not(#report) { display: none !important; }
+:root.reporting #report { display: grid !important; }
+#report h1 { font: 700 30px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; margin: 0; }
+#report h2 { margin: 10px 0 0; font-size: 21px; } #report h3 { font: 600 15px var(--body); margin: 0; }
+#report .rbar { display: flex; gap: 10px; align-items: center; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 5; border-bottom: 1px solid var(--line); }
+#report .rmeta { color: var(--muted); font-size: 13px; }
+#report .rsec { display: grid; gap: 8px; break-inside: avoid; }
+#report .rdest { display: grid; gap: 6px; break-inside: avoid; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--panel); }
+#report .rdest p, #report .rsec p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+#report img.rrose { width: 300px; height: 300px; justify-self: center; }
+#report .card { padding: 14px; } #report .popbtn { display: none; }
+#report table { font-size: 12px; } #report th, #report td { padding: 4px 6px 4px 0; white-space: normal; } #report td.n, #report th.n { white-space: nowrap; }
 @page { margin: 12mm; }
 @media print {
   :root { color-scheme: light; --bg: #fff; --panel: #fff; --ink: #13212c; --muted: #566877; --line: #c5d0d9; --soft: #dde5eb; --accent: #0a6a94; --hot: #cf4a12; --ok: #2c7a4b; --warn: #a86a10; --bad: #b3261e; }
   body { background: #fff; font-size: 11.5px; }
   .card.pop { position: static; overflow: visible; }
+  #report { width: auto; padding: 0; } #report .rbar { display: none; } #report h2 { break-after: avoid; }
   .tools, .projbar, button, input[type=file], .leaflet-control-container, #planTip, .hint { display: none !important; }
   #printHead { display: block; padding: 0 0 8px; font-size: 12px; color: #333; border-bottom: 1px solid #999; margin-bottom: 10px; }
   header.top { padding: 0 0 6px; border-bottom: 0; }
@@ -188,7 +202,7 @@ tr.comp td { border-top: 2px solid var(--ink); }
   tr, .tiles, svg, .sheet { break-inside: avoid; }
   .scroll { overflow: visible; }
   h2 { break-after: avoid; }
-  footer { padding: 8px 0 0; break-before: avoid; }
+  footer { padding: 8px 0 0; break-before: avoid; break-inside: avoid; }
   main.out > .card:last-child { margin-bottom: 0; }
   input[type=number], select { border: 0; background: none; padding: 0; appearance: none; -moz-appearance: textfield; }
   .stale { opacity: 1; }
@@ -256,6 +270,7 @@ footer a { color: var(--accent); }
       <label><input type="radio" name="tab" value="dest"><span data-i="tabDest"></span></label>
       <label><input type="radio" name="tab" value="plan"><span data-i="tabPlan"></span></label>
     </div>
+    <button class="btn" id="btnReport" type="button" data-i="report"></button>
     <button class="btn" id="btnPdf" type="button" data-i="pdf"></button>
     <div class="seg" role="radiogroup" aria-label="Language">
       <label><input type="radio" name="lang" value="es" checked><span>ES</span></label>
@@ -462,13 +477,14 @@ footer a { color: var(--accent); }
 </main>
 </div>
 
+<div id="report" hidden></div>
 <footer>
   <p><span data-i="foot"></span> <a href="https://github.com/LU5DX/lu5dx-terrain-analyzer">GitHub</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a></p>
   <p data-i="attrib"></p>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.36"></script>
+<script src="engine.js?v=0.37"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -751,6 +767,14 @@ const T = {
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Sobre terreno plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
     pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Vale para antenas horizontales, con suelo conductor perfecto y el terreno hacia adelante. Contra el método de momentos, sobre dos perfiles reales (sierras de Córdoba y El Junco), el error es de 0,2 a 1,3 dB entre 160 y 15 m, sin saltos al cambiar la altura; el método de rayos, sobre los mismos perfiles, llega a 2–4 dB. Las verticales siguen calculándose con rayos.', peCalc: 'Calculando onda completa…',
+    report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
+    rMeta: (pos, when, meth) => `${pos} · ${when} · método: ${meth}`, rSum: '1. Recomendación', rSumP: 'Una antena por banda, a la altura única que menos pierde contra el mejor caso de cada destino, según los pesos de la tabla de destinos. La tabla por banda de la sección 3 muestra el detalle.',
+    rTer: '2. El terreno', rRose: r => `Altura del terreno respecto del sitio, en un radio de ${r} km. El norte está arriba.`, rSite: h => `Altura del sitio: ${h} m sobre el nivel del mar.`,
+    rDest: (n, az, w) => `Hacia ${n} · azimut ${az}° · peso ${w}`, rFlatish: 'es casi plano', rDown: a => `baja ${a}°`, rUp: a => `sube ${a}°`,
+    rSlope: (a, b) => `El terreno ${a} en los primeros 500 m y ${b} en los primeros 2 km.`, rSea: d => ` El mar empieza a ${d} km.`,
+    rHor: (a, d) => `El horizonte, visto desde 20 m sobre el suelo, queda a ${a}° por un obstáculo a ${d} km: los ángulos por debajo quedan tapados.`, rHorPct: l => ` Del total de aperturas, esos ángulos son: ${l}.`, rHorFree: 'No hay obstáculos por encima del horizontal en este azimut: los ángulos bajos salen libres.',
+    rVsFlat: l => `Respecto de un terreno plano, con la antena a la altura recomendada: ${l}.`, rIn: (v, b) => `${v} en ${b} m`, rBands: '3. Por banda', rAnt: a => `4. Antenas comparadas (${a})`, rAntP: 'Lo que está cargado en el diagrama de elevación del tab Terreno en este momento.',
+    rLim: 'Límites del cálculo', rLimP: 'Perfil del terreno sobre una sola línea por azimut (no hay efectos laterales), con datos de unos 30 m de resolución; árboles y construcciones no figuran. Antenas horizontales: onda completa sobre suelo conductor perfecto, solo terreno hacia adelante; error típico de 0,5 a 1,5 dB contra una solución de referencia. Los modelos de antena son genéricos. Por debajo de 2° los valores no son confiables. Las estadísticas de ángulos son las de los archivos .PRN de N6BV (ARRL). Tomalo como una guía para decidir, no como una medición.',
     popOut: 'Pantalla completa', popIn: 'Volver (Esc)',
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre del tab Planificación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
@@ -764,7 +788,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.36 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.37 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -815,6 +839,14 @@ const T = {
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
     pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It applies to horizontal antennas, with perfectly conducting ground and the terrain in front. Against the method of moments, over two real profiles (Córdoba hills and El Junco), the error is 0.2 to 1.3 dB from 160 to 15 m, with no jumps when the height changes; the ray method, on the same profiles, reaches 2–4 dB. Verticals are still calculated with rays.', peCalc: 'Calculating full wave…',
+    report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
+    rMeta: (pos, when, meth) => `${pos} · ${when} · method: ${meth}`, rSum: '1. Recommendation', rSumP: 'One antenna per band, at the single height that loses least against the best case of each destination, with the weights of the destinations table. The per-band tables in section 3 give the detail.',
+    rTer: '2. The terrain', rRose: r => `Terrain height relative to the site, within ${r} km. North is up.`, rSite: h => `Site elevation: ${h} m above sea level.`,
+    rDest: (n, az, w) => `Towards ${n} · azimuth ${az}° · weight ${w}`, rFlatish: 'is nearly flat', rDown: a => `falls ${a}°`, rUp: a => `rises ${a}°`,
+    rSlope: (a, b) => `The terrain ${a} over the first 500 m and ${b} over the first 2 km.`, rSea: d => ` The sea starts at ${d} km.`,
+    rHor: (a, d) => `The horizon, seen from 20 m above the ground, is at ${a}° because of an obstacle ${d} km away: the angles below it are blocked.`, rHorPct: l => ` Out of all openings, those angles are: ${l}.`, rHorFree: 'Nothing rises above the horizontal on this azimuth: low angles leave freely.',
+    rVsFlat: l => `Against flat ground, with the antenna at the recommended height: ${l}.`, rIn: (v, b) => `${v} on ${b} m`, rBands: '3. By band', rAnt: a => `4. Antennas compared (${a})`, rAntP: 'What is loaded in the elevation pattern of the Terrain tab right now.',
+    rLim: 'Limits of the calculation', rLimP: 'Terrain profile along a single line per azimuth (no sideways effects), from data of about 30 m resolution; trees and buildings are not in it. Horizontal antennas: full wave over perfectly conducting ground, forward terrain only; typical error 0.5 to 1.5 dB against a reference solution. Antenna models are generic. Below 2° the values are not reliable. Angle statistics are those of the N6BV (ARRL) .PRN files. Take it as a guide for deciding, not as a measurement.',
     popOut: 'Full screen', popIn: 'Back (Esc)',
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Planning tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
@@ -828,7 +860,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.36 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.37 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1291,7 +1323,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.36')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.37')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1360,15 +1392,15 @@ async function runDest() {
     for (const q of todo) { const b = GEO.bestHeight(q.row.fom), f = q.row.fom; let rec = f.findIndex(v => v >= f[b.ib] - 0.5); while (rec < f.length - 1 && f[rec + 1] > f[rec]) rec++; Object.assign(q.row, b, { rec, flat: rayAt(flatG, hs[rec], q.d.bands[band]) }); }
     out.push({ band, rows, type });
   }
-  destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
+  destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000, profs: S.dests.map((d, k) => ({ code: d.code, P: profs[k] && profs[k].P })) }; destBusy = false; renderDest();
 }
 $('dRun').addEventListener('click', runDest);
 for (const [id, key] of [['dH0', 'h0'], ['dH1', 'h1'], ['dHs', 'hs']]) $(id).addEventListener('change', () => { const v = +$(id).value; if (isFinite(v) && v > 0) S.sweep[key] = Math.min(key === 'hs' ? 10 : 100, Math.max(key === 'hs' ? 0.5 : 1, v)); saveProject(); renderDest(); });
 $('dType').addEventListener('change', () => { S.ant.type = $('dType').value; S.sweep.ants = {}; patControls(); computePattern(); saveProject(); renderDest(); });
 $('dAll').addEventListener('click', () => { S.sweep.bands = bandsInFiles(); saveProject(); renderDest(); });
 $('dNoneB').addEventListener('click', () => { S.sweep.bands = [S.ant.band]; saveProject(); renderDest(); });
-function renderDest() {
-  if ($('tabDest').hidden && !destBusy) return;
+function renderDest(target) {
+  if ($('tabDest').hidden && !destBusy && !target) return;
   $('dType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('dType').value = S.ant.type;
   const have = bandsInFiles(), sel = destBands();
   $('dBands').replaceChildren(...have.flatMap(b => { const l = mk('label'), c = mk('input'), sl = mk('select'); c.type = 'checkbox'; c.checked = sel.includes(b);
@@ -1384,7 +1416,7 @@ function renderDest() {
   $('dFilesInfo').textContent = S.dests.length ? t('dHave')(S.dests.length, org) : t('dNoFiles');
   $('dCfg').textContent = t('dCfg')(fmt(S.dist, 1), S.ant.tol > 0 ? fmt(S.ant.tol, 1) : 'auto');
   $('dRun').textContent = t(destBusy ? 'dRunStop' : 'dRunGo'); $('dRun').classList.toggle('on', destBusy); $('dRun').disabled = !S.dests.length;
-  const R = destRes, stale = !!R && R.key !== destKey(), out = $('dOut'); out.replaceChildren();
+  const R = destRes, stale = !!R && R.key !== destKey(), out = target || $('dOut'); out.replaceChildren();
   if (!destBusy) $('dStatus').textContent = !R ? (S.dests.length ? '' : t('dEmpty')) : stale ? t('dStale') : t('dDoneB')(R.bands.length, R.nd, fmt(R.secs, 1));
   const card = title => { const c = mk('section', 'card'), h = mk('div', 'head'); h.append(mk('h2', null, title)); c.append(h); out.append(c); c.dataset.pop = title; popButton(c); if (popKey === title) c.classList.add('pop'); return c; };
   // 1. the destinations and their azimuths
@@ -1473,10 +1505,69 @@ function popButton(card) { const h = card.querySelector(':scope > .head'); if (!
 document.querySelectorAll('section.card').forEach(popButton);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const c = document.querySelector('.card.pop'); if (c) popToggle(c); } });
 
+/* ---------- full report: recommendation, terrain towards each destination, per-band detail ---------- */
+function terrainFacts(P) {
+  const h0 = P[0].h, at = dist => { const q = P.find(v => v.d >= dist) || P[P.length - 1]; return Math.atan2(q.h - h0, q.d) * 180 / Math.PI; };
+  let hor = -90, dh = 0; for (let i = 1; i < P.length; i++) { const a = Math.atan2(P[i].h - (h0 + 20), P[i].d) * 180 / Math.PI; if (a > hor) { hor = a; dh = P[i].d; } }
+  const ks = GEO.firstSea(P.map(q => q.h));
+  return { s500: at(500), s2k: at(2000), hor, dh, sea: ks >= 0 ? P[ks].d : null };
+}
+function reportProfile(P, az) {
+  const W = 700, H = 130, m = { l: 46, r: 8, t: 8, b: 22 }, D = P[P.length - 1].d, lo = Math.min(...P.map(q => q.h)), hi = Math.max(...P.map(q => q.h)), span = Math.max(40, hi - lo), y0 = lo - span * 0.05, y1 = y0 + span * 1.15;
+  const X = d => m.l + (W - m.l - m.r) * d / D, Y = h => m.t + (H - m.t - m.b) * (y1 - h) / (y1 - y0), svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'profile ' + az });
+  const path = P.map((q, i) => (i ? 'L' : 'M') + X(q.d).toFixed(1) + ' ' + Y(q.h).toFixed(1)).join('');
+  svg.append(el('path', { d: path + `L${X(D)} ${H - m.b}L${X(0)} ${H - m.b}Z`, fill: 'var(--accent)', 'fill-opacity': .18 }), el('path', { d: path, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+  svg.append(el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--muted)' }), el('circle', { cx: X(0), cy: Y(P[0].h), r: 3.5, fill: 'var(--hot)' }));
+  const xs = niceStep(D / 1000, 7); for (let v = 0; v <= D / 1000 + 1e-9; v += xs) svg.append(el('text', { x: X(v * 1000), y: H - 6, 'text-anchor': 'middle', 'font-size': 11 }, fmt(v, xs < 1 ? 1 : 0) + ' km'));
+  for (const v of [lo, hi]) svg.append(el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 }, fmt(v)));
+  return svg;
+}
+function buildReport() {
+  const box = $('report'), root = document.documentElement, R = destRes, pr = curProj(), prev = { theme: root.dataset.theme };
+  const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev.theme) root.dataset.theme = prev.theme; else delete root.dataset.theme; printRedraw(); };
+  root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
+  const bar = mk('div', 'rbar'), bp = mk('button', 'btn on', t('rPrint')), bc = mk('button', 'btn', t('rClose')); bp.type = bc.type = 'button'; bp.addEventListener('click', () => window.print()); bc.addEventListener('click', close); bar.append(bp, bc); box.append(bar);
+  box.append(mk('h1', null, (pr && pr.name ? pr.name + ' · ' : '') + t('rTitle')));
+  box.append(mk('div', 'rmeta', t('rMeta')(place(S.lat, S.lon), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB'), t('m_' + (S.ant.method === 'ray' || isVert() ? 'ray' : 'pe'))) + ' · ' + t('foot')));
+  if (!R || !S.dests.length || R.key !== destKey()) { box.append(mk('p', 'note', t(!R || !S.dests.length ? 'rNeed' : 'rStale'))); return; }
+  const sec = title => { const d = mk('div', 'rsec'); d.append(mk('h2', null, title)); box.append(d); return d; };
+  // everything the Destinations tab shows, drawn here at the report width; the pieces are then moved to their sections
+  const tmp = mk('div'); tmp.style.display = 'grid'; tmp.style.gap = '12px'; box.append(tmp); renderDest(tmp); tmp.querySelectorAll('button').forEach(b => b.remove());
+  const cards = [...tmp.children], sumCard = cards.find(c => c.dataset.pop === t('hSum')), bandCards = cards.filter(c => c !== cards[0] && c !== sumCard);
+  // 1. recommendation
+  const s1 = sec(t('rSum')); s1.append(mk('p', null, t('rSumP')));
+  if (sumCard) { const h = sumCard.querySelector('.head'); if (h) h.remove(); s1.append(sumCard); }
+  else if (bandCards[0]) { const tr = bandCards[0].querySelector('tr.comp'); if (tr) s1.append(mk('p', null, bandCards[0].querySelector('h2').textContent + ': ' + [...tr.cells].map(c => c.textContent).filter(x => x && x !== '—').join(' · '))); }
+  // 2. terrain
+  const s2 = sec(t('rTer')); s2.style.breakInside = 'auto'; roseImg = null; drawRose();
+  if (rose) { const im = mk('img', 'rrose'); try { im.src = $('rose').toDataURL('image/png'); im.alt = t('hRose'); s2.append(im, mk('p', 'rmeta', t('rRose')(fmt(roseKm(), 1)) + ' ' + (profile ? t('rSite')(fmt(profile[0].h)) : ''))); } catch (e) {} }
+  const deg = a => (Math.abs(a) < 0.5 ? t('rFlatish') : a < 0 ? t('rDown')(fmt(-a, 1)) : t('rUp')(fmt(a, 1)));
+  for (const d of S.dests) {
+    const pf = (R.profs || []).find(x => x.code === d.code), w = d.w == null ? 1 : d.w; if (!pf || !pf.P || w <= 0) continue;
+    const F = terrainFacts(pf.P), blk = mk('div', 'rdest'); blk.append(mk('h3', null, t('rDest')(d.title || d.code, d.az, w)), reportProfile(pf.P, d.az));
+    let txt = t('rSlope')(deg(F.s500), deg(F.s2k)) + (F.sea != null ? t('rSea')(fmt(F.sea / 1000, 1)) : '') + ' ';
+    if (F.hor > 0.5) {
+      const parts = []; for (const B of R.bands) { const pct = d.bands[B.band]; if (!pct) continue; let below = 0, tot = 0; for (let a = 1; a <= 35; a++) { tot += pct[a] || 0; if (a <= F.hor) below += pct[a] || 0; } if (tot > 0) parts.push(t('rIn')(fmt(100 * below / tot, 0) + ' %', B.band)); }
+      txt += t('rHor')(fmt(F.hor, 1), fmt(F.dh / 1000, 1)) + (parts.length && F.hor >= 1 ? t('rHorPct')(parts.join(', ')) : '');
+    } else txt += t('rHorFree');
+    const vs = []; for (const B of R.bands) { const r = B.rows.find(x => x.code === d.code); if (r && r.fom && r.flat != null && r.rec != null) vs.push(t('rIn')(signed1(r.fom[r.rec] - r.flat) + ' dB', B.band)); }
+    blk.append(mk('p', null, txt)); if (vs.length) blk.append(mk('p', null, t('rVsFlat')(vs.join(', ')))); s2.append(blk);
+  }
+  // 3. per band
+  const s3 = sec(t('rBands')); s3.style.breakInside = 'auto'; for (const c of bandCards) s3.append(c); tmp.remove();
+  // 4. what the elevation pattern holds now
+  if (pat && pat.all && pat.all.length > 1 && !$('cmpWrap').hidden) {
+    const s4 = sec(t('rAnt')(`${S.ant.band} m · ${S.az}°`)); s4.append(mk('p', null, t('rAntP')));
+    const tb = $('cmpTable').cloneNode(true), ch = $('pchart').cloneNode(true), lg = $('lgAnts').cloneNode(true); for (const n of [tb, ch, lg]) n.removeAttribute('id'); const wrapT = mk('div', 'scroll'); wrapT.append(tb); s4.append(wrapT, ch, lg);
+  }
+  const s5 = sec(t('rLim')); s5.append(mk('p', null, t('rLimP')));
+}
+$('btnReport').addEventListener('click', buildReport);
+
 /* ---------- print / PDF: light colours, one column, nothing cut ---------- */
 let printing = null;
 function printPrep() {
-  if (printing) return;
+  if (printing || document.documentElement.classList.contains('reporting')) return;
   const pr = curProj(), root = document.documentElement;
   printing = { had: root.dataset.theme };
   $('printHead').textContent = t('prHead')(pr ? pr.name : '', place(S.lat, S.lon).replace(/(\w{6})\w{2}$/, '$1'), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB')) + ' · ' + t('foot');
