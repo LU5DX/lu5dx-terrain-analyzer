@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.31
+  LU5DX Terrain Analyzer, v0.32
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -464,7 +464,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.31"></script>
+<script src="engine.js?v=0.32"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -713,7 +713,7 @@ const T = {
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
     pdf: 'PDF', dgBands: 'Bandas', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Mejor altura por destino',
-    dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
+    dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculando ${b} m: ${k} de ${n} corridas de onda completa…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
     dNoFiles: 'Cargá los archivos .PRN de tu origen, uno por destino (por ejemplo HC8-US.PRN, HC8-EU.PRN…), o elegí la carpeta donde están todos.',
@@ -756,7 +756,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.31 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.32 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -776,7 +776,7 @@ const T = {
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
     pdf: 'PDF', dgBands: 'Bands', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Best height per destination',
-    dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
+    dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculating ${b} m: ${k} of ${n} full-wave runs…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
     dNoFiles: 'Load the .PRN files for your origin, one per destination (for example HC8-US.PRN, HC8-EU.PRN…), or choose the folder that holds them all.',
@@ -819,7 +819,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.31 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.32 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1273,6 +1273,31 @@ async function loadPRNs(files) {
 $('dFiles').addEventListener('click', () => $('dFileIn').click()); $('dFolder').addEventListener('click', () => $('dFolderIn').click());
 for (const id of ['dFileIn', 'dFolderIn']) $(id).addEventListener('change', async () => { const fl = $(id).files; if (fl && fl.length) await loadPRNs(fl); $(id).value = ''; });
 $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').value]) useDests(prnPool[$('dOrg').value]); });
+// full-wave runs in parallel: a pool of workers when the page is served over http(s); on the main thread otherwise
+const PEW = { pool: null, tried: false };
+function pePool() {
+  if (PEW.tried) return PEW.pool; PEW.tried = true;
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.32')); } catch (e) { PEW.pool = null; }
+  return PEW.pool;
+}
+function peBatch(jobs, type, progress, alive) {
+  return new Promise(resolve => {
+    const out = new Array(jobs.length); let next = 0, done = 0, ended = false; const pool = pePool();
+    const local = async () => {            // no workers: one by one, letting the page breathe
+      for (; next < jobs.length; ) { const i = next++; if (out[i]) continue; if (!alive()) { finish(null); return; }
+        const r = TA_ENGINE.pePattern({ ...jobs[i], pattern: TA_ENGINE.ANTENNAS[type].pattern }); out[i] = { re: r.phasor.map(v => v[0]), im: r.phasor.map(v => v[1]) }; progress(++done); await new Promise(r2 => setTimeout(r2)); }
+      finish(out);
+    };
+    const finish = v => { if (ended) return; ended = true; if (pool) for (const w of pool) w.onmessage = w.onerror = null; resolve(v); };
+    if (!pool) { local(); return; }
+    const feed = w => { if (ended) return; if (!alive()) { finish(null); return; } if (next >= jobs.length) { if (done >= jobs.length) finish(out); return; } const i = next++; w.job = i; w.postMessage({ id: i, o: jobs[i], type }); };
+    const broken = () => { if (ended) return; for (const w of pool) { w.onmessage = w.onerror = null; try { w.terminate(); } catch (e) {} } PEW.pool = null; next = 0; done = out.filter(Boolean).length; local(); };
+    for (const w of pool) {
+      w.onmessage = e => { const m = e.data; if (m.error) { broken(); return; } out[m.id] = { re: m.re, im: m.im }; progress(++done); feed(w); };
+      w.onerror = broken; feed(w);
+    }
+  });
+}
 async function runDest() {
   if (destBusy) { destRun++; destBusy = false; renderDest(); return; }
   const id = ++destRun, a = TA_ENGINE.ANTENNAS[S.ant.type], key = destKey(), hs = sweepHeights(), bl = destBands(), t0 = Date.now(), profs = [], out = [];
@@ -1285,17 +1310,39 @@ async function runDest() {
     if (id !== destRun) return;
   }
   for (const band of bl) {
-    const f = BANDS[band], tol = tolOf(band), rows = [];
-    const pe = usePE(S.ant);
-    const fomAt = (g, h, pct) => { const real = avg5((pe && g.raw ? TA_ENGINE.pePattern({ ...g.raw, h: centreAt(h, band), fMHz: f, pattern: a.pattern, angles: PGRID }) : TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe ? PEC : g.grounds, h: centreAt(h, band), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID })).field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
+    const f = BANDS[band], tol = tolOf(band), rows = [], pe = usePE(S.ant);
+    const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
+    const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe ? PEC : g.grounds, h: centreAt(h, band), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
+    const todo = [];
     for (const [k, d] of S.dests.entries()) {
       if (!hasData(d, band)) { rows.push({ code: d.code, none: true }); continue; }
       if (!profs[k]) { rows.push({ code: d.code, err: true }); continue; }
-      $('dStatus').textContent = t('dWorkB')(band, d.code);
-      const g = engineProfile(profs[k].P, profs[k].PB, tol), pct = d.bands[band], fom = []; g.raw = peProfile(profs[k].P);
-      for (let i = 0; i < hs.length; i++) { fom.push(fomAt(g, hs[i], pct)); if (pe) $('dStatus').textContent = t('dWorkB')(band, d.code) + ' ' + Math.round(100 * (i + 1) / hs.length) + ' %'; if (pe || i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
-      const b = GEO.bestHeight(fom); rows.push({ code: d.code, az: d.az, fom, ...b, flat: fomAt(flatG, hs[b.ib], pct) });
+      const row = { code: d.code, az: d.az, fom: [] }; rows.push(row); todo.push({ row, d, k });
     }
+    if (pe) {
+      // Full wave. The far field depends on the antenna height only through sin(p h) in the source, so it is a smooth
+      // (band-limited) function of the height: a few heights at Chebyshev points give every other one by interpolation
+      // of the phasors, to a few thousandths of a dB. The runs are independent and go to the worker pool.
+      const a0 = hs[0], a1 = hs[hs.length - 1], wL = 2 * Math.PI / lamOf(band) * Math.sin(35 * Math.PI / 180) * (a1 - a0) / 2, n = Math.ceil(wL + 2.5 * Math.cbrt(wL) + 3), interp = hs.length > n + 1;
+      const nodes = interp ? Array.from({ length: n }, (_, j) => (a0 + a1) / 2 + (a1 - a0) / 2 * Math.cos((2 * j + 1) * Math.PI / (2 * n))) : hs, wts = nodes.map((_, j) => (j % 2 ? -1 : 1) * Math.sin((2 * j + 1) * Math.PI / (2 * n)));
+      const jobs = []; for (const q of todo) { q.raw = peProfile(profs[q.k].P); for (const h of nodes) jobs.push({ ...q.raw, h, fMHz: f, angles: PGRID }); }
+      const res = await peBatch(jobs, S.ant.type, done => { $('dStatus').textContent = t('dWorkN')(band, done, jobs.length); }, () => id === destRun);
+      if (id !== destRun || !res) return;
+      todo.forEach((q, qi) => {
+        const ph = res.slice(qi * nodes.length, (qi + 1) * nodes.length), pct = q.d.bands[band], na = PGRID.length, field = new Array(na);
+        for (let i = 0; i < hs.length; i++) {
+          if (!interp) { for (let x = 0; x < na; x++) field[x] = Math.hypot(ph[i].re[x], ph[i].im[x]); }
+          else { const c = nodes.map((hn, j) => wts[j] / (hs[i] - hn || 1e-12)); let den = 0; for (const v of c) den += v;
+            for (let x = 0; x < na; x++) { let re = 0, im = 0; for (let j = 0; j < c.length; j++) { re += c[j] * ph[j].re[x]; im += c[j] * ph[j].im[x]; } field[x] = Math.hypot(re, im) / Math.abs(den); } }
+          q.row.fom.push(fomOf(field, pct));
+        }
+      });
+    } else for (const q of todo) {
+      $('dStatus').textContent = t('dWorkB')(band, q.d.code);
+      const g = engineProfile(profs[q.k].P, profs[q.k].PB, tol), pct = q.d.bands[band];
+      for (let i = 0; i < hs.length; i++) { q.row.fom.push(rayAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
+    }
+    for (const q of todo) { const b = GEO.bestHeight(q.row.fom); Object.assign(q.row, b, { flat: rayAt(flatG, hs[b.ib], q.d.bands[band]) }); }
     const good = rows.filter(r => r.fom), comp = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom)) : null;
     out.push({ band, rows, comp: comp && { ...comp, code: good[comp.worstAt].code } });
   }
