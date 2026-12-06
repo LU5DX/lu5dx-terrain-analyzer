@@ -102,8 +102,9 @@ const TA_ENGINE = (() => {
       grounds   one { eps, sigma } for every facet, or a single one for all (default: land)
       angles    elevation angles in degrees
       pattern   function of the elevation angle in radians (default: uniform)
-    Returns { angles, field } where field[i] is the magnitude relative to the antenna in free space
-    (1 = free space, 2 = perfect in-phase ground reflection).
+    Returns { angles, field, phasor } where field[i] is the magnitude relative to the antenna in free space
+    (1 = free space, 2 = perfect in-phase ground reflection) and phasor[i] = [re, im] is the same field with its phase,
+    referred to the ground under the antenna: phasors of antennas at different heights on the same mast can be added (stacks).
   */
   function elevationPattern(o) {
     const { xs, zs, h, fMHz, pol } = o, n = xs.length, k = 2 * Math.PI * fMHz / C, EPS = 1e-6;
@@ -188,6 +189,7 @@ const TA_ENGINE = (() => {
         pairs.push({ B, s2, thIn: Math.atan2(-dz, -dx), amp: cmul(g.amp, [DA[0] * c, DA[1] * c]), path: g.sp + s2 });
       }
     }
+    const phasor = [];
     const field = o.angles.map(deg => {
       const psi = deg * RAD, ux = Math.cos(psi), uz = Math.sin(psi), tan = Math.tan(psi);
       // horizon test towards psi: a ray leaving (px, pz) is cut when a later vertex rises above it
@@ -259,9 +261,11 @@ const TA_ENGINE = (() => {
           sum = cadd(sum, cmul(cmul(cmul(p.amp, D2), goR(Math.asin(Math.min(1, sg)), f.g, psi)), cexp(base - 2 * k * dq * sg)));
         }
       }
+      // phase referred to the ground under the antenna, so that antennas at different heights on one mast can be added
+      phasor.push(cmul(sum, cexp(k * h * uz)));
       return cabs(sum);
     });
-    return { angles: o.angles.slice(), field };
+    return { angles: o.angles.slice(), field, phasor };
   }
 
   // Douglas-Peucker: indices of the points to keep so that no dropped point is further than tol from the simplified line.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.20
+  LU5DX Terrain Analyzer, v0.21
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -137,6 +137,12 @@ td input[type=number] { width: 76px; }
 .ctl label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
 .ctl select { width: auto; min-width: 150px; } .ctl input[type=number] { width: 92px; }
 #elMore { display: grid; gap: 8px; } #elMore:empty { display: none; }
+.pattop { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; justify-content: space-between; }
+.antrows { display: grid; gap: 10px; flex: 1 1 520px; min-width: 0; }
+.mini { display: grid; gap: 6px; justify-items: center; }
+canvas#mini { width: 150px; height: 150px; cursor: crosshair; touch-action: none; }
+.minirow { display: flex; gap: 8px; align-items: center; font: 600 14px var(--mono); } .minirow b { min-width: 46px; text-align: center; }
+.ctl label.stk { justify-items: center; } .ctl label.stk input { width: 18px; height: 18px; margin: 7px 0; accent-color: var(--accent); }
 i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
 #cmpTable tr.first td { font-weight: 600; }
 #pchart { cursor: crosshair; touch-action: pan-y; }
@@ -330,16 +336,23 @@ footer a { color: var(--accent); }
 
   <section class="card">
     <div class="head"><h2 data-i="hPat"></h2><span class="small muted" id="patStatus" role="status"></span></div>
+    <div class="pattop">
+    <div class="antrows">
     <div class="ctl">
       <label><span><i class="sw" style="background:var(--hot)"></i><span data-i="pAnt"></span> 1</span><select id="elType"></select></label>
       <label><span data-i="pBand"></span><select id="elBand"></select></label>
       <label><span id="elHLab"></span><input type="number" id="elH" min="1" max="100" step="0.5"></label>
+      <label class="stk"><span data-i="pStack"></span><input type="checkbox" id="elSt"></label>
       <label><span data-i="pTol"></span><select id="elTol"></select></label>
       <label><span data-i="pAoa"></span><span class="btnrow"><button class="btn" id="aoaLoad" type="button" data-i="aoaLoad"></button><button class="btn" id="aoaClr" type="button" data-i="aoaClr" hidden></button></span></label>
       <input type="file" id="aoaFile" accept=".prn,.PRN,.txt,text/plain" hidden>
     </div>
     <div id="elMore"></div>
     <div class="btnrow"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><span class="small muted" data-i="elAddHint"></span></div>
+    <p class="small muted" id="stInfo"></p>
+    </div>
+    <div class="mini"><canvas id="mini" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn" type="button" aria-label="-1°">−</button><b id="miniAz"></b><button class="btn x" id="azUp" type="button" aria-label="+1°">+</button></div></div>
+    </div>
     <p class="small muted" id="aoaInfo"></p>
     <div class="tiles">
       <div class="tile"><span data-i="tPk"></span><b id="vPk">—</b><small id="vPkS"></small></div>
@@ -611,8 +624,8 @@ const GEO = (() => {
       site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
         dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, 12).map(d => { const a = d && sanitizeAoa(d); return a && { code: String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), name: a.name, title: a.title, bands: a.bands, az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited }; }).filter(Boolean),
         sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
-        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0 }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
-        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15) })) },
+        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
+        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st })) },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
         .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)) })),
@@ -621,7 +634,7 @@ const GEO = (() => {
   }
   const r6 = v => Math.round(v * 1e6) / 1e6;
   function packProject(p) {
-    const o = { n: p.name, s: [r6(p.site.lat), r6(p.site.lon), p.site.az, p.site.dist, p.site.back, [p.site.ant.type, p.site.ant.band, p.site.ant.h, p.site.ant.tol], (p.site.more || []).map(a => [a.type, a.h])], l: p.lot.map(v => v.map(r6)), c: p.cliff.map(v => v.map(r6)), a: p.ants.map(a => [a.type, a.band, r6(a.lat), r6(a.lon), a.rot]) };
+    const o = { n: p.name, s: [r6(p.site.lat), r6(p.site.lon), p.site.az, p.site.dist, p.site.back, [p.site.ant.type, p.site.ant.band, p.site.ant.h, p.site.ant.tol, p.site.ant.st ? 1 : 0], (p.site.more || []).map(a => [a.type, a.h, a.st ? 1 : 0])], l: p.lot.map(v => v.map(r6)), c: p.cliff.map(v => v.map(r6)), a: p.ants.map(a => [a.type, a.band, r6(a.lat), r6(a.lon), a.rot]) };
     const bytes = new TextEncoder().encode(JSON.stringify(o)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
@@ -629,7 +642,7 @@ const GEO = (() => {
     try {
       const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/')), o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
       if (!o || !Array.isArray(o.s)) return null;
-      return sanitizeProject({ name: o.n, site: { lat: o.s[0], lon: o.s[1], az: o.s[2], dist: o.s[3], back: o.s[4], ant: Array.isArray(o.s[5]) ? { type: o.s[5][0], band: o.s[5][1], h: o.s[5][2], tol: o.s[5][3] } : null, more: Array.isArray(o.s[6]) ? o.s[6].filter(Array.isArray).map(a => ({ type: a[0], h: a[1] })) : [] }, lot: o.l, cliff: o.c, ants: (Array.isArray(o.a) ? o.a : []).map(a => Array.isArray(a) ? { type: a[0], band: a[1], lat: a[2], lon: a[3], rot: a[4] } : null) }, types, bands);
+      return sanitizeProject({ name: o.n, site: { lat: o.s[0], lon: o.s[1], az: o.s[2], dist: o.s[3], back: o.s[4], ant: Array.isArray(o.s[5]) ? { type: o.s[5][0], band: o.s[5][1], h: o.s[5][2], tol: o.s[5][3], st: !!o.s[5][4] } : null, more: Array.isArray(o.s[6]) ? o.s[6].filter(Array.isArray).map(a => ({ type: a[0], h: a[1], st: !!a[2] })) : [] }, lot: o.l, cliff: o.c, ants: (Array.isArray(o.a) ? o.a : []).map(a => Array.isArray(a) ? { type: a[0], band: a[1], lat: a[2], lon: a[3], rot: a[4] } : null) }, types, bands);
     } catch (e) { return null; }
   }
   // best height for one destination: index of the maximum and the contiguous stretch within `slack` dB of it
@@ -708,6 +721,7 @@ const T = {
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Sobre terreno plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
+    pStack: 'En fase', stName: l => `Stack ${l}`, stNeed: 'Tildá «En fase» en dos o más antenas horizontales para ver el stack: alimentadas en fase, con la potencia repartida en partes iguales y sin acoplamiento entre ellas.', stHave: l => `Stack de las antenas ${l}: en fase, potencia repartida en partes iguales, sin acoplamiento entre ellas. Trazo grueso; las antenas del stack quedan en trazo fino.`,
     elAdd: '+ Agregar antena', elAddHint: 'Hasta 6, para comparar tipos y alturas en la misma banda y con el mismo .PRN.', elDel: 'Quitar', cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Sobre plano', cVsBest: 'vs la mejor', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
@@ -717,7 +731,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.20 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.21 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -766,6 +780,7 @@ const T = {
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
+    pStack: 'In phase', stName: l => `Stack ${l}`, stNeed: 'Tick “In phase” on two or more horizontal antennas to see the stack: fed in phase, with the power split equally and no coupling between them.', stHave: l => `Stack of antennas ${l}: in phase, power split equally, no coupling between them. Thick line; the antennas of the stack are drawn thin.`,
     elAdd: '+ Add antenna', elAddHint: 'Up to 6, to compare types and heights on the same band and with the same .PRN.', elDel: 'Remove', cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Over flat', cVsBest: 'vs the best', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
@@ -775,7 +790,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.20 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.21 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -799,7 +814,7 @@ const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
 const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c]) => hr.append(mk('th', c, txt))); };
-const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0 }, more: [], aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [] } };
+const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false }, more: [], aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [] } };
 const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands] } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
 let profile = null, profileBack = [], sources = [], runId = 0;
@@ -960,6 +975,7 @@ function elHeight(A = S.ant) { const lam = elLam(); return A.type === 'vg' ? 0.0
 // the antennas being compared: the first one (also used by the Destinations tab) and up to five more, same band and same profile
 const ACOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', '#a274e0', 'var(--ink)'], ADASH = ['', '', '', '', '', '7 4'];
 const antList = () => [S.ant, ...S.more];
+const canStack = A => TA_ENGINE.ANTENNAS[A.type].pol === 'h', stackIdx = () => antList().map((A, i) => (A.st && canStack(A) ? i : -1)).filter(i => i >= 0);
 const antLabel = A => t('el_' + A.type) + ' · ' + (A.type === 'vg' ? t('hGnd') : A.type === 've' ? t('hBaseOf')(fmt(Math.min(VE_MAX, A.h), 1)) : fmt(A.h, 1) + ' m');
 // terrain for the engine: behind and ahead of the antenna, sea flattened to zero, simplified separately on each stretch of land
 function engineProfile(P = profile, PB = profileBack, tol = elTol()) {
@@ -986,10 +1002,13 @@ function computePattern() {
     try {
       const g = engineProfile(), f = elFreq();
       const one = A => { const a = TA_ENGINE.ANTENNAS[A.type], h = elHeight(A);
-        return { ant: { ...A }, real: avg5(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain),
-          flat: avg5(TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain) }; };
-      const all = antList().map(one);
-      pat = { real: all[0].real, flat: all[0].flat, all, xs: g.xs, zs: g.zs, n: g.xs.length - 2 - (profileBack.length ? 1 : 0) };
+        const r = TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }), fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID });
+        return { ant: { ...A }, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20) }; };
+      const all = antList().map(one), idx = stackIdx();
+      // stack: phasors added with equal power in every antenna, then the same 1.25 degree average as the single curves
+      const sum = key => { const n = idx.length; return avg5(PGRID.map((_, i) => { let re = 0, im = 0; for (const q of idx) { re += all[q].amp * all[q][key][i][0]; im += all[q].amp * all[q][key][i][1]; } return Math.hypot(re, im) / Math.sqrt(n); }), 0); };
+      const stack = idx.length > 1 ? { idx, real: sum('pr'), flat: sum('pf') } : null;
+      pat = { real: all[0].real, flat: all[0].flat, all, stack, xs: g.xs, zs: g.zs, n: g.xs.length - 2 - (profileBack.length ? 1 : 0) };
     } catch (e) { pat = null; $('patStatus').textContent = String(e.message || e); }
     render(); renderPattern();
   }, 30);
@@ -1001,6 +1020,9 @@ function patControls() {
   $('elH').max = S.ant.type === 've' ? VE_MAX : 100; $('elH').value = S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : S.ant.h; $('elH').disabled = S.ant.type === 'vg';
   $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : S.ant.type === 've' ? 'pHBase' : 'pH');
   $('patNote').textContent = t(antList().some(A => TA_ENGINE.ANTENNAS[A.type].pol === 'v') ? 'patNoteV' : 'patNoteH');
+  $('elSt').checked = !!S.ant.st && canStack(S.ant); $('elSt').disabled = !canStack(S.ant);
+  { const ix = stackIdx(); $('stInfo').textContent = ix.length > 1 ? t('stHave')(ix.map(i => i + 1).join(' + ')) : t('stNeed'); }
+  drawMini();
   $('elMore').replaceChildren(...S.more.map((A, k) => {
     const row = mk('div', 'ctl'), l1 = mk('label'), s1 = mk('span'), sw = mk('i', 'sw'), sel = mk('select'), l2 = mk('label'), inp = mk('input'), del = mk('button', 'btn', t('elDel'));
     sw.style.background = ACOL[k + 1]; s1.append(sw, t('pAnt') + ' ' + (k + 2)); sel.append(...EL.map(x => new Option(t('el_' + x), x))); sel.value = A.type; l1.append(s1, sel);
@@ -1010,7 +1032,9 @@ function patControls() {
     sel.addEventListener('change', () => { A.type = sel.value; done(); });
     inp.addEventListener('change', () => { A.h = Math.min(A.type === 've' ? VE_MAX : 100, Math.max(1, +inp.value || 15)); done(); });
     del.addEventListener('click', () => { S.more.splice(k, 1); done(); });
-    row.append(l1, l2, del); return row;
+    const l3 = mk('label', 'stk'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!A.st && canStack(A); cb.disabled = !canStack(A); l3.append(mk('span', null, t('pStack')), cb);
+    cb.addEventListener('change', () => { A.st = cb.checked; done(); });
+    row.append(l1, l2, l3, del); return row;
   }));
   $('elAdd').hidden = S.more.length >= 5;
   $('aoaClr').hidden = !S.aoa;
@@ -1040,7 +1064,8 @@ $('aoaFile').addEventListener('change', async () => {
 });
 $('aoaClr').addEventListener('click', () => { S.aoa = null; patControls(); renderPattern(); saveProject(); });
 // a new antenna starts as a copy of the last one, 5 m higher: the usual question is "and what if it were higher?"
-$('elAdd').addEventListener('click', () => { if (S.more.length >= 5) return; const L = S.more[S.more.length - 1] || S.ant; S.more.push({ type: L.type, h: Math.min(L.type === 've' ? VE_MAX : 100, L.h + 5) }); patControls(); computePattern(); saveProject(); });
+$('elSt').addEventListener('change', () => { S.ant.st = $('elSt').checked; patControls(); computePattern(); saveProject(); });
+$('elAdd').addEventListener('click', () => { if (S.more.length >= 5) return; const L = S.more[S.more.length - 1] || S.ant; S.more.push({ type: L.type, h: Math.min(L.type === 've' ? VE_MAX : 100, L.h + 5), st: false }); patControls(); computePattern(); saveProject(); });
 function renderPattern() {
   const svg = $('pchart'); svg.replaceChildren(); patScale = null; $('patRead').textContent = '';
   for (const id of ['vPk', 'vPkF', 'vLow', 'vVert', 'vFom']) $(id).textContent = '—'; $('vPkS').textContent = ''; $('vPkFS').textContent = ''; $('vFomS').textContent = ''; $('lgAoa').hidden = true;
@@ -1059,7 +1084,7 @@ function renderPattern() {
     const fr = GEO.figureOfMerit(at(pat.real), pct), ff = GEO.figureOfMerit(at(pat.flat), pct);
     if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1)); }
   } else $('vFomS').textContent = t(S.aoa ? 'fomNo' : 'fomNeed');
-  const multi = pat.all.length > 1, top = Math.ceil((Math.max(pat.all.length < 2 ? pat.flat[ifl] : -99, ...pat.all.map(q => Math.max(...q.real))) + 1) / 5) * 5, lo = top - 35;
+  const multi = pat.all.length > 1, stk = pat.stack, inSt = k => !!stk && stk.idx.includes(k), top = Math.ceil((Math.max(pat.all.length < 2 ? pat.flat[ifl] : -99, stk ? Math.max(...stk.real) : -99, ...pat.all.map(q => Math.max(...q.real))) + 1) / 5) * 5, lo = top - 35;
   const X = a => m.l + (PW - m.l - m.r) * a / 35, Y = v => m.t + (PH - m.t - m.b) * (top - Math.max(lo, v)) / (top - lo);
   for (let v = lo; v <= top; v += 5) { svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? 'var(--line)' : 'var(--soft)' })); svg.append(el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12 }, fmt(v))); }
   for (let a = 0; a <= 35; a += 5) { svg.append(el('line', { x1: X(a), x2: X(a), y1: PH - m.b, y2: PH - m.b + 5, stroke: 'var(--muted)' })); svg.append(el('text', { x: X(a), y: PH - m.b + 19, 'text-anchor': 'middle', 'font-size': 12 }, a)); }
@@ -1073,19 +1098,23 @@ function renderPattern() {
   }
   const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(PANG[i]).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   if (pat.all.length < 2) svg.append(el('path', { d: path(pat.flat), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
-  pat.all.forEach((q, k) => svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
+  pat.all.forEach((q, k) => svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': inSt(k) ? 1.2 : 2.2, 'stroke-opacity': inSt(k) ? 0.75 : 1, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
+  if (stk) svg.append(el('path', { d: path(stk.real), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }));
   // several antennas: a table that compares them, and a legend with each one
   $('cmpWrap').hidden = !multi; $('lgAnts').hidden = !multi; $('lgOne').hidden = multi; $('lgAnts').replaceChildren(); $('cmpTable').replaceChildren();
   document.querySelector('[data-i="lgFlat"]').parentElement.hidden = multi;
   if (multi) {
-    const rows = pat.all.map(q => { const i = pk(q.real); let a1 = 0, a2 = 0; PANG.forEach((a, j) => { if (a >= 2 && a <= 12) { a1 += 10 ** (q.real[j] / 10); a2 += 10 ** (q.flat[j] / 10); } });
-      return { q, i, low: 10 * Math.log10(a1 / a2), fom: pct ? GEO.figureOfMerit(at(q.real), pct) : null, fomF: pct ? GEO.figureOfMerit(at(q.flat), pct) : null }; });
+    const line = q => { const i = pk(q.real); let a1 = 0, a2 = 0; PANG.forEach((a, j) => { if (a >= 2 && a <= 12) { a1 += 10 ** (q.real[j] / 10); a2 += 10 ** (q.flat[j] / 10); } });
+      return { q, i, low: 10 * Math.log10(a1 / a2), fom: pct ? GEO.figureOfMerit(at(q.real), pct) : null, fomF: pct ? GEO.figureOfMerit(at(q.flat), pct) : null }; };
+    const rows = pat.all.map(line); if (stk) rows.push({ ...line(stk), stack: true });
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real[r.i]));
     thead($('cmpTable'), [[t('cAnt')], [t('cH'), 'n'], [t('cPk'), 'n'], [t('cAt'), 'n'], [t('cLow'), 'n'], ...(haveFom ? [[t('cFom'), 'n'], [t('cVsBest'), 'n'], [t('cFomF'), 'n']] : [])]); const tb = $('cmpTable').createTBody();
-    rows.forEach((r, k) => { const tr = tb.insertRow(), A = r.q.ant, c0 = tdc(tr), sw = mk('i', 'sw'); sw.style.background = ACOL[k]; c0.append(sw, (k + 1) + ' · ' + t('el_' + A.type));
-      tdc(tr, A.type === 'vg' ? '—' : fmt(A.type === 've' ? Math.min(VE_MAX, A.h) : A.h, 1) + ' m', 'n'); tdc(tr, fmt(r.q.real[r.i], 1) + ' dBi', 'n' + (!haveFom && r.q.real[r.i] >= bestP - 1e-9 ? ' hl' : '')); tdc(tr, fmt(PANG[r.i], 1) + '°', 'n'); tdc(tr, signed1(r.low) + ' dB', 'n');
+    const hOf = A => (A.type === 'vg' ? '—' : fmt(A.type === 've' ? Math.min(VE_MAX, A.h) : A.h, 1));
+    rows.forEach((r, k) => { const tr = tb.insertRow(), A = r.q.ant, c0 = tdc(tr), sw = mk('i', 'sw'), col = r.stack ? 'var(--ink)' : ACOL[k], name = r.stack ? t('stName')(stk.idx.map(i => i + 1).join(' + ')) : (k + 1) + ' · ' + t('el_' + A.type);
+      sw.style.background = col; c0.append(sw, name); if (r.stack) tr.className = 'first';
+      tdc(tr, r.stack ? stk.idx.map(i => hOf(pat.all[i].ant)).join(' / ') + ' m' : A.type === 'vg' ? '—' : hOf(A) + ' m', 'n'); tdc(tr, fmt(r.q.real[r.i], 1) + ' dBi', 'n' + (!haveFom && r.q.real[r.i] >= bestP - 1e-9 ? ' hl' : '')); tdc(tr, fmt(PANG[r.i], 1) + '°', 'n'); tdc(tr, signed1(r.low) + ' dB', 'n');
       if (haveFom) { const best = r.fom != null && r.fom >= bestF - 1e-9; tdc(tr, r.fom == null ? '—' : fmt(r.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, r.fom == null ? '—' : best ? '—' : signed1(r.fom - bestF) + ' dB', 'n'); tdc(tr, r.fomF == null ? '—' : fmt(r.fomF, 1) + ' dBi', 'n'); }
-      const it = mk('span'), li = mk('i'); li.style.borderTopColor = ACOL[k]; if (ADASH[k]) li.style.borderTopStyle = 'dashed'; it.append(li, (k + 1) + ' · ' + antLabel(A)); $('lgAnts').append(it); });
+      const it = mk('span'), li = mk('i'); li.style.borderTopColor = col; if (r.stack) li.style.borderTopWidth = '4px'; else if (ADASH[k]) li.style.borderTopStyle = 'dashed'; it.append(li, r.stack ? name : (k + 1) + ' · ' + antLabel(A)); $('lgAnts').append(it); });
   }
   svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: PH - m.b, y2: PH - m.b, stroke: 'var(--muted)' }));
   svg.append(el('text', { x: (m.l + PW - m.r) / 2, y: PH - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('patX')));
@@ -1099,7 +1128,7 @@ $('pchart').addEventListener('pointermove', ev => {
   const r = $('pchart').getBoundingClientRect(), x = (ev.clientX - r.left) * patScale.PW / r.width, a = Math.min(35, Math.max(0.25, (x - patScale.m.l) / (patScale.PW - patScale.m.l - patScale.m.r) * 35)), i = Math.round(a / 0.25) - 1;
   const c = $('pcur'); c.setAttribute('x1', patScale.X(PANG[i])); c.setAttribute('x2', patScale.X(PANG[i])); c.setAttribute('visibility', 'visible');
   const pc = aoaPct(), near = Math.round(PANG[i]);
-  $('patRead').textContent = (pat.all.length > 1 ? t('patHoverN')(fmt(PANG[i], 2), pat.all.map((q, k) => `${k + 1}: ${fmt(q.real[i], 1)}`).join(' · ')) : t('patHover')(fmt(PANG[i], 2), fmt(pat.real[i], 1), fmt(pat.flat[i], 1))) + (pc && near >= 1 ? t('pctOf')(fmt(pc[near] || 0, 1)) : '');
+  $('patRead').textContent = (pat.all.length > 1 ? t('patHoverN')(fmt(PANG[i], 2), pat.all.map((q, k) => `${k + 1}: ${fmt(q.real[i], 1)}`).concat(pat.stack ? ['stack: ' + fmt(pat.stack.real[i], 1)] : []).join(' · ')) : t('patHover')(fmt(PANG[i], 2), fmt(pat.real[i], 1), fmt(pat.flat[i], 1))) + (pc && near >= 1 ? t('pctOf')(fmt(pc[near] || 0, 1)) : '');
 });
 $('pchart').addEventListener('pointerleave', () => { const c = $('pcur'); if (c) c.setAttribute('visibility', 'hidden'); $('patRead').textContent = ''; });
 for (const [id, key, num] of [['elType', 'type'], ['elBand', 'band'], ['elH', 'h', 1], ['elTol', 'tol', 1]]) $(id).addEventListener('change', () => {
@@ -1427,8 +1456,25 @@ function drawRose() {
   g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(ex, ey); g.stroke();
   g.fillStyle = `rgb(${hot})`; g.strokeStyle = `rgb(${ink})`; g.lineWidth = 1.5;
   g.beginPath(); g.arc(c, c, 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
-  drawScale(); roseZoomInfo();
+  drawScale(); roseZoomInfo(); drawMini();
 }
+// small copy of the 360 degree view beside the elevation pattern, to turn the antenna without scrolling up
+function drawMini() {
+  const cv = $('mini'); if (!cv) return; const size = 150, dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr); if (cv.width !== px) cv.width = cv.height = px;
+  const g = cv.getContext('2d'), c = size / 2, R = c - 13, ink = cssRGB('--ink').join(','); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (rose && roseImg) { const rg = roseGeom(roseImg.width); g.save(); g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.clip(); g.drawImage(roseImg, rg.c - rg.R, rg.c - rg.R, 2 * rg.R, 2 * rg.R, c - R, c - R, 2 * R, 2 * R); g.restore(); }
+  g.strokeStyle = `rgba(${ink},.5)`; g.lineWidth = 1; g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.stroke();
+  for (let d = 0; d < 360; d += 30) { const a = d * Math.PI / 180, r0 = d % 90 ? R - 4 : R - 7; g.beginPath(); g.moveTo(c + r0 * Math.sin(a), c - r0 * Math.cos(a)); g.lineTo(c + R * Math.sin(a), c - R * Math.cos(a)); g.stroke(); }
+  g.fillStyle = `rgb(${ink})`; g.font = '600 11px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], [t('west'), -1, 0]].forEach(([s2, x, y]) => g.fillText(s2, c + x * (R + 8), c + y * (R + 8)));
+  const a = S.az * Math.PI / 180; g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(c + R * Math.sin(a), c - R * Math.cos(a)); g.stroke();
+  g.fillStyle = `rgb(${cssRGB('--hot').join(',')})`; g.beginPath(); g.arc(c, c, 3.5, 0, 2 * Math.PI); g.fill();
+  $('miniAz').textContent = S.az + '°';
+}
+{ let drag = false; const cv = $('mini'), aim = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < 4) return; S.az = Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360) % 360; syncInputs(); update(false); };
+  cv.addEventListener('pointerdown', ev => { drag = true; cv.setPointerCapture(ev.pointerId); aim(ev); }); cv.addEventListener('pointermove', ev => { if (drag) aim(ev); });
+  for (const e of ['pointerup', 'pointercancel']) cv.addEventListener(e, () => { drag = false; });
+  for (const [id, d] of [['azDn', -1], ['azUp', 1]]) $(id).addEventListener('click', () => { S.az = (S.az + d + 360) % 360; syncInputs(); update(false); }); }
 function rosePoint(ev) {
   const cv = $('rose'), r = cv.getBoundingClientRect(), { c, R } = roseGeom(r.width), x = ev.clientX - r.left - c, y = ev.clientY - r.top - c;
   return { az: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, f: Math.hypot(x, y) / R };
@@ -1711,7 +1757,7 @@ function syncInputs() {
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
 $('btnReset').addEventListener('click', () => {
-  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0 }; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [] }; destRes = null;
+  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0, st: false }; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [] }; destRes = null;
   syncInputs(); patControls(); update(false); renderDest(); saveProject();
 });
 let timer = 0;

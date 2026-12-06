@@ -95,4 +95,10 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   const g = E.GROUND.land, r = E.elevationPattern({ ...flat(), h: 0.05 * lam, fMHz: f, pol: 'v', grounds: { eps: 1, sigma: 1e7 }, angles: [1], pattern: E.PATTERNS.vertical });
   ok('ground vertical over perfect ground: 5.15 dBi at the horizon', Math.abs(20 * Math.log10(r.field[0]) + E.ANTENNAS.vg.gain - 5.15) < 0.05, (20 * Math.log10(r.field[0]) + E.ANTENNAS.vg.gain).toFixed(2) + ' dBi'); }
 
+// 13. stacks: the phasors of two antennas on one mast add up to the closed form over perfect flat ground
+{ const pec = { eps: 1, sigma: 1e7 }, h1 = 12, h2 = 27, run = h => E.elevationPattern({ ...flat(), h, fMHz: f, pol: 'h', grounds: pec, angles }), r1 = run(h1), r2 = run(h2);
+  const got = angles.map((_, i) => cabs(cadd(r1.phasor[i], r2.phasor[i]))), ref = angles.map(a => 2 * Math.abs(Math.sin(k * h1 * Math.sin(a * RAD)) + Math.sin(k * h2 * Math.sin(a * RAD))));
+  ok('stack of two over perfect flat ground = 2 |sin(k h1 sin a) + sin(k h2 sin a)|', maxDiff(got, ref) < 1e-3, 'max difference ' + maxDiff(got, ref).toExponential(1));
+  ok('phasor magnitude equals field', maxDiff(r1.phasor.map(cabs), r1.field) < 1e-12); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);
