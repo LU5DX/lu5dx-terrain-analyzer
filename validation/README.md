@@ -131,3 +131,10 @@ Desde v0.28 la tolerancia automática es max(10 m, λ/4). En 160 y 80 m el probl
 ninguna tolerancia lo resuelve: es el límite del método de rayos, y la salida es el modo de onda completa.
 From v0.28 the automatic tolerance is max(10 m, λ/4). On 160 and 80 m the problem goes away; on 40 m, over this terrain,
 no tolerance fixes it: that is the limit of the ray method, and the way out is the full-wave mode.
+
+v0.29: en 40 m la tolerancia automática pasa a 20 m (λ/2). Sobre el mismo perfil, error rms entre 1° y 3° contra onda completa,
+con la antena a 30 / 45 / 60 m: 8,5 / 4,1 / 4,8 dB con 10,6 m y 2,2 / 1,9 / 1,7 dB con 20 m. En 30 m (10,1 MHz) ninguna tolerancia
+entre 5 y 30 m baja de 1,35 dB rms ni elimina los saltos.
+v0.29: on 40 m the automatic tolerance becomes 20 m (λ/2). On the same profile, rms error between 1° and 3° against the full-wave
+solution, antenna at 30 / 45 / 60 m: 8.5 / 4.1 / 4.8 dB with 10.6 m and 2.2 / 1.9 / 1.7 dB with 20 m. On 30 m (10.1 MHz) no
+tolerance between 5 and 30 m gets under 1.35 dB rms or removes the jumps.
