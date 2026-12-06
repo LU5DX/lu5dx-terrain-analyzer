@@ -164,3 +164,20 @@ hacia atrás, sin polarización vertical.
 With λ/16 stairs and λ/4 steps the 40 m error drops to 0.45 dB, at five times the run time. Over flat ground the result is exact (3e-4)
 and the phasors equal those of the ray engine. Limits: perfect ground (peaks about 0.3–0.5 dB above those over real ground, deeper
 nulls), no terrain behind, no vertical polarisation.
+
+### El Junco, azimut 24° (v0.31)
+
+Caso `cases/hd8r-el-junco-az24-20m-caso.json`: ladera que baja unos 4° hacia el mar. Tres métodos sobre el mismo perfil (hasta 12 km en
+20 m y 8 km en 15 m, suelo perfecto), error rms entre 3° y 35° contra el método de momentos, antena a 20 / 30 / 40 m:
+Case: a slope falling about 4° towards the sea. Three methods on the same profile, rms error from 3° to 35° against the method of
+moments, antenna at 20 / 30 / 40 m:
+
+| banda / band | onda completa / full wave | rayos, tolerancia 10 m / rays, 10 m | rayos 5 m / rays 5 m |
+|---|---|---|---|
+| 20 m | 1.28 / 0.67 / 0.67 dB | 4.04 / 2.62 / 4.23 dB | 1.95 / 1.00 / 2.09 dB |
+| 15 m | 0.86 / 1.17 / 1.34 dB | 3.74 / 4.17 / 4.69 dB | 2.26 / 2.12 / 2.00 dB |
+
+Primer nulo en 20 m con la antena a 40 m: momentos 11,0°, onda completa 11,25°, rayos (10 m) 8,25°. Desde v0.31 el método por defecto
+para antenas horizontales es la onda completa.
+First null on 20 m, antenna at 40 m: moments 11.0°, full wave 11.25°, rays (10 m) 8.25°. From v0.31 full wave is the default method for
+horizontal antennas.
