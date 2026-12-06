@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.26
+  LU5DX Terrain Analyzer, v0.27
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -79,6 +79,14 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 main.out { display: grid; gap: 20px; min-width: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
 .card > .head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.card > .head h2 { margin-right: auto; }
+.popbtn { background: none; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font: 15px/1 var(--body); padding: 4px 7px; cursor: pointer; align-self: center; }
+.popbtn:hover { color: var(--ink); border-color: var(--accent); }
+.card.pop { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; border: 0; overflow: auto; align-content: start; padding: 18px 22px; }
+body.haspop { overflow: hidden; }
+.card.pop #map, .card.pop #pmap { height: calc(100vh - 96px); min-height: 0; }
+.card.pop canvas#rose { max-width: min(100%, calc(100vh - 330px)); }
+.card.pop .popbtn { color: var(--ink); border-color: var(--accent); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .tile { background: var(--panel); padding: 12px 14px; display: grid; gap: 2px; }
 .tile span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -167,6 +175,7 @@ tr.comp td { border-top: 2px solid var(--ink); }
 @media print {
   :root { color-scheme: light; --bg: #fff; --panel: #fff; --ink: #13212c; --muted: #566877; --line: #c5d0d9; --soft: #dde5eb; --accent: #0a6a94; --hot: #cf4a12; --ok: #2c7a4b; --warn: #a86a10; --bad: #b3261e; }
   body { background: #fff; font-size: 11.5px; }
+  .card.pop { position: static; overflow: visible; }
   .tools, .projbar, button, input[type=file], .leaflet-control-container, #planTip, .hint { display: none !important; }
   #printHead { display: block; padding: 0 0 8px; font-size: 12px; color: #333; border-bottom: 1px solid #999; margin-bottom: 10px; }
   header.top { padding: 0 0 6px; border-bottom: 0; }
@@ -453,7 +462,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.26"></script>
+<script src="engine.js?v=0.27"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -731,6 +740,7 @@ const T = {
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Sobre terreno plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
+    popOut: 'Pantalla completa', popIn: 'Volver (Esc)',
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre del tab Planificación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
     stName: l => `Stack ${l}`, stNeed: 'Tildá «Stack» en dos o más antenas horizontales para ver el stack: alimentadas en fase, con la potencia repartida en partes iguales y sin acoplamiento entre ellas.', stHave: l => `Stack de las antenas ${l}: potencia repartida en partes iguales, sin acoplamiento entre ellas. El trazo blanco grueso usa la fase de cada fila (retraso en grados; 0 en todas = en fase). Las antenas del stack quedan en trazo fino.`,
@@ -743,7 +753,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.26 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.27 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -792,6 +802,7 @@ const T = {
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
+    popOut: 'Full screen', popIn: 'Back (Esc)',
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Planning tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
     stName: l => `Stack ${l}`, stNeed: 'Tick “Stack” on two or more horizontal antennas to see the stack: fed in phase, with the power split equally and no coupling between them.', stHave: l => `Stack of antennas ${l}: power split equally, no coupling between them. The thick white line uses the phase of each row (lag in degrees; 0 on all of them = in phase). The antennas of the stack are drawn thin.`,
@@ -804,7 +815,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.26 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.27 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -815,7 +826,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  roseControls(); render(); drawRose(); renderPlan(); patControls(); renderPattern(); renderDest(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
+  roseControls(); render(); drawRose(); renderPlan(); popSync(); patControls(); renderPattern(); renderDest(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
   $('back').replaceChildren(new Option(t('backNone'), 0), new Option('250 m', 250), new Option('500 m', 500), new Option('1 km', 1000), new Option(t('backSame'), -1)); $('back').value = S.back;
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
@@ -889,7 +900,9 @@ async function compute() {
 /* ---------- chart ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 const el = (name, attrs, text) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
-let W = 900; const H = 320, M = { l: 62, r: 16, t: 14, b: 40 };
+// a chart inside a popped-out card takes most of the screen height
+const popH = (svg, def) => (svg.closest('.card.pop') ? Math.max(def, Math.min(900, window.innerHeight - 250)) : def);
+let W = 900, H = 320; const M = { l: 62, r: 16, t: 14, b: 40 };
 function niceStep(span, target) {
   const raw = span / target, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
@@ -897,7 +910,7 @@ function niceStep(span, target) {
 let scale = null;
 function render() {
   const svg = $('chart'); svg.replaceChildren(); scale = null;
-  W = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  W = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)); H = popH(svg, 320); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   for (const id of ['vSite', 'vMax', 'vMin', 'vEnd', 'vSea']) $(id).textContent = '—';
   for (const id of ['vMaxS', 'vMinS', 'vEndS', 'vSeaS']) $(id).textContent = '';
   $('srcNote').hidden = true; $('readout').textContent = '';
@@ -1120,7 +1133,7 @@ function renderPattern() {
   if (!pat) return;
   $('patStatus').textContent = '';
   { const L = antList(); pat.all.forEach((q, k) => { if (L[k]) q.ant.hide = !!L[k].hide; }); }
-  const PW = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)), PH = 300, m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
+  const PW = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)), PH = popH(svg, 300), m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
   const pk = a => { let i = 0; a.forEach((v, j) => { if (v > a[i]) i = j; }); return i; }, ir = pk(pat.real), ifl = pk(pat.flat);
   $('vPk').textContent = fmt(pat.real[ir], 1) + ' dBi'; $('vPkS').textContent = t('atDeg')(fmt(PANG[ir], 1));
   $('vPkF').textContent = fmt(pat.flat[ifl], 1) + ' dBi'; $('vPkFS').textContent = t('atDeg')(fmt(PANG[ifl], 1));
@@ -1290,7 +1303,7 @@ function renderDest() {
   $('dRun').textContent = t(destBusy ? 'dRunStop' : 'dRunGo'); $('dRun').classList.toggle('on', destBusy); $('dRun').disabled = !S.dests.length;
   const R = destRes, stale = !!R && R.key !== destKey(), out = $('dOut'); out.replaceChildren();
   if (!destBusy) $('dStatus').textContent = !R ? (S.dests.length ? '' : t('dEmpty')) : stale ? t('dStale') : t('dDoneB')(R.bands.length, R.nd, fmt(R.secs, 1));
-  const card = title => { const c = mk('section', 'card'), h = mk('div', 'head'); h.append(mk('h2', null, title)); c.append(h); out.append(c); return c; };
+  const card = title => { const c = mk('section', 'card'), h = mk('div', 'head'); h.append(mk('h2', null, title)); c.append(h); out.append(c); c.dataset.pop = title; popButton(c); if (popKey === title) c.classList.add('pop'); return c; };
   // 1. the destinations and their azimuths
   const c0 = card(t('hDests')), w0 = mk('div', 'scroll'), t0 = mk('table'); w0.append(t0); c0.append(w0);
   if (!S.dests.length) tdc(t0.insertRow(), t('dEmpty'), 'muted');
@@ -1301,7 +1314,7 @@ function renderDest() {
       inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); tdc(tr).append(inp); tdc(tr, d.name, 'muted'); }
   }
   c0.append(mk('p', 'note', t(isVert() ? 'dVert' : 'dNote')));
-  if (!R || !S.dests.length) return;
+  if (!R || !S.dests.length) { popSync(); return; }
   const fixed = R.type === 'vg' || R.type === 've', hs = R.hs, hNow = S.ant.h, name = code => { const d = S.dests.find(x => x.code === code); return d ? d.title || code : code; };
   const wrap = el2 => { if (stale) el2.classList.add('stale'); return el2; };
   // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
@@ -1333,12 +1346,13 @@ function renderDest() {
     if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t('dComp')); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, t('dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
-      drawSweep(svg, lg, B, hs, Math.round(out.clientWidth - 40) || 900);
+      drawSweep(svg, lg, B, hs, Math.round((cb.classList.contains('pop') ? cb.clientWidth - 4 : out.clientWidth) - 40) || 900);
     }
   }
+  popSync();
 }
 function drawSweep(svg, lg, B, hs, width) {
-  const rows = B.rows.filter(r => r.fom), PW = Math.max(420, width), PH = 260, m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
+  const rows = B.rows.filter(r => r.fom), PW = Math.max(420, width), PH = popH(svg, 260), m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
   const top = Math.ceil(Math.max(...rows.map(r => r.fom[r.ib])) + 0.5), lo = top - 10, h0 = hs[0], h1 = hs[hs.length - 1];
   const X = h => m.l + (PW - m.l - m.r) * (h - h0) / (h1 - h0), Y = v => m.t + (PH - m.t - m.b) * (top - Math.max(lo, v)) / (top - lo);
   for (let v = lo; v <= top; v += 2) { svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--soft)' })); svg.append(el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12 }, fmt(v))); }
@@ -1356,6 +1370,18 @@ function drawSweep(svg, lg, B, hs, width) {
   svg.append(el('text', { x: 14, y: (m.t + PH - m.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(m.t + PH - m.b) / 2})` }, t('tFom') + ' (dBi)'));
 }
 if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('dOut').clientWidth); if (w !== lw) { lw = w; if (!$('tabDest').hidden && destRes && !destBusy) renderDest(); } }).observe($('dOut')); }
+
+/* ---------- pop out: any card to full screen and back ---------- */
+var popKey = '';
+function popSync() { const on = !!document.querySelector('.card.pop'); document.body.classList.toggle('haspop', on); if (!on) popKey = '';
+  document.querySelectorAll('.popbtn').forEach(b => { const o = b.closest('.card').classList.contains('pop'); b.textContent = o ? '✕' : '⤢'; b.title = t(o ? 'popIn' : 'popOut'); b.setAttribute('aria-label', b.title); }); }
+function popToggle(card) {
+  const on = !card.classList.contains('pop'); document.querySelectorAll('.card.pop').forEach(c => c.classList.remove('pop'));
+  if (on) card.classList.add('pop'); popKey = on ? card.dataset.pop || '' : ''; popSync(); printRedraw(); if (on) card.scrollTop = 0;
+}
+function popButton(card) { const h = card.querySelector(':scope > .head'); if (!h || h.querySelector('.popbtn')) return; const b = mk('button', 'popbtn', '⤢'); b.type = 'button'; b.title = t('popOut'); b.setAttribute('aria-label', b.title); b.addEventListener('click', () => popToggle(card)); h.append(b); }
+document.querySelectorAll('section.card').forEach(popButton);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const c = document.querySelector('.card.pop'); if (c) popToggle(c); } });
 
 /* ---------- print / PDF: light colours, one column, nothing cut ---------- */
 let printing = null;
