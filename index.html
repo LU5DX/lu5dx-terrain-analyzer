@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.16
+  LU5DX Terrain Analyzer, v0.17
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -98,7 +98,9 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 .rosewrap > .stack { width: 100%; }
 canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: pan-y; }
 .stack { display: grid; gap: 10px; min-width: 0; }
-.scalebar { height: 12px; border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--accent), var(--panel), var(--hot)); }
+.scalebar { display: block; width: 100%; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.rosectl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 13px; }
+.rosectl label { color: var(--muted); }
 .scalelab { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
 .projbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .projbar label { font: 600 15px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
@@ -270,6 +272,10 @@ footer a { color: var(--accent); }
     <div class="row"><label for="back" data-i="back"></label><select id="back"></select></div>
     <p class="hint" data-i="pathHint"></p>
   </fieldset>
+  <div class="stack">
+    <div class="btnrow"><button class="btn" id="btnReset" type="button" data-i="reset"></button></div>
+    <p class="hint" data-i="resetHint"></p>
+  </div>
 </aside>
 
 <main class="out">
@@ -286,8 +292,12 @@ footer a { color: var(--accent); }
       <div class="stack">
         <p class="small" data-i="roseNote"></p>
         <div>
-          <div class="scalebar"></div>
+          <canvas class="scalebar" id="rsBar" width="400" height="12"></canvas>
           <div class="scalelab"><span id="rsLo">—</span><span>0 m</span><span id="rsHi">—</span></div>
+        </div>
+        <div class="rosectl">
+          <label for="rsRange" data-i="rsRange"></label><select id="rsRange"></select>
+          <label for="rsPal" data-i="rsPal"></label><select id="rsPal"></select>
         </div>
         <p class="readout" id="roseRead"></p>
         <p class="note" id="seaSum" hidden></p>
@@ -650,7 +660,8 @@ const T = {
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. Azul: más bajo que la antena; naranja: más alto. El norte está arriba.',
+    hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
+    rsRange: 'Escala', rsAuto: 'Automática', rsPal: 'Colores', pal_div: 'Azul / naranja', pal_spec: 'Espectro por escalones', reset: 'Restablecer parámetros', resetHint: 'Vuelve azimut, distancia y antena a los valores iniciales. No mueve el punto ni borra los archivos .PRN.',
     roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
     pProject: 'Proyecto', pName: 'Nombre del proyecto', pNew: 'Nuevo', pDup: 'Duplicar', pDel: 'Borrar', pDelSure: '¿Borrar? Tocá de nuevo', pLink: 'Copiar enlace', pExp: 'Exportar', pExpAll: 'Exportar todos', pImp: 'Importar',
     defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
@@ -694,7 +705,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.16 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.17 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -706,7 +717,8 @@ const T = {
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. Blue: lower than the antenna; orange: higher. North is up.',
+    hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
+    rsRange: 'Scale', rsAuto: 'Automatic', rsPal: 'Colours', pal_div: 'Blue / orange', pal_spec: 'Stepped spectrum', reset: 'Reset parameters', resetHint: 'Puts azimuth, distance and antenna back to their initial values. It does not move the point or remove the .PRN files.',
     roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
     pProject: 'Project', pName: 'Project name', pNew: 'New', pDup: 'Duplicate', pDel: 'Delete', pDelSure: 'Delete? Press again', pLink: 'Copy link', pExp: 'Export', pExpAll: 'Export all', pImp: 'Import',
     defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
@@ -750,7 +762,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.16 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.17 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -761,7 +773,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
-  render(); drawRose(); renderPlan(); patControls(); renderPattern(); renderDest(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
+  roseControls(); render(); drawRose(); renderPlan(); patControls(); renderPattern(); renderDest(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
   $('back').replaceChildren(new Option(t('backNone'), 0), new Option('250 m', 250), new Option('500 m', 500), new Option('1 km', 1000), new Option(t('backSame'), -1)); $('back').value = S.back;
 }
 document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => {
@@ -1290,20 +1302,42 @@ function cssRGB(name) {
   return [n >> 16, (n >> 8) & 255, n & 255];
 }
 const roseGeom = size => ({ c: size / 2, R: size / 2 - 20 });
+// how the 360 degree view is coloured: a preference of this browser, the same for every project, so that two sites can be compared
+const RS = { range: 0, pal: 'div' }, RS_RANGES = [0, 25, 50, 100, 200, 500, 1000, 2000];
+try { const j = JSON.parse(localStorage.getItem('ta-rose')); if (j && RS_RANGES.includes(j.range)) RS.range = j.range; if (j && (j.pal === 'div' || j.pal === 'spec')) RS.pal = j.pal; } catch (e) {}
+const roseMax = () => RS.range || (rose ? rose.max : 100);
+// stepped spectrum, from far below the site to far above it; the two middle steps (greens) straddle the height of the site
+const SPEC = [[84, 39, 143], [59, 76, 192], [33, 113, 181], [44, 162, 203], [65, 182, 160], [102, 189, 99], [166, 217, 106], [237, 222, 80], [253, 174, 67], [244, 109, 50], [215, 48, 39], [174, 1, 126]];
+function roseColour(rel, base, cold, warm) {
+  const k = Math.max(-1, Math.min(1, rel));
+  if (RS.pal === 'spec') return SPEC[Math.min(SPEC.length - 1, Math.floor((k + 1) / 2 * SPEC.length))];
+  const to = k < 0 ? cold : warm, m = Math.abs(k); return base.map((v, q) => Math.round(v + (to[q] - v) * m));
+}
 function buildRoseImg(px) {
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
   const g = cv.getContext('2d'), { c, R } = roseGeom(px), dA = Math.PI / ROSE.rays, dr = R / ROSE.rings;
-  const base = cssRGB('--panel'), cold = cssRGB('--accent'), warm = cssRGB('--hot');
+  const base = cssRGB('--panel'), cold = cssRGB('--accent'), warm = cssRGB('--hot'), max = roseMax();
   for (let i = 0; i < ROSE.rays; i++) {
     const th = i * 2 * dA - Math.PI / 2;
     for (let j = 0; j < ROSE.rings; j++) {
-      const rel = (rose.h[i * ROSE.rings + j] - rose.h0) / rose.max, to = rel < 0 ? cold : warm, k = Math.min(1, Math.abs(rel));
-      g.fillStyle = `rgb(${base.map((b, q) => Math.round(b + (to[q] - b) * k)).join(',')})`;
+      g.fillStyle = `rgb(${roseColour((rose.h[i * ROSE.rings + j] - rose.h0) / max, base, cold, warm).join(',')})`;
       g.beginPath(); g.arc(c, c, (j + 1) * dr + 0.6, th - dA - 0.004, th + dA + 0.004); g.arc(c, c, j * dr, th + dA + 0.004, th - dA - 0.004, true); g.closePath(); g.fill();
     }
   }
   return cv;
 }
+function drawScale() {
+  const cv = $('rsBar'), g = cv.getContext('2d'), base = cssRGB('--panel'), cold = cssRGB('--accent'), warm = cssRGB('--hot');
+  for (let x = 0; x < cv.width; x++) { g.fillStyle = `rgb(${roseColour((x + 0.5) / cv.width * 2 - 1, base, cold, warm).join(',')})`; g.fillRect(x, 0, 1, cv.height); }
+  // with a fixed scale, terrain beyond it takes the end colour
+  const m = roseMax(), over = RS.range && rose && rose.max > RS.range;
+  $('rsLo').textContent = rose || RS.range ? (over ? '≤ −' : '−') + fmt(m) + ' m' : '—'; $('rsHi').textContent = rose || RS.range ? (over ? '≥ +' : '+') + fmt(m) + ' m' : '—';
+}
+function roseControls() {
+  $('rsRange').replaceChildren(...RS_RANGES.map(v => new Option(v ? '±' + fmt(v) + ' m' : t('rsAuto'), v))); $('rsRange').value = RS.range;
+  $('rsPal').replaceChildren(new Option(t('pal_div'), 'div'), new Option(t('pal_spec'), 'spec')); $('rsPal').value = RS.pal;
+}
+for (const id of ['rsRange', 'rsPal']) $(id).addEventListener('change', () => { RS.range = +$('rsRange').value; RS.pal = $('rsPal').value; try { localStorage.setItem('ta-rose', JSON.stringify(RS)); } catch (e) {} roseImg = null; drawRose(); });
 function drawRose() {
   const cv = $('rose'), size = cv.clientWidth || 420, dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr);
   if (cv.width !== px) { cv.width = cv.height = px; roseImg = null; }
@@ -1338,7 +1372,7 @@ function drawRose() {
   g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(ex, ey); g.stroke();
   g.fillStyle = `rgb(${hot})`; g.strokeStyle = `rgb(${ink})`; g.lineWidth = 1.5;
   g.beginPath(); g.arc(c, c, 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
-  $('rsLo').textContent = rose ? '−' + fmt(rose.max) + ' m' : '—'; $('rsHi').textContent = rose ? '+' + fmt(rose.max) + ' m' : '—';
+  drawScale();
 }
 function rosePoint(ev) {
   const cv = $('rose'), r = cv.getBoundingClientRect(), { c, R } = roseGeom(r.width), x = ev.clientX - r.left - c, y = ev.clientY - r.top - c;
@@ -1621,6 +1655,10 @@ function syncInputs() {
   $('lat').value = S.lat.toFixed(5); $('lon').value = S.lon.toFixed(5);
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
+$('btnReset').addEventListener('click', () => {
+  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0 }; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [] }; destRes = null;
+  syncInputs(); patControls(); update(false); renderDest(); saveProject();
+});
 let timer = 0;
 function update(recentre) {
   drawMap(recentre); drawRose(); showHere(); if (PL) PL.site.setLatLng([S.lat, S.lon]); clearTimeout(timer);
