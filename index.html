@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.24
+  LU5DX Terrain Analyzer, v0.25
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -452,7 +452,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js"></script>
+<script src="engine.js?v=0.25"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -716,7 +716,7 @@ const T = {
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
     gCliff: 'Borde del barranco', drawCliff: 'Dibujar borde', cliffHint: 'Opcional. Marcá la línea donde el terreno cae hacia el mar.',
     gAnt: 'Antenas', add: 'Agregar', antHint: 'Cada antena aparece en el centro del lote (o del mapa, si todavía no hay lote); arrastrala a su lugar. El botón ⌖ de la tabla la trae al centro del mapa.', bring: 'Traer al centro del mapa', remove: 'Quitar',
-    hPlan: 'Lote y antenas', hAnts: 'Antenas del proyecto', tipLot: 'Clic para agregar esquinas del lote', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
+    hPlan: 'Lote y antenas', hAnts: 'Antenas del proyecto', tipLot: 'Clic para agregar esquinas; un clic sobre un lado agrega una esquina en ese lado', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
     ty_vg: 'Vertical, radiales en el piso', ty_ve: 'Vertical, radiales elevados', ty_sq: '4 Square', ty_vda: 'VDA (dipolos verticales)',
     cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
     siteTip: 'Emplazamiento (el punto del tab Terreno). Se puede arrastrar.',
@@ -740,7 +740,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.24 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.25 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -776,7 +776,7 @@ const T = {
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
     gCliff: 'Cliff edge', drawCliff: 'Draw edge', cliffHint: 'Optional. Mark the line where the ground drops towards the sea.',
     gAnt: 'Antennas', add: 'Add', antHint: 'Each antenna appears at the centre of the lot (or of the map, if there is no lot yet); drag it into place. The ⌖ button in the table brings it to the map centre.', bring: 'Bring to map centre', remove: 'Remove',
-    hPlan: 'Lot and antennas', hAnts: 'Project antennas', tipLot: 'Click to add lot corners', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
+    hPlan: 'Lot and antennas', hAnts: 'Project antennas', tipLot: 'Click to add corners; a click on a side adds a corner on that side', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
     ty_vg: 'Vertical, ground radials', ty_ve: 'Vertical, elevated radials', ty_sq: '4 Square', ty_vda: 'VDA (vertical dipoles)',
     cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
     siteTip: 'Site (the point from the Terrain tab). It can be dragged.',
@@ -800,7 +800,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.24 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.25 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1606,7 +1606,15 @@ function initPlanMap() {
   PL.site.on('dragend', e => { const q = e.target.getLatLng(); S.lat = q.lat; S.lon = ((q.lng + 540) % 360) - 180; syncInputs(); update(false); });
   pmap.on('click', e => {
     if (!pmode) return;
-    plan[pmode].push([e.latlng.lat, e.latlng.lng]); savePlan(); drawShapes(); drawMarkers(); renderPlan();
+    const pt = [e.latlng.lat, e.latlng.lng], L0 = plan[pmode];
+    // lot with three or more corners: the new corner goes into the side nearest to the click (the closing side wins ties,
+    // so walking round the perimeter still appends); the cliff line always grows at its end
+    if (pmode === 'lot' && L0.length >= 3) {
+      const xy = L0.map(([la, lo]) => GEO.toXY(la, lo, pt[0], pt[1])), n = xy.length, seg = i => { const a = xy[i], b = xy[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + u * dx, a[1] + u * dy); };
+      let best = n - 1, bd = seg(n - 1); for (let i = 0; i < n - 1; i++) { const d = seg(i); if (d < bd * 0.98 - 0.01) { bd = d; best = i; } }
+      L0.splice(best + 1, 0, pt);
+    } else L0.push(pt);
+    savePlan(); drawShapes(); drawMarkers(); renderPlan();
   });
   if (window.ResizeObserver) new ResizeObserver(() => pmap.invalidateSize()).observe($('pmap'));
   if (!planView && plan.lot.length > 2) pmap.fitBounds(PL.lot.setLatLngs(plan.lot).getBounds().pad(0.6));
