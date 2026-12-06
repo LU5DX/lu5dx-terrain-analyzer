@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.15
+  LU5DX Terrain Analyzer, v0.16
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -37,6 +37,11 @@
     --bg: #0c161e; --panel: #13222d; --ink: #e3ecf2; --muted: #8ea2b1; --line: #2b3f4e; --soft: #1b2e3b;
     --accent: #58bfe6; --hot: #ff8b4d; --ok: #62c48a; --warn: #e2ab4a; --bad: #f2776f;
   }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9eef2; --panel: #fbfcfd; --ink: #13212c; --muted: #566877; --line: #c5d0d9; --soft: #dde5eb;
+  --accent: #0a6a94; --hot: #cf4a12; --ok: #2c7a4b; --warn: #a86a10; --bad: #b3261e;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -137,6 +142,63 @@ td input[type=number] { width: 76px; }
 tr.best td { font-weight: 600; } td.hl { color: var(--ok); font-weight: 600; }
 tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
+.chks { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.chks label { display: inline-flex; gap: 5px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.chks input { accent-color: var(--accent); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 12.5px var(--body); cursor: pointer; text-decoration: underline; }
+#printHead { display: none; }
+@page { margin: 12mm; }
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --ink: #13212c; --muted: #566877; --line: #c5d0d9; --soft: #dde5eb; --accent: #0a6a94; --hot: #cf4a12; --ok: #2c7a4b; --warn: #a86a10; --bad: #b3261e; }
+  body { background: #fff; font-size: 11.5px; }
+  .tools, .projbar, button, input[type=file], .leaflet-control-container, #planTip, .hint { display: none !important; }
+  #printHead { display: block; padding: 0 0 8px; font-size: 12px; color: #333; border-bottom: 1px solid #999; margin-bottom: 10px; }
+  header.top { padding: 0 0 6px; border-bottom: 0; }
+  .layout { display: block; padding: 0; }
+  aside.params { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 12px; border-color: #999; break-inside: avoid; }
+  main.out { display: block; }
+  .card { break-inside: avoid; border-color: #999; margin-bottom: 12px; }
+  .duo { display: block; }
+  tr, .tiles, svg, .sheet { break-inside: avoid; }
+  .scroll { overflow: visible; }
+  h2 { break-after: avoid; }
+  footer { padding: 8px 0 0; }
+  input[type=number], select { border: 0; background: none; padding: 0; appearance: none; -moz-appearance: textfield; }
+  .stale { opacity: 1; }
+  table { font-size: 10.5px; }
+  th, td { white-space: normal; padding: 4px 6px 4px 0; }
+  th { font-size: 9px; letter-spacing: .03em; }
+  td.n, th.n { white-space: nowrap; }
+  td:empty, th:empty { display: none; }
+  td:has(> button:only-child) { display: none; }
+  td input[type=number] { width: 44px; }
+  #map, #pmap { height: 330px; }
+}
+/* the same layout while the page is being prepared for printing, so that charts are redrawn at the printed width */
+:root.printing body { background: #fff; font-size: 11.5px; }
+:root.printing .tools, :root.printing .projbar, :root.printing button, :root.printing input[type=file], :root.printing .leaflet-control-container, :root.printing #planTip, :root.printing .hint { display: none !important; }
+:root.printing #printHead { display: block; padding: 0 0 8px; font-size: 12px; color: #333; border-bottom: 1px solid #999; margin-bottom: 10px; }
+:root.printing header.top { padding: 0 0 6px; border-bottom: 0; }
+:root.printing .layout { display: block; padding: 0; }
+:root.printing aside.params { position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 12px; border-color: #999; break-inside: avoid; }
+:root.printing main.out { display: block; }
+:root.printing .card { break-inside: avoid; border-color: #999; margin-bottom: 12px; }
+:root.printing .duo { display: block; }
+:root.printing tr, :root.printing .tiles, :root.printing svg, :root.printing .sheet { break-inside: avoid; }
+:root.printing .scroll { overflow: visible; }
+:root.printing h2 { break-after: avoid; }
+:root.printing footer { padding: 8px 0 0; }
+:root.printing input[type=number], :root.printing select { border: 0; background: none; padding: 0; appearance: none; -moz-appearance: textfield; }
+:root.printing .stale { opacity: 1; }
+:root.printing table { font-size: 10.5px; }
+:root.printing th, :root.printing td { white-space: normal; padding: 4px 6px 4px 0; }
+:root.printing th { font-size: 9px; letter-spacing: .03em; }
+:root.printing td.n, :root.printing th.n { white-space: nowrap; }
+:root.printing td:empty, :root.printing th:empty { display: none; }
+:root.printing td:has(> button:only-child) { display: none; }
+:root.printing td input[type=number] { width: 44px; }
+:root.printing #map, :root.printing #pmap { height: 330px; }
+:root.printing body { width: 700px; margin: 0 auto; }
 footer { padding: 4px 20px 28px; color: var(--muted); font-size: 12.5px; max-width: 90ch; }
 footer a { color: var(--accent); }
 [hidden] { display: none !important; }
@@ -167,6 +229,7 @@ footer a { color: var(--accent); }
       <label><input type="radio" name="tab" value="dest"><span data-i="tabDest"></span></label>
       <label><input type="radio" name="tab" value="plan"><span data-i="tabPlan"></span></label>
     </div>
+    <button class="btn" id="btnPdf" type="button" data-i="pdf"></button>
     <div class="seg" role="radiogroup" aria-label="Language">
       <label><input type="radio" name="lang" value="es" checked><span>ES</span></label>
       <label><input type="radio" name="lang" value="en"><span>EN</span></label>
@@ -174,6 +237,7 @@ footer a { color: var(--accent); }
   </div>
 </header>
 
+<div id="printHead"></div>
 <div class="projbar">
   <label for="proj" data-i="pProject"></label>
   <select id="proj"></select>
@@ -280,7 +344,11 @@ footer a { color: var(--accent); }
   <fieldset>
     <legend data-i="dgAnt"></legend>
     <div class="row full"><select id="dType" aria-label="Antenna"></select></div>
-    <div class="row"><label for="dBand" data-i="pBand"></label><select id="dBand"></select></div>
+  </fieldset>
+  <fieldset>
+    <legend data-i="dgBands"></legend>
+    <div class="chks" id="dBands"></div>
+    <p class="small"><button class="linkbtn" id="dAll" type="button" data-i="dAll"></button> · <button class="linkbtn" id="dNoneB" type="button"></button></p>
   </fieldset>
   <fieldset>
     <legend data-i="dgH"></legend>
@@ -293,24 +361,15 @@ footer a { color: var(--accent); }
     <div class="btnrow"><button class="btn" id="dFiles" type="button" data-i="dFiles"></button><button class="btn" id="dFolder" type="button" data-i="dFolder"></button></div>
     <div class="row" id="dOrgRow" hidden><label for="dOrg" data-i="dOrigin"></label><select id="dOrg"></select></div>
     <input type="file" id="dFileIn" multiple accept=".prn,.PRN" hidden><input type="file" id="dFolderIn" webkitdirectory multiple hidden>
-    <p class="hint" id="dFilesInfo"></p>
+    <p class="small muted" id="dFilesInfo"></p>
   </fieldset>
-  <div class="btnrow"><button class="btn" id="dRun" type="button"></button></div>
-  <p class="hint" id="dCfg"></p>
+  <div class="stack">
+    <div class="btnrow"><button class="btn" id="dRun" type="button"></button></div>
+    <p class="small muted" id="dStatus" role="status"></p>
+    <p class="small muted" id="dCfg"></p>
+  </div>
 </aside>
-<main class="out">
-  <section class="card">
-    <div class="head"><h2 data-i="hDest"></h2><span class="small muted" id="dStatus" role="status"></span></div>
-    <div class="scroll"><table id="dTable"></table></div>
-    <p class="note" id="dVert" data-i="dVert" hidden></p>
-    <p class="note" data-i="dNote"></p>
-  </section>
-  <section class="card">
-    <div class="head"><h2 data-i="hSweep"></h2></div>
-    <div class="sheet"><svg id="dChart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Figure of merit against height"></svg></div>
-    <div class="legend" id="dLegend"></div>
-  </section>
-</main>
+<main class="out" id="dOut"></main>
 </div>
 
 <div class="layout" id="tabPlan" hidden>
@@ -531,7 +590,7 @@ const GEO = (() => {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
       site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
         dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, 12).map(d => { const a = d && sanitizeAoa(d); return a && { code: String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6), name: a.name, title: a.title, bands: a.bands, az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited }; }).filter(Boolean),
-        sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
+        sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
         ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0 }))(st.ant && typeof st.ant === 'object' ? st.ant : {}) },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
@@ -597,6 +656,9 @@ const T = {
     defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
+    pdf: 'PDF', dgBands: 'Bandas', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Mejor altura por destino',
+    dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
+    prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
     dNoFiles: 'Cargá los archivos .PRN de tu origen, uno por destino (por ejemplo HC8-US.PRN, HC8-EU.PRN…), o elegí la carpeta donde están todos.',
     dHave: (n, o) => `${n} destinos${o ? ' de ' + o : ''}.`, dCfg: (km, tol) => `Usa el emplazamiento, la distancia (${km} km) y la simplificación (${tol} m) del tab Terreno.`,
@@ -605,7 +667,7 @@ const T = {
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
     dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
     dVert: 'Con verticales no se barre la altura: para una vertical lo que cuenta es dónde está parada, no a qué altura. La tabla da la figura de mérito de cada destino con la base donde la pusiste en el tab Terreno (hasta 10 m para radiales elevados). Polarización vertical: experimental.',
-    dNote: 'Para cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Rango útil" son las alturas a menos de 0,5 dB del máximo: dentro de ese rango las diferencias no son significativas. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
+    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Rango útil" son las alturas a menos de 0,5 dB del máximo: dentro de ese rango las diferencias no son significativas. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
@@ -632,7 +694,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.15 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.16 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -650,6 +712,9 @@ const T = {
     defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
+    pdf: 'PDF', dgBands: 'Bands', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Best height per destination',
+    dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
+    prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
     dNoFiles: 'Load the .PRN files for your origin, one per destination (for example HC8-US.PRN, HC8-EU.PRN…), or choose the folder that holds them all.',
     dHave: (n, o) => `${n} destinations${o ? ' from ' + o : ''}.`, dCfg: (km, tol) => `Uses the site, the distance (${km} km) and the simplification (${tol} m) from the Terrain tab.`,
@@ -658,7 +723,7 @@ const T = {
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
     dVert: 'Verticals are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination with the base where you set it in the Terrain tab (up to 10 m for elevated radials). Vertical polarisation: experimental.',
-    dNote: 'For each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Useful range" is the heights within 0.5 dB of the maximum: inside it the differences are not significant. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
+    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Useful range" is the heights within 0.5 dB of the maximum: inside it the differences are not significant. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. A single antenna, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -685,7 +750,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.15 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.16 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -706,8 +771,8 @@ const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d + 0).toLocaleString
 const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 
 /* ---------- state ---------- */
-const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0 }, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1 } };
-const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep } });
+const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0 }, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [] } };
+const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands] } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
 let profile = null, profileBack = [], sources = [], runId = 0;
 
@@ -865,8 +930,8 @@ const elTol0 = () => Math.max(10, Math.round(elLam() / 8 * 10) / 10);
 const VE_MAX = 10;
 function elHeight() { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) + 0.1 * lam : S.ant.h; }
 // terrain for the engine: behind and ahead of the antenna, sea flattened to zero, simplified separately on each stretch of land
-function engineProfile(P = profile, PB = profileBack) {
-  const tol = elTol(), xs = [], zs = [], sea = [];
+function engineProfile(P = profile, PB = profileBack, tol = elTol()) {
+  const xs = [], zs = [], sea = [];
   const side = (pts, sign) => {            // pts ordered away from the antenna, antenna point first
     const ks = GEO.firstSea(pts.map(q => q.h)), land = ks < 0 ? pts : pts.slice(0, ks + 1), X = land.map(q => Math.abs(q.d)), Z = land.map((q, i) => (ks >= 0 && i === ks ? 0 : q.h));
     const out = TA_ENGINE.simplify(X, Z, tol).map(i => ({ x: sign * X[i], z: Z[i], sea: ks >= 0 && i === ks }));
@@ -982,16 +1047,22 @@ for (const [id, key, num] of [['elType', 'type'], ['elBand', 'band'], ['elH', 'h
 });
 if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('pchart').parentElement.clientWidth); if (w !== lw) { lw = w; renderPattern(); } }).observe($('pchart').parentElement); }
 
-/* ---------- destinations tab: best height for each destination ---------- */
+/* ---------- destinations tab: best height for each destination, band by band ---------- */
 // where each target region of the .PRN files is, to turn "to Europe" into an azimuth (editable afterwards)
 const REGION = { US: [39.8, -98.6], NA: [39.8, -98.6], EU: [50, 10], JA: [36, 138], FE: [36, 138], SA: [-15, -60], AS: [22, 78], OC: [-25, 135], AF: [0, 20] };
 const DCOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', 'var(--bad)', 'var(--muted)', 'var(--ink)'], DDASH = ['', '', '', '', '', '6 4', '2 3'];
 let destRes = null, destRun = 0, destBusy = false, prnPool = null;
-const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, S.ant.type, S.ant.band, S.ant.tol, S.sweep, S.dests.map(d => [d.code, d.az])]);
 const isVert = () => TA_ENGINE.ANTENNAS[S.ant.type].pol === 'v';
+const bandOrder = () => Object.keys(BANDS).sort((a, b) => b - a);
+const hasData = (d, b) => !!(d.bands[b] && d.bands[b].slice(1, 36).some(v => v > 0));
+// bands the loaded files have data for (all of 80-10 m while nothing is loaded)
+const bandsInFiles = () => (S.dests.length ? bandOrder().filter(b => S.dests.some(d => hasData(d, b))) : bandOrder().filter(b => b !== '160'));
+const destBands = () => { const have = bandsInFiles(), sel = S.sweep.bands.filter(b => have.includes(b)); return sel.length ? bandOrder().filter(b => sel.includes(b)) : have.includes(S.ant.band) ? [S.ant.band] : have.slice(0, 1); };
+const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, S.ant.type, S.ant.tol, isVert() ? S.ant.h : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
+const lamOf = b => 299.792458 / BANDS[b], tolOf = b => (S.ant.tol > 0 ? S.ant.tol : Math.max(10, Math.round(lamOf(b) / 8 * 10) / 10));
 // verticals are not swept: what matters for them is where they stand, not how high
 const sweepHeights = () => { if (isVert()) return [S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : 0]; const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
-const centreAt = h => { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? Math.min(VE_MAX, h) + 0.1 * lam : h; };
+const centreAt = (h, b) => (S.ant.type === 'vg' ? 0.05 * lamOf(b) : S.ant.type === 've' ? Math.min(VE_MAX, h) + 0.1 * lamOf(b) : h);
 async function fetchProfile(az) {
   const dist = S.dist * 1000, step = Math.max(30, dist / 2000), P = GEO.path(S.lat, S.lon, az, dist, step, Z), bd = backDist();
   const PB = bd > 0 ? GEO.path(S.lat, S.lon, (az + 180) % 360, bd, step, Z).slice(1) : []; for (const q of PB) q.d = -q.d;
@@ -1008,8 +1079,7 @@ async function readPRNs(files) {
   return out;
 }
 function useDests(list) {
-  S.dests = list.slice(0, 12).map(d => ({ code: d.code, name: d.name, title: d.title, bands: d.bands, az: 0, edited: false })).sort((a, b) => a.code.localeCompare(b.code));
-  S.dests = S.dests.map(d => GEO.sanitizeAoa(d) && { ...d, ...GEO.sanitizeAoa(d) }).filter(Boolean);
+  S.dests = list.slice(0, 12).map(d => { const a = GEO.sanitizeAoa(d); return a && { code: d.code, name: a.name, title: a.title, bands: a.bands, az: 0, edited: false }; }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
   destRes = null; saveProject(); renderDest();
 }
 async function loadPRNs(files) {
@@ -1024,87 +1094,144 @@ for (const id of ['dFileIn', 'dFolderIn']) $(id).addEventListener('change', asyn
 $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').value]) useDests(prnPool[$('dOrg').value]); });
 async function runDest() {
   if (destBusy) { destRun++; destBusy = false; renderDest(); return; }
-  const id = ++destRun, band = S.ant.band, a = TA_ENGINE.ANTENNAS[S.ant.type], f = elFreq(), key = destKey(), hs = sweepHeights(), rows = [], t0 = Date.now();
-  const fomAt = (g, h, pct) => { const real = avg5(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
+  const id = ++destRun, a = TA_ENGINE.ANTENNAS[S.ant.type], key = destKey(), hs = sweepHeights(), bl = destBands(), t0 = Date.now(), profs = [], out = [];
   const flatG = { xs: [-50000, 0, 200000], zs: [0, 0, 0], grounds: undefined };
   destBusy = true; renderDest();
+  // one terrain profile per destination, shared by every band
   for (const [k, d] of S.dests.entries()) {
-    const pct = d.bands[band];
-    if (!pct || !pct.slice(1, 36).some(v => v > 0)) { rows.push({ code: d.code, none: true }); continue; }
-    $('dStatus').textContent = t('dWork')(d.code, k + 1, S.dests.length);
-    let prof; try { prof = await fetchProfile(d.az); } catch (e) { if (id !== destRun) return; rows.push({ code: d.code, err: true }); continue; }
+    $('dStatus').textContent = t('dWorkP')(d.code, k + 1, S.dests.length);
+    try { profs.push(await fetchProfile(d.az)); } catch (e) { profs.push(null); }
     if (id !== destRun) return;
-    const g = engineProfile(prof.P, prof.PB), fom = [];
-    for (let i = 0; i < hs.length; i++) { fom.push(fomAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
-    const b = GEO.bestHeight(fom); rows.push({ code: d.code, az: d.az, fom, ...b, flat: fomAt(flatG, hs[b.ib], pct) });
   }
-  const good = rows.filter(r => r.fom), comp = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom)) : null;
-  destRes = { key, hs, rows, comp: comp && { ...comp, code: good[comp.worstAt].code }, band, type: S.ant.type, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
+  for (const band of bl) {
+    const f = BANDS[band], tol = tolOf(band), rows = [];
+    const fomAt = (g, h, pct) => { const real = avg5(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
+    for (const [k, d] of S.dests.entries()) {
+      if (!hasData(d, band)) { rows.push({ code: d.code, none: true }); continue; }
+      if (!profs[k]) { rows.push({ code: d.code, err: true }); continue; }
+      $('dStatus').textContent = t('dWorkB')(band, d.code);
+      const g = engineProfile(profs[k].P, profs[k].PB, tol), pct = d.bands[band], fom = [];
+      for (let i = 0; i < hs.length; i++) { fom.push(fomAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
+      const b = GEO.bestHeight(fom); rows.push({ code: d.code, az: d.az, fom, ...b, flat: fomAt(flatG, hs[b.ib], pct) });
+    }
+    const good = rows.filter(r => r.fom), comp = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom)) : null;
+    out.push({ band, rows, comp: comp && { ...comp, code: good[comp.worstAt].code } });
+  }
+  destRes = { key, hs, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000 }; destBusy = false; renderDest();
 }
 $('dRun').addEventListener('click', runDest);
 for (const [id, key] of [['dH0', 'h0'], ['dH1', 'h1'], ['dHs', 'hs']]) $(id).addEventListener('change', () => { const v = +$(id).value; if (isFinite(v) && v > 0) S.sweep[key] = Math.min(key === 'hs' ? 10 : 100, Math.max(key === 'hs' ? 0.5 : 1, v)); saveProject(); renderDest(); });
 $('dType').addEventListener('change', () => { S.ant.type = $('dType').value; patControls(); computePattern(); saveProject(); renderDest(); });
-$('dBand').addEventListener('change', () => { S.ant.band = $('dBand').value; patControls(); computePattern(); saveProject(); renderDest(); });
+$('dAll').addEventListener('click', () => { S.sweep.bands = bandsInFiles(); saveProject(); renderDest(); });
+$('dNoneB').addEventListener('click', () => { S.sweep.bands = [S.ant.band]; saveProject(); renderDest(); });
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
+const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c]) => hr.append(mk('th', c, txt))); };
 function renderDest() {
   if ($('tabDest').hidden && !destBusy) return;
   $('dType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('dType').value = S.ant.type;
-  $('dBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('dBand').value = S.ant.band;
+  const have = bandsInFiles(), sel = destBands();
+  $('dBands').replaceChildren(...have.map(b => { const l = mk('label'), c = mk('input'); c.type = 'checkbox'; c.checked = sel.includes(b);
+    c.addEventListener('change', () => { const cur = new Set(destBands()); if (c.checked) cur.add(b); else cur.delete(b); S.sweep.bands = cur.size ? [...cur] : [b]; saveProject(); renderDest(); });
+    l.append(c, b + ' m'); return l; }));
+  $('dNoneB').textContent = t('dOnly')(S.ant.band); $('dNoneB').hidden = !have.includes(S.ant.band);
   $('dH0').value = S.sweep.h0; $('dH1').value = S.sweep.h1; $('dHs').value = S.sweep.hs; for (const id of ['dH0', 'dH1', 'dHs']) $(id).disabled = isVert();
   // azimuths: towards the region's reference point until the user types one
   for (const d of S.dests) if (!d.edited && REGION[d.code]) d.az = Math.round(GEO.bearing(S.lat, S.lon, REGION[d.code][0], REGION[d.code][1])) % 360;
   const org = S.dests.length ? S.dests[0].name.replace(/\.prn$/i, '').replace(/-[^-]*$/, '') : '';
   $('dFilesInfo').textContent = S.dests.length ? t('dHave')(S.dests.length, org) : t('dNoFiles');
-  $('dCfg').textContent = t('dCfg')(fmt(S.dist, 1), fmt(elTol(), 1));
+  $('dCfg').textContent = t('dCfg')(fmt(S.dist, 1), S.ant.tol > 0 ? fmt(S.ant.tol, 1) : 'auto');
   $('dRun').textContent = t(destBusy ? 'dRunStop' : 'dRunGo'); $('dRun').classList.toggle('on', destBusy); $('dRun').disabled = !S.dests.length;
-  const R = destRes, stale = R && R.key !== destKey(), tb = $('dTable'); tb.replaceChildren();
-  if (!destBusy) $('dStatus').textContent = !R ? '' : stale ? t('dStale') : t('dDone')(R.rows.length, fmt(R.secs, 1));
-  const cell = (tr, text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; if (text != null) td.textContent = text; tr.append(td); return td; };
-  if (!S.dests.length) { cell(tb.insertRow(), t('dEmpty'), 'muted'); drawSweep(null); return; }
-  const fixed = isVert(), hNow = S.ant.h, hr = tb.createTHead().insertRow();
-  [['dcDest'], ['dcAz'], ['dcBest', 'n'], ['dcFom', 'n'], ['dcRange', 'n'], [null, 'n'], ['dcFlat', 'n'], ['']].forEach(([k, c]) => { const th = document.createElement('th'); if (c) th.className = c; th.textContent = k === null ? t('dcNow')(fmt(hNow, 1)) : k ? t(k) : ''; hr.append(th); });
-  const body = tb.createTBody(); if (stale) body.className = 'stale';
-  S.dests.forEach((d, k) => {
-    const tr = body.insertRow(), r = R && R.rows.find(x => x.code === d.code);
-    cell(tr, d.title || d.code).title = d.name;
-    const inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = 359; inp.step = 1; inp.value = d.az; inp.setAttribute('aria-label', t('dcAz'));
-    inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); cell(tr).append(inp);
-    if (!r || !r.fom) { const c = cell(tr, r ? t(r.none ? 'dNone' : 'dErr') : '—', 'muted'); c.colSpan = 5; cell(tr); return; }
-    const hs = R.hs, near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
-    cell(tr, fixed ? (S.ant.type === 've' ? t('dBase')(fmt(hs[0], 1)) : t('dFixed')) : fmt(hs[r.ib], 1) + ' m', fixed ? 'n' : 'n hl'); cell(tr, fmt(r.fom[r.ib], 1) + ' dBi', 'n');
-    cell(tr, fixed ? '—' : `${fmt(hs[r.lo], 1)}–${fmt(hs[r.hi], 1)} m`, 'n');
-    cell(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.ib])})`, 'n'); cell(tr, fmt(r.flat, 1) + ' dBi', 'n');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn x'; b.textContent = t('dcSee');
-    b.addEventListener('click', () => { S.az = d.az; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.ib]; syncInputs(); patControls(); showTab('terrain'); update(true); });
-    cell(tr).append(b);
-  });
-  if (R && R.comp && !fixed) {
-    const tr = body.insertRow(); tr.className = 'comp'; cell(tr, t('dComp')); cell(tr, '—'); cell(tr, fmt(R.hs[R.comp.i], 1) + ' m', 'n hl');
-    const c = cell(tr, t('dCompInfo')(fmt(R.comp.mean, 1), fmt(R.comp.worst, 1), R.comp.code)); c.colSpan = 5;
+  const R = destRes, stale = !!R && R.key !== destKey(), out = $('dOut'); out.replaceChildren();
+  if (!destBusy) $('dStatus').textContent = !R ? (S.dests.length ? '' : t('dEmpty')) : stale ? t('dStale') : t('dDoneB')(R.bands.length, R.nd, fmt(R.secs, 1));
+  const card = title => { const c = mk('section', 'card'), h = mk('div', 'head'); h.append(mk('h2', null, title)); c.append(h); out.append(c); return c; };
+  // 1. the destinations and their azimuths
+  const c0 = card(t('hDests')), w0 = mk('div', 'scroll'), t0 = mk('table'); w0.append(t0); c0.append(w0);
+  if (!S.dests.length) tdc(t0.insertRow(), t('dEmpty'), 'muted');
+  else {
+    thead(t0, [[t('dcDest')], [t('dcAz')], [t('dcFile')]]); const b0 = t0.createTBody();
+    for (const d of S.dests) { const tr = b0.insertRow(); tdc(tr, d.title || d.code);
+      const inp = mk('input'); inp.type = 'number'; inp.min = 0; inp.max = 359; inp.step = 1; inp.value = d.az; inp.setAttribute('aria-label', t('dcAz'));
+      inp.addEventListener('change', () => { d.az = ((Math.round(+inp.value || 0) % 360) + 360) % 360; d.edited = true; saveProject(); renderDest(); }); tdc(tr).append(inp); tdc(tr, d.name, 'muted'); }
   }
-  drawSweep(R && !fixed ? R : null, stale);
-  $('dVert').hidden = !fixed;
+  c0.append(mk('p', 'note', t(isVert() ? 'dVert' : 'dNote')));
+  if (!R || !S.dests.length) return;
+  const fixed = R.type === 'vg' || R.type === 've', hs = R.hs, hNow = S.ant.h, name = code => { const d = S.dests.find(x => x.code === code); return d ? d.title || code : code; };
+  const wrap = el2 => { if (stale) el2.classList.add('stale'); return el2; };
+  // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
+  const hBest = i => (hs.length > 1 && i === hs.length - 1 ? '≥ ' : hs.length > 1 && i === 0 ? '≤ ' : '') + fmt(hs[i], 1) + ' m';
+  // 2. summary: one line per band
+  if (!fixed && R.bands.length > 1) {
+    const cs = wrap(card(t('hSum'))), ws = mk('div', 'scroll'), ts = mk('table'); ws.append(ts); cs.append(ws);
+    thead(ts, [[t('scBand')], [t('scComp'), 'n'], [t('scMean'), 'n'], [t('scWorst'), 'n'], [t('scBest')]]); const bs = ts.createTBody();
+    for (const B of R.bands) { const tr = bs.insertRow(), good = B.rows.filter(r => r.fom); tdc(tr, B.band + ' m');
+      if (!good.length) { tdc(tr, t('dNone'), 'muted').colSpan = 4; continue; }
+      tdc(tr, hBest(B.comp ? B.comp.i : good[0].ib), 'n hl'); tdc(tr, B.comp ? fmt(B.comp.mean, 1) + ' dB' : '—', 'n'); tdc(tr, B.comp ? `${fmt(B.comp.worst, 1)} dB (${B.comp.code})` : '—', 'n');
+      tdc(tr, good.map(r => `${r.code} ${hBest(r.ib).replace(' m', '')}`).join(' · '), 'small'); }
+  }
+  // 3. one card per band: table and curves
+  for (const B of R.bands) {
+    const cb = wrap(card(t('bandHead')(B.band, fmt(BANDS[B.band], 2)))), wb = mk('div', 'scroll'), tb = mk('table'); wb.append(tb); cb.append(wb);
+    thead(tb, [[t('dcDest')], [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n'], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n'], ['']]); const body = tb.createTBody();
+    for (const r of B.rows) {
+      const tr = body.insertRow(), d = S.dests.find(x => x.code === r.code); tdc(tr, name(r.code));
+      if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = 7; continue; }
+      const near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
+      tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? (R.type === 've' ? t('dBase')(fmt(hs[0], 1)) : t('dFixed')) : hBest(r.ib), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.ib], 1) + ' dBi', 'n');
+      tdc(tr, fixed ? '—' : `${fmt(hs[r.lo], 1)}–${fmt(hs[r.hi], 1)} m`, 'n');
+      tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.ib])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n');
+      const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
+      bt.addEventListener('click', () => { if (!d) return; S.az = r.az; S.ant.band = B.band; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.ib]; syncInputs(); patControls(); showTab('terrain'); update(true); });
+      tdc(tr).append(bt);
+    }
+    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t('dComp')); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, t('dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
+    if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
+      const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
+      drawSweep(svg, lg, B, hs, Math.round(out.clientWidth - 40) || 900);
+    }
+  }
 }
-function drawSweep(R, stale) {
-  const svg = $('dChart'), lg = $('dLegend'); svg.replaceChildren(); lg.replaceChildren(); svg.classList.toggle('stale', !!stale);
-  const rows = R ? R.rows.filter(r => r.fom) : []; if (!rows.length || R.hs.length < 2) return;
-  const PW = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)), PH = 300, m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
-  const hs = R.hs, top = Math.ceil(Math.max(...rows.map(r => r.fom[r.ib])) + 0.5), lo = top - 10, h0 = hs[0], h1 = hs[hs.length - 1];
+function drawSweep(svg, lg, B, hs, width) {
+  const rows = B.rows.filter(r => r.fom), PW = Math.max(420, width), PH = 260, m = { l: 62, r: 16, t: 14, b: 40 }; svg.setAttribute('viewBox', `0 0 ${PW} ${PH}`);
+  const top = Math.ceil(Math.max(...rows.map(r => r.fom[r.ib])) + 0.5), lo = top - 10, h0 = hs[0], h1 = hs[hs.length - 1];
   const X = h => m.l + (PW - m.l - m.r) * (h - h0) / (h1 - h0), Y = v => m.t + (PH - m.t - m.b) * (top - Math.max(lo, v)) / (top - lo);
   for (let v = lo; v <= top; v += 2) { svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--soft)' })); svg.append(el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12 }, fmt(v))); }
   const xs = niceStep(h1 - h0, 8); for (let v = Math.ceil(h0 / xs) * xs; v <= h1 + 1e-9; v += xs) { svg.append(el('line', { x1: X(v), x2: X(v), y1: PH - m.b, y2: PH - m.b + 5, stroke: 'var(--muted)' })); svg.append(el('text', { x: X(v), y: PH - m.b + 19, 'text-anchor': 'middle', 'font-size': 12 }, fmt(v))); }
   if (S.ant.h >= h0 && S.ant.h <= h1) { svg.append(el('line', { x1: X(S.ant.h), x2: X(S.ant.h), y1: m.t, y2: PH - m.b, stroke: 'var(--muted)', 'stroke-dasharray': '3 4' })); svg.append(el('text', { x: X(S.ant.h) + 4, y: m.t + 10, 'font-size': 11, style: 'fill:var(--muted)' }, t('dNowBar'))); }
+  if (B.comp) svg.append(el('line', { x1: X(hs[B.comp.i]), x2: X(hs[B.comp.i]), y1: m.t, y2: PH - m.b, stroke: 'var(--ok)', 'stroke-width': 1.5 }));
   rows.forEach((r, k) => {
     const col = DCOL[k % DCOL.length], dash = DDASH[k % DDASH.length];
     svg.append(el('path', { d: hs.map((h, i) => (i ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(r.fom[i]).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-dasharray': dash, 'stroke-linejoin': 'round' }));
     svg.append(el('circle', { cx: X(hs[r.ib]), cy: Y(r.fom[r.ib]), r: 4, fill: col }));
-    const it = document.createElement('span'), sw = document.createElement('i'); sw.style.borderTopColor = col; if (dash) sw.style.borderTopStyle = 'dashed'; it.append(sw, r.code); lg.append(it);
+    const it = mk('span'), sw = mk('i'); sw.style.borderTopColor = col; if (dash) sw.style.borderTopStyle = 'dashed'; it.append(sw, r.code); lg.append(it);
   });
-  if (R.comp) svg.append(el('line', { x1: X(hs[R.comp.i]), x2: X(hs[R.comp.i]), y1: m.t, y2: PH - m.b, stroke: 'var(--ok)', 'stroke-width': 1.5 }));
   svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: PH - m.b, y2: PH - m.b, stroke: 'var(--muted)' }));
   svg.append(el('text', { x: (m.l + PW - m.r) / 2, y: PH - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('pH')));
   svg.append(el('text', { x: 14, y: (m.t + PH - m.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(m.t + PH - m.b) / 2})` }, t('tFom') + ' (dBi)'));
 }
-if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('dChart').parentElement.clientWidth); if (w !== lw) { lw = w; if (!$('tabDest').hidden) drawSweep(destRes && !isVert() ? destRes : null, destRes && destRes.key !== destKey()); } }).observe($('dChart').parentElement); }
+if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('dOut').clientWidth); if (w !== lw) { lw = w; if (!$('tabDest').hidden && destRes && !destBusy) renderDest(); } }).observe($('dOut')); }
+
+/* ---------- print / PDF: light colours, one column, nothing cut ---------- */
+let printing = null;
+function printPrep() {
+  if (printing) return;
+  const pr = curProj(), root = document.documentElement;
+  printing = { had: root.dataset.theme };
+  $('printHead').textContent = t('prHead')(pr ? pr.name : '', place(S.lat, S.lon).replace(/(\w{6})\w{2}$/, '$1'), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB')) + ' · ' + t('foot');
+  // lay the page out as it will print (one column, 700 px wide, light colours) and redraw every chart at that width
+  root.dataset.theme = 'light'; root.classList.add('printing'); printRedraw();
+}
+function printRedraw() { roseImg = null; drawRose(); render(); renderPattern(); renderDest(); if (map) map.invalidateSize(); if (pmap) pmap.invalidateSize(); }
+function printDone() {
+  if (!printing) return;
+  const root = document.documentElement; root.classList.remove('printing');
+  if (printing.had) root.dataset.theme = printing.had; else delete root.dataset.theme;
+  printing = null; printRedraw();
+}
+// Ctrl+P goes through the same preparation as the button
+window.addEventListener('beforeprint', printPrep); window.addEventListener('afterprint', printDone);
+function printPage() { printPrep(); setTimeout(() => { printRedraw(); window.print(); }, 350); }
+$('btnPdf').addEventListener('click', printPage);
 
 /* ---------- 360 degree view ---------- */
 const ROSE = { rays: 180, rings: 100 };
@@ -1406,7 +1533,7 @@ function addProject(p, makeCurrent) {
 // load a project into the working state and redraw everything
 function openProject(id, initial) {
   const p = DB.projects.find(x => x.id === id) || DB.projects[0];
-  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, ...(p.site.sweep || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
+  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ...(p.site.sweep || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
   pmode = null; planView = null; storeDB();
   if (initial) return;
   $('pmap').classList.remove('drawing');
