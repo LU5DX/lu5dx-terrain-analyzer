@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.11
+  LU5DX Terrain Analyzer, v0.12
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -481,7 +481,7 @@ const GEO = (() => {
     return {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
       site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
-        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10].includes(a.tol) ? a.tol : 0 }))(st.ant && typeof st.ant === 'object' ? st.ant : {}) },
+        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0 }))(st.ant && typeof st.ant === 'object' ? st.ant : {}) },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
         .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)) })),
@@ -549,13 +549,13 @@ const T = {
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Sobre terreno plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
-    patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
+    patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
     patNoteV: 'Polarización vertical: experimental. Usa el mismo motor que para las antenas horizontales, pero no hay referencia externa contra la cual validarla, y no incluye la onda de superficie.',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.11 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.12 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -592,13 +592,13 @@ const T = {
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
-    patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
+    patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
     patNoteV: 'Vertical polarisation: experimental. It uses the same engine as the horizontal antennas, but there is no external reference to validate it against, and the surface wave is not included.',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.11 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.12 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -764,9 +764,15 @@ if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w =
 
 /* ---------- elevation pattern (engine.js) ---------- */
 const EL = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'vg', 've'], PANG = (() => { const a = []; for (let v = 0.25; v <= 35.001; v += 0.25) a.push(v); return a; })();
+// the engine is run on two extra bins each side; the curve shown is the power average over 5 bins (1.25 degrees),
+// which is what the angle statistics can resolve and removes the needle-thin lobes of a perfectly coherent sum
+const PGRID = [0.01, 0.01, ...PANG, 35.25, 35.5], avg5 = (fld, gain) => PANG.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
 let pat = null, patTimer = 0, patScale = null;
 const elFreq = () => BANDS[S.ant.band], elLam = () => 299.792458 / elFreq();
-const elTol = () => (S.ant.tol > 0 ? S.ant.tol : Math.max(2, Math.round(elLam() / 8 * 10) / 10));
+// automatic tolerance: an eighth of a wavelength, but never finer than the elevation data deserves (10 m).
+// Against the full-wave reference, finer profiles gave no better averages and made the result jump with small height changes.
+const elTol = () => (S.ant.tol > 0 ? S.ant.tol : Math.max(10, Math.round(elLam() / 8 * 10) / 10));
+const elTol0 = () => Math.max(10, Math.round(elLam() / 8 * 10) / 10);
 // height of the radiating centre above the ground under the antenna
 function elHeight() { const lam = elLam(); return S.ant.type === 'vg' ? 0.05 * lam : S.ant.type === 've' ? S.ant.h + 0.1 * lam : S.ant.h; }
 // terrain for the engine: behind and ahead of the antenna, sea flattened to zero, simplified separately on each stretch of land
@@ -792,9 +798,9 @@ function computePattern() {
   $('patStatus').textContent = t('patCalc');
   patTimer = setTimeout(() => {
     try {
-      const a = TA_ENGINE.ANTENNAS[S.ant.type], g = engineProfile(), h = elHeight(), f = elFreq(), db = v => 20 * Math.log10(Math.max(v, 1e-5)) + a.gain;
-      const real = TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PANG }).field.map(db);
-      const flat = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PANG }).field.map(db);
+      const a = TA_ENGINE.ANTENNAS[S.ant.type], g = engineProfile(), h = elHeight(), f = elFreq();
+      const real = avg5(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain);
+      const flat = avg5(TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, a.gain);
       pat = { real, flat, xs: g.xs, zs: g.zs, n: g.xs.length - 2 - (profileBack.length ? 1 : 0) };
     } catch (e) { pat = null; $('patStatus').textContent = String(e.message || e); }
     render(); renderPattern();
@@ -803,7 +809,7 @@ function computePattern() {
 function patControls() {
   $('elType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('elType').value = S.ant.type;
   $('elBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('elBand').value = S.ant.band;
-  $('elTol').replaceChildren(new Option(t('tolAuto')(fmt(Math.max(2, elLam() / 8), 1)), 0), ...[1, 2, 3, 5, 10].map(v => new Option(v + ' m', v))); $('elTol').value = S.ant.tol;
+  $('elTol').replaceChildren(new Option(t('tolAuto')(fmt(elTol0(), 1)), 0), ...[1, 2, 3, 5, 10, 20].map(v => new Option(v + ' m', v))); $('elTol').value = S.ant.tol;
   $('elH').value = S.ant.h; $('elH').disabled = S.ant.type === 'vg';
   $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : S.ant.type === 've' ? 'pHBase' : 'pH');
   $('patNote').textContent = t(TA_ENGINE.ANTENNAS[S.ant.type].pol === 'v' ? 'patNoteV' : 'patNoteH');

@@ -77,3 +77,29 @@ el límite del método de rayos: tampoco OpenHFTA lo resuelve mejor.
 With one or a few sharp bends (hill, cliff, slope) the engine matches the full-wave solution to 0.3 dB or better. With many
 bends in a row (rolling ground, real profiles) the error is about 2 dB, which is the limit of the ray method: OpenHFTA does
 no better there.
+
+## Caso real: El Junco (HC8), 21,2 MHz / A real case: El Junco (HC8), 21.2 MHz
+
+`cases/hd8r-el-junco-az355-caso.json` es un caso exportado desde la herramienta: 5 km de ladera volcánica hacia el
+azimut 355°. Se comparó el motor contra la solución de onda completa (dipolo, suelo conductor perfecto) para alturas de
+10 a 50 m en pasos de 0,5 m.
+`cases/hd8r-el-junco-az355-caso.json` is a case exported from the tool: 5 km of volcanic slope towards azimuth 355 deg.
+The engine was compared with the full-wave solution (dipole, perfect ground) for heights from 10 to 50 m in 0.5 m steps.
+
+| Tolerancia de simplificación / Simplification tolerance | Quiebres / Bends | Error de la figura de mérito, rms (peor) / Figure-of-merit error, rms (worst) | Mayor salto por 0,5 m de altura / Largest jump per 0.5 m of height |
+|---|---|---|---|
+| 2 m | 39 | 0.41 dB (0.87) | 0.67 dB |
+| 5 m | 18 | 0.33 dB (0.53) | 0.31 dB |
+| 10 m | 12 | 0.28 dB (0.46) | 0.07 dB |
+| onda completa / full wave | — | — | 0.08 dB |
+
+(Figura de mérito con pesos parecidos a los de HC8 hacia USA, y la curva promediada sobre 1,25°.)
+(Figure of merit with weights shaped like HC8 to USA, and the curve averaged over 1.25 deg.)
+
+Conclusiones / Conclusions:
+- Los nulos profundos del diagrama (a 4° y entre 12° y 14° con la antena a 44 m) son reales: la onda completa también los da.
+  The deep nulls in the pattern (at 4 deg and between 12 and 14 deg with the antenna at 44 m) are real: the full-wave solution has them too.
+- Los picos por encima de +6 dB sobre el espacio libre en ángulos muy bajos son un artefacto del motor: la onda completa llega a +5,9 dB.
+  The spikes above +6 dB over free space at very low angles are an artefact of the engine: the full-wave solution reaches +5.9 dB.
+- Los saltos al variar poco la altura vienen de usar demasiados quiebres. Por eso la tolerancia automática es de 10 m como mínimo.
+  The jumps for small height changes come from using too many bends. Hence the automatic tolerance is at least 10 m.
