@@ -103,3 +103,31 @@ Conclusiones / Conclusions:
   The spikes above +6 dB over free space at very low angles are an artefact of the engine: the full-wave solution reaches +5.9 dB.
 - Los saltos al variar poco la altura vienen de usar demasiados quiebres. Por eso la tolerancia automática es de 10 m como mínimo.
   The jumps for small height changes come from using too many bends. Hence the automatic tolerance is at least 10 m.
+
+## Barrido de altura contra onda completa / Height sweep against the full-wave solution (v0.28)
+
+Caso: `cases/lp1h-la-escondida-az40-80m-caso.json` (sierras de Córdoba, azimut 40°, 14 km). Al barrer la altura de la antena
+de a 1 m, el motor de rayos daba saltos de hasta 19 dB en ángulos bajos en 80 m; la solución de onda completa
+(`fullwave/height_sweep.py`, misma matriz para todas las alturas) es suave. Causa: con la tolerancia de λ/8 quedaban quiebres
+separados por 2 a 5 longitudes de onda, fuera de la validez de la difracción por aristas.
+
+Case: `cases/lp1h-la-escondida-az40-80m-caso.json` (Córdoba hills, azimuth 40°, 14 km). Sweeping the antenna height in 1 m steps,
+the ray engine jumped by up to 19 dB at low angles on 80 m; the full-wave solution (`fullwave/height_sweep.py`, one matrix for
+every height) is smooth. Cause: with a λ/8 tolerance the bends were 2 to 5 wavelengths apart, outside the validity of edge diffraction.
+
+`python3 height_sweep.py 3.65 40 70 && node height_sweep_compare.js 3.65 10.3 20 41`
+
+| banda / band | tolerancia / tolerance | error rms (dB) | saltos falsos / false jumps |
+|---|---|---|---|
+| 160 m | 10 m (0.06 λ) | 2.22 | 100 |
+| 160 m | 41 m (λ/4) | 0.28 | 0 |
+| 80 m | 10.3 m (λ/8) | 1.77 | 43 |
+| 80 m | 20 m (λ/4) | 0.73 | 0 |
+| 40 m | 5 m (λ/8) | 1.61 | 27 |
+| 40 m | 10 m (λ/4) | 2.04 | 25 |
+| 40 m | 20 m (λ/2) | 1.68 | 16 |
+
+Desde v0.28 la tolerancia automática es max(10 m, λ/4). En 160 y 80 m el problema desaparece; en 40 m, sobre este terreno,
+ninguna tolerancia lo resuelve: es el límite del método de rayos, y la salida es el modo de onda completa.
+From v0.28 the automatic tolerance is max(10 m, λ/4). On 160 and 80 m the problem goes away; on 40 m, over this terrain,
+no tolerance fixes it: that is the limit of the ray method, and the way out is the full-wave mode.
