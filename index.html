@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.39
+  LU5DX Terrain Analyzer, v0.40
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -152,7 +152,8 @@ canvas#mini { width: 150px; height: 150px; cursor: crosshair; touch-action: none
 .minirow { display: flex; gap: 8px; align-items: center; font: 600 14px var(--mono); } .minirow b { min-width: 46px; text-align: center; }
 .arow label.c1 { width: 190px; } .arow label.c1 select { width: 100%; min-width: 0; } .arow label.c6 { width: 120px; } .arow label.c6 select { width: 100%; min-width: 0; } .arow label.c2 { width: 118px; } .arow label.c2 span { white-space: nowrap; } .arow label.stk { width: 58px; } .arow label.c5 { width: 76px; } .arow label.c5 input { width: 70px; }
 label.inline { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; } label.inline input { width: 16px; height: 16px; accent-color: var(--accent); }
-#cmpTable tr.dim td { opacity: .5; } .arow .c4 { width: 84px; display: inline-flex; }
+#cmpTable tr.dim td { opacity: .5; }
+td.eq { font-weight: 600; } h3.sub { font: 600 14px var(--body); margin: 6px 0 0; } .arow .c4 { width: 84px; display: inline-flex; }
 #elBand { min-width: 90px; } #elMeth { min-width: 0; }
 .ctl label.stk { justify-items: center; } .ctl label.stk input { width: 18px; height: 18px; margin: 7px 0; accent-color: var(--accent); }
 i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
@@ -484,7 +485,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.39"></script>
+<script src="engine.js?v=0.40"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -737,6 +738,8 @@ const T = {
     defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
+    rkTitle: 'Una sola torre para todos los destinos: ranking', rkH: 'Mejor altura única', rkBest: 'la mejor', rkEq: 'equivalente (menos de 0,3 dB)', mxTitle: 'Cada destino en cada torre: figura de mérito (dBi) · altura recomendada', mxSpread: 'Diferencia entre torres', mxSame: 'indistinto', mxAny: 'cualquiera',
+    mxNote: 'Verde: la mejor torre para ese destino. Negrita: a menos de 0,5 dB de la mejor, o sea equivalente. Atenuado: pierde más de 0,5 dB. Las curvas de abajo son las de la mejor torre de cada destino. Torres a menos de unos 30 m una de otra caen casi en el mismo punto de los datos de terreno: sus diferencias no son significativas.',
     dTwBest: 'Determinar la mejor torre', scTw: 'Torre', dSingleT: (tw, m, w, c) => `${tw}: pierde ${m} dB en promedio contra la mejor torre de cada destino; lo peor, ${w} dB hacia ${c}`, dCompT: 'Una sola torre y altura para todos',
     dAntHint: 'Se aplica a todas las bandas. Después podés cambiar la antena de cada banda en la lista de abajo.', scAnt: 'Antena',
     pdf: 'PDF', dgBands: 'Bandas y antena de cada una', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
@@ -791,7 +794,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.39 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.40 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -810,6 +813,8 @@ const T = {
     defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
+    rkTitle: 'One tower for every destination: ranking', rkH: 'Best single height', rkBest: 'the best', rkEq: 'equivalent (under 0.3 dB)', mxTitle: 'Each destination on each tower: figure of merit (dBi) · recommended height', mxSpread: 'Difference between towers', mxSame: 'no difference', mxAny: 'any',
+    mxNote: 'Green: the best tower for that destination. Bold: within 0.5 dB of the best, that is, equivalent. Dimmed: loses more than 0.5 dB. The curves below are those of the best tower of each destination. Towers less than about 30 m apart fall almost on the same point of the terrain data: their differences are not significant.',
     dTwBest: 'Find the best tower', scTw: 'Tower', dSingleT: (tw, m, w, c) => `${tw}: loses ${m} dB on average against the best tower of each destination; at worst ${w} dB towards ${c}`, dCompT: 'One tower and height for all',
     dAntHint: 'Applies to every band. You can then change the antenna of each band in the list below.', scAnt: 'Antenna',
     pdf: 'PDF', dgBands: 'Bands and the antenna of each', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
@@ -864,7 +869,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.39 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.40 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1329,7 +1334,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.39')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.40')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1453,11 +1458,17 @@ function renderDest(target) {
   // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
   const wOf = code => { const d = S.dests.find(x => x.code === code); return d && d.w >= 0 ? d.w : 1; }, weighted = S.dests.some(d => d.w !== 1 && d.w != null);
   for (const B of R.bands) { const good = B.rows.filter(r => r.fom), c = good.length > 1 && hs.length > 1 ? GEO.compromise(good.map(r => r.fom), good.map(r => wOf(r.code))) : null; B.comp = c && { ...c, code: good[c.worstAt].code };
-    if (B.cands && good.length && hs.length > 1) {      // one tower for everything: the tower and height that lose least against each destination's best
-      const idx = B.rows.map((r, k) => (r.fom ? k : -1)).filter(k => k >= 0), ref = idx.map(k => Math.max(...B.cands.map(cd => (cd.foms[k] ? Math.max(...cd.foms[k]) : -99)))), w = idx.map(k => wOf(B.rows[k].code)), ws = w.reduce((a, b) => a + b, 0) || 1; let pick = null;
-      for (const cd of B.cands) { if (idx.some(k => !cd.foms[k])) continue; for (let i = 0; i < hs.length; i++) { const loss = idx.map((k, j) => ref[j] - cd.foms[k][i]), mean = loss.reduce((a, b, j) => a + b * w[j], 0) / ws, on = loss.filter((_, j) => w[j] > 0 || !w.some(v => v > 0)), worst = Math.max(...on); if (!pick || mean < pick.mean) pick = { i, mean, worst, code: B.rows[idx[loss.indexOf(worst)]].code, tw: cd.name }; } }
-      if (pick) B.comp = pick;
+    if (B.cands && good.length && hs.length > 1) {      // one tower for everything: for each tower, the height that loses least against each destination's best
+      const idx = B.rows.map((r, k) => (r.fom ? k : -1)).filter(k => k >= 0), ref = idx.map(k => Math.max(...B.cands.map(cd => (cd.foms[k] ? Math.max(...cd.foms[k]) : -99)))), w = idx.map(k => wOf(B.rows[k].code)), any = w.some(v => v > 0), ws = (any ? w.reduce((a, b) => a + b, 0) : idx.length) || 1;
+      B.rank = [];
+      for (const cd of B.cands) { if (idx.some(k => !cd.foms[k])) continue; let pick = null;
+        for (let i = 0; i < hs.length; i++) { const loss = idx.map((k, j) => ref[j] - cd.foms[k][i]), mean = loss.reduce((a, b, j) => a + b * (any ? w[j] : 1), 0) / ws, worst = Math.max(...loss.filter((_, j) => !any || w[j] > 0)); if (!pick || mean < pick.mean) pick = { i, mean, worst, code: B.rows[idx[loss.indexOf(worst)]].code, tw: cd.name, id: cd.id }; }
+        if (pick) B.rank.push(pick); }
+      B.rank.sort((x, y) => x.mean - y.mean); if (B.rank.length) B.comp = B.rank[0];
     } }
+  const recIdx = f => { const mx = Math.max(...f); let i = f.findIndex(v => v >= mx - 0.5); while (i < f.length - 1 && f[i + 1] > f[i]) i++; return i; };
+  // each destination on each tower: value at that tower's recommended height; "same" when no tower stands out by half a dB
+  const onTowers = (B, k) => { const cells = B.cands.map(cd => { const f = cd.foms[k]; if (!f) return null; const rec = recIdx(f); return { rec, v: f[rec], id: cd.id, name: cd.name }; }), ok = cells.filter(Boolean), top = Math.max(...ok.map(c => c.v)), low = Math.min(...ok.map(c => c.v)); return { cells, top, spread: top - low, best: ok.find(c => c.v === top) }; };
   const hBest = i => (hs.length > 1 && i === hs.length - 1 ? '≥ ' : hs.length > 1 && i === 0 ? '≤ ' : '') + fmt(hs[i], 1) + ' m';
   // 2. summary: one line per band
   if (!fixed && R.bands.length > 1) {
@@ -1466,11 +1477,31 @@ function renderDest(target) {
     for (const B of R.bands) { const tr = bs.insertRow(), good = B.rows.filter(r => r.fom); tdc(tr, B.band + ' m'); tdc(tr, t('el_' + (B.type || R.type)));
       if (!good.length) { tdc(tr, t('dNone'), 'muted').colSpan = 4; continue; }
       tdc(tr, (B.comp && B.comp.tw ? B.comp.tw + ' · ' : !B.comp && good[0].tw ? good[0].tw + ' · ' : '') + hBest(B.comp ? B.comp.i : good[0].rec), 'n hl'); tdc(tr, B.comp ? fmt(B.comp.mean, 1) + ' dB' : '—', 'n'); tdc(tr, B.comp ? `${fmt(B.comp.worst, 1)} dB (${B.comp.code})` : '—', 'n');
-      tdc(tr, good.map(r => `${r.code} ${r.tw && B.cands ? r.tw + ' ' : ''}${hBest(r.rec).replace(' m', '')}`).join(' · '), 'small'); }
+      tdc(tr, B.cands ? B.rows.map((r, k) => { if (!r.fom) return null; const o = onTowers(B, k); return `${r.code} → ${o.spread < 0.5 ? t('mxAny') : o.best.name} ${hBest(o.best.rec).replace(' m', '')}`; }).filter(Boolean).join(' · ') : good.map(r => `${r.code}${r.tw ? ' → ' + r.tw : ''} ${hBest(r.rec).replace(' m', '')}`).join(' · '), 'small'); }
   }
   // 3. one card per band: table and curves
   for (const B of R.bands) {
     const cb = wrap(card(t('bandHead')(B.band, fmt(BANDS[B.band], 2)) + ' · ' + t('el_' + (B.type || R.type)))), wb = mk('div', 'scroll'), tb = mk('table'); wb.append(tb); cb.append(wb);
+    if (B.cands && B.rank && B.rank.length && !fixed) {
+      // several towers were tried: first the towers ranked as the only one for everything, then every destination on every tower
+      cb.insertBefore(mk('h3', 'sub', t('rkTitle')), wb);
+      thead(tb, [[t('scTw')], [t('rkH'), 'n'], [t('scMean'), 'n'], [t('scWorst'), 'n'], ['']]); const rb = tb.createTBody();
+      B.rank.forEach((q, n) => { const tr = rb.insertRow(); tdc(tr, q.tw, n ? '' : 'hl'); tdc(tr, hBest(q.i), n ? 'n' : 'n hl'); tdc(tr, fmt(q.mean, 1) + ' dB', 'n'); tdc(tr, `${fmt(q.worst, 1)} dB (${q.code})`, 'n'); tdc(tr, n === 0 ? t('rkBest') : q.mean - B.rank[0].mean < 0.3 ? t('rkEq') : '', 'small'); });
+      cb.append(mk('h3', 'sub', t('mxTitle'))); const w2 = mk('div', 'scroll'), mt = mk('table'); w2.append(mt); cb.append(w2);
+      thead(mt, [[t('dcDest')], [t('dcAz'), 'n'], ...B.cands.map(cd => [cd.name, 'n']), [t('mxSpread'), 'n'], ['']]); const mb = mt.createTBody();
+      B.rows.forEach((r, k) => {
+        const tr = mb.insertRow(), d = S.dests.find(x => x.code === r.code); tdc(tr, name(r.code));
+        if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = B.cands.length + 3; return; }
+        const o = onTowers(B, k); tdc(tr, r.az + '°', 'n');
+        for (const c of o.cells) tdc(tr, c ? `${fmt(c.v, 1)} · ${hBest(c.rec)}` : '—', 'n' + (!c ? '' : c === o.best ? ' hl' : c.v >= o.top - 0.5 ? ' eq' : ' muted'));
+        tdc(tr, o.spread < 0.5 ? t('mxSame') : fmt(o.spread, 1) + ' dB', 'n');
+        const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
+        bt.addEventListener('click', () => { if (!d) return; if (B.type && B.type !== S.ant.type && !isVert()) { S.sweep.ants = S.sweep.ants || {}; for (const b of Object.keys(BANDS)) if (!HOR.includes(S.sweep.ants[b])) S.sweep.ants[b] = S.ant.type; S.ant.type = B.type; }
+          S.az = r.az; S.ant.band = B.band; S.ant.tw = o.best.id; S.aoa = { name: d.name, title: d.title, bands: d.bands }; S.ant.h = hs[o.best.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
+        tdc(tr).append(bt);
+      });
+      cb.append(mk('p', 'small muted', t('mxNote')));
+    } else {
     const anyTw = B.rows.some(r => r.tw);
     thead(tb, [[t('dcDest')], ...(anyTw ? [[t('scTw')]] : []), [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n'], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n'], ['']]); const body = tb.createTBody();
     for (const r of B.rows) {
@@ -1489,6 +1520,7 @@ function renderDest(target) {
       tdc(tr).append(bt);
     }
     if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
+    }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
       drawSweep(svg, lg, B, hs, Math.round((cb.classList.contains('pop') ? cb.clientWidth - 4 : out.clientWidth) - 40) || 900);
