@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.51**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.53**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -122,7 +122,7 @@ Pendiente, en este orden:
 
 3. ~~Curvatura terrestre~~ hecho en v0.50.
 4. ~~Actualizar `README.md`~~ hecho con la v0.50.
-5. **Reporte guiado** (v0.51, primera versión): pestaña nueva que reemplaza al botón "Report". Inventario de antenas por torre (`S.inv`, guardado con el proyecto, no va en el enlace para compartir), stacks, destinos; genera el reporte en pantalla, PDF, un JSON de datos y un prompt para una IA. El diseño acordado está en `GUIDED-REPORT.md`. Falta: probarlo con una estación real, el mapa de la estación en el reporte, y ajustar textos y umbrales con lo que diga Martin.
+5. **Reporte guiado** (v0.51, primera versión): pestaña nueva que reemplaza al botón "Report". Inventario de antenas por torre (`S.inv`, guardado con el proyecto, no va en el enlace para compartir), stacks, destinos; genera el reporte en pantalla, PDF, un JSON de datos y un prompt para una IA. El diseño acordado está en `GUIDED-REPORT.md`. Probado por Martin con La Escondida (40 y 20 m, 7 destinos, 18 páginas de PDF) y con una IA externa. v0.52: reporte a todo el ancho, un perfil por lugar, aviso si el método es rayos. v0.53: altura única de compromiso por antena y figura de mérito a cada altura en el JSON, porque la IA había supuesto un dato que faltaba. Falta: el mapa de la estación en el reporte, el inventario en el enlace para compartir, agujeros para verticales, y probar el prompt nuevo.
 6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.
 
 Sin decidir: pestaña propia para comparar torres.
