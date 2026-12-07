@@ -1,0 +1,157 @@
+# LU5DX Terrain Analyzer · hand-off
+
+Estado al 7 de diciembre de 2026, versión **v0.43**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+
+El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
+
+---
+
+## 1. Qué es
+
+Herramienta web de una sola página para analizar el efecto del terreno real sobre antenas de HF. Hermana del LU5DX Four Square Array Designer (misma paleta y tipografía). Español e inglés, GPL v3, sin servidor: todo corre en el navegador.
+
+- Repo: `github.com/LU5DX/lu5dx-terrain-analyzer` (público, GitHub Pages desde `main`)
+- Sitio: https://lu5dx.github.io/lu5dx-terrain-analyzer/
+- Carpeta local: `C:\Users\lu5dx\Documents\Codigo\lu5dx-terrain-analyzer\`
+- Autor: Martin, LU5DX. Revisor habitual: Eze, LU1FP.
+
+## 2. Forma de trabajo (respetarla)
+
+- Martin quiere los **comandos de a uno, paso a paso**.
+- Claude edita y prueba; **no hace commits de git**. Deja los archivos en la carpeta local y le da a Martin **un solo** comando de PowerShell: `git add -A; git commit -m "…"; git push`.
+- Martin prueba en `http://localhost:8000` o en GitHub Pages y manda capturas, PDF o casos exportados en JSON.
+- Idioma de la conversación: castellano rioplatense. Código, comentarios y mensajes de commit: inglés.
+- Cada versión sube el número en `index.html` (cabecera, pie en los dos idiomas, `engine.js?v=`) y en `pe-worker.js` (URL del worker). El `?v=` evita que el navegador use un `engine.js` viejo; olvidarlo ya causó un error.
+
+## 3. Archivos
+
+| Archivo | Qué tiene |
+|---|---|
+| `index.html` | Toda la interfaz (~2200 líneas). Primer script: `GEO` (geodesia, Maidenhead, mar, figura de mérito). Segundo: la interfaz. |
+| `engine.js` | `TA_ENGINE`: `elevationPattern` (rayos), `pePattern` (onda completa), `ANTENNAS`, `simplify`, `checkInput`. Sin dependencias; corre en Node. |
+| `pe-worker.js` | Web Worker que ejecuta `pePattern`. |
+| `tests/engine.test.js` | 15 grupos de pruebas del motor. `node tests/engine.test.js` → "all passed". |
+| `validation/` | Comparaciones contra openhfta y contra método de momentos; perfiles `.PRO`; casos reales en JSON; `README.md` con los resultados. |
+| `README.md` | **Desactualizado**: todavía describe la etapa 1. |
+
+No hay build: se sirve tal cual. Leaflet se carga de unpkg; la elevación, de AWS Terrain Tiles (Terrarium, zoom 12, ~30 m).
+
+## 4. Qué hace hoy
+
+**Pestaña Terreno**
+- Mapa (OSM / satélite), punto del sitio por clic, coordenadas o locator Maidenhead.
+- Vista 360° del terreno con escala fija, paleta y radio elegibles (0,25 a 50 km); se guardan en el navegador, no en el proyecto.
+- Perfil por azimut con terreno detrás de la antena, distancia al mar, fuentes de elevación. Casillas "Perfil desde:" para superponer el perfil desde cada torre, con tabla (suelo, pendiente a 500 m y 2 km, horizonte, mar).
+- Diagrama de elevación: hasta 6 antenas en la misma banda, cada una con tipo, torre, altura, mostrar/ocultar, stack y fase. Stack con suma de fasores, potencia repartida en partes iguales, sin acoplamiento mutuo. Compás de azimut al lado. Carga de archivos `.PRN` de N6BV (estadística de ángulos de llegada) y tabla comparativa con figura de mérito.
+- Método elegible: onda completa, rayos, o los dos superpuestos.
+
+**Pestaña Destinos**
+- Varios `.PRN` (uno por destino), varias bandas, barrido de alturas. Por banda: antena y torre (punto del sitio, una torre, o "determinar la mejor torre").
+- Peso 0 a 10 por destino. Altura recomendada, lomas de la curva, ranking de torres y matriz destino × torre.
+- Reporte completo (primera versión) y exportación a PDF.
+
+**Pestaña Planificación**
+- Polígono del lote, antenas y torres con nombre. Las torres aparecen como opción en las otras dos pestañas.
+
+**General**
+- Proyectos guardados en el navegador, exportar/importar JSON, enlace para compartir. Pop-out a pantalla completa en gráficos y tablas. Tema claro para imprimir.
+
+## 5. Motores de cálculo
+
+**Rayos** (`elevationPattern`): óptica geométrica + difracción UTD sobre el perfil simplificado (Douglas–Peucker). Las dos polarizaciones, suelo real. Da saltos no físicos al variar la altura y errores de 2 a 4 dB en terreno quebrado. Se usa para las verticales y como comparación.
+
+**Onda completa** (`pePattern`): ecuación parabólica de ángulo ancho, split-step con transformada seno. Es el método **por defecto para antenas horizontales**.
+- Malla: `dz = λ/8`, `dx = λ/2`, escalera para el terreno, 25 % superior absorbente.
+- Suelo conductor perfecto, polarización horizontal, solo el terreno hacia adelante, plano después del último punto.
+- Lectura del campo lejano "por etapas": cada ángulo se lee en el último paso en que su parte del campo sigue dentro de la ventana.
+- Sobre suelo plano da los mismos fasores que el motor de rayos (prueba 14).
+
+**Árbitro**: método de momentos 2D en Python (`validation/fullwave/mom.py`).
+
+Errores rms contra el método de momentos:
+
+| Caso | Banda | Rayos | Onda completa |
+|---|---|---|---|
+| La Escondida, az 40°, 14 km | 160 / 80 / 40 / 30 m | 0,3 / 0,7 / 1,7 / 1,4–2,2 dB (saltos en 40 y 30) | 0,18 / 0,43 / 0,71 / 1,04 dB, sin saltos |
+| El Junco, az 24° | 20 m (20/30/40 m de altura) | 4,0 / 2,6 / 4,2 dB | 1,28 / 0,67 / 0,67 dB |
+| El Junco, az 24° | 15 m | 3,7 / 4,2 / 4,7 dB | 0,86 / 1,17 / 1,34 dB |
+
+**Aceleración de Destinos**: el campo lejano es de banda limitada en la altura de la antena, así que se calcula en nodos de Chebyshev y se interpolan los fasores (error ≤ 0,023 dB). Los cálculos van a un pool de workers. Medido por Martin: 82 s para 5 bandas × 7 destinos × 96 alturas; 467 s con 5 torres.
+
+**Diagrama de elevación** (v0.42): también corre en workers y guarda cada resultado por perfil, antena, altura y frecuencia. Antes congelaba la página ~11 s en cada cambio de pestaña. Con `file://` no hay workers y el primer cálculo sí congela.
+
+## 6. Decisiones tomadas
+
+| Decisión | Motivo |
+|---|---|
+| Una sola página, sin servidor ni build | Igual que el Designer; se publica en GitHub Pages. |
+| GPL v3 | Decisión de Martin. |
+| Onda completa por defecto para horizontales; rayos elegible | Validado contra momentos; Martin pidió poder comparar. |
+| Verticales con rayos | La onda completa es solo polarización horizontal por ahora. |
+| Ganancias de Yagi alineadas con HFTA | Dipolo 2,15; 2 el 5,5; 3 el 7,0; 4 el 8,5; 5 el 9,5; 6 el 11,0; 8 el 12,0 dBi. |
+| Figura de mérito de N6BV sobre 1° a 35°, promedio de potencia en 1,25° | Compatibilidad con HFTA. |
+| Altura recomendada = cima de la primera loma que queda a 0,5 dB del máximo | La versión anterior quedaba debajo de su propia loma. |
+| Pesos por destino | La mejor altura favorecía destinos poco poblados; depende de cada estación. |
+| Preferencias de la vista 360° en el navegador, no en el proyecto | Son gustos de visualización. |
+| Comparación de torres dentro de la pestaña Terreno | Se evalúa después si merece pestaña propia. |
+| Leyenda fija: una sola altura es un compromiso; nada supera antenas a distintas alturas | Pedido de Martin. |
+
+## 7. Limitaciones y riesgos (deben figurar en la documentación)
+
+1. **Sin curvatura terrestre.** Los valores por debajo de 2° no son confiables.
+2. **Onda completa con suelo perfecto**, solo horizontales, solo terreno hacia adelante. No validada por encima de 15 m (21 MHz); 12 y 10 m funcionan pero sin referencia.
+3. Error de escalera en pendientes a ángulos altos: 0,3 a 0,6 dB.
+4. **Stacks sin acoplamiento mutuo.** Aviso cuando dos antenas están a menos de λ/2.
+5. Datos de elevación de ~30 m: torres a menos de ~30 m entre sí son indistinguibles.
+6. La ganancia de 8 elementos y su ancho de haz (62°) son estimaciones.
+7. El umbral de 0,5 dB de la altura recomendada es un corte brusco; se mitiga listando las lomas.
+8. Auditoría externa, puntos abiertos: reflexión no unificada en el modo de emulación de HFTA (H2); sospecha sobre la cuña de Luebbers (H3).
+9. Dependencia de servicios externos: AWS Terrain Tiles y unpkg.
+10. El reporte describe el terreno desde el punto del sitio aunque una banda use una torre; su sección 4 es una sola foto.
+11. La recomendación de 69 m en 15 m para la torre "40-10" de El Junco no se verificó contra la curva.
+
+## 8. Hoja de ruta acordada
+
+Hecho: corrección de los errores seguros de la auditoría (v0.39), presentación de mejor torre (v0.40), leyenda, lomas y perfiles por torre (v0.41), performance de la interfaz (v0.42), casillas por torre (v0.43).
+
+Pendiente, en este orden:
+
+3. **Curvatura terrestre**: radio efectivo 4/3 aplicado al perfil antes de los dos motores, verificado contra el caso plano.
+4. **Actualizar `README.md`.**
+5. **Reporte**: Martin quiere hablarlo antes de tocarlo ("hay varias cosas que hablar al respecto"). No empezar sin esa charla.
+6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real y polarización vertical en la onda completa; sacar `GEO` a su propio archivo.
+
+Sin decidir: pestaña propia para comparar torres.
+
+## 9. Encargo para el chat nuevo: documentación en MkDocs
+
+**Referencia obligatoria**: el repo `lu5dx-4square-designer` (`Documents\Codigo\lu5dx-4square-designer`, sitio lu5dx.github.io/lu5dx-4square-designer). Copiar de ahí `mkdocs.yml`, el tema, los plugins, el lightbox de figuras y la forma de publicar. No inventar otra configuración: leer la de ese repo primero.
+
+Lo que ya se decidió para el Designer y vale acá:
+- Español e inglés desde el principio.
+- Paleta de la herramienta (cabecera y fondo del mismo color).
+- Figuras que se abren en grande con un clic.
+- Público sin formación técnica (Martin estima un 70 %): guiar paso a paso, sin dejar detalle librado al azar.
+- Validar el tono con un índice y capítulos de muestra antes de escribir todo.
+- La herramienta dentro del sitio como una sección del menú.
+
+**Decisiones que hay que tomar con Martin antes de escribir:**
+1. Dónde vive la herramienta. Hoy `index.html` está en la raíz del repo y Pages publica desde `main`. Con MkDocs cambia la forma de publicar; hay que hacerlo como en el Designer y no romper la URL actual ni las rutas `engine.js?v=` y `pe-worker.js?v=`.
+2. Índice de la guía de usuario y de la guía de desarrollador.
+3. Si las capturas se hacen a mano o con un script de Playwright (ver abajo).
+
+**Contenido sugerido**
+
+*Usuarios*: primeros pasos; elegir el sitio; leer el perfil y la vista 360°; diagrama de elevación y comparación de antenas; stacks y fases; archivos `.PRN` y figura de mérito (de dónde se bajan y qué significan); Destinos, pesos, altura recomendada y lomas; torres y mejor torre; Planificación; proyectos, compartir, PDF y reporte; qué creerle y qué no (sección 7); glosario y preguntas frecuentes. Casos reales disponibles: La Escondida (LP1H, Córdoba), El Junco (HD8R, San Cristóbal), Loanco (XR4T).
+
+*Desarrolladores*: arquitectura y archivos; estado `S` y formato del proyecto JSON; API de `TA_ENGINE`; teoría de los dos motores; el worker y el pool; la interpolación de Chebyshev; cómo correr pruebas y validación; cómo agregar una antena o una banda; convención de versiones; limitaciones y hoja de ruta.
+
+**Fuentes para la teoría**: `validation/README.md`, los comentarios de `engine.js`, `openhfta/docs/THEORY.md`, el manual de HFTA de N6BV y "All the Right Angles".
+
+**Pruebas sin red**: el entorno de Claude no llega a AWS ni a unpkg. Las pruebas de interfaz usan Playwright con teselas Terrarium sintéticas y Leaflet local; por eso los números de esas capturas no son de terreno real. Las capturas para la documentación conviene sacarlas de la máquina de Martin.
+
+**Riesgos del trabajo de documentación**
+- La herramienta sigue cambiando (curvatura, reporte): documentar el reporte al final.
+- Capturas que envejecen con cada versión; anotar la versión en cada una.
+- Dos idiomas duplican el mantenimiento.
+- No presentar como validado lo que no lo está (sección 7).
