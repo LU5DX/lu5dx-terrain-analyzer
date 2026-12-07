@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.38
+  LU5DX Terrain Analyzer, v0.39
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -484,7 +484,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.38"></script>
+<script src="engine.js?v=0.39"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -543,7 +543,8 @@ const GEO = (() => {
   function firstSea(hs, thr = 1.5, run = 2) {
     for (let i = 0; i < hs.length; i++) {
       if (hs[i] > thr) continue;
-      let ok = true; for (let k = 1; k < run && i + k < hs.length; k++) if (hs[i + k] > thr) { ok = false; break; }
+      if (i + run > hs.length) break;                        // the last samples alone are not enough to call it sea
+      let ok = true; for (let k = 1; k < run; k++) if (!(hs[i + k] <= thr)) { ok = false; break; }
       if (ok) return i;
     }
     return -1;
@@ -790,7 +791,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.38 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.39 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -863,7 +864,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.38 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.39 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1328,7 +1329,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.38')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.39')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1418,11 +1419,11 @@ function renderDest(target) {
   const have = bandsInFiles(), sel = destBands();
   $('dBands').replaceChildren(...have.flatMap(b => { const l = mk('label'), c = mk('input'), sl = mk('select'); c.type = 'checkbox'; c.checked = sel.includes(b);
     sl.append(...HOR.map(k => new Option(t('el_' + k), k))); sl.value = HOR.includes(typeOf(b)) ? typeOf(b) : 'dip'; sl.disabled = isVert(); sl.setAttribute('aria-label', t('dgAnt') + ' ' + b + ' m');
-    sl.addEventListener('change', () => { S.sweep.ants[b] = sl.value; saveProject(); renderDest(); });
+    sl.addEventListener('change', () => { (S.sweep.ants = S.sweep.ants || {})[b] = sl.value; saveProject(); renderDest(); });
     c.addEventListener('change', () => { const cur = new Set(destBands()); if (c.checked) cur.add(b); else cur.delete(b); S.sweep.bands = cur.size ? [...cur] : [b]; saveProject(); renderDest(); });
     l.append(c, b + ' m'); if (!towers().length) return [l, sl];
     const ts = mk('select'); ts.append(new Option(t('dTwBest'), 'best'), new Option(t('twSite'), ''), ...towers().map(T => new Option(twName(T), T.id))); ts.value = twSel(b); ts.style.gridColumn = '2'; ts.setAttribute('aria-label', t('pTower') + ' ' + b + ' m');
-    ts.addEventListener('change', () => { S.sweep.tw[b] = ts.value; saveProject(); renderDest(); });
+    ts.addEventListener('change', () => { (S.sweep.tw = S.sweep.tw || {})[b] = ts.value; saveProject(); renderDest(); });
     return [l, sl, ts]; }));
   $('dNoneB').textContent = t('dOnly')(S.ant.band); $('dNoneB').hidden = !have.includes(S.ant.band);
   $('dH0').value = S.sweep.h0; $('dH1').value = S.sweep.h1; $('dHs').value = S.sweep.hs; for (const id of ['dH0', 'dH1', 'dHs']) $(id).disabled = isVert();
@@ -1483,7 +1484,7 @@ function renderDest(target) {
       const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
       bt.addEventListener('click', () => { if (!d) return;
         // the Terrain tab takes the antenna of this band; the other bands keep theirs
-        if (B.type && B.type !== S.ant.type && !isVert()) { for (const b of Object.keys(BANDS)) if (!HOR.includes(S.sweep.ants[b])) S.sweep.ants[b] = S.ant.type; S.ant.type = B.type; }
+        if (B.type && B.type !== S.ant.type && !isVert()) { S.sweep.ants = S.sweep.ants || {}; for (const b of Object.keys(BANDS)) if (!HOR.includes(S.sweep.ants[b])) S.sweep.ants[b] = S.ant.type; S.ant.type = B.type; }
         S.az = r.az; S.ant.band = B.band; if (r.twId != null) S.ant.tw = r.twId; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
       tdc(tr).append(bt);
     }
@@ -2058,7 +2059,7 @@ function syncInputs() {
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
 $('btnReset').addEventListener('click', () => {
-  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '', method: S.ant.method || 'pe' }; S.oop = false; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [] }; destRes = null;
+  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '', method: S.ant.method || 'pe' }; S.oop = false; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} }; destRes = null;
   syncInputs(); patControls(); update(false); renderDest(); saveProject();
 });
 let timer = 0;

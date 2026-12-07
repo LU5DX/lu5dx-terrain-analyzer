@@ -110,4 +110,11 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   const refd = angles.map(a => 2 * Math.abs(Math.sin(k * h * Math.cos(al) * Math.sin(a * RAD + al)))), err = Math.max(...sel.map(i => Math.abs(d.field[i] - refd[i])));
   ok('full wave over a 3 degree down slope = tilted-plane closed form within 0.16 of 2 (4 to 30 degrees; staircase ground)', err < 0.16, 'max difference ' + err.toFixed(3)); }
 
+// 15. bad inputs are refused with a clear error instead of NaN or an endless loop
+{ const good = { xs: [0, 1000], zs: [0, 0], h: 10, fMHz: 14, angles: [5] }, bad = [{ zs: [0] }, { xs: [0, NaN] }, { xs: [10, 0] }, { fMHz: 0 }, { fMHz: -3 }, { h: NaN }, { angles: [] }];
+  const throws = fn => { try { fn(); return false; } catch (e) { return e instanceof RangeError || e instanceof TypeError; } };
+  ok('elevationPattern refuses bad inputs', bad.every(b => throws(() => E.elevationPattern({ ...good, pol: 'h', ...b }))));
+  ok('pePattern refuses bad inputs', bad.every(b => throws(() => E.pePattern({ ...good, ...b }))));
+  ok('good inputs still pass', !throws(() => E.elevationPattern({ ...good, pol: 'h' })) && !throws(() => E.pePattern(good))); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

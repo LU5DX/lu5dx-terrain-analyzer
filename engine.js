@@ -106,7 +106,18 @@ const TA_ENGINE = (() => {
     (1 = free space, 2 = perfect in-phase ground reflection) and phasor[i] = [re, im] is the same field with its phase,
     referred to the ground under the antenna: phasors of antennas at different heights on the same mast can be added (stacks).
   */
-  function elevationPattern(o) {
+// refuse inputs that would only produce NaN or an endless loop further down
+  function checkInput(o, needsHeight) {
+    const fin = v => typeof v === 'number' && isFinite(v);
+    if (!o || !Array.isArray(o.xs) && !ArrayBuffer.isView(o.xs) || !Array.isArray(o.zs) && !ArrayBuffer.isView(o.zs)) throw new TypeError('profile: xs and zs must be arrays');
+    if (o.xs.length !== o.zs.length || o.xs.length < 2) throw new RangeError('profile: xs and zs need the same length, two points at least');
+    for (let i = 0; i < o.xs.length; i++) { if (!fin(o.xs[i]) || !fin(o.zs[i])) throw new RangeError('profile: every value must be a finite number'); if (i && o.xs[i] < o.xs[i - 1]) throw new RangeError('profile: xs must not go backwards'); }
+    if (!fin(o.fMHz) || o.fMHz <= 0) throw new RangeError('fMHz must be a positive number');
+    if (!fin(o.h) || o.h < 0 || (needsHeight && o.h <= 0)) throw new RangeError('h must be a positive number');
+    if (!o.angles || !o.angles.length || [...o.angles].some(a => !fin(a))) throw new RangeError('angles must be a list of finite numbers');
+  }
+    function elevationPattern(o) {
+    checkInput(o, true);
     const { xs, zs, h, fMHz, pol } = o, n = xs.length, k = 2 * Math.PI * fMHz / C, EPS = 1e-6;
     // comparison switches, used only to mimic the simplifications of HFTA when validating against it:
     //   unitReflection: reflections keep full amplitude (only the Fresnel phase is applied), evaluated at the look angle
@@ -328,6 +339,7 @@ const TA_ENGINE = (() => {
     for (let k = 0; k < N; k++) { xr[k] = -0.5 * wi[k + 1]; xi[k] = 0.5 * wr[k + 1]; }      // S = (i / 2) Y
   }
   function pePattern(o) {
+    checkInput(o, false);
     const lam = C / o.fMHz, k = 2 * Math.PI / lam, hs = o.h, pattern = o.pattern || PATTERNS.iso, angles = o.angles;
     const dz = lam * (o.dzWl || 0.125), TOP = 0.25, FZ = 4, HREF = 100, MARGIN = 2;
     // forward part of the profile only, starting at the antenna
