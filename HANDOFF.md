@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.50**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.51**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -111,7 +111,7 @@ Errores rms contra el método de momentos:
 7. El umbral de 0,5 dB de la altura recomendada es un corte brusco; se mitiga listando las lomas.
 8. Auditoría externa, puntos abiertos: reflexión no unificada en el modo de emulación de HFTA (H2); sospecha sobre la cuña de Luebbers (H3).
 9. Dependencia de servicios externos: AWS Terrain Tiles y unpkg.
-10. El reporte describe el terreno desde el punto del sitio aunque una banda use una torre; su sección 4 es una sola foto.
+10. Reporte guiado: los "agujeros" solo se calculan para antenas horizontales (comparan contra la mejor altura en la misma torre); para verticales no hay referencia.
 11. La recomendación de 69 m en 15 m para la torre "40-10" de El Junco no se verificó contra la curva.
 
 ## 8. Hoja de ruta acordada
@@ -122,7 +122,7 @@ Pendiente, en este orden:
 
 3. ~~Curvatura terrestre~~ hecho en v0.50.
 4. ~~Actualizar `README.md`~~ hecho con la v0.50.
-5. **Reporte**: Martin quiere hablarlo antes de tocarlo ("hay varias cosas que hablar al respecto"). No empezar sin esa charla.
+5. **Reporte guiado** (v0.51, primera versión): pestaña nueva que reemplaza al botón "Report". Inventario de antenas por torre (`S.inv`, guardado con el proyecto, no va en el enlace para compartir), stacks, destinos; genera el reporte en pantalla, PDF, un JSON de datos y un prompt para una IA. El diseño acordado está en `GUIDED-REPORT.md`. Falta: probarlo con una estación real, el mapa de la estación en el reporte, y ajustar textos y umbrales con lo que diga Martin.
 6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.
 
 Sin decidir: pestaña propia para comparar torres.

@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.50, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.51, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -35,12 +35,18 @@ elevación de tus antenas y lo compara con los ángulos que la propagación real
 - Barrido de alturas: altura recomendada por destino, las lomas de la curva y una altura única de compromiso, con un peso
   por destino.
 - "Determinar el mejor lugar": compara las torres (o los lugares de las verticales) para cada destino.
-- Reporte completo y exportación a PDF.
+- Exportación a PDF.
 
 **Planificación**
 
 - Dibujo del lote, torres y antenas sobre el mapa. Cada torre o antena queda como lugar elegible en las otras pestañas,
   con su propio perfil de terreno.
+
+**Reporte guiado**
+
+- Cargás las antenas que hay en cada torre (banda, tipo, altura) y genera de una vez un reporte de cómo rinde la estación
+  hacia cada destino: resumen, terreno, diagramas por banda, stacks, agujeros de cobertura y altura recomendada.
+- Sale en pantalla y en PDF, con un archivo de datos y un prompt para pasarle a una IA.
 
 Los proyectos se guardan en el navegador; se pueden exportar, importar y compartir con un enlace.
 
@@ -125,12 +131,18 @@ pattern of your antennas, and compares it with the angles propagation actually n
 - Height sweep: recommended height per destination, the humps of the curve and a single compromise height, with a weight
   per destination.
 - "Find the best place": compares the towers (or the places of the verticals) for each destination.
-- Full report and PDF export.
+- PDF export.
 
 **Planning**
 
 - Draw the lot, towers and antennas on the map. Each tower or antenna becomes a selectable place in the other tabs, with
   its own terrain profile.
+
+**Guided report**
+
+- Enter the antennas on each tower (band, type, height) and it generates in one go a report of how the station performs
+  towards each destination: summary, terrain, patterns per band, stacks, coverage holes and recommended height.
+- On screen and as a PDF, with a data file and a prompt to hand to an AI.
 
 Projects are saved in the browser; they can be exported, imported and shared with a link.
 
