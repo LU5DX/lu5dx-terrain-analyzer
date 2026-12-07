@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.44**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.49**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -66,7 +66,9 @@ No hay build: se sirve tal cual. Leaflet se carga de unpkg; la elevación, de AW
 - Lectura del campo lejano "por etapas": cada ángulo se lee en el último paso en que su parte del campo sigue dentro de la ventana.
 - Sobre suelo plano da los mismos fasores que el motor de rayos (prueba 14).
 
-**Árbitro**: método de momentos 2D en Python (`validation/fullwave/mom.py`).
+**Onda completa, polarización vertical** (v0.49): `pePattern` con `pol: 'v'`. Suelo real con condición de impedancia (tierra hasta la costa, mar después), transformada mixta discreta de Dockery y Kuttler, término de onda de superficie en la fuente. Es el método por defecto también para verticales y 4 Square. Contra `mom_v.py`: 0,2 a 0,8 dB rms en pendientes, loma, costa a 100 y 300 m y dos perfiles reales; 1,7 dB en un barranco a una longitud de onda. El método de rayos falla hasta 8 dB con mar cerca. Detalle en `validation/README.md`.
+
+**Árbitros**: método de momentos 2D en Python: `validation/fullwave/mom.py` (horizontal, conductor perfecto) y `mom_v.py` (vertical, suelo real).
 
 Errores rms contra el método de momentos:
 
@@ -87,7 +89,9 @@ Errores rms contra el método de momentos:
 | Una sola página, sin servidor ni build | Igual que el Designer; se publica en GitHub Pages. |
 | GPL v3 | Decisión de Martin. |
 | Onda completa por defecto para horizontales; rayos elegible | Validado contra momentos; Martin pidió poder comparar. |
-| Verticales con rayos | La onda completa es solo polarización horizontal por ahora. |
+| Verticales y 4 Square con onda completa y suelo real (v0.49) | Los rayos daban 15 dB de diferencia entre azimuts vecinos en el sitio de Martin. |
+| Destinos: antena por banda, sin selector general; toda antena de Planificación es un lugar elegible | Pedido de Martin (v0.44, v0.47). |
+| 4 Square con radiales elevados como tipo de antena, 5,5 dB sobre una vertical (provisorio, alinear con el Designer) | Pedido de Martin (v0.46). |
 | Ganancias de Yagi alineadas con HFTA | Dipolo 2,15; 2 el 5,5; 3 el 7,0; 4 el 8,5; 5 el 9,5; 6 el 11,0; 8 el 12,0 dBi. |
 | Figura de mérito de N6BV sobre 1° a 35°, promedio de potencia en 1,25° | Compatibilidad con HFTA. |
 | Altura recomendada = cima de la primera loma que queda a 0,5 dB del máximo | La versión anterior quedaba debajo de su propia loma. |
@@ -99,7 +103,7 @@ Errores rms contra el método de momentos:
 ## 7. Limitaciones y riesgos (deben figurar en la documentación)
 
 1. **Sin curvatura terrestre.** Los valores por debajo de 2° no son confiables.
-2. **Onda completa con suelo perfecto**, solo horizontales, solo terreno hacia adelante. No validada por encima de 15 m (21 MHz); 12 y 10 m funcionan pero sin referencia.
+2. **Onda completa**: horizontales con suelo perfecto; verticales con suelo real. Solo terreno hacia adelante. Horizontales no validadas por encima de 15 m; verticales no validadas por encima de 20 m, ni con mar seguido de tierra, ni el factor de arreglo del 4 Square.
 3. Error de escalera en pendientes a ángulos altos: 0,3 a 0,6 dB.
 4. **Stacks sin acoplamiento mutuo.** Aviso cuando dos antenas están a menos de λ/2.
 5. Datos de elevación de ~30 m: torres a menos de ~30 m entre sí son indistinguibles.
@@ -119,7 +123,7 @@ Pendiente, en este orden:
 3. **Curvatura terrestre**: radio efectivo 4/3 aplicado al perfil antes de los dos motores, verificado contra el caso plano.
 4. **Actualizar `README.md`.**
 5. **Reporte**: Martin quiere hablarlo antes de tocarlo ("hay varias cosas que hablar al respecto"). No empezar sin esa charla.
-6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real y polarización vertical en la onda completa; sacar `GEO` a su propio archivo.
+6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.
 
 Sin decidir: pestaña propia para comparar torres.
 

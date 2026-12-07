@@ -181,3 +181,44 @@ Primer nulo en 20 m con la antena a 40 m: momentos 11,0°, onda completa 11,25°
 para antenas horizontales es la onda completa.
 First null on 20 m, antenna at 40 m: moments 11.0°, full wave 11.25°, rays (10 m) 8.25°. From v0.31 full wave is the default method for
 horizontal antennas.
+
+
+## Vertical polarisation, full wave over real ground (v0.49)
+
+Until v0.48 verticals were calculated with rays only. On the user's site (La Escondida, 4 Square on 80 m, base at 3 m) the
+ray result changed by 15 dB at 1–4° of elevation between azimuths 329° and 330°: with the profile simplified to 20 m a
+small rise near the antenna was kept on one azimuth and dropped on the other.
+
+`pePattern` now accepts `pol: 'v'`. The ground is an impedance boundary (Leontovich), land up to `farFrom` and sea
+beyond, solved with the discrete mixed Fourier transform of Dockery and Kuttler on the same staircase and with the same
+staged reading as the horizontal case. The source includes the surface wave of its ground with its own weight: without
+it the field is exact over a uniform flat ground but wrong as soon as the ground changes.
+
+Reference: `fullwave/mom_v.py`, a boundary integral equation for the magnetic field with the same impedance condition
+(pulse basis, point matching, 10 unknowns per wavelength), checked on flat ground against the two-ray formula
+(0.1 dB above 5° over land; the cut ends of the surface leave about 0.5 dB of ripple below 10° over sea).
+
+`node fullwave/vertical_dump.js && python3 fullwave/vertical_compare.py` — isotropic source, rms and maximum difference
+against the reference from 5° to 35°:
+
+| Case | MHz | Source height | Full wave rms / max | Rays rms / max |
+|---|---|---|---|---|
+| Flat, shore at 300 m | 14.15 | 5 m | 0.20 / 0.77 | 0.69 / 1.49 |
+| Flat, shore at 300 m | 3.65 | 11 m | 0.44 / 1.48 | 2.31 / 7.83 |
+| Flat, shore at 100 m | 7.1 | 7 m | 0.36 / 0.81 | 2.56 / 6.99 |
+| Bluff 60 m, edge at 100 m, sea | 7.1 | 7 m | 0.77 / 1.93 | 1.26 / 2.78 |
+| Bluff 60 m, edge at 100 m, sea | 3.65 | 11 m | 1.69 / 4.32 | 2.02 / 5.97 |
+| Slope down 3°, 3 km | 7.1 | 7 m | 0.19 / 0.54 | 0.23 / 0.83 |
+| Slope up 2°, 2 km | 7.1 | 7 m | 0.32 / 0.53 | 0.66 / 2.42 |
+| Hill 40 m at 600 m | 7.1 | 7 m | 0.31 / 0.60 | 0.75 / 1.44 |
+| La Escondida az 40° | 3.65 | 11 m | 0.55 / 1.56 | 0.62 / 1.15 |
+| La Escondida az 40° | 7.1 | 7 m | 0.36 / 0.76 | 0.59 / 1.25 |
+| El Junco az 24° | 3.65 | 11 m | 0.49 / 1.12 | 0.77 / 2.46 |
+| Low source, shore at 100 m | 7.1 | 2.1 m | 0.40 / 0.85 | 2.51 / 6.92 |
+| Low source, hill 40 m at 600 m | 7.1 | 2.1 m | 0.28 / 0.53 | 5.29 / 13.04 |
+| Low source, La Escondida az 40° | 3.65 | 4.1 m | 0.54 / 1.50 | 0.67 / 1.00 |
+
+What it shows: with the sea in front the ray method misses the gain at low angles (it decides land or sea at the
+reflection point; the sea acts over the whole Fresnel zone). The weak case of the full wave is the bluff one wavelength
+from the antenna (a 60 m step in one range step). Above 30° the full wave runs up to 1.5 dB high on some profiles.
+Not checked: 17 m and above, sea followed by land again, and the 4 Square array factor (only the single source).

@@ -373,6 +373,78 @@ const TA_ENGINE = (() => {
       if (ok) break; if (Hc >= Hfull) { idx.fill(nx); break; } Hc = Math.min(Hfull, Hc * 1.25);
     }
     let M = 256; while (M - 1 < Hc / dz / (1 - TOP) + 1) M *= 2; const N = M - 1;
+    if (o.pol === 'v') {
+      /* Vertical polarisation over real ground (impedance boundary du/dz + alpha u = 0, alpha = -j k sqrt(n2 - 1) / n2), with the
+         discrete mixed Fourier transform of Dockery and Kuttler: w[j] = u[j+1] - u[j-1] + 2 alpha dz u[j] is zero on the ground
+         for every wave that the ground reflects with its own coefficient, so w marches with the sine transform exactly as the
+         horizontal field does; u comes back from w by two stable sweeps, plus the two solutions of the homogeneous equation
+         (R^j, the surface wave, and its mirror at the top), which march on their own. Two grounds: o.ground up to o.farFrom
+         (a distance) and o.groundFar from there on (the sea beyond the shore). Same staircase, same staged reading. */
+      const K = M + 1, far = o.farFrom == null ? Infinity : o.farFrom, norm = 2 / M;
+      const mkG = gr => {
+        const d = cdiv(csqrt([gr.eps - 1, -60 * lam * gr.sigma]), [gr.eps, -60 * lam * gr.sigma]), a = [k * dz * d[1], -k * dz * d[0]];   // a = alpha dz
+        const R = csub(csqrt(cadd([1, 0], cmul(a, a))), a), Rr = new Float64Array(K), Ri = new Float64Array(K); Rr[0] = 1;
+        for (let j = 1; j < K; j++) { Rr[j] = Rr[j - 1] * R[0] - Ri[j - 1] * R[1]; Ri[j] = Rr[j - 1] * R[1] + Ri[j - 1] * R[0]; }
+        let S = [0, 0]; for (let j = 0; j < K; j++) { const wt = j === 0 || j === M ? 0.5 : 1; S[0] += wt * (Rr[j] * Rr[j] - Ri[j] * Ri[j]); S[1] += wt * 2 * Rr[j] * Ri[j]; }
+        const kxOf = lnR => { const kap = [lnR[0] / dz, lnR[1] / dz]; return csqrt(cadd([k * k, 0], cmul(kap, kap))); };
+        const prop = kx => { const m = Math.exp(kx[1] * dx); return m > 1 ? [0, 0] : [m * Math.cos((kx[0] - k) * dx), -m * Math.sin((kx[0] - k) * dx)]; };   // e^{-j (kx - k) dx}
+        const lnR = [Math.log(cabs(R)), Math.atan2(R[1], R[0])], kx1 = kxOf(lnR);
+        return { a, R, Rr, Ri, S, lnR, kx1, p1: prop(kx1), p2: prop(kxOf([lnR[0], lnR[1] + Math.PI])) };
+      };
+      const G0 = mkG(o.ground || GROUND.land), G1 = far < Infinity ? mkG(o.groundFar || GROUND.sea) : G0, gAt = i => (i * dx >= far ? G1 : G0);
+      const ur = new Float64Array(K), ui = new Float64Array(K), xr = new Float64Array(N), xi = new Float64Array(N), wr = new Float64Array(2 * M), wi = new Float64Array(2 * M), Pr = new Float64Array(N), Pi = new Float64Array(N);
+      // the source: every wave it sends up, with the wave that comes down to make it (the eigenfunction of this ground)
+      { const Gs = gAt(0), a = Gs.a, s0 = k * Math.sin(42 * RAD), s1 = k * Math.sin(50 * RAD);
+        for (let n = 1; n <= N; n++) {
+          const p = n * Math.PI / (M * dz); if (p >= s1) continue;
+          const kx = Math.sqrt(k * k - p * p), w = p < s0 ? 1 : Math.cos(0.5 * Math.PI * (p - s0) / (s1 - s0)) ** 2, sn = Math.sin(p * dz);
+          Pr[n - 1] = Math.cos((kx - k) * dx); Pi[n - 1] = -Math.sin((kx - k) * dx);
+          const rho = cdiv([a[0], a[1] + sn], [-a[0], sn - a[1]]), A0 = pattern(Math.asin(p / k)) / kx * w / M / 4, ch = Math.cos(p * hs), sh = Math.sin(p * hs);
+          const U = [A0 * (ch + rho[0] * ch + rho[1] * sh), A0 * (sh + rho[1] * ch - rho[0] * sh)], D = cdiv(U, rho);    // up: e^{jph} + rho e^{-jph}
+          wr[n] = U[0]; wi[n] = U[1]; wr[2 * M - n] = D[0]; wi[2 * M - n] = D[1];
+        }
+        fft(wr, wi); for (let j = 0; j < K; j++) { ur[j] = wr[j]; ui[j] = wi[j]; }
+        // and the surface wave of this ground, with the weight the same source gives it. Without it the waves above are not
+        // the field of a source: they carry a sheet of energy coming down at the Brewster angle, which only this ground undoes.
+        { const j0 = hs / dz, m = Math.exp(Gs.lnR[0] * j0), Rh = [m * Math.cos(Gs.lnR[1] * j0), m * Math.sin(Gs.lnR[1] * j0)], c = cdiv(cmul([pattern(0) / 2, 0], Rh), cmul(Gs.kx1, Gs.S));
+          for (let j = 0; j < K; j++) { ur[j] += c[0] * Gs.Rr[j] - c[1] * Gs.Ri[j]; ui[j] += c[0] * Gs.Ri[j] + c[1] * Gs.Rr[j]; } }
+        ur[M] = ui[M] = 0; }
+      const ntop = Math.floor(N * TOP), tap = new Float64Array(K).fill(1); for (let j = 0; j < ntop; j++) tap[K - ntop + j] = Math.cos(0.5 * Math.PI * j / ntop) ** 2;
+      const at = new Map(); idx.forEach((i, a) => { if (!at.has(i)) at.set(i, []); at.get(i).push(a); });
+      const field = new Array(angles.length).fill(0), phasor = angles.map(() => [0, 0]);
+      const read = i => { const a = gAt(i).a; for (const q of at.get(i) || []) {
+        const p = k * Math.sin(angles[q] * RAD), kx = k * Math.cos(angles[q] * RAD), sp = Math.sin(p * dz), cp = Math.cos(p * dz); let sr = 0, si = 0, sn = sp, c = cp;
+        for (let j = 1; j < M; j++) { const vr = ur[j + 1] - ur[j - 1] + 2 * (a[0] * ur[j] - a[1] * ui[j]), vi = ui[j + 1] - ui[j - 1] + 2 * (a[0] * ui[j] + a[1] * ur[j]); sr += vr * sn; si += vi * sn; const s2 = sn * cp + c * sp; c = c * cp - sn * sp; sn = s2; }
+        const e = cdiv([sr, si], [2 * a[0], 2 * (a[1] - sp)]);       // the sine sum a horizontal field with the same wave going up would give
+        const ph = (kx - k) * i * dx + p * gi[i] * dz + Math.PI / 2, A = 4 * kx, re = A * e[0], im = A * e[1], cr = Math.cos(ph), ci = Math.sin(ph);
+        phasor[q] = [re * cr - im * ci, re * ci + im * cr]; field[q] = Math.hypot(re, im);
+      } };
+      let cur = 0;
+      for (let i = 1; i <= nx; i++) {
+        const Gq = gAt(i - 1), a = Gq.a, R = Gq.R, Rr = Gq.Rr, Ri = Gq.Ri;
+        let c1r = 0, c1i = 0, c2r = 0, c2i = 0;
+        for (let j = 0; j < K; j++) { const wt = j === 0 || j === M ? 0.5 : 1, m = M - j, sg = j & 1 ? -wt : wt; c1r += wt * (Rr[j] * ur[j] - Ri[j] * ui[j]); c1i += wt * (Rr[j] * ui[j] + Ri[j] * ur[j]); c2r += sg * (Rr[m] * ur[j] - Ri[m] * ui[j]); c2i += sg * (Rr[m] * ui[j] + Ri[m] * ur[j]); }
+        for (let j = 1; j < M; j++) { xr[j - 1] = ur[j + 1] - ur[j - 1] + 2 * (a[0] * ur[j] - a[1] * ui[j]); xi[j - 1] = ui[j + 1] - ui[j - 1] + 2 * (a[0] * ui[j] + a[1] * ur[j]); }
+        dst1(xr, xi, M, wr, wi);
+        for (let n = 0; n < N; n++) { const x = xr[n], y = xi[n]; xr[n] = (x * Pr[n] - y * Pi[n]) * norm; xi[n] = (x * Pi[n] + y * Pr[n]) * norm; }
+        dst1(xr, xi, M, wr, wi);
+        { const t = c1r * Gq.p1[0] - c1i * Gq.p1[1]; c1i = c1r * Gq.p1[1] + c1i * Gq.p1[0]; c1r = t; const t2 = c2r * Gq.p2[0] - c2i * Gq.p2[1]; c2i = c2r * Gq.p2[1] + c2i * Gq.p2[0]; c2r = t2; }
+        // back to u: v[j] = R v[j-1] + w[j] going up, then u[j] = R (v[j] - u[j+1]) coming down
+        { let vr = 0, vi = 0; for (let j = 1; j < M; j++) { const t = R[0] * vr - R[1] * vi + xr[j - 1]; vi = R[0] * vi + R[1] * vr + xi[j - 1]; vr = t; xr[j - 1] = vr; xi[j - 1] = vi; } }
+        ur[M] = ui[M] = 0;
+        for (let j = M - 1; j >= 0; j--) { const dr = (j ? xr[j - 1] : 0) - ur[j + 1], di = (j ? xi[j - 1] : 0) - ui[j + 1]; ur[j] = R[0] * dr - R[1] * di; ui[j] = R[0] * di + R[1] * dr; }
+        let q1r = 0, q1i = 0, q2r = 0, q2i = 0;
+        for (let j = 0; j < K; j++) { const wt = j === 0 || j === M ? 0.5 : 1, m = M - j, sg = j & 1 ? -wt : wt; q1r += wt * (Rr[j] * ur[j] - Ri[j] * ui[j]); q1i += wt * (Rr[j] * ui[j] + Ri[j] * ur[j]); q2r += sg * (Rr[m] * ur[j] - Ri[m] * ui[j]); q2i += sg * (Rr[m] * ui[j] + Ri[m] * ur[j]); }
+        const A1 = cdiv([c1r - q1r, c1i - q1i], Gq.S), A2 = cdiv([c2r - q2r, c2i - q2i], Gq.S);
+        for (let j = 0; j < K; j++) { const m = M - j, sg = j & 1 ? -1 : 1; ur[j] += A1[0] * Rr[j] - A1[1] * Ri[j] + sg * (A2[0] * Rr[m] - A2[1] * Ri[m]); ui[j] += A1[0] * Ri[j] + A1[1] * Rr[j] + sg * (A2[0] * Ri[m] + A2[1] * Rr[m]); }
+        for (let j = K - ntop; j < K; j++) { ur[j] *= tap[j]; ui[j] *= tap[j]; }
+        const sft = gi[i] - cur; cur = gi[i];
+        if (sft > 0) { ur.copyWithin(0, sft); ui.copyWithin(0, sft); ur.fill(0, Math.max(0, K - sft)); ui.fill(0, Math.max(0, K - sft)); }
+        else if (sft < 0) { ur.copyWithin(-sft, 0, K + sft); ui.copyWithin(-sft, 0, K + sft); ur.fill(0, 0, Math.min(K, -sft)); ui.fill(0, 0, Math.min(K, -sft)); }
+        if (at.has(i)) read(i);
+      }
+      return { angles: angles.slice(), field, phasor, info: { cells: N, steps: nx, window: Hc } };
+    }
     const ur = new Float64Array(N), ui = new Float64Array(N), wr = new Float64Array(2 * M), wi = new Float64Array(2 * M), Pr = new Float64Array(N), Pi = new Float64Array(N), tap = new Float64Array(N).fill(1);
     const s0 = k * Math.sin(42 * RAD), s1 = k * Math.sin(50 * RAD);
     for (let n = 0; n < N; n++) {

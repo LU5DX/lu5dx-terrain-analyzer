@@ -117,4 +117,17 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   ok('pePattern refuses bad inputs', bad.every(b => throws(() => E.pePattern({ ...good, ...b }))));
   ok('good inputs still pass', !throws(() => E.elevationPattern({ ...good, pol: 'h' })) && !throws(() => E.pePattern(good))); }
 
+// 16. full wave, vertical polarisation over real ground: flat ground is the two-ray formula, for land and for sea (which needs the
+//     surface-wave term of the source to be right), and a shore in front lifts the low angles that pure land would not reach
+{ const angles = []; for (let a = 2; a <= 35; a += 1) angles.push(a);
+  const base = { xs: [0, 5000], zs: [0, 0], h: 7, fMHz: 7.1, pol: 'v', pattern: E.ANTENNAS.ve.pattern, angles }, db = v => 20 * Math.log10(v);
+  const flat = gr => E.elevationPattern({ ...base, xs: [-50000, 0, 200000], zs: [0, 0, 0], grounds: gr });
+  const land = E.pePattern(base), sea = E.pePattern({ ...base, ground: E.GROUND.sea }), rl = flat(E.GROUND.land), rs = flat(E.GROUND.sea);
+  const dB = (a, b) => Math.max(...a.map((v, i) => Math.abs(db(v) - db(b[i]))));
+  ok('vertical full wave over flat land = ray engine within 0.1 dB', dB(land.field, rl.field) < 0.1, 'max ' + dB(land.field, rl.field).toFixed(3) + ' dB');
+  ok('vertical full wave over flat sea = ray engine within 0.05 dB', dB(sea.field, rs.field) < 0.05, 'max ' + dB(sea.field, rs.field).toFixed(3) + ' dB');
+  ok('vertical full-wave phasors = ray phasors on flat land', Math.max(...angles.map((_, i) => Math.hypot(land.phasor[i][0] - rl.phasor[i][0], land.phasor[i][1] - rl.phasor[i][1]))) < 0.02);
+  const shore = E.pePattern({ ...base, farFrom: 100 }), i5 = angles.indexOf(5), i30 = angles.indexOf(30);
+  ok('sea from 100 m on: 5 degrees gains more than 5 dB over pure land, 30 degrees stays within 2.5 dB of it', db(shore.field[i5]) - db(land.field[i5]) > 5 && Math.abs(db(shore.field[i30]) - db(land.field[i30])) < 2.5, `${(db(shore.field[i5]) - db(land.field[i5])).toFixed(1)} dB, ${(db(shore.field[i30]) - db(land.field[i30])).toFixed(1)} dB`); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);
