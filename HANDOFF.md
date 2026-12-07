@@ -32,7 +32,7 @@ Herramienta web de una sola página para analizar el efecto del terreno real sob
 | `pe-worker.js` | Web Worker que ejecuta `pePattern`. |
 | `tests/engine.test.js` | 15 grupos de pruebas del motor. `node tests/engine.test.js` → "all passed". |
 | `validation/` | Comparaciones contra openhfta y contra método de momentos; perfiles `.PRO`; casos reales en JSON; `README.md` con los resultados. |
-| `README.md` | **Desactualizado**: todavía describe la etapa 1. |
+| `README.md` | Presentación del proyecto en español e inglés, al día con la v0.50. |
 
 No hay build: se sirve tal cual. Leaflet se carga de unpkg; la elevación, de AWS Terrain Tiles (Terrarium, zoom 12, ~30 m).
 
@@ -121,7 +121,7 @@ Hecho: corrección de los errores seguros de la auditoría (v0.39), presentació
 Pendiente, en este orden:
 
 3. ~~Curvatura terrestre~~ hecho en v0.50.
-4. **Actualizar `README.md`.**
+4. ~~Actualizar `README.md`~~ hecho con la v0.50.
 5. **Reporte**: Martin quiere hablarlo antes de tocarlo ("hay varias cosas que hablar al respecto"). No empezar sin esa charla.
 6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.
 
