@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.43**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.44**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -112,7 +112,7 @@ Errores rms contra el método de momentos:
 
 ## 8. Hoja de ruta acordada
 
-Hecho: corrección de los errores seguros de la auditoría (v0.39), presentación de mejor torre (v0.40), leyenda, lomas y perfiles por torre (v0.41), performance de la interfaz (v0.42), casillas por torre (v0.43).
+Hecho: corrección de los errores seguros de la auditoría (v0.39), presentación de mejor torre (v0.40), leyenda, lomas y perfiles por torre (v0.41), performance de la interfaz (v0.42), casillas por torre (v0.43), antena por banda con verticales en Destinos (v0.44).
 
 Pendiente, en este orden:
 
