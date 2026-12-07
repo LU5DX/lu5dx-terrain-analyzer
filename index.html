@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.52
+  LU5DX Terrain Analyzer, v0.53
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -174,6 +174,7 @@ tr.comp td { border-top: 2px solid var(--ink); }
 .gtab input[type=number] { width: 84px; } .gtab select { max-width: 230px; } .gtab tr.off { opacity: .45; }
 #report .gcell { line-height: 1.45; min-width: 120px; } #report .g0 { background: color-mix(in srgb, var(--ok) 16%, transparent); } #report .g1 { background: color-mix(in srgb, var(--warn) 20%, transparent); } #report .g2 { background: color-mix(in srgb, var(--hot) 18%, transparent); }
 #report .rdest th, #report .rdest th.n { white-space: normal; letter-spacing: 0; font-size: 10.5px; line-height: 1.25; vertical-align: bottom; } #report .rdest td:first-child { min-width: 150px; } #report .rdest td, #report .rdest th { padding-left: 6px; padding-right: 6px; }
+#report .gone { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--panel); }
 #report .gcon { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; } #report h3.gband { margin-top: 10px; font-size: 17px; border-bottom: 1px solid var(--line); padding-bottom: 4px; break-after: avoid; }
 #report .rdest .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .chks { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
@@ -498,7 +499,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.52"></script>
+<script src="engine.js?v=0.53"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -810,7 +811,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.52 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.53 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -886,7 +887,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.52 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.53 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1156,7 +1157,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.52'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.53'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1417,7 +1418,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.52')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.53')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1685,11 +1686,12 @@ Object.assign(T.es, {
   gMx: 'En cada casilla: la mejor opción instalada, su figura de mérito y el efecto del terreno. Color: cuánto se pierde contra la altura recomendada en ese mismo lugar (verde, menos de 1 dB; amarillo, de 1 a 3 dB; rojo, más de 3 dB).',
   gcOpt: 'Opción', gcFom: 'Figura de mérito', gcFlat: 'Fig. de mérito sobre plano', gcEff: 'Efecto del terreno', gcWin: 'Es la mejor', gcNear: 'A menos de 1 dB', gcRef: 'Altura recomendada',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'en el piso', gRec: h => `${h} m (recomendada)`,
+  gOne: (n, h, m, w, d) => `Una sola altura para todos los destinos, antena ${n}: ${h} m. Pierde en promedio ${m} dB contra la mejor altura de cada destino (peor caso ${w} dB, hacia ${d}).`, gOneNow: (h, m, w) => `A la altura instalada (${h} m) pierde en promedio ${m} dB (peor caso ${w} dB).`,
   gHoles: 'Agujeros', gNoHoles: 'Sin agujeros: en ningún ángulo que se necesite más del 5 % del tiempo lo instalado queda más de 3 dB debajo de lo que daría la mejor altura en esa torre.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° a ' + b + '°'} (${p} % del tiempo, hasta ${d} dB debajo de lo que daría la mejor altura para ese ángulo)`,
   gRefP: (n, h, g) => `antena ${n}: ${h} m daría ${g} dB más`, gRefT: 'Con otra altura en la misma torre: ', gRefOk: 'Las alturas instaladas quedan a menos de 0,5 dB de la recomendada.', gPlacesR: 'Lugares comparados: ',
   gCon: 'Conclusiones', gConTer: (b, d, v, b2, d2, v2) => `Efecto del terreno: el mejor caso es ${b} m hacia ${d} (${v} dB) y el peor ${b2} m hacia ${d2} (${v2} dB).`, gConSt: (b, d, s, v) => `En ${b} m hacia ${d}, el stack ${s} rinde ${v} dB más que la mejor antena sola.`, gConH: (b, d, n, h, v) => `En ${b} m hacia ${d}, la antena ${n} ganaría ${v} dB a ${h} m.`, gConHoles: (n, m) => `Hay agujeros en ${n} de ${m} combinaciones de banda y destino.`, gConNoHoles: 'No hay agujeros en ninguna combinación de banda y destino.',
   gTer: (s5, s2) => `primeros 500 m: ${s5}; hasta 2 km: ${s2}`, gTerHor: (a, km) => `; horizonte a ${a}° (a ${km} km)`, gTerSea: km => `; mar a ${km} km`, gcGround: 'Suelo', gNoData: 'sin datos', gW: w => `peso ${w}`,
-  gPromptText: 'Te adjunto un archivo JSON generado por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y el diagrama de elevación de cada antena y cada stack, comparado con los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: explicá cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números del archivo los respalden, diciendo cuántos dB se ganan.\n\nReglas: no afirmes nada que no esté en los datos. Respetá los límites listados en el campo "limits". "fom" es la figura de mérito: la ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo. Las ganancias están en dBi, de 1° a 35° de elevación. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
+  gPromptText: 'Te adjunto un archivo JSON generado por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y el diagrama de elevación de cada antena y cada stack, comparado con los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: explicá cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números del archivo los respalden, diciendo cuántos dB se ganan. Antes de recomendar otra altura para una antena, fijate en "fomAtEachHeightTried" qué le pasa a esa antena hacia todos los demás destinos, y decilo; "singleHeightForAllDestinations" ya trae la altura de compromiso calculada.\n\nReglas: no afirmes nada que no esté en los datos. Un agujero se mide contra lo que daría la mejor altura para ese ángulo, no contra el máximo del diagrama. Los nombres de las torres los puso el usuario y pueden parecerse a una banda o a una altura. Respetá los límites listados en el campo "limits". "fom" es la figura de mérito: la ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo. Las ganancias están en dBi, de 1° a 35° de elevación. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
 });
 Object.assign(T.en, {
   tabGuide: 'Guided report', gTitle: 'Guided report', gIntro: 'Generates a report in one go from the data you enter here: which antennas are on each tower and how they perform towards each destination. It does not replace every combination you can explore by hand in the Terrain and Destinations tabs: each section of the report has a button to open that case in Terrain and keep trying.',
@@ -1705,11 +1707,12 @@ Object.assign(T.en, {
   gMx: 'In each cell: the best installed option, its figure of merit and the terrain effect. Colour: how much is lost against the recommended height at that same place (green, under 1 dB; yellow, 1 to 3 dB; red, over 3 dB).',
   gcOpt: 'Option', gcFom: 'Figure of merit', gcFlat: 'Figure of merit, flat ground', gcEff: 'Terrain effect', gcWin: 'Is the best', gcNear: 'Within 1 dB', gcRef: 'Recommended height',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'on the ground', gRec: h => `${h} m (recommended)`,
+  gOne: (n, h, m, w, d) => `One height for every destination, antenna ${n}: ${h} m. It loses ${m} dB on average against the best height of each destination (worst case ${w} dB, towards ${d}).`, gOneNow: (h, m, w) => `At the installed height (${h} m) it loses ${m} dB on average (worst case ${w} dB).`,
   gHoles: 'Holes', gNoHoles: 'No holes: at no angle needed more than 5 % of the time is what is installed more than 3 dB under what the best height on that tower would give.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° to ' + b + '°'} (${p} % of the time, up to ${d} dB under what the best height would give at that angle)`,
   gRefP: (n, h, g) => `antenna ${n}: ${h} m would give ${g} dB more`, gRefT: 'With another height on the same tower: ', gRefOk: 'The installed heights are within 0.5 dB of the recommended one.', gPlacesR: 'Places compared: ',
   gCon: 'Conclusions', gConTer: (b, d, v, b2, d2, v2) => `Terrain effect: the best case is ${b} m towards ${d} (${v} dB) and the worst ${b2} m towards ${d2} (${v2} dB).`, gConSt: (b, d, s, v) => `On ${b} m towards ${d}, stack ${s} gives ${v} dB more than the best single antenna.`, gConH: (b, d, n, h, v) => `On ${b} m towards ${d}, antenna ${n} would gain ${v} dB at ${h} m.`, gConHoles: (n, m) => `There are holes in ${n} of ${m} band and destination combinations.`, gConNoHoles: 'There are no holes in any band and destination combination.',
   gTer: (s5, s2) => `first 500 m: ${s5}; up to 2 km: ${s2}`, gTerHor: (a, km) => `; horizon at ${a}° (${km} km away)`, gTerSea: km => `; sea at ${km} km`, gcGround: 'Ground', gNoData: 'no data', gW: w => `weight ${w}`,
-  gPromptText: 'Attached is a JSON file generated by LU5DX Terrain Analyzer with the analysis of my HF amateur radio station: the antennas installed on each tower, the terrain towards each destination and the elevation pattern of each antenna and each stack, compared with the arrival angles propagation needs (N6BV statistics).\n\nWrite a report for the station owner:\n1. Which bands and destinations are well served and which are not, with the numbers.\n2. Why: explain how the terrain towards each destination (slopes, horizon, sea) helps or hurts the angles that are needed.\n3. The coverage holes the file marks and which antenna or stack covers them best.\n4. Concrete changes (another height, another place, a stack) only when the numbers in the file support them, saying how many dB are gained.\n\nRules: state nothing that is not in the data. Respect the limits listed in the "limits" field. "fom" is the figure of merit: the gain weighted by the share of the time each angle is needed. Gains are in dBi, from 1° to 35° of elevation. Write for an experienced radio amateur with no training in electromagnetics.'
+  gPromptText: 'Attached is a JSON file generated by LU5DX Terrain Analyzer with the analysis of my HF amateur radio station: the antennas installed on each tower, the terrain towards each destination and the elevation pattern of each antenna and each stack, compared with the arrival angles propagation needs (N6BV statistics).\n\nWrite a report for the station owner:\n1. Which bands and destinations are well served and which are not, with the numbers.\n2. Why: explain how the terrain towards each destination (slopes, horizon, sea) helps or hurts the angles that are needed.\n3. The coverage holes the file marks and which antenna or stack covers them best.\n4. Concrete changes (another height, another place, a stack) only when the numbers in the file support them, saying how many dB are gained. Before recommending another height for an antenna, check in "fomAtEachHeightTried" what happens to that antenna towards every other destination, and say it; "singleHeightForAllDestinations" already holds the compromise height.\n\nRules: state nothing that is not in the data. A hole is measured against what the best height would give at that angle, not against the maximum of the pattern. Tower names were chosen by the user and may look like a band or a height. Respect the limits listed in the "limits" field. "fom" is the figure of merit: the gain weighted by the share of the time each angle is needed. Gains are in dBi, from 1° to 35° of elevation. Write for an experienced radio amateur with no training in electromagnetics.'
 });
 const inv = () => { if (!S.inv || !Array.isArray(S.inv.ants)) S.inv = { bands: [], ants: [], combos: [] }; return S.inv; };
 const gNum = a => inv().ants.filter(x => x.band === a.band).indexOf(a) + 1;
@@ -1807,7 +1810,7 @@ async function runGuide() {
         for (const pid of cands) { const pf = await prof(pid, d); if (id !== gRunId) return; if (!pf) continue;
           let cur = null, ref = null, undec = false;
           if (!v) { const at = await sweep(a.type, band, pf, tag + (cands.length > 1 ? ' · ' + pname(pid) : '')); if (!at) return;
-            const ach = new Array(36).fill(-99), foms = hs.map((_, i) => { const c = avg5(at(i).field, A.gain); for (let q = 1; q <= 35; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach };
+            const ach = new Array(36).fill(-99), foms = hs.map((_, i) => { const c = avg5(at(i).field, A.gain); for (let q = 1; q <= 35; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach, foms };
             if (a.h == null) { cur = { ...at(rec), h: hs[rec] }; undec = true; } }
           if (!cur) { const h = v ? (isVE(a.type) ? Math.min(VE_MAX, a.h || 0) : 0) : a.h, R = await runs(a.type, band, pf, [h], tag); if (!R) return; cur = { ...R[0], h }; }
           const fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: PGRID, ...(usePE({ type: a.type }) && A.pol === 'h' ? { grounds: PEC } : {}) });
@@ -1830,6 +1833,13 @@ async function runGuide() {
       D.best = D.opts.slice().sort((x, y) => y.fom - x.fom)[0]; D.env = env;
     }
   }
+  // one height for every destination: for each antenna on a known place, the height that loses least against each destination's own best
+  for (const B of out.bands) { B.single = [];
+    for (const a of I.ants.filter(x => x.band === B.band && !vertT(x.type) && x.tw !== 'best')) { const L = B.dests.map(D => ({ D, o: D.opts.find(o => o.ant === a) })).filter(x => x.o && x.o.ref); if (L.length < 2) continue;
+      const w = L.map(x => (x.D.d.w == null ? 1 : x.D.d.w)), c = GEO.compromise(L.map(x => x.o.ref.foms), w); if (!c) continue;
+      const one = { n: gNum(a), h: hs[c.i], mean: c.mean, worst: c.worst, worstCode: L[c.worstAt].D.d, per: L.map(x => ({ d: x.D.d, at: x.o.ref.foms[c.i], best: Math.max(...x.o.ref.foms), now: x.o.undec ? null : x.o.fom })) };
+      if (a.h != null) { const loss = one.per.map(q => q.best - q.now), ws = w.reduce((x, y) => x + y, 0) || 1; one.nowH = a.h; one.nowMean = loss.reduce((x, y, k) => x + y * w[k], 0) / ws; one.nowWorst = Math.max(...loss); }
+      B.single.push(one); } }
   if (id !== gRunId) return;
   out.secs = (Date.now() - t0) / 1000; gRes = out; gBusy = false; renderGuide(); st(t('gDone')(fmt(out.secs, 1))); showGuide(out);
 }
@@ -1862,15 +1872,16 @@ function guideData(R) {
   const thin = P => { const n = Math.max(1, Math.ceil(P.length / 60)); return P.filter((_, i) => i % n === 0 || i === P.length - 1).map(q => [Math.round(q.d), Math.round(q.h)]); };
   const terrain = []; for (const [k, pf] of R.profs) { if (!pf) continue; const [pid, code] = k.split('|'), F = terrainFacts(pf.P); terrain.push({ destination: code, place: R.pname(pid), groundM: Math.round(pf.P[0].h), slopeFirst500mDeg: r1(F.s500), slopeFirst2kmDeg: r1(F.s2k), horizonDeg: r1(F.hor), horizonKm: r1(F.dh / 1000), seaKm: F.sea == null ? null : r1(F.sea / 1000), profile_distanceM_heightM: thin(pf.P) }); }
   return { tool: 'LU5DX Terrain Analyzer', version: t('foot').match(/v[\d.]+/)[0], generated: new Date().toISOString(), project: pr ? pr.name : '', method: R.method === 'ray' ? 'rays (geometrical optics + UTD)' : 'full wave (parabolic equation)',
-    notes: { gains: 'dBi, elevation 1 to 35 degrees in 1 degree steps', fom: 'figure of merit: gain weighted in power by the share of the time each angle is needed', terrainEffect: 'fom over the real terrain minus fom over flat ground, dB', holes: 'angles needed more than 5 % of the time where the best installed option is more than 3 dB under what the best single height on the same tower would give at that angle (horizontal antennas only)', stacks: 'in phase, equal power, no mutual coupling' },
-    limits: gLimits(), site: { lat: S.lat, lon: S.lon, locator: GEO.toLocator(S.lat, S.lon, 8), earthCurvature: !S.flat }, heightsTriedM: [R.hs[0], R.hs[R.hs.length - 1]],
+    notes: { gains: 'dBi, elevation 1 to 35 degrees in 1 degree steps', fom: 'figure of merit: gain weighted in power by the share of the time each angle is needed', terrainEffect: 'fom over the real terrain minus fom over flat ground, dB', holes: 'angles needed more than 5 % of the time where the best installed option is more than 3 dB under what the best single height on the same tower would give at that angle (horizontal antennas only)', stacks: 'in phase, equal power, no mutual coupling', fomAtEachHeightTried: 'for a single horizontal antenna on that place: its fom towards that destination at each height of heightsTriedListM; use it to check what a change of height does to every destination before recommending it', names: 'place names are the user\'s own and may look like a band or a height (a tower called "20 m"); heights are always given as heightM' },
+    limits: gLimits(), heightsTriedListM: R.hs,
+    singleHeightForAllDestinations: R.bands.flatMap(B => (B.single || []).map(q => ({ band: B.band + ' m', antenna: q.n, heightM: q.h, meanLossDb: r1(q.mean), worstLossDb: r1(q.worst), worstDestination: q.worstCode.code, installedHeightM: q.nowH == null ? null : q.nowH, installedMeanLossDb: q.nowH == null ? null : r1(q.nowMean), installedWorstLossDb: q.nowH == null ? null : r1(q.nowWorst), perDestination: q.per.map(x => ({ destination: x.d.code, fomAtThatHeight: r1(x.at), fomAtItsOwnBestHeight: r1(x.best), fomInstalled: x.now == null ? null : r1(x.now) })) }))), site: { lat: S.lat, lon: S.lon, locator: GEO.toLocator(S.lat, S.lon, 8), earthCurvature: !S.flat }, heightsTriedM: [R.hs[0], R.hs[R.hs.length - 1]],
     places: towers().map(T => ({ name: twName(T), lat: T.lat, lon: T.lon })),
     inventory: inv().ants.filter(a => inv().bands.includes(a.band)).map(a => ({ band: a.band + ' m', number: gNum(a), antenna: T.en['el_' + a.type], place: a.tw === 'best' ? 'undecided' : R.pname(twOf(a) ? a.tw : ''), heightM: vertT(a.type) ? null : a.h, baseHeightM: isVE(a.type) ? a.h : null, heightUndecided: !vertT(a.type) && a.h == null })),
     destinations: R.dests.map(d => ({ code: d.code, title: d.title || d.code, azimuthDeg: d.az, weight: d.w == null ? 1 : d.w, percentOfTimeByAngle1to35: Object.fromEntries(R.bands.filter(B => hasData(d, B.band)).map(B => [B.band + ' m', d.bands[B.band].slice(1, 36).map(r1)])) })),
     terrain,
-    results: R.bands.flatMap(B => B.dests.map(D => ({ band: B.band + ' m', destination: D.d.code, bestOption: gLabel(D.best, R), holes: D.holes.map(h => ({ fromDeg: h.a, toDeg: h.b, percentOfTime: r1(h.share), dBunderMaximum: r1(h.below) })),
+    results: R.bands.flatMap(B => B.dests.map(D => ({ band: B.band + ' m', destination: D.d.code, bestOption: gLabel(D.best, R), holes: D.holes.map(h => ({ fromDeg: h.a, toDeg: h.b, percentOfTime: r1(h.share), dBunderBestSingleHeightAtThatAngle: r1(h.below) })),
       placesCompared: D.places.map(p => ({ antenna: p.n, places: p.list.map(x => ({ place: R.pname(x.pid), fom: r1(x.fom), heightM: x.h })) })),
-      options: D.opts.map(o => ({ label: gLabel(o, R), antennas: o.stack || [o.n], place: R.pname(o.pid), heightM: o.stack ? null : o.h, fom: r1(o.fom), fomFlatGround: r1(o.fomF), terrainEffect: r1(o.fom - o.fomF), isTheBestPercentOfTime: Math.round(o.win), within1dBPercentOfTime: Math.round(o.near), recommendedHeightAtThatPlace: o.ref && !o.undec ? { heightM: o.ref.h, fom: r1(o.ref.fom), gainOverInstalled: r1(o.ref.fom - o.fom) } : null, gainDbi: curve(o.real), gainFlatGroundDbi: curve(o.flat) })) }))) };
+      options: D.opts.map(o => ({ label: gLabel(o, R), antennas: o.stack || [o.n], place: R.pname(o.pid), heightM: o.stack ? null : o.h, fom: r1(o.fom), fomFlatGround: r1(o.fomF), terrainEffect: r1(o.fom - o.fomF), isTheBestPercentOfTime: Math.round(o.win), within1dBPercentOfTime: Math.round(o.near), recommendedHeightAtThatPlace: o.ref && !o.undec ? { heightM: o.ref.h, fom: r1(o.ref.fom), gainOverInstalled: r1(o.ref.fom - o.fom) } : null, fomAtEachHeightTried: o.ref ? o.ref.foms.map(r1) : null, gainDbi: curve(o.real), gainFlatGroundDbi: curve(o.flat) })) }))) };
 }
 function showGuide(R) {
   const box = $('report'), root = document.documentElement, pr = curProj(), prev = root.dataset.theme;
@@ -1924,7 +1935,9 @@ function showGuide(R) {
         if (D.hasAch) blk.append(mk('p', null, D.holes.length ? t('gHoles') + ': ' + D.holes.map(h => t('gHole')(h.a, h.b, fmt(h.share, 0), fmt(h.below, 1))).join('; ') + '.' : t('gNoHoles')));
         const up = D.opts.filter(o => o.ref && !o.undec && o.ref.fom - o.fom >= 0.5); if (D.opts.some(o => o.ref && !o.undec)) blk.append(mk('p', null, up.length ? t('gRefT') + up.map(o => t('gRefP')(o.n, fmt(o.ref.h, 1), fmt(o.ref.fom - o.fom, 1))).join('; ') + '.' : t('gRefOk')));
         for (const pl of D.places) blk.append(mk('p', null, t('gPlacesR') + `${pl.n}: ` + pl.list.map(x => `${R.pname(x.pid)} ${fmt(x.fom, 1)} dBi`).join(' · ') + '.'));
-        gc.append(blk); } } }
+        gc.append(blk); }
+      { const G = new Map(); for (const q of B.single || []) { const k = q.h + '|' + q.mean.toFixed(3) + '|' + q.worst.toFixed(3); if (!G.has(k)) G.set(k, []); G.get(k).push(q); }     // the same antenna type on the same tower: one line
+        for (const L of G.values()) s.append(mk('p', 'gone', t('gOne')(L.map(q => q.n).join(', '), fmt(L[0].h, 1), fmt(L[0].mean, 1), fmt(L[0].worst, 1), gShort(L[0].worstCode)) + L.filter(q => q.nowH != null).map(q => ' ' + t('gOneNow')(fmt(q.nowH, 1), fmt(q.nowMean, 1), fmt(q.nowWorst, 1))).join(''))); } } }
   { const s = sec(t('g5')); for (const x of gLimits()) s.append(mk('p', null, x)); }
 }
 const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];
