@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.51
+  LU5DX Terrain Analyzer, v0.52
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -170,9 +170,10 @@ tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
 #tabGuide { padding: 20px; } #gOut { display: grid; gap: 20px; max-width: 1100px; margin: 0 auto; }
 .gchk { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; } .grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.gwarnS { font-size: 13.5px; border-left: 3px solid var(--hot); padding: 8px 12px; background: var(--bg); margin: 0; }
 .gtab input[type=number] { width: 84px; } .gtab select { max-width: 230px; } .gtab tr.off { opacity: .45; }
 #report .gcell { line-height: 1.45; min-width: 120px; } #report .g0 { background: color-mix(in srgb, var(--ok) 16%, transparent); } #report .g1 { background: color-mix(in srgb, var(--warn) 20%, transparent); } #report .g2 { background: color-mix(in srgb, var(--hot) 18%, transparent); }
-#report .rdest th { white-space: normal; letter-spacing: 0; font-size: 10.5px; } #report .rdest td:first-child { min-width: 190px; } #report .rdest td, #report .rdest th { padding-left: 6px; padding-right: 6px; }
+#report .rdest th, #report .rdest th.n { white-space: normal; letter-spacing: 0; font-size: 10.5px; line-height: 1.25; vertical-align: bottom; } #report .rdest td:first-child { min-width: 150px; } #report .rdest td, #report .rdest th { padding-left: 6px; padding-right: 6px; }
 #report .gcon { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; } #report h3.gband { margin-top: 10px; font-size: 17px; border-bottom: 1px solid var(--line); padding-bottom: 4px; break-after: avoid; }
 #report .rdest .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .chks { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
@@ -181,7 +182,9 @@ tr.comp td { border-top: 2px solid var(--ink); }
 .chks input { accent-color: var(--accent); }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 12.5px var(--body); cursor: pointer; text-decoration: underline; }
 #printHead { display: none; }
-#report { width: 760px; max-width: 100%; margin: 0 auto; padding: 22px 30px 40px; display: grid; gap: 16px; }
+#report { width: min(1500px, 94vw); max-width: 100%; margin: 0 auto; padding: 22px 30px 40px; display: grid; gap: 16px; }
+#report .gcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 12px; align-items: start; } #report .gcols.narrow { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+#report .gfig { display: grid; gap: 4px; min-width: 0; } #report .gwarn { border-left: 3px solid var(--hot); padding: 8px 12px; background: var(--panel); font-size: 13.5px; }
 :root.reporting body > :not(#report) { display: none !important; }
 :root.reporting #report { display: grid !important; }
 #report h1 { font: 700 30px/1.1 var(--display); letter-spacing: .03em; text-transform: uppercase; margin: 0; }
@@ -200,6 +203,8 @@ tr.comp td { border-top: 2px solid var(--ink); }
   body { background: #fff; font-size: 11.5px; }
   .card.pop { position: static; overflow: visible; }
   #report { width: auto; padding: 0; } #report .rbar { display: none; } #report h2 { break-after: avoid; }
+  /* blocks, not grids, so that a long section can run from one page to the next */
+  :root.reporting #report { display: block !important; } #report > * { margin-bottom: 14px; } #report .rsec { display: block; } #report .rsec > * { margin-bottom: 9px; } #report .gcols:not(.narrow) { display: block; } #report .gcols:not(.narrow) > * { margin-bottom: 9px; }
   .tools, .projbar, button, input[type=file], .leaflet-control-container, #planTip, .hint { display: none !important; }
   #printHead { display: block; padding: 0 0 8px; font-size: 12px; color: #333; border-bottom: 1px solid #999; margin-bottom: 10px; }
   header.top { padding: 0 0 6px; border-bottom: 0; }
@@ -493,7 +498,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.51"></script>
+<script src="engine.js?v=0.52"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -805,7 +810,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.51 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.52 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -881,7 +886,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.51 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.52 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1151,7 +1156,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.51'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.52'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1412,7 +1417,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.51')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.52')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1673,6 +1678,7 @@ Object.assign(T.es, {
   gAntsNote: '"Altura sin decidir": el reporte busca la altura recomendada, dentro de las alturas a probar de la pestaña Destinos. Lugar "sin decidir": compara las torres (o, para una vertical, los otros lugares). Verticales: la altura es la de la base, hasta 10 m con radiales elevados.',
   gStacks: 'Stacks a mostrar', gNoStacks: 'No hay dos antenas horizontales en la misma torre y banda con altura fija: no hay stacks.', gStackDef: 'se muestra cada una sola y todas en fase', gStackMore: 'Además:',
   gDests: 'Destinos', gLoad: 'Cargar archivos .PRN', gNoDests: 'Cargá los archivos .PRN de los destinos (uno por destino).', gDestNote: 'Son los mismos destinos de la pestaña Destinos. Con peso 0 el destino no entra en el reporte.',
+  gMeth: m => `Método de cálculo: ${m}.`, gRayWarn: 'Este reporte usa el método de rayos, que en terreno quebrado puede equivocarse varios dB y dar ganancias exageradas. Para el reporte conviene "Onda completa": se elige en Método, en el diagrama de elevación de la pestaña Terreno.',
   gGen: 'Generar', gRun: 'Generar el reporte', gStop: 'Detener', gNeed: 'Faltan datos: al menos una banda con una antena, y un destino con peso mayor que 0.', gProf: (w, n) => `Perfil ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} de ${m}`, gDone: s => `Listo en ${s} s. El reporte está abierto; cerralo para volver.`,
   gOpen: 'Abrir el último reporte', gData: 'Descargar datos (.json)', gPrompt: 'Copiar prompt para una IA', gCopied: 'Prompt copiado. Pegalo en la IA y adjuntá el archivo de datos.', gView: 'Ver en Terreno',
   g1: '1. Resumen', g2: '2. La estación', g3: '3. El terreno hacia cada destino', g4: '4. Banda por banda', g5: '5. Límites del cálculo',
@@ -1692,6 +1698,7 @@ Object.assign(T.en, {
   gAntsNote: '"Height undecided": the report looks for the recommended height, within the heights to try of the Destinations tab. Place "undecided": it compares the towers (or, for a vertical, the other places). Verticals: the height is that of the base, up to 10 m with elevated radials.',
   gStacks: 'Stacks to show', gNoStacks: 'No two horizontal antennas on the same tower and band with a fixed height: no stacks.', gStackDef: 'each one alone and all in phase are shown', gStackMore: 'Also:',
   gDests: 'Destinations', gLoad: 'Load .PRN files', gNoDests: 'Load the .PRN files of the destinations (one per destination).', gDestNote: 'These are the destinations of the Destinations tab. With weight 0 a destination is left out of the report.',
+  gMeth: m => `Calculation method: ${m}.`, gRayWarn: 'This report uses the ray method, which over broken terrain can be wrong by several dB and give exaggerated gains. "Full wave" is the one to use for the report: choose it under Method, in the elevation pattern of the Terrain tab.',
   gGen: 'Generate', gRun: 'Generate the report', gStop: 'Stop', gNeed: 'Data missing: at least one band with an antenna, and one destination with a weight above 0.', gProf: (w, n) => `Profile ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} of ${m}`, gDone: s => `Done in ${s} s. The report is open; close it to come back.`,
   gOpen: 'Open the last report', gData: 'Download data (.json)', gPrompt: 'Copy prompt for an AI', gCopied: 'Prompt copied. Paste it into the AI and attach the data file.', gView: 'View in Terrain',
   g1: '1. Summary', g2: '2. The station', g3: '3. The terrain towards each destination', g4: '4. Band by band', g5: '5. Limits of the calculation',
@@ -1764,7 +1771,7 @@ function renderGuide() {
   { const c = card(6, t('gGen')), row = mk('div', 'grow'), b = mk('button', 'btn on', t(gBusy ? 'gStop' : 'gRun')), st = mk('p', 'readout'); b.type = 'button'; st.id = 'gStatus';
     b.addEventListener('click', () => { if (gBusy) { gRunId++; gBusy = false; renderGuide(); } else runGuide(); }); row.append(b);
     if (gRes && !gBusy) { const o = mk('button', 'btn', t('gOpen')); o.type = 'button'; o.addEventListener('click', () => showGuide(gRes)); row.append(o); }
-    c.append(row, st); }
+    c.append(mk('p', S.ant.method === 'ray' ? 'gwarnS' : 'small muted', t('gMeth')(t('m_' + (S.ant.method === 'ray' ? 'ray' : 'pe'))) + (S.ant.method === 'ray' ? ' ' + t('gRayWarn') : '')), row, st); }
 }
 async function runGuide() {
   const I = inv(), id = ++gRunId, ANT = TA_ENGINE.ANTENNAS, t0 = Date.now(), st = m => { const e = $('gStatus'); if (e) e.textContent = m; };
@@ -1870,11 +1877,12 @@ function showGuide(R) {
   const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev) root.dataset.theme = prev; else delete root.dataset.theme; printRedraw(); };
   root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
   const bar = mk('div', 'rbar'), msg = mk('span', 'small muted'), btn = (txt, fn, on) => { const b = mk('button', 'btn' + (on ? ' on' : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
-  btn(t('rPrint'), () => window.print(), true); btn(t('gData'), () => download(fileSlug() + '-report.json', JSON.stringify(guideData(R)), 'application/json'));
+  btn(t('rPrint'), () => window.print(), true); btn(t('gData'), () => download(fileSlug().replace(/-az\d+$/, '') + '-report.json', JSON.stringify(guideData(R)), 'application/json'));
   btn(t('gPrompt'), async () => { const txt = t('gPromptText'); try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = mk('textarea'); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); } msg.textContent = t('gCopied'); });
   btn(t('rClose'), close); bar.append(msg); box.append(bar);
   box.append(mk('h1', null, (pr && pr.name ? pr.name + ' · ' : '') + t('gTitle')));
   box.append(mk('div', 'rmeta', t('rMeta')(place(S.lat, S.lon), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB'), t('m_' + R.method)) + ' · ' + t('foot')));
+  if (R.method === 'ray') box.append(mk('p', 'gwarn', t('gRayWarn')));
   const sec = title => { const d = mk('div', 'rsec'); d.style.breakInside = 'auto'; d.append(mk('h2', null, title)); box.append(d); return d; };
   const all = R.bands.flatMap(B => B.dests.map(D => ({ B, D })));
   // 1. summary: band x destination, and a few conclusions
@@ -1897,13 +1905,13 @@ function showGuide(R) {
   // 3. terrain towards each destination, from every place in use
   { const s = sec(t('g3')), deg = a => (Math.abs(a) < 0.5 ? t('rFlatish') : a < 0 ? t('rDown')(fmt(-a, 1)) : t('rUp')(fmt(a, 1)));
     for (const d of R.dests) { const pids = [...new Set(all.filter(x => x.D.d === d).flatMap(x => x.D.opts.map(o => o.pid)))].filter(p => R.profs.get(p + '|' + d.code)); if (!pids.length) continue;
-      const blk = mk('div', 'rdest'), col = i => (i ? twColG(i - 1) : 'var(--accent)'), list = pids.map((p, i) => ({ P: R.profs.get(p + '|' + d.code).P, col: col(i), name: R.pname(p) }));
-      blk.append(mk('h3', null, `${d.title || d.code} · ${d.az}° · ${t('gW')(d.w == null ? 1 : d.w)}`), gProfiles(list));
-      for (const x of list) { const F = terrainFacts(x.P), p = mk('p'), sw = mk('i', 'sw'); sw.style.background = x.col; p.append(sw, mk('b', null, x.name + ': '), `${t('gcGround')} ${fmt(x.P[0].h)} m; ` + t('gTer')(deg(F.s500), deg(F.s2k)) + (F.hor > 0.5 ? t('gTerHor')(fmt(F.hor, 1), fmt(F.dh / 1000, 1)) : '') + (F.sea != null ? t('gTerSea')(fmt(F.sea / 1000, 1)) : '') + '.'); blk.append(p); }
+      const blk = mk('div', 'rdest'), cols = mk('div', 'gcols narrow'), list = pids.map(p => ({ P: R.profs.get(p + '|' + d.code).P, col: 'var(--accent)', name: R.pname(p) }));
+      blk.append(mk('h3', null, `${d.title || d.code} · ${d.az}° · ${t('gW')(d.w == null ? 1 : d.w)}`), cols);
+      for (const x of list) { const F = terrainFacts(x.P), fig = mk('div', 'gfig'), p = mk('p'); p.append(`${t('gcGround')} ${fmt(x.P[0].h)} m; ` + t('gTer')(deg(F.s500), deg(F.s2k)) + (F.hor > 0.5 ? t('gTerHor')(fmt(F.hor, 1), fmt(F.dh / 1000, 1)) : '') + (F.sea != null ? t('gTerSea')(fmt(F.sea / 1000, 1)) : '') + '.'); fig.append(mk('b', null, x.name), gProfiles([x]), p); cols.append(fig); }
       s.append(blk); } }
   // 4. band by band
   { const s = sec(t('g4'));
-    for (const B of R.bands) { s.append(mk('h3', 'gband', `${B.band} m · ${fmt(BANDS[B.band], 2)} MHz`));
+    for (const B of R.bands) { const gc = mk('div', 'gcols'); s.append(mk('h3', 'gband', `${B.band} m · ${fmt(BANDS[B.band], 2)} MHz`), gc);
       for (const D of B.dests) { const blk = mk('div', 'rdest'), pct = D.d.bands[B.band], lg = mk('div', 'legend'), wrap = mk('div', 'scroll'), tb = mk('table'); wrap.append(tb);
         const hd = mk('h3', null, `${B.band} m → ${D.d.title || D.d.code} · ${D.d.az}°`), vb = mk('button', 'btn x', t('gView')); vb.type = 'button'; vb.style.marginLeft = '12px';
         vb.addEventListener('click', () => { const L = D.opts.filter(o => !o.stack).slice(0, 6); if (!L.length) return; close(); const mkA = o => ({ type: o.type, h: o.type === 'vg' ? S.ant.h : o.h, st: false, hide: false, ph: 0, tw: o.pid }); S.az = D.d.az; S.aoa = { name: D.d.name, title: D.d.title, bands: D.d.bands }; S.ant = { ...S.ant, ...mkA(L[0]), band: B.band }; S.more = L.slice(1).map(mkA); syncInputs(); patControls(); showTab('terrain'); update(true); saveProject(); });
@@ -1916,7 +1924,7 @@ function showGuide(R) {
         if (D.hasAch) blk.append(mk('p', null, D.holes.length ? t('gHoles') + ': ' + D.holes.map(h => t('gHole')(h.a, h.b, fmt(h.share, 0), fmt(h.below, 1))).join('; ') + '.' : t('gNoHoles')));
         const up = D.opts.filter(o => o.ref && !o.undec && o.ref.fom - o.fom >= 0.5); if (D.opts.some(o => o.ref && !o.undec)) blk.append(mk('p', null, up.length ? t('gRefT') + up.map(o => t('gRefP')(o.n, fmt(o.ref.h, 1), fmt(o.ref.fom - o.fom, 1))).join('; ') + '.' : t('gRefOk')));
         for (const pl of D.places) blk.append(mk('p', null, t('gPlacesR') + `${pl.n}: ` + pl.list.map(x => `${R.pname(x.pid)} ${fmt(x.fom, 1)} dBi`).join(' · ') + '.'));
-        s.append(blk); } } }
+        gc.append(blk); } } }
   { const s = sec(t('g5')); for (const x of gLimits()) s.append(mk('p', null, x)); }
 }
 const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];
