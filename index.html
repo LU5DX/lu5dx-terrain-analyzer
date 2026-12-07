@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.46
+  LU5DX Terrain Analyzer, v0.47
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -483,7 +483,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.46"></script>
+<script src="engine.js?v=0.47"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -671,7 +671,7 @@ const GEO = (() => {
         more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
-        .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)), ...(a.type === 'tw' ? { id: twId(a.id) || 't' + Math.random().toString(36).slice(2, 8), name: String(a.name || '').slice(0, 24) } : {}) })),
+        .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)), ...(a.type === 'tw' ? { id: twId(a.id) || 't' + Math.random().toString(36).slice(2, 8), name: String(a.name || '').slice(0, 24) } : { id: twId(a.id) || 'p' + Math.abs(Math.round(a.lat * 1e5) * 31 + Math.round(a.lon * 1e5)).toString(36).slice(0, 9) }) })),
       updated: num(p.updated, 0, 1e15, 0)
     };
   }
@@ -738,7 +738,7 @@ const T = {
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen',
     rkTitle: 'Una sola torre para todos los destinos: ranking', rkH: 'Mejor altura única', rkBest: 'la mejor', rkEq: 'equivalente (menos de 0,3 dB)', mxTitle: 'Cada destino en cada torre: figura de mérito (dBi) · altura recomendada', mxSpread: 'Diferencia entre torres', mxSame: 'indistinto', mxAny: 'cualquiera',
     mxNote: 'Verde: la mejor torre para ese destino. Negrita: a menos de 0,5 dB de la mejor, o sea equivalente. Atenuado: pierde más de 0,5 dB. Las curvas de abajo son las de la mejor torre de cada destino. Torres a menos de unos 30 m una de otra caen casi en el mismo punto de los datos de terreno: sus diferencias no son significativas.',
-    dTwBest: 'Determinar la mejor torre', scTw: 'Torre', dSingleT: (tw, m, w, c) => `${tw}: pierde ${m} dB en promedio contra la mejor torre de cada destino; lo peor, ${w} dB hacia ${c}`, dCompT: 'Una sola torre y altura para todos',
+    dTwBest: 'Determinar el mejor lugar', scTw: 'Torre', dSingleT: (tw, m, w, c) => `${tw}: pierde ${m} dB en promedio contra la mejor torre de cada destino; lo peor, ${w} dB hacia ${c}`, dCompT: 'Una sola torre y altura para todos',
     dAntHint: 'Se aplica a todas las bandas. Después podés cambiar la antena de cada banda en la lista de abajo.', scAnt: 'Antena',
     pdf: 'PDF', dgBands: 'Bandas y antena de cada una', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
     dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculando ${b} m: ${k} de ${n} corridas de onda completa…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
@@ -793,7 +793,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.46 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.47 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -814,7 +814,7 @@ const T = {
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin',
     rkTitle: 'One tower for every destination: ranking', rkH: 'Best single height', rkBest: 'the best', rkEq: 'equivalent (under 0.3 dB)', mxTitle: 'Each destination on each tower: figure of merit (dBi) · recommended height', mxSpread: 'Difference between towers', mxSame: 'no difference', mxAny: 'any',
     mxNote: 'Green: the best tower for that destination. Bold: within 0.5 dB of the best, that is, equivalent. Dimmed: loses more than 0.5 dB. The curves below are those of the best tower of each destination. Towers less than about 30 m apart fall almost on the same point of the terrain data: their differences are not significant.',
-    dTwBest: 'Find the best tower', scTw: 'Tower', dSingleT: (tw, m, w, c) => `${tw}: loses ${m} dB on average against the best tower of each destination; at worst ${w} dB towards ${c}`, dCompT: 'One tower and height for all',
+    dTwBest: 'Find the best place', scTw: 'Tower', dSingleT: (tw, m, w, c) => `${tw}: loses ${m} dB on average against the best tower of each destination; at worst ${w} dB towards ${c}`, dCompT: 'One tower and height for all',
     dAntHint: 'Applies to every band. You can then change the antenna of each band in the list below.', scAnt: 'Antenna',
     pdf: 'PDF', dgBands: 'Bands and the antenna of each', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
     dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculating ${b} m: ${k} of ${n} full-wave runs…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
@@ -869,7 +869,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.46 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.47 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1086,7 +1086,10 @@ function elHeight(A = S.ant) { const lam = elLam(); return A.type === 'vg' ? 0.0
 const ACOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', '#a274e0', 'var(--ink)'], ADASH = ['', '', '', '', '', '7 4'];
 const antList = () => [S.ant, ...S.more];
 // towers come from the Planning tab; an antenna with no tower (or a tower that no longer exists) stands on the site point
-const towers = () => plan.ants.filter(a => a.type === 'tw'), twOf = A => (A.tw && towers().find(a => a.id === A.tw)) || null, twName = T => T.name || t('twDef')(towers().indexOf(T) + 1);
+// places: the towers of the Planning tab and every other antenna placed there (a 4 Square, a vertical...)
+const towers = () => plan.ants.filter(a => a.id), twOf = A => (A.tw && towers().find(a => a.id === A.tw)) || null, twName = T => (T.type === 'tw' ? T.name || t('twDef')(plan.ants.filter(a => a.type === 'tw').indexOf(T) + 1) : TAG[T.type] + ' ' + T.band);
+// "find the best": towers for a horizontal antenna, the other places for a vertical one (all of them when there are none of its kind)
+const bestPlaces = ty => { const all = towers(), v = TA_ENGINE.ANTENNAS[ty].pol === 'v', mine = all.filter(a => (a.type === 'tw') !== v); return mine.length ? mine : all; };
 const twId = A => { const T = twOf(A); return T ? T.id : ''; };
 function isVE(ty) { return ty === 've' || ty === 'sq'; }   // base height up to VE_MAX: single vertical or 4 Square on elevated radials
 const canStack = A => TA_ENGINE.ANTENNAS[A.type].pol === 'h';
@@ -1133,7 +1136,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.46'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.47'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1393,7 +1396,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.46')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.47')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1430,7 +1433,7 @@ async function runDest() {
     const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
     const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe ? PEC : g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
     // candidate places for this band: each one has its own terrain profile towards every destination
-    const sel = twSel(band), cands = sel === 'best' ? towers().map(T => ({ id: T.id, name: twName(T), T })) : sel ? [{ id: sel, name: twName(towers().find(T => T.id === sel)), T: towers().find(T => T.id === sel) }] : [{ id: '', name: '' }], perCand = [];
+    const sel = twSel(band), cands = sel === 'best' ? bestPlaces(type).map(T => ({ id: T.id, name: twName(T), T })) : sel ? [{ id: sel, name: twName(towers().find(T => T.id === sel)), T: towers().find(T => T.id === sel) }] : [{ id: '', name: '' }], perCand = [];
     for (const cand of cands) {
     if (cand.T && !placeProfs.has(cand.id)) { const arr = []; for (const [k, d] of S.dests.entries()) { $('dStatus').textContent = t('dWorkP')(cand.name + ' → ' + d.code, k + 1, S.dests.length); try { arr.push(await fetchProfile(d.az, cand.T.lat, cand.T.lon)); } catch (e) { arr.push(null); } if (id !== destRun) return; } placeProfs.set(cand.id, arr); }
     const profs = placeProfs.get(cand.id), rows = [], todo = [], tag = cand.name ? band + ' m · ' + cand.name : band;
@@ -2036,7 +2039,7 @@ $('bAdd').addEventListener('click', () => {
   if (plan.lot.length > 2) { const n = plan.lot.length; at = { lat: plan.lot.reduce((q, v) => q + v[0], 0) / n, lng: plan.lot.reduce((q, v) => q + v[1], 0) / n }; }
   const [la, lo] = GEO.fromXY(6 * (plan.ants.length % 5), -6 * (plan.ants.length % 5), at.lat, at.lng);
   const ty = $('antType').value;
-  plan.ants.push({ type: ty, band: $('antBand').value, lat: la, lon: lo, rot: 0, ...(ty === 'tw' ? { id: 't' + Math.random().toString(36).slice(2, 8), name: '' } : {}) });
+  plan.ants.push({ type: ty, band: $('antBand').value, lat: la, lon: lo, rot: 0, ...(ty === 'tw' ? { id: 't' + Math.random().toString(36).slice(2, 8), name: '' } : { id: 'p' + Math.random().toString(36).slice(2, 8) }) });
   savePlan(); drawShapes(); drawMarkers(); renderPlan();
 });
 function showTab(v) {
