@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.44
+  LU5DX Terrain Analyzer, v0.45
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -400,7 +400,7 @@ footer a { color: var(--accent); }
       <div class="tile"><span data-i="tPkFlat"></span><b id="vPkF">—</b><small id="vPkFS"></small></div>
       <div class="tile"><span data-i="tLow"></span><b id="vLow">—</b><small data-i="tLowS"></small></div>
       <div class="tile"><span data-i="tVert"></span><b id="vVert">—</b><small data-i="tVertS"></small></div>
-      <div class="tile"><span data-i="tFom"></span><b id="vFom">—</b><small id="vFomS"></small></div>
+      <div class="tile"><span data-i="tFom" id="tFomLab"></span><b id="vFom">—</b><small id="vFomS"></small></div>
     </div>
     <div class="scroll" id="cmpWrap" hidden><table id="cmpTable"></table><p class="small muted" id="cmpNote" data-i="cmpNote" hidden></p></div>
     <div class="sheet"><svg id="pchart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Elevation pattern"></svg></div>
@@ -483,7 +483,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.44"></script>
+<script src="engine.js?v=0.45"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -747,7 +747,7 @@ const T = {
     dNoFiles: 'Cargá los archivos .PRN de tu origen, uno por destino (por ejemplo HC8-US.PRN, HC8-EU.PRN…), o elegí la carpeta donde están todos.',
     dHave: (n, o) => `${n} destinos${o ? ' de ' + o : ''}.`, dCfg: (km, tol) => `Usa el emplazamiento, la distancia (${km} km) y la simplificación (${tol} m) del tab Terreno.`,
     dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Altura recomendada', dcFom: 'Figura de mérito', dcRange: 'Lomas de la curva (altura y dB bajo el máximo)', mxHumps: 'Lomas en la mejor torre', cmpTw: 'Perfil desde:', ctH: 'Suelo', ctD: 'vs el sitio', ct500: 'Pendiente a 500 m', ct2k: 'a 2 km', ctHor: 'Horizonte desde 20 m', ctSea: 'Mar a', ctFree: 'libre', cmpTwNote: 'El mismo azimut visto desde cada lugar tildado. Pendiente negativa: el terreno baja. Si dos torres tienen casi el mismo perfil, van a rendir casi lo mismo.',
-    dStack: 'Una sola antena a una sola altura es un compromiso: funciona razonablemente para los distintos ángulos de llegada, pero nada supera a tener antenas a distintas alturas, usadas solas, en fase o desfasadas a discreción, para cubrir con la mayor ganancia cada ángulo que se presenta. Eso se evalúa en el diagrama de elevación del tab Terreno, con los stacks.', dcW: 'Peso (0 a 10)', dCompInfoW: (m, w, c) => `pierde ${m} dB en promedio ponderado; lo peor, ${w} dB hacia ${c}`, dcNow: h => `A ${h} m`, dcFlat: 'Sobre plano', dcSee: 'Ver',
+    dStack: 'Una sola antena a una sola altura es un compromiso: funciona razonablemente para los distintos ángulos de llegada, pero nada supera a tener antenas a distintas alturas, usadas solas, en fase o desfasadas a discreción, para cubrir con la mayor ganancia cada ángulo que se presenta. Eso se evalúa en el diagrama de elevación del tab Terreno, con los stacks.', dcW: 'Peso (0 a 10)', dCompInfoW: (m, w, c) => `pierde ${m} dB en promedio ponderado; lo peor, ${w} dB hacia ${c}`, dcNow: h => `A ${h} m`, dcFlat: 'Fig. de mérito sobre plano', dcSee: 'Ver',
     dNone: 'sin datos en esta banda', dErr: 'sin elevación', dComp: 'Una sola altura para todos', dCompInfo: (m, w, c) => `pierde ${m} dB en promedio; lo peor, ${w} dB hacia ${c}`,
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
     dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
@@ -767,10 +767,10 @@ const T = {
     pAoa: 'Ángulos necesarios', aoaLoad: 'Cargar .PRN', aoaClr: 'Quitar', tFom: 'Figura de mérito', lgAoa: 'Porcentaje del tiempo en que hace falta cada ángulo',
     aoaNone: 'Sin estadísticas de ángulos. Cargá un archivo .PRN de los que acompañan a HFTA (ARRL Antenna Book) para ver qué ángulos hacen falta en este trayecto.',
     aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
-    fomFlat: v => `plano: ${v} dBi`, fomNeed: 'cargá un .PRN', fomNo: 'sin datos para la banda', pctOf: v => ` · ${v} % del tiempo`,
+    fomFlat: (v, e) => `plano: ${v} dBi · terreno ${e} dB`, fomNeed: 'cargá un .PRN', fomNo: 'sin datos para la banda', pctOf: v => ` · ${v} % del tiempo`,
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)',
-    tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Sobre terreno plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
+    tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Máxima sobre plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
     pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Vale para antenas horizontales, con suelo conductor perfecto y el terreno hacia adelante. Contra el método de momentos, sobre dos perfiles reales (sierras de Córdoba y El Junco), el error es de 0,2 a 1,3 dB entre 160 y 15 m, sin saltos al cambiar la altura; el método de rayos, sobre los mismos perfiles, llega a 2–4 dB. Las verticales siguen calculándose con rayos.', peCalc: 'Calculando onda completa…',
     report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · método: ${meth}`, rSum: '1. Recomendación', rSumP: 'Una antena por banda, a la altura única que menos pierde contra el mejor caso de cada destino, según los pesos de la tabla de destinos. La tabla por banda de la sección 3 muestra el detalle.',
@@ -784,7 +784,7 @@ const T = {
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre del tab Planificación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
     stName: l => `Stack ${l}`, stNeed: 'Tildá «Stack» en dos o más antenas horizontales para ver el stack: alimentadas en fase, con la potencia repartida en partes iguales y sin acoplamiento entre ellas.', stHave: l => `Stack de las antenas ${l}: potencia repartida en partes iguales, sin acoplamiento entre ellas. El trazo blanco grueso usa la fase de cada fila (retraso en grados; 0 en todas = en fase). Las antenas del stack quedan en trazo fino.`,
-    elAdd: '+ Agregar antena', elAddHint: 'Hasta 6, para comparar tipos y alturas en la misma banda y con el mismo .PRN.', elDel: 'Quitar', cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Sobre plano', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
+    elAdd: '+ Agregar antena', elAddHint: 'Hasta 6, para comparar tipos y alturas en la misma banda y con el mismo .PRN.', elDel: 'Quitar', cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Fig. de mérito sobre plano', cEff: 'Efecto del terreno', fomTip: 'Ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo (1° a 35°, del .PRN). No es la ganancia en un ángulo.', effTip: 'Figura de mérito sobre el terreno real menos la misma sobre terreno plano.', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
     patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
@@ -793,7 +793,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.44 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.45 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -823,7 +823,7 @@ const T = {
     dNoFiles: 'Load the .PRN files for your origin, one per destination (for example HC8-US.PRN, HC8-EU.PRN…), or choose the folder that holds them all.',
     dHave: (n, o) => `${n} destinations${o ? ' from ' + o : ''}.`, dCfg: (km, tol) => `Uses the site, the distance (${km} km) and the simplification (${tol} m) from the Terrain tab.`,
     dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Recommended height', dcFom: 'Figure of merit', dcRange: 'Humps of the curve (height and dB under the maximum)', mxHumps: 'Humps on the best tower', cmpTw: 'Profile from:', ctH: 'Ground', ctD: 'vs the site', ct500: 'Slope at 500 m', ct2k: 'at 2 km', ctHor: 'Horizon from 20 m', ctSea: 'Sea at', ctFree: 'clear', cmpTwNote: 'The same azimuth seen from each ticked place. Negative slope: the ground falls. If two towers have nearly the same profile, they will perform nearly the same.',
-    dStack: 'One antenna at one height is a compromise: it works reasonably for the different arrival angles, but nothing beats having antennas at different heights, used alone, in phase or out of phase at will, to cover each angle that turns up with the most gain. That is evaluated in the elevation pattern of the Terrain tab, with the stacks.', dcW: 'Weight (0 to 10)', dCompInfoW: (m, w, c) => `loses ${m} dB on weighted average; at worst ${w} dB towards ${c}`, dcNow: h => `At ${h} m`, dcFlat: 'Over flat ground', dcSee: 'View',
+    dStack: 'One antenna at one height is a compromise: it works reasonably for the different arrival angles, but nothing beats having antennas at different heights, used alone, in phase or out of phase at will, to cover each angle that turns up with the most gain. That is evaluated in the elevation pattern of the Terrain tab, with the stacks.', dcW: 'Weight (0 to 10)', dCompInfoW: (m, w, c) => `loses ${m} dB on weighted average; at worst ${w} dB towards ${c}`, dcNow: h => `At ${h} m`, dcFlat: 'Figure of merit, flat ground', dcSee: 'View',
     dNone: 'no data on this band', dErr: 'no elevation', dComp: 'One height for all', dCompInfo: (m, w, c) => `loses ${m} dB on average; at worst ${w} dB towards ${c}`,
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
@@ -843,10 +843,10 @@ const T = {
     pAoa: 'Angles needed', aoaLoad: 'Load .PRN', aoaClr: 'Remove', tFom: 'Figure of merit', lgAoa: 'Share of the time each angle is needed',
     aoaNone: 'No elevation-angle statistics. Load one of the .PRN files that come with HFTA (ARRL Antenna Book) to see which angles this path needs.',
     aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
-    fomFlat: v => `flat: ${v} dBi`, fomNeed: 'load a .PRN', fomNo: 'no data for this band', pctOf: v => ` · ${v} % of the time`,
+    fomFlat: (v, e) => `flat: ${v} dBi · terrain ${e} dB`, fomNeed: 'load a .PRN', fomNo: 'no data for this band', pctOf: v => ` · ${v} % of the time`,
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)',
-    tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
+    tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Peak over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
     pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It applies to horizontal antennas, with perfectly conducting ground and the terrain in front. Against the method of moments, over two real profiles (Córdoba hills and El Junco), the error is 0.2 to 1.3 dB from 160 to 15 m, with no jumps when the height changes; the ray method, on the same profiles, reaches 2–4 dB. Verticals are still calculated with rays.', peCalc: 'Calculating full wave…',
     report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · method: ${meth}`, rSum: '1. Recommendation', rSumP: 'One antenna per band, at the single height that loses least against the best case of each destination, with the weights of the destinations table. The per-band tables in section 3 give the detail.',
@@ -860,7 +860,7 @@ const T = {
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Planning tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
     stName: l => `Stack ${l}`, stNeed: 'Tick “Stack” on two or more horizontal antennas to see the stack: fed in phase, with the power split equally and no coupling between them.', stHave: l => `Stack of antennas ${l}: power split equally, no coupling between them. The thick white line uses the phase of each row (lag in degrees; 0 on all of them = in phase). The antennas of the stack are drawn thin.`,
-    elAdd: '+ Add antenna', elAddHint: 'Up to 6, to compare types and heights on the same band and with the same .PRN.', elDel: 'Remove', cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Over flat', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
+    elAdd: '+ Add antenna', elAddHint: 'Up to 6, to compare types and heights on the same band and with the same .PRN.', elDel: 'Remove', cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Figure of merit, flat ground', cEff: 'Terrain effect', fomTip: 'Gain weighted by the share of the time each angle is needed (1° to 35°, from the .PRN). It is not the gain at one angle.', effTip: 'Figure of merit over the real terrain minus the same over flat ground.', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
     patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
@@ -869,7 +869,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.44 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.45 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -879,6 +879,7 @@ const t = k => T[lang][k];
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $('tFomLab').title = t('fomTip');
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
   roseControls(); render(); drawRose(); renderPlan(); popSync(); patControls(); renderPattern(); renderDest(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
   $('back').replaceChildren(new Option(t('backNone'), 0), new Option('250 m', 250), new Option('500 m', 500), new Option('1 km', 1000), new Option(t('backSame'), -1)); $('back').value = S.back;
@@ -892,7 +893,7 @@ const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x));
 /* ---------- state ---------- */
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
-const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c]) => hr.append(mk('th', c, txt))); };
+const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c, tip]) => { const th = mk('th', c, txt); if (tip) th.title = tip; hr.append(th); }); };
 const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '' }, more: [], oop: false, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} } };
 const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) }, tw: { ...(S.sweep.tw || {}) } } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
@@ -1131,7 +1132,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.44'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.45'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1271,7 +1272,7 @@ function renderPattern() {
   const pct = aoaPct(), at = arr => a => arr[a * 4 - 1];
   if (pct) {
     const fr = GEO.figureOfMerit(at(pat.real), pct), ff = GEO.figureOfMerit(at(pat.flat), pct);
-    if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1)); }
+    if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1), signed1(fr - ff)); }
   } else $('vFomS').textContent = t(S.aoa ? 'fomNo' : 'fomNeed');
   const multi = pat.all.length > 1, stk = pat.stack, inSt = k => !!stk && stk.idx.includes(k), top = Math.ceil((Math.max(pat.all.length < 2 ? pat.flat[ifl] : -99, stk ? Math.max(...stk.real) : -99, stk && stk.oop ? Math.max(...stk.oop.real) : -99, ...pat.all.map(q => Math.max(...q.real))) + 1) / 5) * 5, lo = top - 35;
   const X = a => m.l + (PW - m.l - m.r) * a / 35, Y = v => m.t + (PH - m.t - m.b) * (top - Math.max(lo, v)) / (top - lo);
@@ -1308,13 +1309,13 @@ function renderPattern() {
       for (const r of rows) { r.best = tot ? 100 * r.best / tot : null; r.near = tot ? 100 * r.near / tot : null; } }
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real[r.i]));
     $('cmpNote').hidden = !haveFom; const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
-    thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n'], [t('cPk'), 'n'], [t('cAt'), 'n'], [t('cLow'), 'n'], ...(haveFom ? [[t('cFom'), 'n'], [t('cVsBest'), 'n'], [t('cFomF'), 'n'], [t('cWin'), 'n'], [t('cNear'), 'n']] : [])]); const tb = $('cmpTable').createTBody();
+    thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n'], [t('cPk'), 'n'], [t('cAt'), 'n'], [t('cLow'), 'n'], ...(haveFom ? [[t('cFom'), 'n', t('fomTip')], [t('cVsBest'), 'n'], [t('cFomF'), 'n', t('fomTip')], [t('cEff'), 'n', t('effTip')], [t('cWin'), 'n'], [t('cNear'), 'n']] : [])]); const tb = $('cmpTable').createTBody();
     const hOf = A => (A.type === 'vg' ? '—' : fmt(A.type === 've' ? Math.min(VE_MAX, A.h) : A.h, 1));
     rows.forEach((r, k) => { const tr = tb.insertRow(), A = r.q.ant, c0 = tdc(tr), sw = mk('i', 'sw'), col = r.stack ? 'var(--ink)' : ACOL[k], name = r.stack || (k + 1) + ' · ' + t('el_' + A.type);
       sw.style.background = col; c0.append(sw, name); if (r.stack) tr.className = 'first'; else if (A.hide) { tr.className = 'dim'; tr.title = t('stHide'); }
       if (anyTw) tdc(tr, twLab(r.stack ? pat.all[stk.idx[0]].ant.tw : A.tw));
       tdc(tr, r.stack ? stk.idx.map(i => hOf(pat.all[i].ant)).join(' / ') + ' m' : A.type === 'vg' ? '—' : hOf(A) + ' m', 'n'); tdc(tr, fmt(r.q.real[r.i], 1) + ' dBi', 'n' + (!haveFom && r.q.real[r.i] >= bestP - 1e-9 ? ' hl' : '')); tdc(tr, fmt(PANG[r.i], 1) + '°', 'n'); tdc(tr, signed1(r.low) + ' dB', 'n');
-      if (haveFom) { const best = r.fom != null && r.fom >= bestF - 1e-9; tdc(tr, r.fom == null ? '—' : fmt(r.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, r.fom == null ? '—' : best ? '—' : signed1(r.fom - bestF) + ' dB', 'n'); tdc(tr, r.fomF == null ? '—' : fmt(r.fomF, 1) + ' dBi', 'n'); tdc(tr, r.best == null ? '—' : fmt(r.best, 0) + ' %', 'n'); tdc(tr, r.near == null ? '—' : fmt(r.near, 0) + ' %', 'n'); }
+      if (haveFom) { const best = r.fom != null && r.fom >= bestF - 1e-9; tdc(tr, r.fom == null ? '—' : fmt(r.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, r.fom == null ? '—' : best ? '—' : signed1(r.fom - bestF) + ' dB', 'n'); tdc(tr, r.fomF == null ? '—' : fmt(r.fomF, 1) + ' dBi', 'n'); tdc(tr, r.fom == null || r.fomF == null ? '—' : signed1(r.fom - r.fomF) + ' dB', 'n'); tdc(tr, r.best == null ? '—' : fmt(r.best, 0) + ' %', 'n'); tdc(tr, r.near == null ? '—' : fmt(r.near, 0) + ' %', 'n'); }
       const it = mk('span'), li = mk('i'); li.style.borderTopColor = col; if (r.stack) { li.style.borderTopWidth = '4px'; if (r.dash) li.style.borderTopStyle = 'dashed'; } else if (ADASH[k]) li.style.borderTopStyle = 'dashed'; it.append(li, r.stack ? name : (k + 1) + ' · ' + antLabel(A) + (A.tw ? ' · ' + twLab(A.tw) : '')); if (r.stack || !A.hide) $('lgAnts').append(it); });
   }
   svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: PH - m.b, y2: PH - m.b, stroke: 'var(--muted)' }));
@@ -1391,7 +1392,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.44')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.45')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1569,15 +1570,15 @@ function renderDest(target) {
       cb.append(mk('p', 'small muted', t('mxNote')));
     } else {
     const anyTw = B.rows.some(r => r.tw);
-    thead(tb, [[t('dcDest')], ...(anyTw ? [[t('scTw')]] : []), [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n'], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n'], ['']]); const body = tb.createTBody();
+    thead(tb, [[t('dcDest')], ...(anyTw ? [[t('scTw')]] : []), [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n', t('fomTip')], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n', t('fomTip')], [t('cEff'), 'n', t('effTip')], ['']]); const body = tb.createTBody();
     for (const r of B.rows) {
       const tr = body.insertRow(), d = S.dests.find(x => x.code === r.code); tdc(tr, name(r.code));
-      if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = anyTw ? 8 : 7; continue; }
+      if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = anyTw ? 9 : 8; continue; }
       if (anyTw) tdc(tr, r.tw || '');
       const near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
       tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? fxText(B) : hBest(r.rec), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.rec], 1) + ' dBi', 'n');
       tdc(tr, fixed ? '—' : humpText(r.fom), 'small');
-      tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.rec])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n');
+      tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.rec])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n'); tdc(tr, signed1(r.fom[r.rec] - r.flat) + ' dB', 'n');
       const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
       bt.addEventListener('click', () => { if (!d) return;
         // the Terrain tab takes the antenna of this band; the other bands keep theirs
@@ -1585,7 +1586,7 @@ function renderDest(target) {
         S.az = r.az; S.ant.band = B.band; if (r.twId != null) S.ant.tw = r.twId; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
       tdc(tr).append(bt);
     }
-    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 5; }
+    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 6; }
     }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
