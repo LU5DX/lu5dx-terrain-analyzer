@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.41
+  LU5DX Terrain Analyzer, v0.42
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -487,7 +487,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.41"></script>
+<script src="engine.js?v=0.42"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -797,7 +797,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.41 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.42 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -873,7 +873,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.41 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.42 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -944,7 +944,7 @@ async function compute() {
   try {
     const src = await elevate(pts.concat(bpts), Z);
     if (id !== runId) return;
-    profile = pts; profileBack = bpts; sources = src;
+    profile = pts; profileBack = bpts; sources = src; profSeq++;
     $('status').textContent = t('ready')(pts.length);
     computePattern();
   } catch (e) {
@@ -1088,7 +1088,7 @@ const twCache = new Map();
 function towerProfile(T) {
   const k = [T.lat.toFixed(6), T.lon.toFixed(6), S.az, S.dist, S.back].join(), c = twCache.get(k); if (c) return c;
   if (twCache.size > 60) twCache.clear();
-  const e = { data: null, err: false }; twCache.set(k, e);
+  const e = { data: null, err: false, k }; twCache.set(k, e);
   fetchProfile(S.az, T.lat, T.lon).then(d => { e.data = d; computePattern(); }).catch(() => { e.err = true; computePattern(); setTimeout(() => twCache.delete(k), 5000); });
   return e;
 }
@@ -1117,21 +1117,52 @@ function engineProfile(P = profile, PB = profileBack, tol = elTol()) {
   const grounds = []; for (let i = 0; i < xs.length - 1; i++) grounds.push(sea[i] && sea[i + 1] ? TA_ENGINE.GROUND.sea : TA_ENGINE.GROUND.land);
   return { xs, zs, grounds };
 }
+// results already computed, by terrain profile, antenna, height and frequency: nothing is calculated twice
+let profSeq = 0, patRun = 0;
+const patMemo = new Map(), patFly = new Map(), PATW = { pool: null, tried: false, q: [], seq: 0, wait: new Map() };
+function patPool() {
+  if (PATW.tried) return PATW.pool; PATW.tried = true;
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0;
+    const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
+    const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.42'); w.busy = false;
+      w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
+      w.onerror = dead; return w; });
+  } catch (e) { PATW.pool = null; }
+  return PATW.pool;
+}
+function patFeed() { if (!PATW.pool) return; for (const w of PATW.pool) { if (w.busy) continue; const j = PATW.q.shift(); if (!j) return; w.busy = true; PATW.wait.set(j.id, j); w.postMessage({ id: j.id, o: j.o, type: j.type }); } }
+// the full-wave calculation away from the page (so the page stays alive); rejects when there are no workers
+const peAsync = (o, type) => new Promise((ok, no) => { if (!patPool()) { no(new Error('no workers')); return; } PATW.q.push({ id: ++PATW.seq, o, type, ok, no }); patFeed(); })
+  .then(m => { const n = m.re.length, field = new Array(n), phasor = new Array(n); for (let i = 0; i < n; i++) { phasor[i] = [m.re[i], m.im[i]]; field[i] = Math.hypot(m.re[i], m.im[i]); } return { field, phasor }; });
 function computePattern() {
-  clearTimeout(patTimer);
+  clearTimeout(patTimer); const run = ++patRun;
   if (!profile || typeof TA_ENGINE === 'undefined') { pat = null; renderPattern(); return; }
   $('patStatus').textContent = t(antList().some(usePE) ? 'peCalc' : 'patCalc');
-  patTimer = setTimeout(() => {
+  patTimer = setTimeout(async () => {
     try {
-      const g0 = engineProfile(), f = elFreq(), gs = new Map([['', g0]]), raws = new Map([['', peProfile()]]);
+      const g0 = engineProfile(), f = elFreq(), gs = new Map([['', g0]]), raws = new Map([['', peProfile()]]), pks = new Map([['', 's' + profSeq]]);
       // one terrain profile per tower in use; wait for the ones still on their way
       for (const A of antList()) { const T = twOf(A); if (!T || gs.has(T.id)) continue; const e = towerProfile(T);
         if (e.err) { $('patStatus').textContent = t('twErr'); return; } if (!e.data) { $('patStatus').textContent = t('twWait'); return; }
-        gs.set(T.id, engineProfile(e.data.P, e.data.PB)); raws.set(T.id, peProfile(e.data.P)); }
+        gs.set(T.id, engineProfile(e.data.P, e.data.PB)); raws.set(T.id, peProfile(e.data.P)); pks.set(T.id, e.k); }
+      if (patMemo.size > 300) patMemo.clear();
+      const keyOf = (A, m) => [m, pks.get(twId(A)), A.type, elHeight(A), f, m === 'ray' ? elTol() : ''].join('|');
+      const peArgs = A => ({ ...raws.get(twId(A)), h: elHeight(A), fMHz: f, angles: PGRID });
+      // full-wave runs still missing: sent to the workers, all at once; the page keeps answering meanwhile
+      { const need = new Map(); for (const A of antList()) if (usePE(A) && !patMemo.has(keyOf(A, 'pe'))) need.set(keyOf(A, 'pe'), A);
+        if (need.size && patPool()) {
+          // runs queued by an earlier request and not started yet are dropped; the ones already running are reused
+          for (const j of PATW.q.splice(0)) j.no(new Error('stale'));
+          const fly = ([k, A]) => { let pr = patFly.get(k); if (!pr) { pr = peAsync(peArgs(A), A.type).then(r => { patMemo.set(k, r); }).finally(() => patFly.delete(k)); patFly.set(k, pr); } return pr; };
+          try { await Promise.all([...need].map(fly)); } catch (e) { /* no workers after all: calculated here below */ }
+          if (run !== patRun) return;
+        } }
+      const memo = (k, fn) => { let r = patMemo.get(k); if (!r) { r = fn(); patMemo.set(k, { field: r.field, phasor: r.phasor }); } return r; };
       const one = A => { const a = TA_ENGINE.ANTENNAS[A.type], h = elHeight(A), g = gs.get(twId(A)), pe = usePE(A), flatP = { xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID };
-        const rays = () => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID });
+        const rays = () => memo(keyOf(A, 'ray'), () => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }));
         // full wave: the raw profile, perfect ground (and the flat reference over perfect ground too, to compare like with like)
-        const r = pe ? TA_ENGINE.pePattern({ ...raws.get(twId(A)), h, fMHz: f, pattern: a.pattern, angles: PGRID }) : rays(), fl = TA_ENGINE.elevationPattern(pe ? { ...flatP, grounds: PEC } : flatP);
+        const r = pe ? memo(keyOf(A, 'pe'), () => TA_ENGINE.pePattern({ ...peArgs(A), pattern: a.pattern })) : rays(), fl = TA_ENGINE.elevationPattern(pe ? { ...flatP, grounds: PEC } : flatP);
         return { ant: { ...A, tw: twId(A) }, pe, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), alt: pe && S.ant.method === 'both' ? avg5(rays().field, a.gain) : null, pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20) }; };
       const all = antList().map(one), idx = stackIdx();
       // stack: phasors added with equal power in every antenna, then the same 1.25 degree average as the single curves
@@ -1142,7 +1173,7 @@ function computePattern() {
       const stack = idx.length > 1 ? { idx, anyPh, real: sum('pr', true), flat: sum('pf', true), oop: S.oop && anyPh ? { real: sum('pr'), flat: sum('pf') } : null } : null;
       const g1 = gs.get(twId(S.ant)), mine = !twId(S.ant) && !all[0].pe;
       pat = { real: all[0].real, flat: all[0].flat, all, stack, xs: mine ? g0.xs : [], zs: mine ? g0.zs : [], n: all[0].pe ? null : g1.xs.length - 2 - (profileBack.length ? 1 : 0) };
-    } catch (e) { pat = null; $('patStatus').textContent = String(e.message || e); }
+    } catch (e) { if (run !== patRun) return; pat = null; $('patStatus').textContent = String(e.message || e); }
     render(); renderPattern();
   }, 30);
 }
@@ -1354,7 +1385,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.41')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.42')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
