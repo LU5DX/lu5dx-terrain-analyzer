@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.49**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.50**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -102,7 +102,7 @@ Errores rms contra el método de momentos:
 
 ## 7. Limitaciones y riesgos (deben figurar en la documentación)
 
-1. **Sin curvatura terrestre.** Los valores por debajo de 2° no son confiables.
+1. **Curvatura terrestre** (v0.50): el perfil que reciben los dos motores baja d²/2R con R = 4/3 del radio real; casilla en el diagrama de elevación, activa por defecto, se guarda con el proyecto. Más allá del último punto del perfil el suelo sigue plano, así que por debajo de ~1° los valores siguen siendo poco confiables. El efecto dentro de 50 km es chico: décimas de dB por debajo de 2°, nada por encima.
 2. **Onda completa**: horizontales con suelo perfecto; verticales con suelo real. Solo terreno hacia adelante. Horizontales no validadas por encima de 15 m; verticales no validadas por encima de 20 m, ni con mar seguido de tierra, ni el factor de arreglo del 4 Square.
 3. Error de escalera en pendientes a ángulos altos: 0,3 a 0,6 dB.
 4. **Stacks sin acoplamiento mutuo.** Aviso cuando dos antenas están a menos de λ/2.
@@ -120,7 +120,7 @@ Hecho: corrección de los errores seguros de la auditoría (v0.39), presentació
 
 Pendiente, en este orden:
 
-3. **Curvatura terrestre**: radio efectivo 4/3 aplicado al perfil antes de los dos motores, verificado contra el caso plano.
+3. ~~Curvatura terrestre~~ hecho en v0.50.
 4. **Actualizar `README.md`.**
 5. **Reporte**: Martin quiere hablarlo antes de tocarlo ("hay varias cosas que hablar al respecto"). No empezar sin esa charla.
 6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.

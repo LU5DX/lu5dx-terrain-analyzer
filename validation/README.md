@@ -222,3 +222,20 @@ What it shows: with the sea in front the ray method misses the gain at low angle
 reflection point; the sea acts over the whole Fresnel zone). The weak case of the full wave is the bluff one wavelength
 from the antenna (a 60 m step in one range step). Above 30° the full wave runs up to 1.5 dB high on some profiles.
 Not checked: 17 m and above, sea followed by land again, and the 4 Square array factor (only the single source).
+
+
+## Earth curvature (v0.50)
+
+The profile handed to both methods is lowered by d² / 2R, R = 4/3 of the Earth's radius (12 m at 14 km, 30 m at 22.5 km,
+147 m at 50 km). Elevation angles stay measured from the horizontal at the antenna. Beyond the last point of the profile
+the ground still continues flat. Full wave over flat ground, with and without the curvature (dB, isotropic source):
+
+| Case | 0.5° | 1° | 2° | 3° and above |
+|---|---|---|---|---|
+| Dipole at 20 m, 14.15 MHz, 22.5 km | −19.6 → −19.1 | −13.8 → −13.4 | −7.8 → −7.9 | same |
+| Dipole at 20 m, 14.15 MHz, 50 km | −19.7 → −18.2 | same | −7.7 → −7.8 | same |
+| Dipole at 60 m, 3.65 MHz, 14 km | −21.9 → −21.8 | −15.9 → −15.8 | −9.9 → −9.8 | same |
+| Vertical over sea, 7.1 MHz, 22.5 km | 0.5 → 0.7 | same | 4.4 → 4.3 | within 0.1 |
+
+So within the distances the tool uses, the curvature is a small correction; what it mainly changes is how high a far
+ridge stands on the horizon.
