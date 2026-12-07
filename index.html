@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.42
+  LU5DX Terrain Analyzer, v0.43
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -151,6 +151,7 @@ td input[type=number] { width: 76px; }
 canvas#mini { width: 150px; height: 150px; cursor: crosshair; touch-action: none; }
 .minirow { display: flex; gap: 8px; align-items: center; font: 600 14px var(--mono); } .minirow b { min-width: 46px; text-align: center; }
 .arow label.c1 { width: 190px; } .arow label.c1 select { width: 100%; min-width: 0; } .arow label.c6 { width: 120px; } .arow label.c6 select { width: 100%; min-width: 0; } .arow label.c2 { width: 118px; } .arow label.c2 span { white-space: nowrap; } .arow label.stk { width: 58px; } .arow label.c5 { width: 76px; } .arow label.c5 input { width: 70px; }
+.twpick { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; } .twpick #cmpTwList { display: contents; }
 label.inline { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; } label.inline input { width: 16px; height: 16px; accent-color: var(--accent); }
 #cmpTable tr.dim td { opacity: .5; }
 td.eq { font-weight: 600; } h3.sub { font: 600 14px var(--body); margin: 6px 0 0; } .arow .c4 { width: 84px; display: inline-flex; }
@@ -361,7 +362,7 @@ footer a { color: var(--accent); }
     </div>
     <div class="sheet"><svg id="chart" viewBox="0 0 900 320" width="100%" role="img" aria-label="Elevation profile"></svg></div>
     <p class="readout" id="readout"></p>
-    <label class="inline" id="cmpTwRow" hidden><input type="checkbox" id="cmpTw"><span data-i="cmpTw"></span></label>
+    <div class="twpick" id="cmpTwRow" hidden><span class="small muted" data-i="cmpTw"></span><span id="cmpTwList"></span></div>
     <div class="scroll" id="twFacts" hidden><table id="twTable"></table><p class="small muted" data-i="cmpTwNote"></p></div>
     <p class="note" id="srcNote" hidden></p>
     <p class="note bad" id="errNote" hidden></p>
@@ -487,7 +488,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.42"></script>
+<script src="engine.js?v=0.43"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -750,7 +751,7 @@ const T = {
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
     dNoFiles: 'Cargá los archivos .PRN de tu origen, uno por destino (por ejemplo HC8-US.PRN, HC8-EU.PRN…), o elegí la carpeta donde están todos.',
     dHave: (n, o) => `${n} destinos${o ? ' de ' + o : ''}.`, dCfg: (km, tol) => `Usa el emplazamiento, la distancia (${km} km) y la simplificación (${tol} m) del tab Terreno.`,
-    dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Altura recomendada', dcFom: 'Figura de mérito', dcRange: 'Lomas de la curva (altura y dB bajo el máximo)', mxHumps: 'Lomas en la mejor torre', cmpTw: 'Comparar con el perfil desde cada torre', ctH: 'Suelo', ctD: 'vs el sitio', ct500: 'Pendiente a 500 m', ct2k: 'a 2 km', ctHor: 'Horizonte desde 20 m', ctSea: 'Mar a', ctFree: 'libre', cmpTwNote: 'El mismo azimut visto desde cada torre de Planificación. Pendiente negativa: el terreno baja. Si dos torres tienen casi el mismo perfil, van a rendir casi lo mismo.',
+    dcDest: 'Destino', dcAz: 'Azimut (°)', dcBest: 'Altura recomendada', dcFom: 'Figura de mérito', dcRange: 'Lomas de la curva (altura y dB bajo el máximo)', mxHumps: 'Lomas en la mejor torre', cmpTw: 'Perfil desde:', ctH: 'Suelo', ctD: 'vs el sitio', ct500: 'Pendiente a 500 m', ct2k: 'a 2 km', ctHor: 'Horizonte desde 20 m', ctSea: 'Mar a', ctFree: 'libre', cmpTwNote: 'El mismo azimut visto desde cada lugar tildado. Pendiente negativa: el terreno baja. Si dos torres tienen casi el mismo perfil, van a rendir casi lo mismo.',
     dStack: 'Una sola antena a una sola altura es un compromiso: funciona razonablemente para los distintos ángulos de llegada, pero nada supera a tener antenas a distintas alturas, usadas solas, en fase o desfasadas a discreción, para cubrir con la mayor ganancia cada ángulo que se presenta. Eso se evalúa en el diagrama de elevación del tab Terreno, con los stacks.', dcW: 'Peso (0 a 10)', dCompInfoW: (m, w, c) => `pierde ${m} dB en promedio ponderado; lo peor, ${w} dB hacia ${c}`, dcNow: h => `A ${h} m`, dcFlat: 'Sobre plano', dcSee: 'Ver',
     dNone: 'sin datos en esta banda', dErr: 'sin elevación', dComp: 'Una sola altura para todos', dCompInfo: (m, w, c) => `pierde ${m} dB en promedio; lo peor, ${w} dB hacia ${c}`,
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
@@ -797,7 +798,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.42 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.43 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -826,7 +827,7 @@ const T = {
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
     dNoFiles: 'Load the .PRN files for your origin, one per destination (for example HC8-US.PRN, HC8-EU.PRN…), or choose the folder that holds them all.',
     dHave: (n, o) => `${n} destinations${o ? ' from ' + o : ''}.`, dCfg: (km, tol) => `Uses the site, the distance (${km} km) and the simplification (${tol} m) from the Terrain tab.`,
-    dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Recommended height', dcFom: 'Figure of merit', dcRange: 'Humps of the curve (height and dB under the maximum)', mxHumps: 'Humps on the best tower', cmpTw: 'Compare with the profile from each tower', ctH: 'Ground', ctD: 'vs the site', ct500: 'Slope at 500 m', ct2k: 'at 2 km', ctHor: 'Horizon from 20 m', ctSea: 'Sea at', ctFree: 'clear', cmpTwNote: 'The same azimuth seen from each tower of the Planning tab. Negative slope: the ground falls. If two towers have nearly the same profile, they will perform nearly the same.',
+    dcDest: 'Destination', dcAz: 'Azimuth (°)', dcBest: 'Recommended height', dcFom: 'Figure of merit', dcRange: 'Humps of the curve (height and dB under the maximum)', mxHumps: 'Humps on the best tower', cmpTw: 'Profile from:', ctH: 'Ground', ctD: 'vs the site', ct500: 'Slope at 500 m', ct2k: 'at 2 km', ctHor: 'Horizon from 20 m', ctSea: 'Sea at', ctFree: 'clear', cmpTwNote: 'The same azimuth seen from each ticked place. Negative slope: the ground falls. If two towers have nearly the same profile, they will perform nearly the same.',
     dStack: 'One antenna at one height is a compromise: it works reasonably for the different arrival angles, but nothing beats having antennas at different heights, used alone, in phase or out of phase at will, to cover each angle that turns up with the most gain. That is evaluated in the elevation pattern of the Terrain tab, with the stacks.', dcW: 'Weight (0 to 10)', dCompInfoW: (m, w, c) => `loses ${m} dB on weighted average; at worst ${w} dB towards ${c}`, dcNow: h => `At ${h} m`, dcFlat: 'Over flat ground', dcSee: 'View',
     dNone: 'no data on this band', dErr: 'no elevation', dComp: 'One height for all', dCompInfo: (m, w, c) => `loses ${m} dB on average; at worst ${w} dB towards ${c}`,
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
@@ -873,7 +874,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.42 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.43 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -966,15 +967,22 @@ function niceStep(span, target) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
 let scale = null;
-let cmpTw = false;
-$('cmpTw').addEventListener('change', () => { cmpTw = $('cmpTw').checked; render(); });
+// places whose profile is drawn: the site point (ticked at the start) and each tower of the Planning tab (unticked). Not saved.
+const twCol = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];   // none of them the blue of the site point
+let cmpSite = true, cmpSig = null; const cmpSel = new Set();
+function cmpList() {
+  const TL = towers(), sig = lang + '|' + TL.map(T => T.id + ':' + twName(T)).join('|'); if (sig === cmpSig) return; cmpSig = sig;
+  for (const id of [...cmpSel]) if (!TL.some(T => T.id === id)) cmpSel.delete(id);
+  const item = (name, col, on, set) => { const l = mk('label', 'inline'), c = mk('input'), sw = mk('i', 'sw'); c.type = 'checkbox'; c.checked = on; sw.style.background = col; c.addEventListener('change', () => { set(c.checked); render(); }); l.append(c, sw, mk('span', null, name)); return l; };
+  $('cmpTwList').replaceChildren(item(t('twSite'), 'var(--accent)', cmpSite, v => { cmpSite = v; }), ...TL.map((T, k) => item(twName(T), twCol(k), cmpSel.has(T.id), v => { if (v) cmpSel.add(T.id); else cmpSel.delete(T.id); })));
+}
 function render() {
   const svg = $('chart'); svg.replaceChildren(); scale = null;
   W = Math.max(420, Math.round(svg.parentElement.clientWidth || 900)); H = popH(svg, 320); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   for (const id of ['vSite', 'vMax', 'vMin', 'vEnd', 'vSea']) $(id).textContent = '—';
   for (const id of ['vMaxS', 'vMinS', 'vEndS', 'vSeaS']) $(id).textContent = '';
   $('srcNote').hidden = true; $('readout').textContent = '';
-  $('cmpTwRow').hidden = !towers().length; $('twFacts').hidden = true;
+  $('cmpTwRow').hidden = !towers().length; $('twFacts').hidden = true; cmpList();
   if (!profile) return;
   const P = profile, h0 = P[0].h, D = P[P.length - 1].d, PB = profileBack, B = PB.length ? -PB[PB.length - 1].d : 0;
   let iMax = 0, iMin = 0;
@@ -994,7 +1002,10 @@ function render() {
   // y range: at least 50 m tall so flat ground does not look like mountains
   let lo = P[iMin].h, hi = P[iMax].h; for (const q of PB) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
   // the same azimuth seen from every tower of the Planning tab
-  const TW = cmpTw && !$('cmpTwRow').hidden ? towers().map((T, k) => ({ T, k, e: towerProfile(T) })).filter(x => x.e.data) : [];
+  const TW = towers().map((T, k) => ({ T, k })).filter(x => cmpSel.has(x.T.id)).map(x => ({ ...x, e: towerProfile(x.T) })).filter(x => x.e.data);
+  // the site point can be hidden once another profile is on the chart
+  const showSite = cmpSite || !TW.length;
+  if (!showSite) { lo = Infinity; hi = -Infinity; }
   for (const x of TW) for (const q of x.e.data.P.concat(x.e.data.PB)) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
   const mid = (lo + hi) / 2, span = Math.max(50, (hi - lo) * 1.15);
   const ys = niceStep(span, 5); lo = Math.floor((mid - span / 2) / ys) * ys; hi = Math.ceil((mid + span / 2) / ys) * ys;
@@ -1011,25 +1022,25 @@ function render() {
   }
   const line = PB.slice().reverse().concat(P).map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.h).toFixed(1)).join('');
   if (B > 0) svg.append(el('line', { x1: X(0), x2: X(0), y1: M.t, y2: H - M.b, stroke: 'var(--line)' }));
-  svg.append(el('path', { d: `${line}L${X(D)} ${H - M.b}L${X(-B)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14 }));
+  if (showSite) svg.append(el('path', { d: `${line}L${X(D)} ${H - M.b}L${X(-B)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14 }));
   if (lo < 0 && hi > 0) svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: 'var(--accent)', 'stroke-dasharray': '5 4' }));
-  svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  if (showSite) svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   svg.append(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, stroke: 'var(--muted)' }));
   if (seaD > 0 && seaD <= D) {
     svg.append(el('line', { x1: X(seaD), x2: X(seaD), y1: M.t + 20, y2: H - M.b, stroke: 'var(--ink)', 'stroke-dasharray': '4 3' }));
     svg.append(el('text', { x: X(seaD) + 5, y: M.t + 30, 'font-size': 12 }, t('seaLab')));
   }
-  if (pat) for (let i = 0; i < pat.xs.length; i++) if (pat.xs[i] >= -B - 1 && pat.xs[i] <= D + 1 && pat.xs[i] !== 0) svg.append(el('circle', { cx: X(pat.xs[i]), cy: Y(pat.zs[i]), r: 2.6, fill: 'var(--ink)' }));
-  for (const x of TW) { const col = ACOL[(x.k + 1) % ACOL.length], pts = x.e.data.PB.slice().reverse().concat(x.e.data.P);
+  if (pat && showSite) for (let i = 0; i < pat.xs.length; i++) if (pat.xs[i] >= -B - 1 && pat.xs[i] <= D + 1 && pat.xs[i] !== 0) svg.append(el('circle', { cx: X(pat.xs[i]), cy: Y(pat.zs[i]), r: 2.6, fill: 'var(--ink)' }));
+  for (const x of TW) { const col = twCol(x.k), pts = x.e.data.PB.slice().reverse().concat(x.e.data.P);
     svg.append(el('path', { d: pts.map((q, i) => (i ? 'L' : 'M') + X(q.d).toFixed(1) + ' ' + Y(q.h).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }), el('circle', { cx: X(0), cy: Y(x.e.data.P[0].h), r: 3.5, fill: col })); }
-  if (cmpTw && !$('cmpTwRow').hidden) {
+  if (TW.length) {
     const tb = $('twTable'); tb.replaceChildren(); $('twFacts').hidden = false;
     thead(tb, [[t('scTw')], [t('ctH'), 'n'], [t('ctD'), 'n'], [t('ct500'), 'n'], [t('ct2k'), 'n'], [t('ctHor'), 'n'], [t('ctSea'), 'n']]); const body = tb.createTBody();
     const row = (name, col, Pq) => { const F = terrainFacts(Pq), tr = body.insertRow(), c0 = tdc(tr), sw = mk('i', 'sw'), sl = a => (Math.abs(a) < 0.05 ? '0°' : (a < 0 ? '−' : '+') + fmt(Math.abs(a), 1) + '°'); sw.style.background = col; c0.append(sw, name);
       tdc(tr, fmt(Pq[0].h) + ' m', 'n'); tdc(tr, signed(Math.round(Pq[0].h - h0)) + ' m', 'n'); tdc(tr, sl(F.s500), 'n'); tdc(tr, sl(F.s2k), 'n'); tdc(tr, F.hor > 0.05 ? `${fmt(F.hor, 1)}° (${fmt(F.dh / 1000, 1)} km)` : t('ctFree'), 'n'); tdc(tr, F.sea != null ? fmt(F.sea / 1000, 1) + ' km' : '—', 'n'); };
-    row(t('twSite'), 'var(--accent)', P); for (const x of TW) row(twName(x.T), ACOL[(x.k + 1) % ACOL.length], x.e.data.P);
+    if (showSite) row(t('twSite'), 'var(--accent)', P); for (const x of TW) row(twName(x.T), twCol(x.k), x.e.data.P);
   }
-  svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)' }));
+  if (showSite) svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)' }));
   svg.append(el('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('xAxis')));
   svg.append(el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(M.t + H - M.b) / 2})` }, t('yAxis')));
   const ex = ((H - M.t - M.b) / (hi - lo)) / ((W - M.l - M.r) / (D + B));
@@ -1125,7 +1136,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.42'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.43'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1385,7 +1396,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.42')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.43')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
