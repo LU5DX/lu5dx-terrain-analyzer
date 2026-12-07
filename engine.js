@@ -300,7 +300,12 @@ const TA_ENGINE = (() => {
     y2: { pol: 'h', gain: 5.5, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.0, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
     y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 11.0, pattern: cosPow(72) }, y8: { pol: 'h', gain: 12.0, pattern: cosPow(62) },
     // quarter-wave vertical: the element and its image in the ground make one dipole, radiating into half the space
-    vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }
+    vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical },
+    // 4 Square on elevated radials: four of those verticals on a quarter-wave square, firing along the diagonal with
+    // 0 / -90 / -90 / -180 degrees. Seen along the diagonal the elements stand at -d, 0, 0, +d with d = lambda/(4 sqrt 2),
+    // and the array factor is 2 (1 + sin(k d cos a)): real, so the array keeps one phase centre. Gain: 5.5 dB over one
+    // vertical, a provisional figure (to be aligned with the LU5DX Four Square Array Designer). No mutual coupling.
+    sq: { pol: 'v', gain: 2.15 - 3.01 + 5.5, pattern: (kd => a => Math.cos(a) * (1 + Math.sin(kd * Math.cos(a))) / (1 + Math.sin(kd)))(Math.PI / (2 * Math.SQRT2)) }
   };
 
   /* ---------- full-wave forward solution: split-step wide-angle parabolic equation ----------

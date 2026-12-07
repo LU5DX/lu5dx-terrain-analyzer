@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.45
+  LU5DX Terrain Analyzer, v0.46
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -483,7 +483,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.45"></script>
+<script src="engine.js?v=0.46"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -667,8 +667,8 @@ const GEO = (() => {
         sweep: (w => ({ h0: num(w.h0, 1, 100, 3), h1: num(w.h1, 1, 100, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12),
           ants: Object.fromEntries(Object.entries(w.ants && typeof w.ants === 'object' ? w.ants : {}).filter(([b, ty]) => Object.prototype.hasOwnProperty.call(bands, b) && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8'].includes(ty))),
           tw: Object.fromEntries(Object.entries(w.tw && typeof w.tw === 'object' ? w.tw : {}).filter(([b, v]) => Object.prototype.hasOwnProperty.call(bands, b) && (v === 'best' || twId(v)))) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
-        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw), method: ['ray', 'pe', 'both'].includes(a.method) ? a.method : 'pe' }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
-        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop },
+        ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw), method: ['ray', 'pe', 'both'].includes(a.method) ? a.method : 'pe' }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
+        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop },
       lot: pts(p.lot), cliff: pts(p.cliff),
       ants: (Array.isArray(p.ants) ? p.ants : []).filter(a => a && types.includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band) && ok(a.lat) && ok(a.lon) && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 180)
         .slice(0, 50).map(a => ({ type: a.type, band: String(a.band), lat: a.lat, lon: a.lon, rot: Math.round(num(a.rot, 0, 359, 0)), ...(a.type === 'tw' ? { id: twId(a.id) || 't' + Math.random().toString(36).slice(2, 8), name: String(a.name || '').slice(0, 24) } : {}) })),
@@ -769,7 +769,7 @@ const T = {
     aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
     fomFlat: (v, e) => `plano: ${v} dBi · terreno ${e} dB`, fomNeed: 'cargá un .PRN', fomNo: 'sin datos para la banda', pctOf: v => ` · ${v} % del tiempo`,
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
-    el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)',
+    el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso (experimental)', el_ve: 'Vertical, radiales elevados (experimental)', el_sq: '4 Square, radiales elevados (experimental)',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Máxima sobre plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
     pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Vale para antenas horizontales, con suelo conductor perfecto y el terreno hacia adelante. Contra el método de momentos, sobre dos perfiles reales (sierras de Córdoba y El Junco), el error es de 0,2 a 1,3 dB entre 160 y 15 m, sin saltos al cambiar la altura; el método de rayos, sobre los mismos perfiles, llega a 2–4 dB. Las verticales siguen calculándose con rayos.', peCalc: 'Calculando onda completa…',
     report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
@@ -788,12 +788,12 @@ const T = {
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
     patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
-    patNoteV: 'Polarización vertical: experimental. Usa el mismo motor que para las antenas horizontales, pero no hay referencia externa contra la cual validarla, y no incluye la onda de superficie.',
+    patNoteV: 'Polarización vertical: experimental. Usa el mismo motor que para las antenas horizontales, pero no hay referencia externa contra la cual validarla, y no incluye la onda de superficie. El 4 Square (cuadrado de λ/4 de lado, disparo en diagonal) se supone apuntando justo al azimut, parado en un solo punto, con 5,5 dB sobre una vertical sola (valor provisorio).',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.45 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.46 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -845,7 +845,7 @@ const T = {
     aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
     fomFlat: (v, e) => `flat: ${v} dBi · terrain ${e} dB`, fomNeed: 'load a .PRN', fomNo: 'no data for this band', pctOf: v => ` · ${v} % of the time`,
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
-    el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)',
+    el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials (experimental)', el_ve: 'Vertical, elevated radials (experimental)', el_sq: '4 Square, elevated radials (experimental)',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Peak over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
     pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It applies to horizontal antennas, with perfectly conducting ground and the terrain in front. Against the method of moments, over two real profiles (Córdoba hills and El Junco), the error is 0.2 to 1.3 dB from 160 to 15 m, with no jumps when the height changes; the ray method, on the same profiles, reaches 2–4 dB. Verticals are still calculated with rays.', peCalc: 'Calculating full wave…',
     report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
@@ -864,12 +864,12 @@ const T = {
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
     patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
-    patNoteV: 'Vertical polarisation: experimental. It uses the same engine as the horizontal antennas, but there is no external reference to validate it against, and the surface wave is not included.',
+    patNoteV: 'Vertical polarisation: experimental. It uses the same engine as the horizontal antennas, but there is no external reference to validate it against, and the surface wave is not included. The 4 Square (λ/4 square, firing along the diagonal) is assumed to point exactly at the azimuth, standing on one point, with 5.5 dB over a single vertical (provisional figure).',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.45 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.46 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1066,7 +1066,7 @@ $('chart').addEventListener('pointerleave', unhover);
 if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = Math.round($('chart').parentElement.clientWidth); if (w !== lastW) { lastW = w; render(); } }).observe($('chart').parentElement); }
 
 /* ---------- elevation pattern (engine.js) ---------- */
-const EL = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've'], PANG = (() => { const a = []; for (let v = 0.25; v <= 35.001; v += 0.25) a.push(v); return a; })();
+const EL = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'], PANG = (() => { const a = []; for (let v = 0.25; v <= 35.001; v += 0.25) a.push(v); return a; })();
 // the engine is run on two extra bins each side; the curve shown is the power average over 5 bins (1.25 degrees),
 // which is what the angle statistics can resolve and removes the needle-thin lobes of a perfectly coherent sum
 const PGRID = [0.01, 0.01, ...PANG, 35.25, 35.5], avg5 = (fld, gain) => PANG.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
@@ -1081,13 +1081,14 @@ const elTol = () => (S.ant.tol > 0 ? S.ant.tol : elTol0());
 // height of the radiating centre above the ground under the antenna
 // (an elevated-radial vertical has its base a few metres up: more than 10 m is a different antenna, so it is capped there)
 const VE_MAX = 10;
-function elHeight(A = S.ant) { const lam = elLam(); return A.type === 'vg' ? 0.05 * lam : A.type === 've' ? Math.min(VE_MAX, A.h) + 0.1 * lam : A.h; }
+function elHeight(A = S.ant) { const lam = elLam(); return A.type === 'vg' ? 0.05 * lam : isVE(A.type) ? Math.min(VE_MAX, A.h) + 0.1 * lam : A.h; }
 // the antennas being compared: the first one (also used by the Destinations tab) and up to five more, same band and same profile
 const ACOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', '#a274e0', 'var(--ink)'], ADASH = ['', '', '', '', '', '7 4'];
 const antList = () => [S.ant, ...S.more];
 // towers come from the Planning tab; an antenna with no tower (or a tower that no longer exists) stands on the site point
 const towers = () => plan.ants.filter(a => a.type === 'tw'), twOf = A => (A.tw && towers().find(a => a.id === A.tw)) || null, twName = T => T.name || t('twDef')(towers().indexOf(T) + 1);
 const twId = A => { const T = twOf(A); return T ? T.id : ''; };
+function isVE(ty) { return ty === 've' || ty === 'sq'; }   // base height up to VE_MAX: single vertical or 4 Square on elevated radials
 const canStack = A => TA_ENGINE.ANTENNAS[A.type].pol === 'h';
 // a stack joins the ticked antennas that stand on the same tower as the first ticked one
 const stackIdx = () => { const L = antList(), c = L.map((A, i) => (A.st && canStack(A) ? i : -1)).filter(i => i >= 0); return c.length ? c.filter(i => twId(L[i]) === twId(L[c[0]])) : c; };
@@ -1099,7 +1100,7 @@ function towerProfile(T) {
   fetchProfile(S.az, T.lat, T.lon).then(d => { e.data = d; computePattern(); }).catch(() => { e.err = true; computePattern(); setTimeout(() => twCache.delete(k), 5000); });
   return e;
 }
-const antLabel = A => t('el_' + A.type) + ' · ' + (A.type === 'vg' ? t('hGnd') : A.type === 've' ? t('hBaseOf')(fmt(Math.min(VE_MAX, A.h), 1)) : fmt(A.h, 1) + ' m');
+const antLabel = A => t('el_' + A.type) + ' · ' + (A.type === 'vg' ? t('hGnd') : isVE(A.type) ? t('hBaseOf')(fmt(Math.min(VE_MAX, A.h), 1)) : fmt(A.h, 1) + ' m');
 // terrain for the engine: behind and ahead of the antenna, sea flattened to zero, simplified separately on each stretch of land
 // profile for the full-wave method: the forward points as they are, down to the shore if there is one (flat beyond the last point)
 function peProfile(P = profile) {
@@ -1132,7 +1133,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.45'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.46'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1188,8 +1189,8 @@ function patControls() {
   $('elType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('elType').value = S.ant.type;
   $('elBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('elBand').value = S.ant.band;
   $('elTol').replaceChildren(new Option(t('tolAuto')(fmt(elTol0(), 1)), 0), ...[1, 2, 3, 5, 10, 20].map(v => new Option(v + ' m', v))); $('elTol').value = S.ant.tol;
-  $('elH').max = S.ant.type === 've' ? VE_MAX : 100; $('elH').value = S.ant.type === 've' ? Math.min(VE_MAX, S.ant.h) : S.ant.h; $('elH').disabled = S.ant.type === 'vg';
-  $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : S.ant.type === 've' ? 'pHBase' : 'pH');
+  $('elH').max = isVE(S.ant.type) ? VE_MAX : 100; $('elH').value = isVE(S.ant.type) ? Math.min(VE_MAX, S.ant.h) : S.ant.h; $('elH').disabled = S.ant.type === 'vg';
+  $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : isVE(S.ant.type) ? 'pHBase' : 'pH');
   $('patNote').textContent = (antList().some(usePE) ? t('patNotePE') + ' ' : '') + (antList().some(A => TA_ENGINE.ANTENNAS[A.type].pol === 'v') ? t('patNoteV') : antList().every(usePE) ? '' : t('patNoteH'));
   const twOpts = () => [new Option(t('twSite'), ''), ...towers().map(T => new Option(twName(T), T.id))];
   $('elTw').replaceChildren(...twOpts()); $('elTw').value = twId(S.ant);
@@ -1204,11 +1205,11 @@ function patControls() {
   $('elMore').replaceChildren(...S.more.map((A, k) => {
     const row = mk('div', 'ctl arow'), l1 = mk('label', 'c1'), s1 = mk('span'), sw = mk('i', 'sw'), sel = mk('select'), l2 = mk('label', 'c2'), inp = mk('input'), del = mk('button', 'btn', t('elDel'));
     sw.style.background = ACOL[k + 1]; s1.append(sw, t('pAnt') + ' ' + (k + 2)); sel.append(...EL.map(x => new Option(t('el_' + x), x))); sel.value = A.type; l1.append(s1, sel);
-    inp.type = 'number'; inp.min = 1; inp.max = A.type === 've' ? VE_MAX : 100; inp.step = 0.5; inp.value = A.type === 've' ? Math.min(VE_MAX, A.h) : A.h; inp.disabled = A.type === 'vg';
-    l2.append(mk('span', null, t(A.type === 'vg' ? 'pHNone' : A.type === 've' ? 'pHBase' : 'pH')), inp); del.type = 'button';
+    inp.type = 'number'; inp.min = 1; inp.max = isVE(A.type) ? VE_MAX : 100; inp.step = 0.5; inp.value = isVE(A.type) ? Math.min(VE_MAX, A.h) : A.h; inp.disabled = A.type === 'vg';
+    l2.append(mk('span', null, t(A.type === 'vg' ? 'pHNone' : isVE(A.type) ? 'pHBase' : 'pH')), inp); del.type = 'button';
     const done = () => { patControls(); computePattern(); saveProject(); };
     sel.addEventListener('change', () => { A.type = sel.value; done(); });
-    inp.addEventListener('change', () => { A.h = Math.min(A.type === 've' ? VE_MAX : 100, Math.max(1, +inp.value || 15)); done(); });
+    inp.addEventListener('change', () => { A.h = Math.min(isVE(A.type) ? VE_MAX : 100, Math.max(1, +inp.value || 15)); done(); });
     del.addEventListener('click', () => { S.more.splice(k, 1); done(); });
     const l3 = mk('label', 'stk'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!A.st && canStack(A); cb.disabled = !canStack(A); l3.append(mk('span', null, t('pStack')), cb);
     cb.addEventListener('change', () => { A.st = cb.checked; done(); });
@@ -1254,7 +1255,7 @@ $('elOop').addEventListener('change', () => { S.oop = $('elOop').checked; patCon
 // removing the first antenna promotes the second one
 $('elDel1').addEventListener('click', () => { const n = S.more.shift(); if (!n) return; S.ant = { ...S.ant, type: n.type, h: n.h, st: n.st, hide: n.hide, ph: n.ph, tw: n.tw || '' }; patControls(); computePattern(); saveProject(); renderDest(); });
 $('elSt').addEventListener('change', () => { S.ant.st = $('elSt').checked; patControls(); computePattern(); saveProject(); });
-$('elAdd').addEventListener('click', () => { if (S.more.length >= 5) return; const L = S.more[S.more.length - 1] || S.ant; S.more.push({ type: L.type, h: Math.min(L.type === 've' ? VE_MAX : 100, L.h + 5), st: false, hide: false, ph: 0, tw: L.tw || '' }); patControls(); computePattern(); saveProject(); });
+$('elAdd').addEventListener('click', () => { if (S.more.length >= 5) return; const L = S.more[S.more.length - 1] || S.ant; S.more.push({ type: L.type, h: Math.min(isVE(L.type) ? VE_MAX : 100, L.h + 5), st: false, hide: false, ph: 0, tw: L.tw || '' }); patControls(); computePattern(); saveProject(); });
 function renderPattern() {
   const svg = $('pchart'); svg.replaceChildren(); patScale = null; $('patRead').textContent = '';
   for (const id of ['vPk', 'vPkF', 'vLow', 'vVert', 'vFom']) $(id).textContent = '—'; $('vPkS').textContent = ''; $('vPkFS').textContent = ''; $('vFomS').textContent = ''; $('lgAoa').hidden = true;
@@ -1310,7 +1311,7 @@ function renderPattern() {
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real[r.i]));
     $('cmpNote').hidden = !haveFom; const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
     thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n'], [t('cPk'), 'n'], [t('cAt'), 'n'], [t('cLow'), 'n'], ...(haveFom ? [[t('cFom'), 'n', t('fomTip')], [t('cVsBest'), 'n'], [t('cFomF'), 'n', t('fomTip')], [t('cEff'), 'n', t('effTip')], [t('cWin'), 'n'], [t('cNear'), 'n']] : [])]); const tb = $('cmpTable').createTBody();
-    const hOf = A => (A.type === 'vg' ? '—' : fmt(A.type === 've' ? Math.min(VE_MAX, A.h) : A.h, 1));
+    const hOf = A => (A.type === 'vg' ? '—' : fmt(isVE(A.type) ? Math.min(VE_MAX, A.h) : A.h, 1));
     rows.forEach((r, k) => { const tr = tb.insertRow(), A = r.q.ant, c0 = tdc(tr), sw = mk('i', 'sw'), col = r.stack ? 'var(--ink)' : ACOL[k], name = r.stack || (k + 1) + ' · ' + t('el_' + A.type);
       sw.style.background = col; c0.append(sw, name); if (r.stack) tr.className = 'first'; else if (A.hide) { tr.className = 'dim'; tr.title = t('stHide'); }
       if (anyTw) tdc(tr, twLab(r.stack ? pat.all[stk.idx[0]].ant.tw : A.tw));
@@ -1334,7 +1335,7 @@ $('pchart').addEventListener('pointermove', ev => {
 });
 $('pchart').addEventListener('pointerleave', () => { const c = $('pcur'); if (c) c.setAttribute('visibility', 'hidden'); $('patRead').textContent = ''; });
 for (const [id, key, num] of [['elType', 'type'], ['elBand', 'band'], ['elH', 'h', 1], ['elTol', 'tol', 1]]) $(id).addEventListener('change', () => {
-  let v = num ? +$(id).value : $(id).value; if (key === 'h') v = Math.min(S.ant.type === 've' ? VE_MAX : 100, Math.max(1, v || 15));
+  let v = num ? +$(id).value : $(id).value; if (key === 'h') v = Math.min(isVE(S.ant.type) ? VE_MAX : 100, Math.max(1, v || 15));
   S.ant[key] = v; patControls(); computePattern(); saveProject(); renderDest();
 });
 if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Math.round($('pchart').parentElement.clientWidth); if (w !== lw) { lw = w; renderPattern(); } }).observe($('pchart').parentElement); }
@@ -1354,11 +1355,11 @@ const bandsInFiles = () => (S.dests.length ? bandOrder().filter(b => S.dests.som
 const destBands = () => { const have = bandsInFiles(), sel = S.sweep.bands.filter(b => have.includes(b)); return sel.length ? bandOrder().filter(b => sel.includes(b)) : have.includes(S.ant.band) ? [S.ant.band] : have.slice(0, 1); };
 // where the antenna of each band stands: the site point, one tower, or every tower (to find the best one)
 const twSel = b => { const v = S.sweep.tw && S.sweep.tw[b]; return v === 'best' ? (towers().length ? 'best' : '') : v && towers().some(T => T.id === v) ? v : ''; };
-const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, destBands().map(typeOf), destBands().map(twSel), towers().map(T => [T.id, T.lat, T.lon]), S.ant.tol, S.ant.method === 'ray' ? 0 : 1, destBands().some(b => typeOf(b) === 've') ? veBase() : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
+const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, destBands().map(typeOf), destBands().map(twSel), towers().map(T => [T.id, T.lat, T.lon]), S.ant.tol, S.ant.method === 'ray' ? 0 : 1, destBands().some(b => isVE(typeOf(b))) ? veBase() : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
 const lamOf = b => 299.792458 / BANDS[b], tolOf = b => (S.ant.tol > 0 ? S.ant.tol : autoTol(lamOf(b)));
 // verticals are not swept: what matters for them is where they stand, not how high
 const sweepHeights = () => { const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
-const centreAt = (h, b, ty) => (ty === 'vg' ? 0.05 * lamOf(b) : ty === 've' ? Math.min(VE_MAX, h) + 0.1 * lamOf(b) : h);
+const centreAt = (h, b, ty) => (ty === 'vg' ? 0.05 * lamOf(b) : isVE(ty) ? Math.min(VE_MAX, h) + 0.1 * lamOf(b) : h);
 async function fetchProfile(az, lat = S.lat, lon = S.lon) {
   const dist = S.dist * 1000, step = Math.max(30, dist / 2000), P = GEO.path(lat, lon, az, dist, step, Z), bd = backDist();
   const PB = bd > 0 ? GEO.path(lat, lon, (az + 180) % 360, bd, step, Z).slice(1) : []; for (const q of PB) q.d = -q.d;
@@ -1392,7 +1393,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.45')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.46')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1425,7 +1426,7 @@ async function runDest() {
     if (id !== destRun) return;
   }
   for (const band of bl) {
-    const f = BANDS[band], tol = tolOf(band), type = typeOf(band), a = TA_ENGINE.ANTENNAS[type], pe = usePE({ type }), fixed = vertT(type), hs = fixed ? [type === 've' ? veBase() : 0] : hsAll;
+    const f = BANDS[band], tol = tolOf(band), type = typeOf(band), a = TA_ENGINE.ANTENNAS[type], pe = usePE({ type }), fixed = vertT(type), hs = fixed ? [isVE(type) ? veBase() : 0] : hsAll;
     const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
     const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe ? PEC : g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
     // candidate places for this band: each one has its own terrain profile towards every destination
@@ -1509,7 +1510,7 @@ function renderDest(target) {
   { const vs = destBands().map(b => vertT(typeOf(b)));
     if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dNote'))); if (vs.some(v => v)) c0.append(mk('p', 'note', t('dVert'))); if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dStack'))); }
   if (!R || !S.dests.length) { popSync(); return; }
-  const hs = R.hs, fxText = B => (B.type === 've' ? t('dBase')(fmt(B.base, 1)) : t('dFixed')), hNow = S.ant.h, pre = (() => { const tt = S.dests.map(d => d.title || ''); if (tt.length < 2 || tt.some(x => !x)) return 0; let n = 0; while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; return tt[0].lastIndexOf(' ', n - 1) + 1; })(),
+  const hs = R.hs, fxText = B => (isVE(B.type) ? t('dBase')(fmt(B.base, 1)) : t('dFixed')), hNow = S.ant.h, pre = (() => { const tt = S.dests.map(d => d.title || ''); if (tt.length < 2 || tt.some(x => !x)) return 0; let n = 0; while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; return tt[0].lastIndexOf(' ', n - 1) + 1; })(),
     name = code => { const d = S.dests.find(x => x.code === code), full = d ? d.title || code : code, cut = full.slice(pre).trim(); return cut ? cut[0].toUpperCase() + cut.slice(1) : full; };
   const wrap = el2 => { if (stale) el2.classList.add('stale'); return el2; };
   // a best height at either end of the range tried is only a bound: the true optimum may lie beyond
