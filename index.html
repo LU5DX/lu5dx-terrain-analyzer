@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.55
+  LU5DX Terrain Analyzer, v0.56
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -500,7 +500,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.55"></script>
+<script src="engine.js?v=0.56"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -812,7 +812,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.55 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.56 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -888,7 +888,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.55 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.56 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1158,7 +1158,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.55'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.56'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1419,7 +1419,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.55')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.56')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1681,11 +1681,12 @@ Object.assign(T.es, {
   gStacks: 'Stacks a mostrar', gNoStacks: 'No hay dos antenas horizontales en la misma torre y banda con altura fija: no hay stacks.', gStackDef: 'se muestra cada una sola y todas en fase', gStackMore: 'Además:',
   gDests: 'Destinos', gLoad: 'Cargar archivos .PRN', gNoDests: 'Cargá los archivos .PRN de los destinos (uno por destino).', gDestNote: 'Son los mismos destinos de la pestaña Destinos. Con peso 0 el destino no entra en el reporte.',
   gMeth: m => `Método de cálculo: ${m}.`, gRayWarn: 'Este reporte usa el método de rayos, que en terreno quebrado puede equivocarse varios dB y dar ganancias exageradas. Para el reporte conviene "Onda completa": se elige en Método, en el diagrama de elevación de la pestaña Terreno.',
-  gGen: 'Generar', gRun: 'Generar el reporte', gStop: 'Detener', gNeed: 'Faltan datos: al menos una banda con una antena, y un destino con peso mayor que 0.', gProf: (w, n) => `Perfil ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} de ${m}`, gDone: s => `Listo en ${s} s. El reporte está abierto; cerralo para volver.`,
+  gGen: 'Generar', gRun: 'Generar el reporte', gStop: 'Detener', gNeed: 'Faltan datos: al menos una banda con una antena, y un destino con peso mayor que 0.', gProf: (w, n) => `Perfil ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} de ${m}`, gDone: s => `Listo en ${s} s. El reporte quedó en "Reportes guardados".`,
   gOpen: 'Abrir el último reporte', gDataAI: 'Datos para una IA (.txt)', gAllBands: 'Todas las bandas en un archivo', gEachBand: 'Un archivo por banda', gOnlyBand: b => `Solo ${b} m`, gDataSizes: (n, k) => `${n} archivos, el mayor de ${k} kB. Si el navegador pregunta, permití las descargas múltiples.`, gDataSize: k => `Archivo de ${k} kB. Si la IA avisa que le llegó cortado (pasó con un archivo de más de 55 kB), elegí "Un archivo por banda".`, gData: 'Datos completos (.json)', gPrompt: 'Copiar prompt para una IA', gCopied: 'Prompt copiado. Pegalo en la IA y adjuntá el o los archivos de "Datos para una IA (.txt)".', gView: 'Ver en Terreno',
   g1: '1. Resumen', g2: '2. La estación', g3: '3. El terreno hacia cada destino', g4: '4. Banda por banda', g5: '5. Límites del cálculo',
   gMx: 'En cada casilla: la mejor opción instalada, su figura de mérito y el efecto del terreno. Color: cuánto se pierde contra la altura recomendada en ese mismo lugar (verde, menos de 1 dB; amarillo, de 1 a 3 dB; rojo, más de 3 dB).',
   gcOpt: 'Opción', gcFom: 'Figura de mérito', gcFlat: 'Fig. de mérito sobre plano', gcEff: 'Efecto del terreno', gcWin: 'Es la mejor', gcNear: 'A menos de 1 dB', gcRef: 'Altura recomendada',
+  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'en el piso', gRec: h => `${h} m (recomendada)`,
   gOne: (n, h, m, w, d) => `Una sola altura para todos los destinos, antena ${n}: ${h} m. Pierde en promedio ${m} dB contra la mejor altura de cada destino (peor caso ${w} dB, hacia ${d}).`, gOneNow: (h, m, w) => `A la altura instalada (${h} m) pierde en promedio ${m} dB (peor caso ${w} dB).`,
   gHoles: 'Agujeros', gNoHoles: 'Sin agujeros: en ningún ángulo que se necesite más del 5 % del tiempo lo instalado queda más de 3 dB debajo de lo que daría la mejor altura en esa torre.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° a ' + b + '°'} (${p} % del tiempo, hasta ${d} dB debajo de lo que daría la mejor altura para ese ángulo)`,
@@ -1702,11 +1703,12 @@ Object.assign(T.en, {
   gStacks: 'Stacks to show', gNoStacks: 'No two horizontal antennas on the same tower and band with a fixed height: no stacks.', gStackDef: 'each one alone and all in phase are shown', gStackMore: 'Also:',
   gDests: 'Destinations', gLoad: 'Load .PRN files', gNoDests: 'Load the .PRN files of the destinations (one per destination).', gDestNote: 'These are the destinations of the Destinations tab. With weight 0 a destination is left out of the report.',
   gMeth: m => `Calculation method: ${m}.`, gRayWarn: 'This report uses the ray method, which over broken terrain can be wrong by several dB and give exaggerated gains. "Full wave" is the one to use for the report: choose it under Method, in the elevation pattern of the Terrain tab.',
-  gGen: 'Generate', gRun: 'Generate the report', gStop: 'Stop', gNeed: 'Data missing: at least one band with an antenna, and one destination with a weight above 0.', gProf: (w, n) => `Profile ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} of ${m}`, gDone: s => `Done in ${s} s. The report is open; close it to come back.`,
+  gGen: 'Generate', gRun: 'Generate the report', gStop: 'Stop', gNeed: 'Data missing: at least one band with an antenna, and one destination with a weight above 0.', gProf: (w, n) => `Profile ${n}: ${w}…`, gCalc: (tag, n, m) => `${tag}: ${n} of ${m}`, gDone: s => `Done in ${s} s. The report is in "Saved reports".`,
   gOpen: 'Open the last report', gDataAI: 'Data for an AI (.txt)', gAllBands: 'All bands in one file', gEachBand: 'One file per band', gOnlyBand: b => `Only ${b} m`, gDataSizes: (n, k) => `${n} files, the largest of ${k} kB. If the browser asks, allow multiple downloads.`, gDataSize: k => `File of ${k} kB. If the AI says it arrived cut (it happened with a file above 55 kB), choose "One file per band".`, gData: 'Full data (.json)', gPrompt: 'Copy prompt for an AI', gCopied: 'Prompt copied. Paste it into the AI and attach the "Data for an AI (.txt)" file or files.', gView: 'View in Terrain',
   g1: '1. Summary', g2: '2. The station', g3: '3. The terrain towards each destination', g4: '4. Band by band', g5: '5. Limits of the calculation',
   gMx: 'In each cell: the best installed option, its figure of merit and the terrain effect. Colour: how much is lost against the recommended height at that same place (green, under 1 dB; yellow, 1 to 3 dB; red, over 3 dB).',
   gcOpt: 'Option', gcFom: 'Figure of merit', gcFlat: 'Figure of merit, flat ground', gcEff: 'Terrain effect', gcWin: 'Is the best', gcNear: 'Within 1 dB', gcRef: 'Recommended height',
+  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. "View in Terrain" opens the project of the report on that case.', gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'on the ground', gRec: h => `${h} m (recommended)`,
   gOne: (n, h, m, w, d) => `One height for every destination, antenna ${n}: ${h} m. It loses ${m} dB on average against the best height of each destination (worst case ${w} dB, towards ${d}).`, gOneNow: (h, m, w) => `At the installed height (${h} m) it loses ${m} dB on average (worst case ${w} dB).`,
   gHoles: 'Holes', gNoHoles: 'No holes: at no angle needed more than 5 % of the time is what is installed more than 3 dB under what the best height on that tower would give.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° to ' + b + '°'} (${p} % of the time, up to ${d} dB under what the best height would give at that angle)`,
@@ -1774,7 +1776,7 @@ function renderGuide() {
   // 6. generate
   { const c = card(6, t('gGen')), row = mk('div', 'grow'), b = mk('button', 'btn on', t(gBusy ? 'gStop' : 'gRun')), st = mk('p', 'readout'); b.type = 'button'; st.id = 'gStatus';
     b.addEventListener('click', () => { if (gBusy) { gRunId++; gBusy = false; renderGuide(); } else runGuide(); }); row.append(b);
-    if (gRes && !gBusy) { const o = mk('button', 'btn', t('gOpen')); o.type = 'button'; o.addEventListener('click', () => showGuide(gRes)); row.append(o); }
+    { const c7 = card(7, t('gSavedT')), host = mk('div'); host.id = 'gSaved'; c7.append(host, mk('p', 'small muted', t('gSavedNote'))); out.insertBefore(c, c7); repList(); }
     c.append(mk('p', S.ant.method === 'ray' ? 'gwarnS' : 'small muted', t('gMeth')(t('m_' + (S.ant.method === 'ray' ? 'ray' : 'pe'))) + (S.ant.method === 'ray' ? ' ' + t('gRayWarn') : '')), row, st); }
 }
 async function runGuide() {
@@ -1918,20 +1920,7 @@ function guideText(R) {
 }
 const gLimitsEn = () => [T.en.rLimP, T.en.dStack, T.en.patNotePE];
 function showGuide(R) {
-  const box = $('report'), root = document.documentElement, pr = curProj(), prev = root.dataset.theme;
-  const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev) root.dataset.theme = prev; else delete root.dataset.theme; printRedraw(); };
-  root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
-  const bar = mk('div', 'rbar'), msg = mk('span', 'small muted'), btn = (txt, fn, on) => { const b = mk('button', 'btn' + (on ? ' on' : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
-  btn(t('rPrint'), () => window.print(), true); // the file for an AI: everything in one, one file per band, or a single band (a long file can reach an AI cut)
-  const pick = mk('select'); pick.append(new Option(t('gAllBands'), ''), new Option(t('gEachBand'), 'each'), ...R.bands.map(B => new Option(t('gOnlyBand')(B.band), B.band))); pick.setAttribute('aria-label', t('gBands')); if (R.bands.length > 1) bar.append(pick);
-  btn(t('gDataAI'), async () => { const v = R.bands.length > 1 ? pick.value : '', sets = v === 'each' ? R.bands.map(B => [B]) : [R.bands.filter(x => !v || x.band === v)], sizes = [];
-    for (const B of sets) { const used = new Set(B.flatMap(x => x.dests.flatMap(D => [...D.opts.map(o => o.pid + '|' + D.d.code), ...D.places.flatMap(pl => pl.list.map(q => q.pid + '|' + D.d.code))])));
-      const txt = guideText({ ...R, bands: B, dests: R.dests.filter(d => B.some(x => x.dests.some(D => D.d === d))), profs: new Map([...R.profs].filter(([k]) => used.has(k))) });
-      download(fileSlug().replace(/-az\d+$/, '') + '-report-ai' + (B.length === 1 && R.bands.length > 1 ? '-' + B[0].band + 'm' : '') + '.txt', txt, 'text/plain'); sizes.push(txt.length / 1000); if (sets.length > 1) await new Promise(r => setTimeout(r, 350)); }
-    msg.textContent = sets.length > 1 ? t('gDataSizes')(sets.length, fmt(Math.max(...sizes), 0)) : t('gDataSize')(fmt(sizes[0], 0)); });
-  btn(t('gData'), () => download(fileSlug().replace(/-az\d+$/, '') + '-report.json', JSON.stringify(guideData(R)), 'application/json'));
-  btn(t('gPrompt'), async () => { const txt = t('gPromptText'); try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = mk('textarea'); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); } msg.textContent = t('gCopied'); });
-  btn(t('rClose'), close); bar.append(msg); box.append(bar);
+  const box = mk('div'), pr = curProj(), views = [];
   box.append(mk('h1', null, (pr && pr.name ? pr.name + ' · ' : '') + t('gTitle')));
   box.append(mk('div', 'rmeta', t('rMeta')(place(S.lat, S.lon), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB'), t('m_' + R.method)) + ' · ' + t('foot')));
   if (R.method === 'ray') box.append(mk('p', 'gwarn', t('gRayWarn')));
@@ -1966,9 +1955,9 @@ function showGuide(R) {
     for (const B of R.bands) { const gc = mk('div', 'gcols'); s.append(mk('h3', 'gband', `${B.band} m · ${fmt(BANDS[B.band], 2)} MHz`), gc);
       for (const D of B.dests) { const blk = mk('div', 'rdest'), pct = D.d.bands[B.band], lg = mk('div', 'legend'), wrap = mk('div', 'scroll'), tb = mk('table'); wrap.append(tb);
         const hd = mk('h3', null, `${B.band} m → ${D.d.title || D.d.code} · ${D.d.az}°`), vb = mk('button', 'btn x', t('gView')); vb.type = 'button'; vb.style.marginLeft = '12px';
-        vb.addEventListener('click', () => { const L = D.opts.filter(o => !o.stack).slice(0, 6); if (!L.length) return; close(); const mkA = o => ({ type: o.type, h: o.type === 'vg' ? S.ant.h : o.h, st: false, hide: false, ph: 0, tw: o.pid }); S.az = D.d.az; S.aoa = { name: D.d.name, title: D.d.title, bands: D.d.bands }; S.ant = { ...S.ant, ...mkA(L[0]), band: B.band }; S.more = L.slice(1).map(mkA); syncInputs(); patControls(); showTab('terrain'); update(true); saveProject(); });
+        { const L = D.opts.filter(o => !o.stack).slice(0, 6); if (L.length) vb.dataset.v = views.push({ band: B.band, az: D.d.az, code: D.d.code, name: D.d.name, title: D.d.title, pct: D.d.bands[B.band], ants: L.map(o => ({ type: o.type, h: o.type === 'vg' ? null : o.h, tw: o.pid })) }) - 1; else vb.hidden = true; }
         hd.append(vb); blk.append(hd, gChart(D, pct, R));
-        D.opts.forEach((o, i) => { const sp = mk('span'), sw = mk('i', 'sw'); sw.style.background = ACOL[i % ACOL.length]; sp.append(sw, gLabel(o, R) + (o.stack ? '' : ' · ' + R.pname(o.pid))); lg.append(sp); }); blk.append(lg);
+        D.opts.forEach((o, i) => { const sp = mk('span'), sw = mk('i'); sw.style.borderTopColor = ACOL[i % ACOL.length]; if (o.stack) sw.style.borderTopStyle = 'dashed'; else if (i >= ACOL.length) sw.style.borderTopStyle = 'dotted'; sp.append(sw, gLabel(o, R) + (o.stack ? '' : ' · ' + R.pname(o.pid))); lg.append(sp); }); blk.append(lg);
         thead(tb, [[t('gcOpt')], [t('gcFom'), 'n'], [t('gcFlat'), 'n'], [t('gcEff'), 'n'], [t('gcWin'), 'n'], [t('gcNear'), 'n'], [t('gcRef'), 'n']]); const body = tb.createTBody();
         for (const o of D.opts) { const tr = body.insertRow(), best = o === D.best; tdc(tr, gLabel(o, R), best ? 'hl' : ''); tdc(tr, fmt(o.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, fmt(o.fomF, 1) + ' dBi', 'n'); tdc(tr, signed1(o.fom - o.fomF) + ' dB', 'n'); tdc(tr, fmt(o.win, 0) + ' %', 'n'); tdc(tr, fmt(o.near, 0) + ' %', 'n');
           tdc(tr, o.ref && !o.undec ? `${fmt(o.ref.h, 1)} m (${signed1(o.ref.fom - o.fom)} dB)` : '—', 'n'); }
@@ -1980,6 +1969,56 @@ function showGuide(R) {
       { const G = new Map(); for (const q of B.single || []) { const k = q.h + '|' + q.mean.toFixed(3) + '|' + q.worst.toFixed(3); if (!G.has(k)) G.set(k, []); G.get(k).push(q); }     // the same antenna type on the same tower: one line
         for (const L of G.values()) s.append(mk('p', 'gone', t('gOne')(L.map(q => q.n).join(', '), fmt(L[0].h, 1), fmt(L[0].mean, 1), fmt(L[0].worst, 1), gShort(L[0].worstCode)) + L.filter(q => q.nowH != null).map(q => ' ' + t('gOneNow')(fmt(q.nowH, 1), fmt(q.nowMean, 1), fmt(q.nowWorst, 1))).join(''))); } } }
   { const s = sec(t('g5')); for (const x of gLimits()) s.append(mk('p', null, x)); }
+  const sub = B => { const used = new Set(B.flatMap(x => x.dests.flatMap(D => [...D.opts.map(o => o.pid + '|' + D.d.code), ...D.places.flatMap(pl => pl.list.map(q => q.pid + '|' + D.d.code))]))); return guideText({ ...R, bands: B, dests: R.dests.filter(d => B.some(x => x.dests.some(D => D.d === d))), profs: new Map([...R.profs].filter(([k]) => used.has(k))) }); };
+  const rec = { id: 'r' + Date.now().toString(36), projectId: pr ? pr.id : '', project: pr ? pr.name : '', slug: fileSlug().replace(/-az\d+$/, ''), date: Date.now(), version: t('foot').match(/v[\d.]+/)[0], lang, method: R.method, bands: R.bands.map(B => B.band), nd: R.dests.length,
+    html: box.innerHTML, views, text: guideText(R), texts: Object.fromEntries(R.bands.map(B => [B.band, sub([B])])), json: JSON.stringify(guideData(R)) };
+  repSave(rec); openReport(rec);
+}
+/* a report as it is kept: the page itself (html), what each "View in Terrain" opens, and the data files */
+const repDay = ms => { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+function repDB() { return new Promise((ok, no) => { let q; try { q = indexedDB.open('ta-reports', 1); } catch (e) { no(e); return; } q.onupgradeneeded = () => q.result.createObjectStore('reports', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+const repTx = (mode, fn) => repDB().then(db => new Promise((ok, no) => { const tx = db.transaction('reports', mode), r = fn(tx.objectStore('reports')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }));
+const repAll = () => repTx('readonly', st => st.getAll()).then(L => (L || []).sort((a, b) => b.date - a.date)).catch(() => []);
+async function repSave(rec) { try { await repTx('readwrite', st => st.put(rec)); const L = await repAll(); for (const old of L.slice(20)) await repTx('readwrite', st => st.delete(old.id)); } catch (e) {} if (!$('tabGuide').hidden) repList(); }
+function repView(rec, v) {
+  if (rec.projectId && DB.current !== rec.projectId) { if (!DB.projects.some(p => p.id === rec.projectId)) return false; saveProject(); openProject(rec.projectId); }
+  const d = S.dests.find(x => x.code === v.code), mkA = a => ({ type: a.type, h: a.h == null ? S.ant.h : a.h, st: false, hide: false, ph: 0, tw: towers().some(T => T.id === a.tw) ? a.tw : '' });
+  S.az = v.az; S.aoa = d ? { name: d.name, title: d.title, bands: d.bands } : { name: v.name || v.code, title: v.title || v.code, bands: { [v.band]: v.pct } }; S.ant = { ...S.ant, ...mkA(v.ants[0]), band: v.band }; S.more = v.ants.slice(1).map(mkA);
+  syncInputs(); patControls(); showTab('terrain'); update(true); saveProject(); return true;
+}
+// the same report as a page that stands on its own, to keep with the calculation: "View in Terrain" becomes a link to the tool
+function repPage(rec) {
+  const tmp = mk('div'), base = location.protocol === 'file:' ? 'https://lu5dx.github.io/lu5dx-terrain-analyzer/' : location.href.split('#')[0], pr = DB.projects.find(p => p.id === rec.projectId); tmp.innerHTML = rec.html;
+  for (const b of tmp.querySelectorAll('button[data-v]')) { const v = rec.views[+b.dataset.v], a = mk('a', 'btn x', b.textContent); a.style.marginLeft = '12px'; a.target = '_blank'; a.rel = 'noopener';
+    if (pr && v) { const q = clone(pr), mkA = x => ({ type: x.type, h: x.h == null ? q.site.ant.h : x.h, st: false, hide: false, ph: 0, tw: x.tw }); q.site.az = v.az; q.site.ant = { ...q.site.ant, ...mkA(v.ants[0]), band: v.band }; q.site.more = v.ants.slice(1).map(mkA); a.href = base + '#p=' + GEO.packProject(q) + '&v=' + encodeURIComponent(v.code); b.replaceWith(a); } else b.remove(); }
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<!doctype html>\n<html lang="${rec.lang || 'es'}" data-theme="light" class="reporting">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(rec.project)} · ${esc(T[rec.lang || lang].gTitle)} · ${repDay(rec.date)}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">\n<style>\n${css}\nbody { background: var(--bg); } a.btn { text-decoration: none; display: inline-block; font: 500 12px/1 'IBM Plex Sans', sans-serif; color: var(--accent); border: 1px solid var(--line, #c5d0d8); border-radius: 6px; padding: 5px 9px; vertical-align: middle; } @media print { a.btn { display: none; } }\n</style>\n</head>\n<body>\n<div id="report">\n${tmp.innerHTML}\n</div>\n</body>\n</html>\n`;
+}
+function openReport(rec) {
+  const box = $('report'), root = document.documentElement, prev = root.dataset.theme;
+  const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev) root.dataset.theme = prev; else delete root.dataset.theme; printRedraw(); };
+  root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
+  const bar = mk('div', 'rbar'), msg = mk('span', 'small muted'), btn = (txt, fn, on) => { const b = mk('button', 'btn' + (on ? ' on' : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
+  btn(t('rPrint'), () => window.print(), true); btn(t('gPage'), () => { download(rec.slug + '-report-' + repDay(rec.date) + '.html', repPage(rec), 'text/html'); msg.textContent = t('gPageMsg'); });
+  // the file for an AI: everything in one, one file per band, or a single band (a long file can reach an AI cut)
+  const pick = mk('select'); pick.append(new Option(t('gAllBands'), ''), new Option(t('gEachBand'), 'each'), ...rec.bands.map(b => new Option(t('gOnlyBand')(b), b))); pick.setAttribute('aria-label', t('gBands')); if (rec.bands.length > 1) bar.append(pick);
+  btn(t('gDataAI'), async () => { const v = rec.bands.length > 1 ? pick.value : '', sets = v === 'each' ? rec.bands.map(b => [b, rec.texts[b]]) : v ? [[v, rec.texts[v]]] : [['', rec.text]], sizes = [];
+    for (const [b, txt] of sets) { download(rec.slug + '-report-ai' + (b ? '-' + b + 'm' : '') + '.txt', txt, 'text/plain'); sizes.push(txt.length / 1000); if (sets.length > 1) await new Promise(r => setTimeout(r, 350)); }
+    msg.textContent = sets.length > 1 ? t('gDataSizes')(sets.length, fmt(Math.max(...sizes), 0)) : t('gDataSize')(fmt(sizes[0], 0)); });
+  btn(t('gData'), () => download(rec.slug + '-report.json', rec.json, 'application/json'));
+  btn(t('gPrompt'), async () => { const txt = t('gPromptText'); try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = mk('textarea'); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); } msg.textContent = t('gCopied'); });
+  btn(t('rClose'), close); bar.append(msg); box.append(bar);
+  const tmp = mk('div'); tmp.innerHTML = rec.html; box.append(...tmp.childNodes);
+  for (const b of box.querySelectorAll('button[data-v]')) b.addEventListener('click', () => { const v = rec.views[+b.dataset.v]; if (!v) return; close(); if (!repView(rec, v)) say(t('gNoProj')); });
+}
+function repList() {
+  const host = $('gSaved'); if (!host) return;
+  repAll().then(L => { host.replaceChildren(); if (!L.length) { host.append(mk('p', 'muted', t('gNoSaved'))); return; }
+    const wrap = mk('div', 'scroll'), tb = mk('table', 'gtab'); wrap.append(tb); thead(tb, [[t('gcDate')], [t('pProject')], [t('gcBand')], [t('dcDest'), 'n'], ['']]); const body = tb.createTBody();
+    for (const r of L) { const tr = body.insertRow(), td = () => tdc(tr), b = (txt, fn) => { const x = mk('button', 'btn x', txt); x.type = 'button'; x.style.marginRight = '6px'; x.addEventListener('click', fn); return x; };
+      tdc(tr, new Date(r.date).toLocaleString(lang === 'es' ? 'es-AR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })); tdc(tr, r.project + (DB.projects.some(p => p.id === r.projectId) ? '' : ' ' + t('gGone'))); tdc(tr, r.bands.map(x => x + ' m').join(' · ') + ' · ' + r.version, 'small muted'); tdc(tr, String(r.nd), 'n');
+      td().append(b(t('gOpenR'), () => openReport(r)), b(t('gPage'), () => download(r.slug + '-report-' + repDay(r.date) + '.html', repPage(r), 'text/html')), b(t('pDel'), async () => { try { await repTx('readwrite', st => st.delete(r.id)); } catch (e) {} repList(); })); }
+    host.append(wrap); });
 }
 const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];
 
@@ -2427,11 +2466,12 @@ try {
 if (!DB.projects.length) addProject({ name: '', site: siteNow(), lot: plan.lot, cliff: plan.cliff, ants: plan.ants, updated: Date.now() }, true);
 let sharedIn = false;
 if (location.hash.startsWith('#p=')) {
-  const sp = GEO.unpackProject(location.hash.slice(3), TYPES, BANDS);
+  const [packed, vq] = location.hash.slice(3).split('&v='), sp = GEO.unpackProject(packed, TYPES, BANDS);
   if (sp) {
     if (!sp.name) sp.name = t('defName')(DB.projects.length + 1);
-    const same = DB.projects.find(p => content(p) === content(sp));
-    DB.current = same ? same.id : addProject(sp, true).id; sharedIn = !same;
+    const same = DB.projects.find(p => content(p) === content(sp)), twin = vq != null && !same ? DB.projects.find(p => p.name === sp.name && Math.abs(p.site.lat - sp.site.lat) < 2e-6 && Math.abs(p.site.lon - sp.site.lon) < 2e-6 && p.ants.length === sp.ants.length) : null;
+    if (twin) { const code = decodeURIComponent(vq), d = (twin.site.dests || []).find(x => x.code === code); twin.site.az = sp.site.az; twin.site.ant = { ...twin.site.ant, ...sp.site.ant }; twin.site.more = sp.site.more; if (d) twin.site.aoa = { name: d.name, title: d.title, bands: d.bands }; DB.current = twin.id; }
+    else { DB.current = same ? same.id : addProject(sp, true).id; sharedIn = !same; }
   }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
