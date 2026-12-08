@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.58
+  LU5DX Terrain Analyzer, v0.59
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -102,6 +102,8 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 .note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
 .note.bad { border-color: var(--bad); }
 .readout { font: 13px var(--mono); color: var(--muted); min-height: 1.5em; }
+#rtBtn[aria-pressed=true] { background: var(--hot); color: #fff; border-color: var(--hot); } #chart.rt { cursor: crosshair; } #rtCtl { display: contents; }
+#rtList { margin-top: 8px; display: grid; gap: 4px; } #rtList div { font: 12.5px var(--mono); display: flex; gap: 8px; align-items: baseline; } #rtList button { font: inherit; border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 4px; cursor: pointer; padding: 0 6px; } #rtList i { flex: none; width: 18px; border-top: 2.5px solid; align-self: center; }
 .rosewrap { display: grid; gap: 12px; justify-items: center; align-content: start; }
 .rosewrap > .stack { width: 100%; }
 canvas#rose { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; cursor: crosshair; touch-action: pan-y; }
@@ -376,6 +378,14 @@ footer a { color: var(--accent); }
     </div>
     <div class="sheet"><svg id="chart" viewBox="0 0 900 320" width="100%" role="img" aria-label="Elevation profile"></svg></div>
     <p class="readout" id="readout"></p>
+    <div class="twpick" id="rtRow">
+      <button type="button" class="btn x" id="rtBtn" aria-pressed="false">Ray Tracer</button>
+      <label class="inline"><span class="small muted" data-i="rtZoom"></span> <select id="rtZoomSel"></select></label>
+      <label class="inline"><input type="checkbox" id="rtOne"> <span data-i="rtOne"></span></label>
+      <span id="rtCtl" hidden><label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="rtAnt"></select></label> <label class="inline"><span class="small muted" id="rtHLab"></span> <input type="number" id="rtH" min="1" max="100" step="0.5" style="width:5.5em"></label> <button type="button" class="btn x" id="rtClear" data-i="rtClear"></button></span>
+    </div>
+    <div id="rtList" hidden></div>
+    <p class="small muted" id="rtNote" data-i="rtNote" hidden></p>
     <div class="twpick" id="cmpTwRow" hidden><span class="small muted" data-i="cmpTw"></span><span id="cmpTwList"></span></div>
     <div class="scroll" id="twFacts" hidden><table id="twTable"></table><p class="small muted" data-i="cmpTwNote"></p></div>
     <p class="note" id="srcNote" hidden></p>
@@ -500,7 +510,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.58"></script>
+<script src="engine.js?v=0.59"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -685,7 +695,7 @@ const GEO = (() => {
           ants: Object.fromEntries(Object.entries(w.ants && typeof w.ants === 'object' ? w.ants : {}).filter(([b, ty]) => Object.prototype.hasOwnProperty.call(bands, b) && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(ty))),
           tw: Object.fromEntries(Object.entries(w.tw && typeof w.tw === 'object' ? w.tw : {}).filter(([b, v]) => Object.prototype.hasOwnProperty.call(bands, b) && (v === 'best' || twId(v)))) }))(st.sweep && typeof st.sweep === 'object' ? st.sweep : {}),
         ant: (a => ({ type: ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type) ? a.type : 'dip', band: Object.prototype.hasOwnProperty.call(bands, a.band) ? String(a.band) : '20', h: num(a.h, 1, 100, 15), tol: [0, 1, 2, 3, 5, 10, 20].includes(a.tol) ? a.tol : 0, st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw), method: ['ray', 'pe', 'both'].includes(a.method) ? a.method : 'pe' }))(st.ant && typeof st.ant === 'object' ? st.ant : {}),
-        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop, flat: !!st.flat,
+        more: (Array.isArray(st.more) ? st.more : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type)).slice(0, 5).map(a => ({ type: a.type, h: num(a.h, 1, 100, 15), st: !!a.st, hide: !!a.hide, ph: Math.round(num(a.ph, 0, 180, 0)), tw: twId(a.tw) })), oop: !!st.oop, flat: !!st.flat, rays: (Array.isArray(st.rays) ? st.rays : []).filter(r => r && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(r.type) && isFinite(+r.a) && isFinite(+r.az)).slice(0, 60).map(r => ({ az: num(r.az, 0, 360, 0), a: num(r.a, -89, 89, 0), type: r.type, h: num(r.h, 1, 100, 15), tw: twId(r.tw), band: String(bands[r.band] ? r.band : 20) })),
         inv: (v => ({ bands: (Array.isArray(v.bands) ? v.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12), combos: (Array.isArray(v.combos) ? v.combos : []).filter(c => typeof c === 'string' && /^[a-z0-9+]{3,120}$/.test(c)).slice(0, 12),
           ants: (Array.isArray(v.ants) ? v.ants : []).filter(a => a && ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(a.type) && Object.prototype.hasOwnProperty.call(bands, a.band)).slice(0, 16).map(a => ({ id: twId(a.id) || 'a' + Math.random().toString(36).slice(2, 8), band: String(a.band), type: a.type, tw: a.tw === 'best' ? 'best' : twId(a.tw), h: a.h == null ? null : num(a.h, 0, 100, 20) })) }))(st.inv && typeof st.inv === 'object' ? st.inv : {}) },
       lot: pts(p.lot), cliff: pts(p.cliff),
@@ -715,6 +725,33 @@ const GEO = (() => {
   }
   // one height for several destinations: the one that loses least on average against each destination's own best
   // weights: how much each destination counts (0 = ignore it); the worst case only looks at destinations that count
+  // A geometric ray over a terrain profile, for the Ray Tracer (a teaching aid; the patterns come from the wave methods).
+  // pts: [{d, z}] ahead of the antenna, d rising from 0, z already lowered for Earth curvature. Source at d = 0, height zs. a0: launch angle, degrees above the horizontal.
+  // On each hit the ray is mirrored on the local slope (least squares over +-win metres): out = 2*slope - in.
+  // Returns { path: [[d, z]...], hits: [{ d, z, inc (grazing, deg), slope (deg), out (deg), fz: [d1, d2] first Fresnel zone on the ground, first hit only }], end: 'free' | 'back' | 'max', af (final angle, deg), dEnd }
+  function rayTrace(pts, zs, a0, lam, win = 60, maxHits = 8) {
+    const R = Math.PI / 180, n = pts.length, dEnd = pts[n - 1].d, path = [[0, zs]], hits = [];
+    const slopeAt = dh => { let sx = 0, sz = 0, sxx = 0, sxz = 0, m = 0; for (const q of pts) { if (q.d < dh - win) continue; if (q.d > dh + win) break; sx += q.d; sz += q.z; sxx += q.d * q.d; sxz += q.d * q.z; m++; } const den = m * sxx - sx * sx; return m > 1 && den > 0 ? Math.atan((m * sxz - sx * sz) / den) / R : 0; };
+    let d0 = 0, z0 = zs, a = a0, i0 = 0;
+    for (;;) {
+      if (Math.abs(a) >= 89.9) { path.push([d0, z0 + (a > 0 ? 1 : -1) * 1e4]); return { path, hits, end: a > 0 ? 'free' : 'back', af: a, dEnd }; }
+      const m = Math.tan(a * R); let hit = null;
+      for (let i = i0; i < n - 1; i++) { const p = pts[i], q = pts[i + 1]; if (q.d <= d0 + 1e-6) continue;
+        const sg = (q.z - p.z) / (q.d - p.d), den = m - sg; if (Math.abs(den) < 1e-12) continue;
+        const d = (p.z - sg * p.d - z0 + m * d0) / den;
+        if (d > d0 + 0.5 && d >= p.d - 1e-9 && d <= q.d + 1e-9) { hit = { d, z: z0 + m * (d - d0), i }; break; } }
+      if (!hit) { path.push([dEnd, z0 + m * (dEnd - d0)]); return { path, hits, end: 'free', af: a, dEnd }; }
+      const slope = slopeAt(hit.d), out = 2 * slope - a, inc = slope - a, h = { d: hit.d, z: hit.z, inc, slope, out };
+      if (!hits.length && lam > 0 && inc > 0.05) {   // first Fresnel zone of the reflection, seen from far away: half a wavelength of extra path
+        const L = Math.hypot(hit.d - d0, hit.z - z0), ps = inc * R, hp = L * Math.sin(ps), c = hp * Math.sin(ps) + lam / 2, rt = Math.sqrt(Math.max(0, c * c - hp * hp * Math.sin(ps) ** 2)), x0 = L * Math.cos(ps), cb = Math.cos(slope * R);
+        h.fz = [(c * Math.cos(ps) - rt) / Math.sin(ps) ** 2, (c * Math.cos(ps) + rt) / Math.sin(ps) ** 2].map(x => Math.max(0, Math.min(dEnd, hit.d + (x - x0) * cb)));
+      }
+      path.push([hit.d, hit.z]); hits.push(h);
+      if (out >= 90 || out <= -90) return { path, hits, end: 'back', af: out, dEnd };
+      if (hits.length >= maxHits) return { path, hits, end: 'max', af: out, dEnd };
+      d0 = hit.d; z0 = hit.z + 0.02; a = out; i0 = Math.max(0, hit.i - 1);
+    }
+  }
   function compromise(foms, weights) {
     if (!foms.length) return null;
     let w = foms.map((_, k) => (weights && weights[k] >= 0 ? +weights[k] : 1)); if (!w.some(v => v > 0)) w = w.map(() => 1);
@@ -725,7 +762,7 @@ const GEO = (() => {
     }
     return pick;
   }
-  return { bearing, bestHeight, compromise, parsePRN, figureOfMerit, sanitizeAoa, sanitizeProject, packProject, unpackProject, toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
+  return { bearing, bestHeight, compromise, rayTrace, parsePRN, figureOfMerit, sanitizeAoa, sanitizeProject, packProject, unpackProject, toLocator, fromLocator, parsePlace, dest, pixel, pixelSize, path, tilesFor, bilinear, terrarium, firstSea, arcs, toXY, fromXY, inPoly, polyArea, pathLength, distToPath, footprint, fits, TS };
 })();
 if (typeof module !== 'undefined') module.exports = GEO;
 </script>
@@ -747,6 +784,8 @@ const T = {
     tSite: 'Altura del sitio', tSiteS: 'sobre el nivel del mar', tMax: 'Máxima', tMin: 'Mínima', tEnd: 'Al final',
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
+    rtZoom: 'Zoom', rtOne: 'Escala 1:1', rtAll: 'todo', rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre',
+    rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo directo al mismo ángulo final. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
     rsZoom: 'Radio', rzInfo: (r, same) => `${r} km${same ? ' (= trayecto)' : ''}`, rzPath: '= trayecto', rsRange: 'Escala', rsAuto: 'Automática', rsPal: 'Colores', pal_div: 'Azul / naranja', pal_spec: 'Espectro por escalones', reset: 'Restablecer parámetros', resetHint: 'Vuelve azimut, distancia y antena a los valores iniciales. No mueve el punto ni borra los archivos .PRN.',
@@ -812,7 +851,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.58 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.59 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -823,6 +862,8 @@ const T = {
     tSite: 'Site elevation', tSiteS: 'above sea level', tMax: 'Highest', tMin: 'Lowest', tEnd: 'At the end',
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
+    rtZoom: 'Zoom', rtOne: '1:1 scale', rtAll: 'all', rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear',
+    rtNote: 'Ray Tracer: a visual aid with geometric rays. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the direct ray at the same final angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
     rsZoom: 'Radius', rzInfo: (r, same) => `${r} km${same ? ' (= path)' : ''}`, rzPath: '= path', rsRange: 'Scale', rsAuto: 'Automatic', rsPal: 'Colours', pal_div: 'Blue / orange', pal_spec: 'Stepped spectrum', reset: 'Reset parameters', resetHint: 'Puts azimuth, distance and antenna back to their initial values. It does not move the point or remove the .PRN files.',
@@ -888,7 +929,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.58 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.59 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -914,7 +955,7 @@ const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
 const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c, tip]) => { const th = mk('th', c, txt); if (tip) th.title = tip; hr.append(th); }); };
 const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '' }, more: [], oop: false, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} } };
-const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, flat: !!S.flat, inv: clone(inv()), aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) }, tw: { ...(S.sweep.tw || {}) } } });
+const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, flat: !!S.flat, rays: (S.rays || []).map(r => ({ ...r })), inv: clone(inv()), aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) }, tw: { ...(S.sweep.tw || {}) } } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
 let profile = null, profileBack = [], sources = [], runId = 0;
 
@@ -999,7 +1040,8 @@ function render() {
   $('srcNote').hidden = true; $('readout').textContent = '';
   $('cmpTwRow').hidden = !towers().length; $('twFacts').hidden = true; cmpList();
   if (!profile) return;
-  const P = profile, h0 = P[0].h, D = P[P.length - 1].d, PB = profileBack, B = PB.length ? -PB[PB.length - 1].d : 0;
+  const P = profile, h0 = P[0].h, DF = P[P.length - 1].d, PB = profileBack, BF = PB.length ? -PB[PB.length - 1].d : 0; let D = DF, B = BF;
+  rtControls();
   let iMax = 0, iMin = 0;
   P.forEach((p, i) => { if (p.h > P[iMax].h) iMax = i; if (p.h < P[iMin].h) iMin = i; });
   $('vSite').textContent = fmt(h0) + ' m';
@@ -1015,19 +1057,26 @@ function render() {
   if (sources.length) { $('srcNote').hidden = false; $('srcNote').textContent = t('src') + sources.map(s => s.toUpperCase()).join(', '); }
 
   // y range: at least 50 m tall so flat ground does not look like mountains
-  let lo = P[iMin].h, hi = P[iMax].h; for (const q of PB) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
+  if (rt.view > 0 && rt.view < DF) { D = rt.view; B = Math.min(BF, D * 0.08); }
+  const inV = q => q.d <= D + 1 && q.d >= -B - 1, need = rtNeed();
+  let lo = Infinity, hi = -Infinity; for (const q of P.concat(PB)) if (inV(q)) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
   // the same azimuth seen from every tower of the Planning tab
-  const TW = towers().map((T, k) => ({ T, k })).filter(x => cmpSel.has(x.T.id)).map(x => ({ ...x, e: towerProfile(x.T) })).filter(x => x.e.data);
+  const TW = towers().map((T, k) => ({ T, k })).filter(x => cmpSel.has(x.T.id) || need.tw.has(x.T.id)).map(x => ({ ...x, e: towerProfile(x.T) })).filter(x => x.e.data);
   // the site point can be hidden once another profile is on the chart
-  const showSite = cmpSite || !TW.length;
+  const showSite = cmpSite || !TW.length || need.site;
   if (!showSite) { lo = Infinity; hi = -Infinity; }
-  for (const x of TW) for (const q of x.e.data.P.concat(x.e.data.PB)) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
-  const mid = (lo + hi) / 2, span = Math.max(50, (hi - lo) * 1.15);
-  const ys = niceStep(span, 5); lo = Math.floor((mid - span / 2) / ys) * ys; hi = Math.ceil((mid + span / 2) / ys) * ys;
+  for (const x of TW) for (const q of x.e.data.P.concat(x.e.data.PB)) if (inV(q)) { lo = Math.min(lo, q.h); hi = Math.max(hi, q.h); }
+  // the Ray Tracer needs the antennas inside the picture
+  const srcs = rt.on ? rtSources(TW) : []; for (const q of srcs) hi = Math.max(hi, q.z + 3);
+  const mid = (lo + hi) / 2, span = Math.max(rt.one ? 1 : 50, (hi - lo) * 1.15); let ys;
+  if (rt.one) { const sp = (D + B) * (H - M.t - M.b) / (W - M.l - M.r), top = sp >= hi - lo ? mid + sp / 2 : hi + sp * 0.08; hi = top; lo = top - sp; ys = niceStep(sp, 5); }   // same scale on both axes: angles look as they are
+  else { ys = niceStep(span, 5); lo = Math.floor((mid - span / 2) / ys) * ys; hi = Math.ceil((mid + span / 2) / ys) * ys; }
   const xs = niceStep((D + B) / 1000, 8);
   const X = d => M.l + (W - M.l - M.r) * (d + B) / (D + B), Y = h => H - M.b - (H - M.t - M.b) * (h - lo) / (hi - lo);
-  scale = { X, D, B };
-  for (let v = lo; v <= hi + 1e-6; v += ys) {
+  scale = { X, D, B, DF, BF, lo, hi };
+  { const cp = el('clipPath', { id: 'pclip' }); cp.append(el('rect', { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b })); svg.append(cp); }
+  const CLIP = { 'clip-path': 'url(#pclip)' };
+  for (let v = Math.ceil(lo / ys - 1e-9) * ys; v <= hi + 1e-6; v += ys) {
     svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: 'var(--soft)' }));
     svg.append(el('text', { x: M.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12 }, fmt(v)));
   }
@@ -1037,17 +1086,17 @@ function render() {
   }
   const line = PB.slice().reverse().concat(P).map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.h).toFixed(1)).join('');
   if (B > 0) svg.append(el('line', { x1: X(0), x2: X(0), y1: M.t, y2: H - M.b, stroke: 'var(--line)' }));
-  if (showSite) svg.append(el('path', { d: `${line}L${X(D)} ${H - M.b}L${X(-B)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14 }));
+  if (showSite) svg.append(el('path', { d: `${line}L${X(DF)} ${H - M.b}L${X(-BF)} ${H - M.b}Z`, fill: 'var(--accent)', 'fill-opacity': .14, ...CLIP }));
   if (lo < 0 && hi > 0) svg.append(el('line', { x1: M.l, x2: W - M.r, y1: Y(0), y2: Y(0), stroke: 'var(--accent)', 'stroke-dasharray': '5 4' }));
-  if (showSite) svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  if (showSite) svg.append(el('path', { d: line, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', ...CLIP }));
   svg.append(el('line', { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, stroke: 'var(--muted)' }));
   if (seaD > 0 && seaD <= D) {
     svg.append(el('line', { x1: X(seaD), x2: X(seaD), y1: M.t + 20, y2: H - M.b, stroke: 'var(--ink)', 'stroke-dasharray': '4 3' }));
     svg.append(el('text', { x: X(seaD) + 5, y: M.t + 30, 'font-size': 12 }, t('seaLab')));
   }
-  if (pat && showSite) for (let i = 0; i < pat.xs.length; i++) if (pat.xs[i] >= -B - 1 && pat.xs[i] <= D + 1 && pat.xs[i] !== 0) svg.append(el('circle', { cx: X(pat.xs[i]), cy: Y(pat.zs[i]), r: 2.6, fill: 'var(--ink)' }));
+  if (pat && showSite) for (let i = 0; i < pat.xs.length; i++) if (pat.xs[i] >= -B - 1 && pat.xs[i] <= D + 1 && pat.xs[i] !== 0 && !rt.on) svg.append(el('circle', { cx: X(pat.xs[i]), cy: Y(pat.zs[i]), r: 2.6, fill: 'var(--ink)' }));
   for (const x of TW) { const col = twCol(x.k), pts = x.e.data.PB.slice().reverse().concat(x.e.data.P);
-    svg.append(el('path', { d: pts.map((q, i) => (i ? 'L' : 'M') + X(q.d).toFixed(1) + ' ' + Y(q.h).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }), el('circle', { cx: X(0), cy: Y(x.e.data.P[0].h), r: 3.5, fill: col })); }
+    svg.append(el('path', { d: pts.map((q, i) => (i ? 'L' : 'M') + X(q.d).toFixed(1) + ' ' + Y(q.h).toFixed(1)).join(''), fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-linejoin': 'round', ...CLIP }), el('circle', { cx: X(0), cy: Y(x.e.data.P[0].h), r: 3.5, fill: col, ...CLIP })); }
   if (TW.length) {
     const tb = $('twTable'); tb.replaceChildren(); $('twFacts').hidden = false;
     thead(tb, [[t('scTw')], [t('ctH'), 'n'], [t('ctD'), 'n'], [t('ct500'), 'n'], [t('ct2k'), 'n'], [t('ctHor'), 'n'], [t('ctSea'), 'n']]); const body = tb.createTBody();
@@ -1055,7 +1104,7 @@ function render() {
       tdc(tr, fmt(Pq[0].h) + ' m', 'n'); tdc(tr, signed(Math.round(Pq[0].h - h0)) + ' m', 'n'); tdc(tr, sl(F.s500), 'n'); tdc(tr, sl(F.s2k), 'n'); tdc(tr, F.hor > 0.05 ? `${fmt(F.hor, 1)}° (${fmt(F.dh / 1000, 1)} km)` : t('ctFree'), 'n'); tdc(tr, F.sea != null ? fmt(F.sea / 1000, 1) + ' km' : '—', 'n'); };
     if (showSite) row(t('twSite'), 'var(--accent)', P); for (const x of TW) row(twName(x.T), twCol(x.k), x.e.data.P);
   }
-  if (showSite) svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)' }));
+  if (showSite) svg.append(el('circle', { cx: X(0), cy: Y(h0), r: 4.5, fill: 'var(--hot)', ...CLIP }));
   svg.append(el('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)' }, t('xAxis')));
   svg.append(el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', 'font-size': 12, style: 'fill:var(--muted)', transform: `rotate(-90 14 ${(M.t + H - M.b) / 2})` }, t('yAxis')));
   const ex = ((H - M.t - M.b) / (hi - lo)) / ((W - M.l - M.r) / (D + B));
@@ -1063,13 +1112,15 @@ function render() {
   svg.append(el('line', { id: 'cur', x1: 0, x2: 0, y1: M.t, y2: H - M.b, stroke: 'var(--hot)', visibility: 'hidden' }));
   svg.append(el('circle', { id: 'curDot', r: 4, fill: 'var(--hot)', visibility: 'hidden' }));
   scale.Y = Y;
+  rtDraw(svg, TW);
 }
 function hover(ev) {
   if (!scale || !profile) return;
   const r = $('chart').getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
   const d = Math.min(scale.D, Math.max(-scale.B, (x - M.l) / (W - M.l - M.r) * (scale.D + scale.B) - scale.B));
-  const kb = d < 0 ? Math.round(-d / scale.B * profileBack.length) - 1 : -1;
-  const p = kb >= 0 ? profileBack[kb] : profile[Math.round(Math.max(0, d) / scale.D * (profile.length - 1))];
+  if (rt.on) { rtMove(ev, x); return; }
+  const kb = d < 0 ? Math.min(profileBack.length - 1, Math.round(-d / scale.BF * profileBack.length) - 1) : -1;
+  const p = kb >= 0 ? profileBack[kb] : profile[Math.round(Math.max(0, d) / scale.DF * (profile.length - 1))];
   const cur = $('cur'), dot = $('curDot');
   cur.setAttribute('x1', scale.X(p.d)); cur.setAttribute('x2', scale.X(p.d)); cur.setAttribute('visibility', 'visible');
   dot.setAttribute('cx', scale.X(p.d)); dot.setAttribute('cy', scale.Y(p.h)); dot.setAttribute('visibility', 'visible');
@@ -1077,9 +1128,91 @@ function hover(ev) {
   if (probe) probe.setLatLng([p.lat, p.lon]).setStyle({ opacity: 1, fillOpacity: 1 });
 }
 function unhover() {
+  if (rt.on) { const g = $('rtLive'); if (g) g.replaceChildren(); rt.hot = -1; rtMark(); }
   for (const id of ['cur', 'curDot']) { const e = $(id); if (e) e.setAttribute('visibility', 'hidden'); }
   $('readout').textContent = ''; if (probe) probe.setStyle({ opacity: 0, fillOpacity: 0 });
 }
+/* ---------- Ray Tracer: geometric rays drawn on the profile (a teaching aid, not the calculation) ---------- */
+// rt.on: tracer active · rt.i: antenna of the Terrain tab it uses · rt.h: height typed here (null = that antenna's) · rt.view: metres shown (0 = all) · rt.one: 1:1 scale
+const rt = { on: false, i: 0, h: null, view: 0, one: false, hot: -1, sig: '', shown: [] };
+const RCOL = ['#a274e0', 'var(--ok)', 'var(--warn)', 'var(--accent)', '#e06aa8', 'var(--ink)', '#7d8a96'];
+const rtAntNow = () => { const L = antList(), A = L[Math.min(rt.i, L.length - 1)]; return { type: A.type, h: rt.h == null ? A.h : rt.h, tw: twId(A), band: S.ant.band }; };
+const rtCentre = r => { const lam = 299.792458 / BANDS[r.band]; return r.type === 'vg' ? 0.05 * lam : isVE(r.type) ? Math.min(VE_MAX, r.h) + 0.1 * lam : r.h; };
+const rtHere = () => (S.rays || []).map((r, k) => ({ r, k })).filter(x => Math.abs(x.r.az - S.az) < 0.01 && (!x.r.tw || towers().some(T => T.id === x.r.tw)));
+// which profiles the tracer needs on the chart: the one under its antenna and those of the rays kept on this azimuth
+function rtNeed() { const tw = new Set(); let site = false; if (rt.on) for (const r of [rtAntNow(), ...rtHere().map(x => x.r)]) { if (r.tw) tw.add(r.tw); else site = true; } return { tw, site }; }
+const rtProf = (r, TW) => { if (!r.tw) return profile; const x = TW.find(x => x.T.id === r.tw); return x ? x.e.data.P : null; };
+function rtSources(TW) { return [rtAntNow(), ...rtHere().map(x => x.r)].map(r => { const P = rtProf(r, TW); return P ? { z: P[0].h + rtCentre(r) } : null; }).filter(Boolean); }
+function rtRun(r, TW) {
+  const P = rtProf(r, TW); if (!P) return null;
+  const pts = P.map(q => ({ d: q.d, z: q.h - drop(q.d) })), zs = P[0].h + rtCentre(r), lam = 299.792458 / BANDS[r.band], R = GEO.rayTrace(pts, zs, r.a, lam);
+  // the companion: the direct ray at the angle the bounced one ends with, to see whether that one gets through too
+  if (R.hits.length && R.end !== 'back' && R.af > -89 && R.af < 89) { const Dr = GEO.rayTrace(pts, zs, R.af, 0, 60, 1); R.direct = { path: Dr.path.slice(0, 2), blocked: Dr.hits.length ? Dr.hits[0].d : null }; }
+  for (const h of R.hits) if (h.fz) h.band = [[h.fz[0], null], ...pts.filter(q => q.d > h.fz[0] && q.d < h.fz[1]).map(q => [q.d, q.z]), [h.fz[1], null]].map(([d, z], i, L) => [d, z != null ? z : (L[i ? i - 1 : 1] || [0, h.z])[1]]);
+  R.zs = zs; R.g0 = P[0].h; return R;
+}
+const rtDeg = a => (a > 0 ? '+' : a < 0 ? '−' : '') + fmt(Math.abs(a), 1) + '°', rtKm = d => (d < 1000 ? fmt(d) + ' m' : fmt(d / 1000, 2) + ' km');
+function rtText(R, a0) {
+  let s = t('rtOut')(rtDeg(a0)); for (const h of R.hits) s += ' → ' + t('rtHit')(rtKm(h.d), fmt(h.inc, 1), rtDeg(h.slope)) + ' → ' + rtDeg(h.out);
+  s += ' · ' + (R.end === 'back' ? t('rtBack') : R.end === 'max' ? t('rtMax') : R.af <= 0 && R.hits.length ? t('rtDown')(rtKm(R.dEnd)) : t('rtFree')(rtKm(R.dEnd)));
+  if (R.direct) s += ' · ' + t('rtDir')(rtDeg(R.af)) + (R.direct.blocked != null ? t('rtBlk')(rtKm(R.direct.blocked)) : t('rtClear2'));
+  return s;
+}
+// a path of the tracer on the chart: straight in the flattened frame, so sampled (it bends up slightly on the true-altitude axis)
+const rtPath = path => { const o = []; for (let i = 0; i < path.length - 1; i++) { const [d0, z0] = path[i], [d1, z1] = path[i + 1], n = Math.max(1, Math.min(60, Math.ceil(Math.abs(d1 - d0) / Math.max(50, scale.D / 80)))); for (let j = i ? 1 : 0; j <= n; j++) { const d = d0 + (d1 - d0) * j / n, z = z0 + (z1 - z0) * j / n; o.push((o.length ? 'L' : 'M') + scale.X(d).toFixed(1) + ' ' + scale.Y(z + drop(d)).toFixed(1)); } } return o.join(''); };
+function rtShape(g, R, r, col, wide, labels) {
+  const P0 = { fill: 'none', stroke: col, 'stroke-linejoin': 'round' };
+  g.append(el('line', { x1: scale.X(0), x2: scale.X(0), y1: scale.Y(R.g0), y2: scale.Y(R.zs), stroke: col, 'stroke-width': 1.5 }), el('circle', { cx: scale.X(0), cy: scale.Y(R.zs), r: 3, fill: col }));
+  for (const h of R.hits) if (h.band && h.band.length > 1) g.append(el('path', { d: rtPath(h.band), ...P0, 'stroke-width': 6, 'stroke-opacity': .28, 'stroke-linecap': 'round' }));
+  if (R.direct) g.append(el('path', { d: rtPath(R.direct.path), ...P0, 'stroke-width': 1.2, 'stroke-dasharray': '5 4' }));
+  g.append(el('path', { d: rtPath(R.path), ...P0, 'stroke-width': wide }));
+  for (const h of R.hits) g.append(el('circle', { cx: scale.X(h.d), cy: scale.Y(h.z + drop(h.d)), r: 3, fill: col }));
+  if (R.direct && R.direct.blocked != null) { const q = R.direct.path[1], x = scale.X(q[0]), y = scale.Y(q[1] + drop(q[0])); g.append(el('path', { d: `M${x - 4} ${y - 4}L${x + 4} ${y + 4}M${x - 4} ${y + 4}L${x + 4} ${y - 4}`, stroke: col, 'stroke-width': 2 })); }
+  if (labels) for (const h of R.hits) g.append(el('text', { x: Math.min(W - M.r - 70, scale.X(h.d) + 7), y: Math.max(M.t + 12, Math.min(H - M.b - 6, scale.Y(h.z + drop(h.d)) + 16)), 'font-size': 11.5, style: 'fill:var(--ink);paint-order:stroke;stroke:var(--panel, var(--bg));stroke-width:3px' }, `${fmt(h.inc, 1)}° → ${rtDeg(h.out)}`));
+}
+function rtControls() {
+  const L = antList(), sig = [lang, rt.on, rt.i, L.map(A => A.type + A.h + twId(A)).join(), S.ant.band, towers().map(twName).join(), profile ? profile[profile.length - 1].d : 0].join('|');
+  if (sig === rt.sig) return; rt.sig = sig; rt.i = Math.min(rt.i, L.length - 1);
+  const DF = profile ? profile[profile.length - 1].d : 0, zs = $('rtZoomSel'); zs.replaceChildren(new Option(t('rtAll'), 0), ...[100, 250, 500, 1000, 2000, 5000, 10000, 20000].filter(v => v < DF).map(v => new Option(rtKm(v), v))); if (![...zs.options].some(o => +o.value === rt.view)) rt.view = 0; zs.value = rt.view;
+  $('rtBtn').setAttribute('aria-pressed', rt.on); $('rtCtl').hidden = !rt.on; $('rtNote').hidden = !rt.on; $('chart').classList.toggle('rt', rt.on);
+  const A = L[rt.i], T = twOf(A); $('rtAnt').replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); })); $('rtAnt').value = rt.i;
+  $('rtHLab').textContent = isVE(A.type) ? t('rtBase') : t('rtHgt'); $('rtH').disabled = A.type === 'vg'; $('rtH').max = isVE(A.type) ? VE_MAX : 100; $('rtH').value = A.type === 'vg' ? '' : rt.h == null ? A.h : rt.h;
+}
+function rtDraw(svg, TW) {
+  const list = $('rtList'); list.replaceChildren(); rt.shown = []; rt.TW = TW; list.hidden = true; if (!rt.on || !scale) return;
+  const g = el('g', { 'clip-path': 'url(#pclip)' }); svg.append(g);
+  for (const { r, k } of rtHere()) { const R = rtRun(r, TW); if (!R) continue; const n = rt.shown.length, col = RCOL[n % RCOL.length], gg = el('g', { 'data-ray': n }); g.append(gg); rtShape(gg, R, r, col, 1.8, false); rt.shown.push({ k, R, r, g: gg });
+    { const a = R.path[0], b = R.path[1], dl = Math.min(b[0], scale.D) * 0.5, zl = a[1] + (b[1] - a[1]) * (dl - a[0]) / ((b[0] - a[0]) || 1); gg.append(el('text', { x: scale.X(dl) + 3, y: Math.max(M.t + 12, Math.min(H - M.b - 4, scale.Y(zl + drop(dl)) - 5)), 'font-size': 12, 'font-weight': 600, style: `fill:${col};paint-order:stroke;stroke:var(--bg);stroke-width:3px` }, String(n + 1))); }
+    const row = mk('div'), sw = mk('i'), b = mk('button', null, '×'), tw = r.tw ? towers().find(T => T.id === r.tw) : null; sw.style.borderTopColor = col; b.type = 'button'; b.title = t('rtDel'); b.addEventListener('click', () => rtRemove(k));
+    row.append(sw, mk('b', null, String(n + 1)), mk('span', null, `${antLabel(r)} · ${tw ? twName(tw) : t('twSite')} · ${rtText(R, r.a)}`), b); list.append(row); }
+  list.hidden = !rt.shown.length; $('rtClear').disabled = !rt.shown.length;
+  svg.append(el('g', { id: 'rtLive', 'clip-path': 'url(#pclip)', 'pointer-events': 'none' }));
+}
+function rtRemove(k) { S.rays.splice(k, 1); saveProject(); render(); }
+function rtMark() { for (const [n, x] of rt.shown.entries()) x.g.setAttribute('opacity', rt.hot < 0 || rt.hot === n ? 1 : .35); }
+// pointer -> launch angle from the tracer's antenna; near a kept ray, that ray lights up (right click removes it)
+function rtAim(ev) {
+  const r = $('chart').getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+  const d = (x - M.l) / (W - M.l - M.r) * (scale.D + scale.B) - scale.B, alt = scale.lo + (H - M.b - y) / (H - M.t - M.b) * (scale.hi - scale.lo), A = rtAntNow(), P = rtProf(A, rt.TW || []);
+  if (!P || d < 2) return null; const zs = P[0].h + rtCentre(A); return { ...A, az: S.az, a: Math.max(-89, Math.min(89, Math.round(Math.atan2(alt - drop(d) - zs, d) * 1800 / Math.PI) / 10)), x, y };
+}
+function rtNear(x, y) { let best = -1, bd = 7; for (const [n, s] of rt.shown.entries()) { const P = s.R.path; for (let i = 0; i < P.length - 1; i++) { const m = 24; for (let j = 0; j <= m; j++) { const d = P[i][0] + (P[i + 1][0] - P[i][0]) * j / m; if (d > scale.D) break; const z = P[i][1] + (P[i + 1][1] - P[i][1]) * j / m, dx = scale.X(d) - x, dy = scale.Y(z + drop(d)) - y; if (j < m) { const d2 = P[i][0] + (P[i + 1][0] - P[i][0]) * (j + 1) / m, z2 = P[i][1] + (P[i + 1][1] - P[i][1]) * (j + 1) / m, ex = scale.X(d2) - scale.X(d), ey = scale.Y(z2 + drop(d2)) - scale.Y(z + drop(d)), L2 = ex * ex + ey * ey, u = L2 ? Math.max(0, Math.min(1, -(dx * ex + dy * ey) / L2)) : 0, q = Math.hypot(dx + u * ex, dy + u * ey); if (q < bd) { bd = q; best = n; } } } } } return best; }
+function rtMove(ev) {
+  for (const id of ['cur', 'curDot']) { const e = $(id); if (e) e.setAttribute('visibility', 'hidden'); }
+  const g = $('rtLive'); if (!g) return; g.replaceChildren(); const aim = rtAim(ev);
+  if (aim) { rt.hot = rtNear(aim.x, aim.y); rtMark(); }
+  if (!aim) { $('readout').textContent = t('rtHint'); return; }
+  if (rt.hot >= 0) { $('readout').textContent = `${rt.hot + 1} · ${rtText(rt.shown[rt.hot].R, rt.shown[rt.hot].r.a)} · ${t('rtRight')}`; return; }
+  const R = rtRun(aim, rt.TW || []); if (!R) return; rtShape(g, R, aim, 'var(--hot)', 2, true); $('readout').textContent = rtText(R, aim.a);
+}
+$('chart').addEventListener('click', ev => { if (!rt.on || !scale || !profile) return; const aim = rtAim(ev); if (!aim || rtNear(aim.x, aim.y) >= 0) return; if (!S.rays) S.rays = []; if (S.rays.length >= 60) S.rays.shift(); S.rays.push({ az: S.az, a: aim.a, type: aim.type, h: aim.h, tw: aim.tw, band: aim.band }); saveProject(); render(); });
+$('chart').addEventListener('contextmenu', ev => { if (!rt.on || !scale) return; ev.preventDefault(); const aim = rtAim(ev), n = aim ? rtNear(aim.x, aim.y) : -1; if (n >= 0) rtRemove(rt.shown[n].k); });
+$('rtBtn').addEventListener('click', () => { rt.on = !rt.on; render(); });
+$('rtZoomSel').addEventListener('change', () => { rt.view = +$('rtZoomSel').value; render(); });
+$('rtOne').addEventListener('change', () => { rt.one = $('rtOne').checked; render(); });
+$('rtAnt').addEventListener('change', () => { rt.i = +$('rtAnt').value; rt.h = null; render(); });
+$('rtH').addEventListener('change', () => { const A = antList()[rt.i], v = +$('rtH').value; rt.h = isFinite(v) && v >= 1 ? Math.min(isVE(A.type) ? VE_MAX : 100, v) : null; rt.sig = ''; render(); });
+$('rtClear').addEventListener('click', () => { const ks = new Set(rtHere().map(x => x.k)); S.rays = S.rays.filter((_, k) => !ks.has(k)); saveProject(); render(); });
 $('chart').addEventListener('pointermove', hover);
 $('chart').addEventListener('pointerleave', unhover);
 if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = Math.round($('chart').parentElement.clientWidth); if (w !== lastW) { lastW = w; render(); } }).observe($('chart').parentElement); }
@@ -1158,7 +1291,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.58'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.59'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1419,7 +1552,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.58')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.59')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -2434,7 +2567,7 @@ function addProject(p, makeCurrent) {
 // load a project into the working state and redraw everything
 function openProject(id, initial) {
   const p = DB.projects.find(x => x.id === id) || DB.projects[0];
-  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.more = (p.site.more || []).map(a => ({ ...a })); S.oop = !!p.site.oop; S.flat = !!p.site.flat; S.inv = clone(p.site.inv || { bands: [], ants: [], combos: [] }); S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, ...(p.site.sweep || {}) }; S.sweep.ants = { ...(S.sweep.ants || {}) }; S.sweep.tw = { ...(S.sweep.tw || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
+  DB.current = p.id; Object.assign(S, p.site); S.ant = { ...S.ant, ...(p.site.ant || {}) }; S.more = (p.site.more || []).map(a => ({ ...a })); S.oop = !!p.site.oop; S.flat = !!p.site.flat; S.rays = (p.site.rays || []).map(r => ({ ...r })); S.inv = clone(p.site.inv || { bands: [], ants: [], combos: [] }); S.aoa = p.site.aoa || null; S.dests = clone(p.site.dests || []); S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, ...(p.site.sweep || {}) }; S.sweep.ants = { ...(S.sweep.ants || {}) }; S.sweep.tw = { ...(S.sweep.tw || {}) }; destRes = null; plan = { lot: clone(p.lot), cliff: clone(p.cliff), ants: clone(p.ants) };
   pmode = null; planView = null; storeDB();
   if (initial) return;
   $('pmap').classList.remove('drawing');
@@ -2524,7 +2657,7 @@ function syncInputs() {
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
 $('btnReset').addEventListener('click', () => {
-  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '', method: S.ant.method || 'pe' }; S.oop = false; S.flat = false; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} }; destRes = null;
+  S.az = 0; S.dist = 5; S.back = 250; S.ant = { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '', method: S.ant.method || 'pe' }; S.oop = false; S.flat = false; S.rays = []; S.more = []; S.sweep = { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} }; destRes = null;
   syncInputs(); patControls(); update(false); renderDest(); saveProject();
 });
 let timer = 0;

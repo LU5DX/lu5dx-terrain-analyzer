@@ -177,3 +177,12 @@ Lo que ya se decidió para el Designer y vale acá:
 
 1. Terrain mesh around the site from the same elevation tiles, three.js loaded only when the tab opens: orbit, zoom, vertical exaggeration, azimuth lines to destinations, towers; optional satellite drape.
 2. 3D lobe (MMANA/EZNEC look): full wave at 36–72 azimuths × an azimuth pattern per antenna type (to be added; today only elevation patterns exist). The lobe is symbolic (far field, not to map scale).
+
+## v0.59 — Ray Tracer on the terrain profile
+
+- Profile card (Terrain tab): `Ray Tracer` toggle, zoom (first 100 m … 20 km) and `1:1 scale` (same scale on both axes, so drawn angles are true). Zoom and 1:1 also work with the tracer off.
+- `GEO.rayTrace(pts, zs, a0, lam)`: geometric ray over the profile (lowered for Earth curvature), mirrored at each hit on the least-squares slope over ±60 m (`out = 2·slope − in`), up to 8 hits; first Fresnel zone of the first reflection (λ/2 extra path, receiver far away) returned as `fz` and drawn as a thick band on the ground. Checked against the textbook case (20 m, −7.7°: flat → 147.9 m, +7.7°; −3° slope from 50 m → 209.9 m, incidence 4.7°, +1.7°).
+- The tracer uses one of the antennas of the Terrain tab (its place decides which profile) with a height that can be changed in the tracer without touching the pattern. Mouse aims, click keeps, right click on a kept ray (or × in the list) removes. The dashed companion is the direct ray at the final angle of the bounced one.
+- Kept rays: `S.rays = [{ az, a, type, h, tw, band }]`, saved with the project (not in the share link), shown only on their azimuth and only while the tracer is on; recomputed from those parameters on every render.
+- Decision: slope is local (±60 m), not averaged over the Fresnel zone: at low grazing angles that zone is hundreds of metres to kilometres long, and a plane fitted through a ridge inside it would hide exactly what the tool is meant to show. The zone is drawn instead.
+- Limits: purely geometric (no diffraction, no phase, no gain); a click within 7 px of a kept ray is ignored; no touch gesture for aiming.
