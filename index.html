@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.57
+  LU5DX Terrain Analyzer, v0.58
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -500,7 +500,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.57"></script>
+<script src="engine.js?v=0.58"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -812,7 +812,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.57 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.58 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -888,7 +888,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.57 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.58 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1158,7 +1158,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.57'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.58'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1419,7 +1419,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.57')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.58')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1686,7 +1686,7 @@ Object.assign(T.es, {
   g1: '1. Resumen', g2: '2. La estación', g3: '3. El terreno hacia cada destino', g4: '4. Banda por banda', g5: '5. Límites del cálculo',
   gMx: 'En cada casilla: la mejor opción instalada, su figura de mérito y el efecto del terreno. Color: cuánto se pierde contra la altura recomendada en ese mismo lugar (verde, menos de 1 dB; amarillo, de 1 a 3 dB; rojo, más de 3 dB).',
   gcOpt: 'Opción', gcFom: 'Figura de mérito', gcFlat: 'Fig. de mérito sobre plano', gcEff: 'Efecto del terreno', gcWin: 'Es la mejor', gcNear: 'A menos de 1 dB', gcRef: 'Altura recomendada',
-  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. Para archivarlos en una carpeta tuya, exportalos como página web; ese archivo se puede volver a cargar acá. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gLoadR: 'Cargar reporte desde archivo…', gLoaded: (ok, bad) => (ok ? `${ok} reporte${ok > 1 ? 's' : ''} cargado${ok > 1 ? 's' : ''}.` : '') + (bad ? ` ${bad} archivo${bad > 1 ? 's' : ''} no ${bad > 1 ? 'son' : 'es'} un reporte exportado desde la v0.57 o posterior.` : ''), gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
+  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. Para archivarlos en una carpeta tuya, exportalos como página web; ese archivo se puede volver a cargar acá. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gLoadR: 'Cargar reporte desde archivo…', gLoaded: (ok, bad) => (ok ? `${ok} reporte${ok > 1 ? 's' : ''} cargado${ok > 1 ? 's' : ''}.` : '') + (bad ? ` ${bad} archivo${bad > 1 ? 's' : ''} no ${bad > 1 ? 'son' : 'es'} un reporte exportado desde la v0.57 o posterior.` : ''), gNoPick: 'Este navegador no deja elegir la carpeta desde el sitio: el archivo va a Descargas. Para elegirla, activá en el navegador la opción de preguntar siempre dónde guardar los archivos (en Firefox: Ajustes → General → Descargas).', gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'en el piso', gRec: h => `${h} m (recomendada)`,
   gOne: (n, h, m, w, d) => `Una sola altura para todos los destinos, antena ${n}: ${h} m. Pierde en promedio ${m} dB contra la mejor altura de cada destino (peor caso ${w} dB, hacia ${d}).`, gOneNow: (h, m, w) => `A la altura instalada (${h} m) pierde en promedio ${m} dB (peor caso ${w} dB).`,
   gHoles: 'Agujeros', gNoHoles: 'Sin agujeros: en ningún ángulo que se necesite más del 5 % del tiempo lo instalado queda más de 3 dB debajo de lo que daría la mejor altura en esa torre.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° a ' + b + '°'} (${p} % del tiempo, hasta ${d} dB debajo de lo que daría la mejor altura para ese ángulo)`,
@@ -1708,7 +1708,7 @@ Object.assign(T.en, {
   g1: '1. Summary', g2: '2. The station', g3: '3. The terrain towards each destination', g4: '4. Band by band', g5: '5. Limits of the calculation',
   gMx: 'In each cell: the best installed option, its figure of merit and the terrain effect. Colour: how much is lost against the recommended height at that same place (green, under 1 dB; yellow, 1 to 3 dB; red, over 3 dB).',
   gcOpt: 'Option', gcFom: 'Figure of merit', gcFlat: 'Figure of merit, flat ground', gcEff: 'Terrain effect', gcWin: 'Is the best', gcNear: 'Within 1 dB', gcRef: 'Recommended height',
-  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. To file them in a folder of your own, export them as a web page; that file can be loaded back here. "View in Terrain" opens the project of the report on that case.', gLoadR: 'Load a report from a file…', gLoaded: (ok, bad) => (ok ? `${ok} report${ok > 1 ? 's' : ''} loaded.` : '') + (bad ? ` ${bad} file${bad > 1 ? 's are' : ' is'} not a report exported from v0.57 or later.` : ''), gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
+  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. To file them in a folder of your own, export them as a web page; that file can be loaded back here. "View in Terrain" opens the project of the report on that case.', gLoadR: 'Load a report from a file…', gLoaded: (ok, bad) => (ok ? `${ok} report${ok > 1 ? 's' : ''} loaded.` : '') + (bad ? ` ${bad} file${bad > 1 ? 's are' : ' is'} not a report exported from v0.57 or later.` : ''), gNoPick: 'This browser does not let the site ask for a folder: the file goes to Downloads. To choose it, turn on the browser option to always ask where to save files (in Firefox: Settings → General → Downloads).', gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'on the ground', gRec: h => `${h} m (recommended)`,
   gOne: (n, h, m, w, d) => `One height for every destination, antenna ${n}: ${h} m. It loses ${m} dB on average against the best height of each destination (worst case ${w} dB, towards ${d}).`, gOneNow: (h, m, w) => `At the installed height (${h} m) it loses ${m} dB on average (worst case ${w} dB).`,
   gHoles: 'Holes', gNoHoles: 'No holes: at no angle needed more than 5 % of the time is what is installed more than 3 dB under what the best height on that tower would give.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° to ' + b + '°'} (${p} % of the time, up to ${d} dB under what the best height would give at that angle)`,
@@ -1778,7 +1778,7 @@ function renderGuide() {
     b.addEventListener('click', () => { if (gBusy) { gRunId++; gBusy = false; renderGuide(); } else runGuide(); }); row.append(b);
     { const c7 = card(7, t('gSavedT')), host = mk('div'); host.id = 'gSaved'; const lb = mk('button', 'btn', t('gLoadR')), fi = mk('input'), lm = mk('span', 'small muted'); lb.type = 'button'; lb.style.justifySelf = 'start'; fi.type = 'file'; fi.multiple = true; fi.accept = '.html,.htm,text/html'; fi.hidden = true; lm.style.marginLeft = '10px'; lb.addEventListener('click', () => fi.click());
       fi.addEventListener('change', async () => { let ok = 0, bad = 0; for (const f of fi.files) { let r = false; try { r = await repImport(f); } catch (e) {} if (r) ok++; else bad++; } fi.value = ''; lm.textContent = t('gLoaded')(ok, bad); repList(); });
-      const lrow = mk('div'); lrow.append(lb, fi, lm); c7.append(host, lrow, mk('p', 'small muted', t('gSavedNote'))); out.insertBefore(c, c7); repList(); }
+      const lrow = mk('div'); lrow.append(lb, fi, lm); c7.append(host, lrow, mk('p', 'small muted', t('gSavedNote') + (window.showSaveFilePicker ? '' : ' ' + t('gNoPick')))); out.insertBefore(c, c7); repList(); }
     c.append(mk('p', S.ant.method === 'ray' ? 'gwarnS' : 'small muted', t('gMeth')(t('m_' + (S.ant.method === 'ray' ? 'ray' : 'pe'))) + (S.ant.method === 'ray' ? ' ' + t('gRayWarn') : '')), row, st); }
 }
 async function runGuide() {
@@ -2028,7 +2028,7 @@ function openReport(rec) {
   const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev) root.dataset.theme = prev; else delete root.dataset.theme; printRedraw(); };
   root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
   const bar = mk('div', 'rbar'), msg = mk('span', 'small muted'), btn = (txt, fn, on) => { const b = mk('button', 'btn' + (on ? ' on' : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
-  btn(t('rPrint'), () => window.print(), true); btn(t('gPage'), async () => { if (await repExport(rec)) msg.textContent = t('gPageMsg'); });
+  btn(t('rPrint'), () => window.print(), true); btn(t('gPage'), async () => { if (await repExport(rec)) msg.textContent = t('gPageMsg') + (window.showSaveFilePicker ? '' : ' ' + t('gNoPick')); });
   // the file for an AI: everything in one, one file per band, or a single band (a long file can reach an AI cut)
   const pick = mk('select'); pick.append(new Option(t('gAllBands'), ''), new Option(t('gEachBand'), 'each'), ...rec.bands.map(b => new Option(t('gOnlyBand')(b), b))); pick.setAttribute('aria-label', t('gBands')); if (rec.bands.length > 1) bar.append(pick);
   btn(t('gDataAI'), async () => { const v = rec.bands.length > 1 ? pick.value : '', sets = v === 'each' ? rec.bands.map(b => [b, rec.texts[b]]) : v ? [[v, rec.texts[v]]] : [['', rec.text]], sizes = [];
