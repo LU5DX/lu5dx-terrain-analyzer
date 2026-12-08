@@ -230,3 +230,15 @@ Lo que ya se decidió para el Designer y vale acá:
 
 - "Export calculation case": the `engine` section now holds what antenna 1 really used. Full wave: forward profile of its place, `seaStretches`, land and sea constants, curvature flag. Rays: the simplified profile, as before.
 - Checked on a real bay (Ushuaia, az 51, vertical on 40 m, sea from 359 to 1617 m, far shore rising to 147 m): weighted error against `mom_v.py` 0.9 dB with the sea on its stretch, 1.8 dB with the old endless sea (6 dB too much at 2 degrees, a false null at 5). Above 20 degrees the error is 1.6 to 1.7 dB: the antenna stands on a 20 to 35 degree hillside, steeper than anything in the validation set, and the hill behind it is not modelled.
+
+## v0.68 — warning for ground that rises behind the antenna
+
+- The full-wave method uses forward terrain only. `backRise(P0h, PB, hc)` gives the horizon looking back from the antenna within 2 km; a warning shows under the pattern (`#backWarn`, from `backCheck()` at the end of `render()`) and at the top of the guided report when it is 5 degrees or more for a dipole or a single vertical, 15 or more for a Yagi or a 4 Square (`BACK_LIM`). Needs "Behind" other than none; rays are not warned (they use the back terrain).
+- Size of the effect, measured with `mom_v.py` on the Ushuaia case (hill behind rising 180 m in 300 m, horizon back at 40 degrees): vertical on 40 m +0.9 to +1.9 dB (max 2.3); an isotropic horizontal source at 15 m on 20 m within about 1 dB up to 15 degrees, then -1.4 to -5.5 dB from 20 to 30 degrees (9.6 dB in a null). Modelling it (a two-way method) is not started.
+
+## v0.69 — 3D view, stage 1
+
+- New tab "3D": the terrain around the site as a lit surface that can be turned. Plain WebGL in `index.html` (no library, nothing extra to download): object `V3`, functions `v3Load` (181 x 181 heights on a square of side 2R from the same elevation tiles), `v3Build` (mesh, colours by height, sea in blue, strips draped on the ground for north, the path azimuth and each destination, masts for the site and the Planning places), `v3Draw` (own perspective and look-at matrices, HTML labels projected over the canvas), `v3Show`.
+- Controls: radius 1 to 20 km, vertical exaggeration x1 to x5, destinations on/off, drag to orbit, wheel to zoom, Shift or right drag to pan, pinch on touch, double click or the button to go home (from behind the site, looking along the azimuth).
+- Decision: no three.js. A terrain mesh plus strips is about 100 lines of WebGL, keeps the tool a single page with no new dependency, and the later lobe is just another mesh.
+- Not done (stage 2 and beyond): the 3D lobe (needs an azimuth pattern per antenna type and 36 to 72 full-wave runs), satellite drape, click on the surface to set the azimuth, the 3D view inside the report. Masts are drawn at least 3.5 % of the radius tall.

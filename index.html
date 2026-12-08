@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.67
+  LU5DX Terrain Analyzer, v0.69
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -170,6 +170,8 @@ i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; mar
 tr.best td { font-weight: 600; } td.hl { color: var(--ok); font-weight: 600; }
 tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
+#tab3d { padding: 20px; } #v3Host { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; } #v3C { display: block; width: 100%; height: min(72vh, 760px); cursor: grab; } #v3C:active { cursor: grabbing; }
+#v3Labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } #v3Labels span { position: absolute; transform: translate(-50%, -100%); font: 600 12px var(--mono); color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; }
 #tabGuide { padding: 20px; } #gOut { display: grid; gap: 20px; max-width: 1100px; margin: 0 auto; }
 .gchk { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; } .grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .gwarnS { font-size: 13.5px; border-left: 3px solid var(--hot); padding: 8px 12px; background: var(--bg); margin: 0; }
@@ -288,6 +290,7 @@ footer a { color: var(--accent); }
       <label><input type="radio" name="tab" value="dest"><span data-i="tabDest"></span></label>
       <label><input type="radio" name="tab" value="plan"><span data-i="tabPlan"></span></label>
       <label><input type="radio" name="tab" value="guide"><span data-i="tabGuide"></span></label>
+      <label><input type="radio" name="tab" value="v3"><span data-i="tab3d"></span></label>
     </div>
     <button class="btn" id="btnPdf" type="button" data-i="pdf"></button>
     <div class="seg" role="radiogroup" aria-label="Language">
@@ -418,6 +421,7 @@ footer a { color: var(--accent); }
     <p class="small muted" data-i="pGndNote"></p>
     <p class="small muted" id="stInfo"></p>
     <p class="small" id="stWarn" style="color:var(--warn)" hidden></p>
+    <p class="small" id="backWarn" style="color:var(--warn)" hidden></p>
     </div>
     <div class="mini"><canvas id="mini" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn" type="button" aria-label="-1°">−</button><b id="miniAz"></b><button class="btn x" id="azUp" type="button" aria-label="+1°">+</button></div></div>
     </div>
@@ -504,6 +508,17 @@ footer a { color: var(--accent); }
 </div>
 
 <div id="tabGuide" hidden><main id="gOut"></main></div>
+<div id="tab3d" hidden><section class="card">
+  <div class="head"><h2 data-i="v3T"></h2><span class="small muted" id="v3Status" role="status"></span></div>
+  <div class="twpick">
+    <label class="inline"><span class="small muted" data-i="v3R"></span> <select id="v3Rsel"></select></label>
+    <label class="inline"><span class="small muted" data-i="v3Ex"></span> <select id="v3Exsel"></select></label>
+    <label class="inline"><input type="checkbox" id="v3Dests" checked> <span data-i="v3Dests"></span></label>
+    <button type="button" class="btn x" id="v3Reset" data-i="v3Reset"></button>
+  </div>
+  <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div></div>
+  <p class="small muted" data-i="v3Note"></p>
+</section></div>
 
 <div id="report" hidden></div>
 <footer>
@@ -512,7 +527,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.67"></script>
+<script src="engine.js?v=0.69"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -788,6 +803,7 @@ const T = {
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
     rtZoom: 'Zoom (o ruedita)', rtOne: 'Escala 1:1', rtAll: d => `todo (${d})`, rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre', rtMate: a => `reflejado que termina en ${a}: `, rtNoMate: 'ninguno (el terreno no refleja nada hacia ese ángulo)',
     rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo compañero: el directo al mismo ángulo final o, si apuntás al cielo, el que va al suelo y termina en ese mismo ángulo. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
+    backWarn: 'Terreno que sube detrás de la antena: el cálculo de onda completa usa solo el terreno hacia adelante, así que esa pared no está en el diagrama.', backOne: (n, a, d, omni) => `Antena ${n}: el horizonte hacia atrás está a ${a}° (a ${d} m). ` + (omni ? 'Esta antena irradia igual hacia atrás; el diagrama real puede diferir en 1 a 2 dB, y en varios dB por encima de 20°.' : 'Irradia poco hacia atrás, pero con una pared así el diagrama real puede diferir alrededor de 1 dB.'), backRep: 'Para una vertical sola o un dipolo el resultado real puede diferir en 1 a 2 dB, y más por encima de 20°; para una Yagi o un 4 Square, alrededor de 1 dB.',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
     rsZoom: 'Radio', rzInfo: (r, same) => `${r} km${same ? ' (= trayecto)' : ''}`, rzPath: '= trayecto', rsRange: 'Escala', rsAuto: 'Automática', rsPal: 'Colores', pal_div: 'Azul / naranja', pal_spec: 'Espectro por escalones', reset: 'Restablecer parámetros', resetHint: 'Vuelve azimut, distancia y antena a los valores iniciales. No mueve el punto ni borra los archivos .PRN.',
@@ -855,7 +871,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.67 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.69 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -868,6 +884,7 @@ const T = {
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
     rtZoom: 'Zoom (or wheel)', rtOne: '1:1 scale', rtAll: d => `all (${d})`, rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear', rtMate: a => `reflected ray that ends at ${a}: `, rtNoMate: 'none (the ground reflects nothing towards that angle)',
     rtNote: 'Ray Tracer: a visual aid with geometric rays. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the companion ray: the direct one at the same final angle or, when you aim at the sky, the one sent to the ground that ends at that same angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
+    backWarn: 'Ground that rises behind the antenna: the full-wave calculation only uses the terrain in front, so that wall is not in the pattern.', backOne: (n, a, d, omni) => `Antenna ${n}: the horizon looking back is at ${a}° (${d} m away). ` + (omni ? 'This antenna radiates backwards just as much; the real pattern can differ by 1 to 2 dB, and by several dB above 20°.' : 'It radiates little backwards, but with such a wall the real pattern can differ by about 1 dB.'), backRep: 'For a single vertical or a dipole the real result can differ by 1 to 2 dB, and more above 20°; for a Yagi or a 4 Square, by about 1 dB.',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
     rsZoom: 'Radius', rzInfo: (r, same) => `${r} km${same ? ' (= path)' : ''}`, rzPath: '= path', rsRange: 'Scale', rsAuto: 'Automatic', rsPal: 'Colours', pal_div: 'Blue / orange', pal_spec: 'Stepped spectrum', reset: 'Reset parameters', resetHint: 'Puts azimuth, distance and antenna back to their initial values. It does not move the point or remove the .PRN files.',
@@ -935,7 +952,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.67 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.69 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1045,7 +1062,7 @@ function render() {
   for (const id of ['vMaxS', 'vMinS', 'vEndS', 'vSeaS']) $(id).textContent = '';
   $('srcNote').hidden = true; $('readout').textContent = '';
   $('cmpTwRow').hidden = !towers().length; $('twFacts').hidden = true; cmpList();
-  if (!profile) return;
+  if (!profile) { $('backWarn').hidden = true; return; }
   const P = profile, h0 = P[0].h, DF = P[P.length - 1].d, PB = profileBack, BF = PB.length ? -PB[PB.length - 1].d : 0; let D = DF, B = BF;
   rtControls();
   let iMax = 0, iMin = 0;
@@ -1118,7 +1135,7 @@ function render() {
   svg.append(el('line', { id: 'cur', x1: 0, x2: 0, y1: M.t, y2: H - M.b, stroke: 'var(--hot)', visibility: 'hidden' }));
   svg.append(el('circle', { id: 'curDot', r: 4, fill: 'var(--hot)', visibility: 'hidden' }));
   scale.Y = Y;
-  rtDraw(svg, TW);
+  rtDraw(svg, TW); backCheck();
 }
 function hover(ev) {
   if (!scale || !profile) return;
@@ -1326,7 +1343,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.67'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.69'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1592,7 +1609,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.67')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.69')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1829,6 +1846,15 @@ document.querySelectorAll('section.card').forEach(popButton);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const c = document.querySelector('.card.pop'); if (c) popToggle(c); } });
 
 /* ---------- full report: recommendation, terrain towards each destination, per-band detail ---------- */
+// Ground that rises behind the antenna. The full-wave method only knows the terrain in front, so a hill or a cliff at the back
+// is not in the pattern: worth a warning when the antenna also radiates backwards (dipole, single vertical), and for a
+// directional one (Yagi, 4 Square) only when the wall is high. Horizon seen from the antenna, looking back, within 2 km.
+const BACK_LIM = ty => (/^y\d|^sq$/.test(ty) ? 15 : 5);
+function backRise(P0h, PB, hc) { let ang = 0, d = 0; for (const q of PB || []) { const x = Math.abs(q.d); if (x > 2000 || x < 1) continue; const a = Math.atan2(q.h - (P0h + hc), x) * 180 / Math.PI; if (a > ang) { ang = a; d = x; } } return { ang, d }; }
+function backCheck() {
+  { const L = antList().map((A, i) => { if (!usePE(A) || !profile) return null; const T = twOf(A), e = T ? towerProfile(T) : null, D = T ? (e && e.data) : { P: profile, PB: profileBack }; if (!D) return null; const b = backRise(D.P[0].h, D.PB, elHeight(A)); return b.ang >= BACK_LIM(A.type) ? t('backOne')(i + 1, fmt(b.ang), fmt(Math.round(b.d / 10) * 10), !/^y\d|^sq$/.test(A.type)) : null; }).filter(Boolean);
+    $('backWarn').hidden = !L.length; $('backWarn').textContent = L.length ? t('backWarn') + ' ' + L.join(' ') : ''; }
+}
 function terrainFacts(P) {
   const h0 = P[0].h, at = dist => { const q = P.find(v => v.d >= dist) || P[P.length - 1]; return Math.atan2(q.h - h0, q.d) * 180 / Math.PI; };
   let hor = -90, dh = 0; for (let i = 1; i < P.length; i++) { const a = Math.atan2(P[i].h - drop(P[i].d) - (h0 + 20), P[i].d) * 180 / Math.PI; if (a > hor) { hor = a; dh = P[i].d; } }
@@ -1847,6 +1873,8 @@ function reportProfile(P, az) {
 }
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 Object.assign(T.es, {
+  tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
+  v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con radios grandes se dibujan más altos de lo real para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
   tabGuide: 'Reporte guiado', gTitle: 'Reporte guiado', gIntro: 'Genera un reporte de una sola vez con los datos que cargues acá: qué antenas hay en cada torre y cómo rinden hacia cada destino. No reemplaza todas las combinaciones que se pueden explorar a mano en las pestañas Terreno y Destinos: cada sección del reporte tiene un botón para abrir ese caso en Terreno y seguir probando.',
   gBands: 'Bandas del reporte', gAll: 'todas', gNone: 'ninguna', gPlaces: 'Torres y lugares', gNoPlaces: 'No hay torres ni lugares cargados: todas las antenas se calculan desde el punto del sitio.', gGoPlan: 'Ir a Planificación', gSiteToo: 'Además de estos, siempre está el punto del sitio.',
   gAnts: 'Antenas de la estación', gAdd: '+ Agregar antena', gBring: 'Traer las de Terreno', gcBand: 'Banda', gcAnt: 'Antena', gcPlace: 'Lugar', gcH: 'Altura (m)', gcUndec: 'Altura sin decidir', gUndecP: 'Sin decidir (comparar lugares)', gNoAnts: 'Todavía no hay antenas. Agregá una por cada antena de la estación.',
@@ -1869,6 +1897,8 @@ Object.assign(T.es, {
   gPromptText: 'Te adjunto uno o varios archivos de texto (puede venir uno por banda) generados por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y cómo rinde cada antena y cada stack frente a los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nAntes de empezar, verificá que cada archivo termine con la línea "END OF DATA". Si en alguno no la ves, avisame que llegó cortado y decime hasta qué sección lo recibiste.\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack instalado los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números los respalden, diciendo cuántos dB se ganan. Antes de recomendar otra altura para una antena, fijate en la sección "fom of a single antenna against its height" qué le pasa hacia todos los demás destinos, y decilo; la sección "One height for every destination" ya trae la altura de compromiso calculada.\n\nReglas: no afirmes nada que no esté en los datos. Respetá los límites de la sección "Limits of the calculation". Un agujero se mide contra lo que daría la mejor altura para ese ángulo, no contra el máximo del diagrama. Los nombres de las torres los puso el usuario y pueden parecerse a una banda o a una altura. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
 });
 Object.assign(T.en, {
+  tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
+  v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (with a large radius they are drawn taller than they are, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
   tabGuide: 'Guided report', gTitle: 'Guided report', gIntro: 'Generates a report in one go from the data you enter here: which antennas are on each tower and how they perform towards each destination. It does not replace every combination you can explore by hand in the Terrain and Destinations tabs: each section of the report has a button to open that case in Terrain and keep trying.',
   gBands: 'Bands in the report', gAll: 'all', gNone: 'none', gPlaces: 'Towers and places', gNoPlaces: 'No towers or places yet: every antenna is calculated from the site point.', gGoPlan: 'Go to Planning', gSiteToo: 'Besides these, the site point is always there.',
   gAnts: 'Antennas of the station', gAdd: '+ Add antenna', gBring: 'Bring those of Terrain', gcBand: 'Band', gcAnt: 'Antenna', gcPlace: 'Place', gcH: 'Height (m)', gcUndec: 'Height undecided', gUndecP: 'Undecided (compare places)', gNoAnts: 'No antennas yet. Add one for each antenna of the station.',
@@ -2099,6 +2129,8 @@ function showGuide(R) {
   box.append(mk('h1', null, (pr && pr.name ? pr.name + ' · ' : '') + t('gTitle')));
   box.append(mk('div', 'rmeta', t('rMeta')(place(S.lat, S.lon), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB'), t('m_' + R.method)) + ' · ' + t('pGnd') + ' ' + gndText() + ' · ' + t('foot')));
   if (R.method === 'ray') box.append(mk('p', 'gwarn', t('gRayWarn')));
+  else { const seen = new Map(); for (const B of R.bands) for (const D of B.dests) for (const o of D.opts) { if (o.stack || !o.type) continue; const pf = R.profs.get(o.pid + '|' + D.d.code); if (!pf || !pf.PB || !pf.PB.length) continue; const b = backRise(pf.P[0].h, pf.PB, centreAt(o.h, B.band, o.type)); if (b.ang < BACK_LIM(o.type)) continue; const k = B.band + '|' + o.n + '|' + o.pid, v = seen.get(k); if (!v || b.ang > v.ang) seen.set(k, { ang: b.ang, d: b.d, txt: `${B.band} m · ${o.n} · ${t('el_' + o.type)} · ${R.pname(o.pid)} → ${gShort(D.d)}` }); }
+    if (seen.size) { const L = [...seen.values()].sort((a, b) => b.ang - a.ang); box.append(mk('p', 'gwarn', t('backWarn') + ' ' + L.slice(0, 8).map(v => `${v.txt}: ${fmt(v.ang)}° (${fmt(Math.round(v.d / 10) * 10)} m)`).join('; ') + (L.length > 8 ? ` (+${L.length - 8})` : '') + '. ' + t('backRep'))); } }
   const sec = title => { const d = mk('div', 'rsec'); d.style.breakInside = 'auto'; d.append(mk('h2', null, title)); box.append(d); return d; };
   const all = R.bands.flatMap(B => B.dests.map(D => ({ B, D })));
   // 1. summary: band x destination, and a few conclusions
@@ -2578,10 +2610,111 @@ $('bAdd').addEventListener('click', () => {
 });
 function showTab(v) {
   document.querySelectorAll('input[name=tab]').forEach(r => { r.checked = r.value === v; });
-  $('tabTerrain').hidden = v !== 'terrain'; $('tabDest').hidden = v !== 'dest'; $('tabPlan').hidden = v !== 'plan'; $('tabGuide').hidden = v !== 'guide';
-  if (v === 'plan') { initPlanMap(); if (pmap) pmap.invalidateSize(); } else if (v === 'terrain') { if (map) map.invalidateSize(); patControls(); computePattern(); render(); } else if (v === 'guide') renderGuide(); else renderDest();
+  $('tabTerrain').hidden = v !== 'terrain'; $('tabDest').hidden = v !== 'dest'; $('tabPlan').hidden = v !== 'plan'; $('tabGuide').hidden = v !== 'guide'; $('tab3d').hidden = v !== 'v3';
+  if (v === 'plan') { initPlanMap(); if (pmap) pmap.invalidateSize(); } else if (v === 'terrain') { if (map) map.invalidateSize(); patControls(); computePattern(); render(); } else if (v === 'guide') renderGuide(); else if (v === 'v3') v3Show(); else renderDest();
 }
 document.querySelectorAll('input[name=tab]').forEach(r => r.addEventListener('change', () => { if (r.checked) showTab(r.value); }));
+
+/* ---------- 3D view: the terrain around the site as a surface that can be turned (plain WebGL, no library) ---------- */
+const V3 = { R: 5000, ex: 2, th: -0.7, ph: 0.55, dist: 0, tx: 0, tz: 0, key: '', grid: null, gl: null, prog: null, bufs: null, labels: [], busy: 0, N: 181 };
+const v3Hex = name => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888'; const m = c.fillStyle.match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(x => parseInt(x, 16) / 255) : [0.5, 0.5, 0.5]; };
+function v3Controls() {
+  const r = $('v3Rsel'), e = $('v3Exsel'); if (r.dataset.l !== lang) { r.dataset.l = lang; r.replaceChildren(...[1000, 2000, 5000, 10000, 20000].map(v => new Option(fmt(v / 1000) + ' km', v))); e.replaceChildren(...[1, 1.5, 2, 3, 5].map(v => new Option('×' + fmt(v, v % 1 ? 1 : 0), v))); }
+  r.value = V3.R; e.value = V3.ex;
+}
+// heights on a square grid centred on the site: east to the right, north up, N x N points
+async function v3Load() {
+  const key = [S.lat, S.lon, V3.R].join(); if (V3.key === key && V3.grid) return true;
+  const id = ++V3.busy, N = V3.N, R = V3.R, st = 2 * R / (N - 1), pts = [];
+  $('v3Status').textContent = t('loading');
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const [la, lo] = GEO.fromXY(-R + i * st, R - j * st, S.lat, S.lon), [px, py] = GEO.pixel(la, lo, Z); pts.push({ px, py }); }
+  try { await elevate(pts, Z); } catch (err) { if (id === V3.busy) $('v3Status').textContent = t('err') + err.message; return false; }
+  if (id !== V3.busy) return false;
+  const h = new Float32Array(N * N); let lo = Infinity, hi = -Infinity; for (let k = 0; k < h.length; k++) { h[k] = pts[k].h; if (h[k] > 0.5) lo = Math.min(lo, h[k]); hi = Math.max(hi, h[k]); } if (!isFinite(lo)) lo = 0;
+  V3.grid = { h, N, R, st, lo, hi, h0: h[((N - 1) / 2) * N + (N - 1) / 2] }; V3.key = key; V3.bufs = null;
+  $('v3Status').textContent = t('v3Stat')(N, fmt(lo), fmt(hi)); return true;
+}
+// height at an east/north offset from the site (bilinear); null outside the grid
+function v3H(e, n) { const g = V3.grid, x = (e + g.R) / g.st, y = (g.R - n) / g.st; if (x < 0 || y < 0 || x > g.N - 1 || y > g.N - 1) return null; const i = Math.min(g.N - 2, Math.floor(x)), j = Math.min(g.N - 2, Math.floor(y)), fx = x - i, fy = y - j, k = j * g.N + i; return g.h[k] * (1 - fx) * (1 - fy) + g.h[k + 1] * fx * (1 - fy) + g.h[k + g.N] * (1 - fx) * fy + g.h[k + g.N + 1] * fx * fy; }
+const v3Y = h => (h - V3.grid.h0) * V3.ex;                                   // world: x east, y up (exaggerated), z south, origin on the ground at the site
+const V3RAMP = [[0, [0.31, 0.50, 0.35]], [0.3, [0.56, 0.66, 0.40]], [0.55, [0.74, 0.64, 0.43]], [0.8, [0.60, 0.48, 0.38]], [1, [0.80, 0.74, 0.66]]];
+function v3Build() {
+  const g = V3.grid, N = g.N, pos = [], col = [], nrm = [], idx = [], sea = [0.20, 0.40, 0.58];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = g.h[j * N + i]; pos.push(-g.R + i * g.st, v3Y(Math.max(h, 0)), -g.R + j * g.st);
+    if (h <= 0.5) col.push(...sea); else { const u = g.hi > g.lo ? (h - g.lo) / (g.hi - g.lo) : 0; let k = 0; while (k < V3RAMP.length - 2 && u > V3RAMP[k + 1][0]) k++; const a = V3RAMP[k], b = V3RAMP[k + 1], f = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))); col.push(a[1][0] + (b[1][0] - a[1][0]) * f, a[1][1] + (b[1][1] - a[1][1]) * f, a[1][2] + (b[1][2] - a[1][2]) * f); } }
+  const Y = (i, j) => pos[3 * (Math.min(N - 1, Math.max(0, j)) * N + Math.min(N - 1, Math.max(0, i))) + 1];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const dx = (Y(i + 1, j) - Y(i - 1, j)) / (2 * g.st), dz = (Y(i, j + 1) - Y(i, j - 1)) / (2 * g.st), l = Math.hypot(dx, 1, dz); nrm.push(-dx / l, 1 / l, -dz / l); }
+  for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; idx.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); }
+  // everything drawn over the terrain: unlit strips (normal 0)
+  const lift = Math.max(2 * V3.ex, g.R * 0.004), quad = (a, b, c, d, cl) => { const o = pos.length / 3; pos.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { col.push(...cl); nrm.push(0, 0, 0); } idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); };
+  const ribbon = (az, len, w, cl) => { const sa = Math.sin(az * Math.PI / 180), ca = Math.cos(az * Math.PI / 180), n = Math.max(2, Math.round(len / g.st * 1.5)); let prev = null, end = null;
+    for (let k = 0; k <= n; k++) { const d = len * k / n, e = sa * d, nn = ca * d, h = v3H(e, nn); if (h == null) break; const y = v3Y(Math.max(h, 0)) + lift, L = [e - ca * w, y, -nn - sa * w], Rr = [e + ca * w, y, -nn + sa * w]; if (prev) quad(prev[0], prev[1], L, Rr, cl); prev = [L, Rr]; end = [e, y, -nn]; } return end; };
+  const mast = (e, n, hgt, w, cl) => { const h = v3H(e, n); if (h == null) return null; const y0 = v3Y(Math.max(h, 0)), y1 = y0 + Math.max(hgt * V3.ex, g.R * 0.035), z = -n;   /* never shorter than 3.5 % of the radius, or it could not be seen */ quad([e - w, y0, z], [e + w, y0, z], [e - w, y1, z], [e + w, y1, z], cl); quad([e, y0, z - w], [e, y0, z + w], [e, y1, z - w], [e, y1, z + w], cl); return [e, y1, z]; };
+  const labels = [], W = g.R * 0.006, hot = v3Hex('--hot'), acc = v3Hex('--accent'), ink = v3Hex('--ink'), far = g.R * 0.985;
+  { const p = ribbon(0, far, W * 0.6, ink); if (p) labels.push({ p, txt: 'N' }); }
+  if ($('v3Dests').checked) for (const d of S.dests) { if (Math.abs(d.az - S.az) < 0.5) continue; const p = ribbon(d.az, far, W * 0.8, acc); if (p) labels.push({ p, txt: d.code + ' ' + fmt(d.az) + '°' }); }
+  { const d = S.dests.find(x => Math.abs(x.az - S.az) < 0.5), p = ribbon(S.az, far, W * 1.3, hot); if (p) labels.push({ p, txt: (d ? d.code + ' ' : '') + fmt(S.az) + '°' }); }
+  // the site point and the places of the Planning tab, each with a mast as tall as the highest antenna of the Terrain tab that stands there (20 m if none)
+  const hOf = id => { const L = antList().filter(A => twId(A) === id).map(A => elHeight(A)); return L.length ? Math.max(3, ...L) : null; }, mw = Math.max(1.2, g.R * 0.003);
+  { const p = mast(0, 0, hOf('') || 10, mw, hot); if (p) labels.push({ p, txt: t('twSite') }); }
+  towers().forEach((T, k) => { const [e, n] = GEO.toXY(T.lat, T.lon, S.lat, S.lon), p = mast(e, n, hOf(T.id) || 20, mw, v3Hex('--ok')); if (p) labels.push({ p, txt: twName(T) }); });
+  const gl = V3.gl, mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.STATIC_DRAW); return b; };
+  if (V3.bufs) for (const b of [V3.bufs.pos, V3.bufs.col, V3.bufs.nrm, V3.bufs.idx]) gl.deleteBuffer(b);
+  V3.bufs = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length }; V3.labels = labels;
+}
+function v3Init() {
+  if (V3.gl) return true; const cv = $('v3C'), gl = cv.getContext('webgl2', { antialias: true }) || cv.getContext('webgl', { antialias: true });
+  if (!gl || (!(typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext) && !gl.getExtension('OES_element_index_uint'))) { $('v3Status').textContent = t('v3No'); return false; }
+  const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p,c,n;uniform mat4 m;varying vec3 vc,vn;void main(){vc=c;vn=n;gl_Position=m*vec4(p,1.0);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vc,vn;uniform vec3 L;void main(){float d=dot(vn,vn)<0.25?1.0:0.42+0.58*max(dot(normalize(vn),L),0.0);gl_FragColor=vec4(vc*d,1.0);}'));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { $('v3Status').textContent = t('v3No'); return false; }
+  V3.gl = gl; V3.prog = pr; V3.loc = { p: gl.getAttribLocation(pr, 'p'), c: gl.getAttribLocation(pr, 'c'), n: gl.getAttribLocation(pr, 'n'), m: gl.getUniformLocation(pr, 'm'), L: gl.getUniformLocation(pr, 'L') };
+  // drag turns, wheel zooms, shift or right drag moves the centre; double click goes back to the start
+  let drag = null; const pinch = new Map();
+  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pinch.set(ev.pointerId, [ev.clientX, ev.clientY]); drag = { x: ev.clientX, y: ev.clientY, pan: ev.shiftKey || ev.button === 2, d0: pinch.size === 2 ? Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])) : 0, dist: V3.dist }; });
+  cv.addEventListener('pointermove', ev => { if (!drag || !pinch.has(ev.pointerId)) return; pinch.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinch.size === 2 && drag.d0) { const d = Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])); V3.dist = Math.min(V3.R * 8, Math.max(V3.R * 0.05, drag.dist * drag.d0 / Math.max(1, d))); v3Draw(); return; }
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; drag.x = ev.clientX; drag.y = ev.clientY;
+    if (drag.pan) { const k = V3.dist / cv.clientHeight * 1.2, c = Math.cos(V3.th), sn = Math.sin(V3.th); V3.tx = Math.min(V3.R, Math.max(-V3.R, V3.tx - (dx * c + dy * sn) * k)); V3.tz = Math.min(V3.R, Math.max(-V3.R, V3.tz - (-dx * sn + dy * c) * k)); }
+    else { V3.th -= dx * 0.006; V3.ph = Math.min(1.5, Math.max(0.03, V3.ph + dy * 0.005)); }
+    v3Draw(); });
+  const up = ev => { pinch.delete(ev.pointerId); if (!pinch.size) drag = null; else if (drag) drag.d0 = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('contextmenu', ev => ev.preventDefault());
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); V3.dist = Math.min(V3.R * 8, Math.max(V3.R * 0.05, V3.dist * (ev.deltaY < 0 ? 0.87 : 1.15))); v3Draw(); }, { passive: false });
+  cv.addEventListener('dblclick', () => { v3Home(); v3Draw(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!$('tab3d').hidden) v3Draw(); }).observe($('v3Host'));
+  return true;
+}
+function v3Home() { V3.th = (S.az + 180 + 35) * Math.PI / 180; V3.ph = 0.5; V3.dist = V3.R * 2.6; V3.tx = 0; V3.tz = 0; }   // from behind the site, a little to one side, looking along the azimuth
+const v3Mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+function v3Draw() {
+  const gl = V3.gl; if (!gl || !V3.grid) return; if (!V3.bufs) v3Build();
+  const cv = $('v3C'), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const T = [V3.tx, v3Y(Math.max(0, v3H(V3.tx, -V3.tz) == null ? V3.grid.h0 : v3H(V3.tx, -V3.tz))), V3.tz], cp = Math.cos(V3.ph), eye = [T[0] + V3.dist * cp * Math.sin(V3.th), T[1] + V3.dist * Math.sin(V3.ph), T[2] + V3.dist * cp * Math.cos(V3.th)];
+  const f = [T[0] - eye[0], T[1] - eye[1], T[2] - eye[2]], fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
+  const sx = [-f[2], 0, f[0]], sl = Math.hypot(sx[0], sx[2]) || 1; sx[0] /= sl; sx[2] /= sl; const u = [sx[1] * f[2] - sx[2] * f[1], sx[2] * f[0] - sx[0] * f[2], sx[0] * f[1] - sx[1] * f[0]];
+  const view = new Float32Array([sx[0], u[0], -f[0], 0, sx[1], u[1], -f[1], 0, sx[2], u[2], -f[2], 0, -(sx[0] * eye[0] + sx[1] * eye[1] + sx[2] * eye[2]), -(u[0] * eye[0] + u[1] * eye[1] + u[2] * eye[2]), f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2], 1]);
+  const near = Math.max(1, V3.dist * 0.02), farP = V3.dist + V3.R * 6, fo = 1 / Math.tan(0.38), proj = new Float32Array([fo / (w / h), 0, 0, 0, 0, fo, 0, 0, 0, 0, (farP + near) / (near - farP), -1, 0, 0, 2 * farP * near / (near - farP), 0]), M = v3Mul(proj, view);
+  const bg = v3Hex('--panel'); gl.viewport(0, 0, w, h); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(V3.prog); gl.uniformMatrix4fv(V3.loc.m, false, M); gl.uniform3f(V3.loc.L, -0.45, 0.78, -0.43);
+  for (const [k, b] of [['p', V3.bufs.pos], ['c', V3.bufs.col], ['n', V3.bufs.nrm]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(V3.loc[k]); gl.vertexAttribPointer(V3.loc[k], 3, gl.FLOAT, false, 0, 0); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, V3.bufs.idx); gl.drawElements(gl.TRIANGLES, V3.bufs.n, gl.UNSIGNED_INT, 0);
+  const host = $('v3Labels'), cw = cv.clientWidth, chh = cv.clientHeight; host.replaceChildren();
+  for (const L of V3.labels) { const p = L.p, X = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], Y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], Wc = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; if (Wc <= 0) continue; const x = (X / Wc * 0.5 + 0.5) * cw, y = (0.5 - Y / Wc * 0.5) * chh; if (x < 0 || y < 0 || x > cw || y > chh) continue; const e = mk('span', null, L.txt); e.style.left = x + 'px'; e.style.top = (y - 4) + 'px'; host.append(e); }
+}
+let v3Sig = '';
+async function v3Show() {
+  v3Controls(); if (!v3Init()) return; const fresh = V3.key !== [S.lat, S.lon, V3.R].join();
+  if (!(await v3Load())) return; if ($('tab3d').hidden) return;
+  if (fresh || !V3.dist) v3Home();
+  const sig = [lang, S.az, V3.ex, $('v3Dests').checked, S.dests.map(d => d.code + d.az).join(), towers().map(T => T.id + T.lat + T.lon + twName(T)).join(), antList().map(A => A.type + A.h + twId(A)).join(), document.documentElement.dataset.theme || ''].join('|'); if (sig !== v3Sig) { v3Sig = sig; V3.bufs = null; }
+  v3Draw();
+}
+$('v3Rsel').addEventListener('change', () => { V3.R = +$('v3Rsel').value; V3.dist = 0; v3Show(); });
+$('v3Exsel').addEventListener('change', () => { V3.ex = +$('v3Exsel').value; v3Show(); });
+$('v3Dests').addEventListener('change', () => v3Show());
+$('v3Reset').addEventListener('click', () => { v3Home(); v3Draw(); });
 
 /* ---------- projects ---------- */
 const DB = { current: '', projects: [] };

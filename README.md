@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.66, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.69, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
