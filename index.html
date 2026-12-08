@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.56
+  LU5DX Terrain Analyzer, v0.57
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -500,7 +500,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.56"></script>
+<script src="engine.js?v=0.57"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -812,7 +812,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.56 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.57 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -888,7 +888,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.56 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.57 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1158,7 +1158,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.56'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.57'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1419,7 +1419,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.56')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.57')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1686,7 +1686,7 @@ Object.assign(T.es, {
   g1: '1. Resumen', g2: '2. La estación', g3: '3. El terreno hacia cada destino', g4: '4. Banda por banda', g5: '5. Límites del cálculo',
   gMx: 'En cada casilla: la mejor opción instalada, su figura de mérito y el efecto del terreno. Color: cuánto se pierde contra la altura recomendada en ese mismo lugar (verde, menos de 1 dB; amarillo, de 1 a 3 dB; rojo, más de 3 dB).',
   gcOpt: 'Opción', gcFom: 'Figura de mérito', gcFlat: 'Fig. de mérito sobre plano', gcEff: 'Efecto del terreno', gcWin: 'Es la mejor', gcNear: 'A menos de 1 dB', gcRef: 'Altura recomendada',
-  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
+  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. Para archivarlos en una carpeta tuya, exportalos como página web; ese archivo se puede volver a cargar acá. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gLoadR: 'Cargar reporte desde archivo…', gLoaded: (ok, bad) => (ok ? `${ok} reporte${ok > 1 ? 's' : ''} cargado${ok > 1 ? 's' : ''}.` : '') + (bad ? ` ${bad} archivo${bad > 1 ? 's' : ''} no ${bad > 1 ? 'son' : 'es'} un reporte exportado desde la v0.57 o posterior.` : ''), gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'en el piso', gRec: h => `${h} m (recomendada)`,
   gOne: (n, h, m, w, d) => `Una sola altura para todos los destinos, antena ${n}: ${h} m. Pierde en promedio ${m} dB contra la mejor altura de cada destino (peor caso ${w} dB, hacia ${d}).`, gOneNow: (h, m, w) => `A la altura instalada (${h} m) pierde en promedio ${m} dB (peor caso ${w} dB).`,
   gHoles: 'Agujeros', gNoHoles: 'Sin agujeros: en ningún ángulo que se necesite más del 5 % del tiempo lo instalado queda más de 3 dB debajo de lo que daría la mejor altura en esa torre.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° a ' + b + '°'} (${p} % del tiempo, hasta ${d} dB debajo de lo que daría la mejor altura para ese ángulo)`,
@@ -1708,7 +1708,7 @@ Object.assign(T.en, {
   g1: '1. Summary', g2: '2. The station', g3: '3. The terrain towards each destination', g4: '4. Band by band', g5: '5. Limits of the calculation',
   gMx: 'In each cell: the best installed option, its figure of merit and the terrain effect. Colour: how much is lost against the recommended height at that same place (green, under 1 dB; yellow, 1 to 3 dB; red, over 3 dB).',
   gcOpt: 'Option', gcFom: 'Figure of merit', gcFlat: 'Figure of merit, flat ground', gcEff: 'Terrain effect', gcWin: 'Is the best', gcNear: 'Within 1 dB', gcRef: 'Recommended height',
-  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. "View in Terrain" opens the project of the report on that case.', gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
+  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. To file them in a folder of your own, export them as a web page; that file can be loaded back here. "View in Terrain" opens the project of the report on that case.', gLoadR: 'Load a report from a file…', gLoaded: (ok, bad) => (ok ? `${ok} report${ok > 1 ? 's' : ''} loaded.` : '') + (bad ? ` ${bad} file${bad > 1 ? 's are' : ' is'} not a report exported from v0.57 or later.` : ''), gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'on the ground', gRec: h => `${h} m (recommended)`,
   gOne: (n, h, m, w, d) => `One height for every destination, antenna ${n}: ${h} m. It loses ${m} dB on average against the best height of each destination (worst case ${w} dB, towards ${d}).`, gOneNow: (h, m, w) => `At the installed height (${h} m) it loses ${m} dB on average (worst case ${w} dB).`,
   gHoles: 'Holes', gNoHoles: 'No holes: at no angle needed more than 5 % of the time is what is installed more than 3 dB under what the best height on that tower would give.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° to ' + b + '°'} (${p} % of the time, up to ${d} dB under what the best height would give at that angle)`,
@@ -1776,7 +1776,9 @@ function renderGuide() {
   // 6. generate
   { const c = card(6, t('gGen')), row = mk('div', 'grow'), b = mk('button', 'btn on', t(gBusy ? 'gStop' : 'gRun')), st = mk('p', 'readout'); b.type = 'button'; st.id = 'gStatus';
     b.addEventListener('click', () => { if (gBusy) { gRunId++; gBusy = false; renderGuide(); } else runGuide(); }); row.append(b);
-    { const c7 = card(7, t('gSavedT')), host = mk('div'); host.id = 'gSaved'; c7.append(host, mk('p', 'small muted', t('gSavedNote'))); out.insertBefore(c, c7); repList(); }
+    { const c7 = card(7, t('gSavedT')), host = mk('div'); host.id = 'gSaved'; const lb = mk('button', 'btn', t('gLoadR')), fi = mk('input'), lm = mk('span', 'small muted'); lb.type = 'button'; lb.style.justifySelf = 'start'; fi.type = 'file'; fi.multiple = true; fi.accept = '.html,.htm,text/html'; fi.hidden = true; lm.style.marginLeft = '10px'; lb.addEventListener('click', () => fi.click());
+      fi.addEventListener('change', async () => { let ok = 0, bad = 0; for (const f of fi.files) { let r = false; try { r = await repImport(f); } catch (e) {} if (r) ok++; else bad++; } fi.value = ''; lm.textContent = t('gLoaded')(ok, bad); repList(); });
+      const lrow = mk('div'); lrow.append(lb, fi, lm); c7.append(host, lrow, mk('p', 'small muted', t('gSavedNote'))); out.insertBefore(c, c7); repList(); }
     c.append(mk('p', S.ant.method === 'ray' ? 'gwarnS' : 'small muted', t('gMeth')(t('m_' + (S.ant.method === 'ray' ? 'ray' : 'pe'))) + (S.ant.method === 'ray' ? ' ' + t('gRayWarn') : '')), row, st); }
 }
 async function runGuide() {
@@ -1981,25 +1983,52 @@ const repTx = (mode, fn) => repDB().then(db => new Promise((ok, no) => { const t
 const repAll = () => repTx('readonly', st => st.getAll()).then(L => (L || []).sort((a, b) => b.date - a.date)).catch(() => []);
 async function repSave(rec) { try { await repTx('readwrite', st => st.put(rec)); const L = await repAll(); for (const old of L.slice(20)) await repTx('readwrite', st => st.delete(old.id)); } catch (e) {} if (!$('tabGuide').hidden) repList(); }
 function repView(rec, v) {
-  if (rec.projectId && DB.current !== rec.projectId) { if (!DB.projects.some(p => p.id === rec.projectId)) return false; saveProject(); openProject(rec.projectId); }
+  if (rec.projectId && DB.current !== rec.projectId) { if (DB.projects.some(p => p.id === rec.projectId)) { saveProject(); openProject(rec.projectId); } else { const sp = rec.pack ? GEO.unpackProject(rec.pack, TYPES, BANDS) : null; if (!sp) return false; if (!sp.name) sp.name = rec.project || t('defName')(DB.projects.length + 1); saveProject(); const np = addProject(sp, true); rec.projectId = np.id; repTx('readwrite', st => st.put(rec)).catch(() => {}); openProject(np.id); } }
   const d = S.dests.find(x => x.code === v.code), mkA = a => ({ type: a.type, h: a.h == null ? S.ant.h : a.h, st: false, hide: false, ph: 0, tw: towers().some(T => T.id === a.tw) ? a.tw : '' });
   S.az = v.az; S.aoa = d ? { name: d.name, title: d.title, bands: d.bands } : { name: v.name || v.code, title: v.title || v.code, bands: { [v.band]: v.pct } }; S.ant = { ...S.ant, ...mkA(v.ants[0]), band: v.band }; S.more = v.ants.slice(1).map(mkA);
   syncInputs(); patControls(); showTab('terrain'); update(true); saveProject(); return true;
 }
 // the same report as a page that stands on its own, to keep with the calculation: "View in Terrain" becomes a link to the tool
+// "Save as" where the browser has it (Chrome, Edge): the user picks the folder; elsewhere a plain download
+async function repExport(rec) {
+  const name = rec.slug + '-report-' + repDay(rec.date) + '.html', txt = repPage(rec);
+  if (window.showSaveFilePicker) { try { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'HTML', accept: { 'text/html': ['.html'] } }] }), w = await h.createWritable(); await w.write(txt); await w.close(); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  download(name, txt, 'text/html'); return true;
+}
+// a report read back from an exported page: nothing in it may run (no scripts, no handlers, no foreign links)
+function repClean(html) {
+  const doc = new DOMParser().parseFromString('<div id="x">' + html + '</div>', 'text/html'), root = doc.getElementById('x'); if (!root) return '';
+  for (const el of root.querySelectorAll('script,iframe,object,embed,link,style,meta,base,form,input,textarea,select,a,img,image,use,foreignObject,animate,set')) el.remove();
+  for (const el of root.querySelectorAll('*')) for (const at of [...el.attributes]) if (/^on/i.test(at.name) || /^(href|xlink:href|src|srcdoc|action|formaction)$/i.test(at.name) || (at.name === 'style' && /url\s*\(|expression|@import/i.test(at.value))) el.removeAttribute(at.name);
+  return root.innerHTML;
+}
+async function repImport(file) {
+  let rec = null; try { const doc = new DOMParser().parseFromString(await file.text(), 'text/html'), el = doc.getElementById('ta-report'); rec = el ? JSON.parse(el.textContent) : null; } catch (e) {}
+  const str = x => typeof x === 'string';
+  if (!rec || !str(rec.html) || !Array.isArray(rec.views) || !Array.isArray(rec.bands) || !str(rec.text) || !str(rec.json)) return false;
+  const num = (x, d) => Number.isFinite(+x) ? +x : d, tx = (x, n) => String(x == null ? '' : x).slice(0, n || 200);
+  const out = { id: /^r[a-z0-9]{1,20}$/.test(rec.id) ? rec.id : 'r' + Date.now().toString(36), projectId: tx(rec.projectId, 60), project: tx(rec.project), slug: tx(rec.slug, 120).replace(/[^\w.-]+/g, '-') || 'report', date: num(rec.date, Date.now()), version: tx(rec.version, 20), lang: rec.lang === 'en' ? 'en' : 'es', method: tx(rec.method, 40),
+    bands: rec.bands.map(b => num(b, 0)).filter(b => BANDS[b]), nd: num(rec.nd, 0), html: repClean(rec.html), text: rec.text, json: rec.json, texts: {}, pack: str(rec.pack) ? rec.pack : '',
+    views: rec.views.map(v => v && Array.isArray(v.ants) && v.ants.length ? { band: num(v.band, 0), az: num(v.az, 0), code: tx(v.code, 40), name: tx(v.name), title: tx(v.title), pct: Array.isArray(v.pct) ? v.pct.map(x => num(x, 0)) : null, ants: v.ants.slice(0, 6).map(a => ({ type: TA_ENGINE.ANTENNAS[a.type] ? a.type : 'y3', h: a.h == null ? null : num(a.h, 10), tw: tx(a.tw, 60) })) } : null) };
+  for (const b of out.bands) if (rec.texts && str(rec.texts[b])) out.texts[b] = rec.texts[b]; else out.texts[b] = out.text;
+  if (!out.html) return false;
+  await repTx('readwrite', st => st.put(out)); return true;
+}
 function repPage(rec) {
   const tmp = mk('div'), base = location.protocol === 'file:' ? 'https://lu5dx.github.io/lu5dx-terrain-analyzer/' : location.href.split('#')[0], pr = DB.projects.find(p => p.id === rec.projectId); tmp.innerHTML = rec.html;
   for (const b of tmp.querySelectorAll('button[data-v]')) { const v = rec.views[+b.dataset.v], a = mk('a', 'btn x', b.textContent); a.style.marginLeft = '12px'; a.target = '_blank'; a.rel = 'noopener';
-    if (pr && v) { const q = clone(pr), mkA = x => ({ type: x.type, h: x.h == null ? q.site.ant.h : x.h, st: false, hide: false, ph: 0, tw: x.tw }); q.site.az = v.az; q.site.ant = { ...q.site.ant, ...mkA(v.ants[0]), band: v.band }; q.site.more = v.ants.slice(1).map(mkA); a.href = base + '#p=' + GEO.packProject(q) + '&v=' + encodeURIComponent(v.code); b.replaceWith(a); } else b.remove(); }
+    const src = pr || (rec.pack ? GEO.unpackProject(rec.pack, TYPES, BANDS) : null);
+    if (src && v) { const q = clone(src), mkA = x => ({ type: x.type, h: x.h == null ? q.site.ant.h : x.h, st: false, hide: false, ph: 0, tw: x.tw }); q.site.az = v.az; q.site.ant = { ...q.site.ant, ...mkA(v.ants[0]), band: v.band }; q.site.more = v.ants.slice(1).map(mkA); a.href = base + '#p=' + GEO.packProject(q) + '&v=' + encodeURIComponent(v.code); b.replaceWith(a); } else b.remove(); }
+  const pk = pr ? GEO.packProject(pr) : rec.pack || '', data = JSON.stringify({ ...rec, pack: pk }).replace(/</g, '\\u003c');
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<!doctype html>\n<html lang="${rec.lang || 'es'}" data-theme="light" class="reporting">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(rec.project)} · ${esc(T[rec.lang || lang].gTitle)} · ${repDay(rec.date)}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">\n<style>\n${css}\nbody { background: var(--bg); } a.btn { text-decoration: none; display: inline-block; font: 500 12px/1 'IBM Plex Sans', sans-serif; color: var(--accent); border: 1px solid var(--line, #c5d0d8); border-radius: 6px; padding: 5px 9px; vertical-align: middle; } @media print { a.btn { display: none; } }\n</style>\n</head>\n<body>\n<div id="report">\n${tmp.innerHTML}\n</div>\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${rec.lang || 'es'}" data-theme="light" class="reporting">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(rec.project)} · ${esc(T[rec.lang || lang].gTitle)} · ${repDay(rec.date)}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">\n<style>\n${css}\nbody { background: var(--bg); } a.btn { text-decoration: none; display: inline-block; font: 500 12px/1 'IBM Plex Sans', sans-serif; color: var(--accent); border: 1px solid var(--line, #c5d0d8); border-radius: 6px; padding: 5px 9px; vertical-align: middle; } @media print { a.btn { display: none; } }\n</style>\n</head>\n<body>\n<div id="report">\n${tmp.innerHTML}\n</div>\n<script type="application/json" id="ta-report">${data}</scr` + `ipt>\n</body>\n</html>\n`;
 }
 function openReport(rec) {
   const box = $('report'), root = document.documentElement, prev = root.dataset.theme;
   const close = () => { root.classList.remove('reporting'); box.hidden = true; box.replaceChildren(); if (prev) root.dataset.theme = prev; else delete root.dataset.theme; printRedraw(); };
   root.dataset.theme = 'light'; root.classList.add('reporting'); box.hidden = false; box.replaceChildren(); window.scrollTo(0, 0);
   const bar = mk('div', 'rbar'), msg = mk('span', 'small muted'), btn = (txt, fn, on) => { const b = mk('button', 'btn' + (on ? ' on' : ''), txt); b.type = 'button'; b.addEventListener('click', fn); bar.append(b); };
-  btn(t('rPrint'), () => window.print(), true); btn(t('gPage'), () => { download(rec.slug + '-report-' + repDay(rec.date) + '.html', repPage(rec), 'text/html'); msg.textContent = t('gPageMsg'); });
+  btn(t('rPrint'), () => window.print(), true); btn(t('gPage'), async () => { if (await repExport(rec)) msg.textContent = t('gPageMsg'); });
   // the file for an AI: everything in one, one file per band, or a single band (a long file can reach an AI cut)
   const pick = mk('select'); pick.append(new Option(t('gAllBands'), ''), new Option(t('gEachBand'), 'each'), ...rec.bands.map(b => new Option(t('gOnlyBand')(b), b))); pick.setAttribute('aria-label', t('gBands')); if (rec.bands.length > 1) bar.append(pick);
   btn(t('gDataAI'), async () => { const v = rec.bands.length > 1 ? pick.value : '', sets = v === 'each' ? rec.bands.map(b => [b, rec.texts[b]]) : v ? [[v, rec.texts[v]]] : [['', rec.text]], sizes = [];
@@ -2017,7 +2046,7 @@ function repList() {
     const wrap = mk('div', 'scroll'), tb = mk('table', 'gtab'); wrap.append(tb); thead(tb, [[t('gcDate')], [t('pProject')], [t('gcBand')], [t('dcDest'), 'n'], ['']]); const body = tb.createTBody();
     for (const r of L) { const tr = body.insertRow(), td = () => tdc(tr), b = (txt, fn) => { const x = mk('button', 'btn x', txt); x.type = 'button'; x.style.marginRight = '6px'; x.addEventListener('click', fn); return x; };
       tdc(tr, new Date(r.date).toLocaleString(lang === 'es' ? 'es-AR' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })); tdc(tr, r.project + (DB.projects.some(p => p.id === r.projectId) ? '' : ' ' + t('gGone'))); tdc(tr, r.bands.map(x => x + ' m').join(' · ') + ' · ' + r.version, 'small muted'); tdc(tr, String(r.nd), 'n');
-      td().append(b(t('gOpenR'), () => openReport(r)), b(t('gPage'), () => download(r.slug + '-report-' + repDay(r.date) + '.html', repPage(r), 'text/html')), b(t('pDel'), async () => { try { await repTx('readwrite', st => st.delete(r.id)); } catch (e) {} repList(); })); }
+      td().append(b(t('gOpenR'), () => openReport(r)), b(t('gPage'), () => repExport(r)), b(t('pDel'), async () => { try { await repTx('readwrite', st => st.delete(r.id)); } catch (e) {} repList(); })); }
     host.append(wrap); });
 }
 const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];

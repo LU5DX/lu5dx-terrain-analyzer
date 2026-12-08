@@ -1,6 +1,6 @@
 # LU5DX Terrain Analyzer · hand-off
 
-Estado al 7 de diciembre de 2026, versión **v0.56**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
+Estado al 7 de diciembre de 2026, versión **v0.57**. Este documento es para retomar el proyecto desde otro chat sin el historial. Lo primero que hay que hacer en un chat nuevo es leerlo completo, y después `validation/README.md`.
 
 El chat nuevo tiene un objetivo concreto: **la documentación para usuarios y para desarrolladores, en MkDocs**, igual que se hizo con el LU5DX Four Square Array Designer.
 
@@ -122,7 +122,7 @@ Pendiente, en este orden:
 
 3. ~~Curvatura terrestre~~ hecho en v0.50.
 4. ~~Actualizar `README.md`~~ hecho con la v0.50.
-5. **Reporte guiado** (v0.51, primera versión): pestaña nueva que reemplaza al botón "Report". Inventario de antenas por torre (`S.inv`, guardado con el proyecto, no va en el enlace para compartir), stacks, destinos; genera el reporte en pantalla, PDF, un JSON de datos y un prompt para una IA. El diseño acordado está en `GUIDED-REPORT.md`. Probado por Martin con La Escondida (40 y 20 m, 7 destinos, 18 páginas de PDF) y con una IA externa. v0.52: reporte a todo el ancho, un perfil por lugar, aviso si el método es rayos. v0.53: altura única de compromiso por antena y figura de mérito a cada altura en el JSON, porque la IA había supuesto un dato que faltaba. v0.54 y v0.56: archivo de datos para una IA en texto compacto (.txt, lo importante primero, termina en `END OF DATA`), descargable entero, uno por banda o una sola banda, porque una IA cortó el JSON de 183 kB a los ~55 kB; con el .txt de 51 kB de La Escondida el informe salió completo. Falta: el mapa de la estación en el reporte, el inventario en el enlace para compartir, agujeros para verticales, y probar el prompt nuevo.
+5. **Reporte guiado** (v0.51, primera versión): pestaña nueva que reemplaza al botón "Report". Inventario de antenas por torre (`S.inv`, guardado con el proyecto, no va en el enlace para compartir), stacks, destinos; genera el reporte en pantalla, PDF, un JSON de datos y un prompt para una IA. El diseño acordado está en `GUIDED-REPORT.md`. Probado por Martin con La Escondida (40 y 20 m, 7 destinos, 18 páginas de PDF) y con una IA externa. v0.52: reporte a todo el ancho, un perfil por lugar, aviso si el método es rayos. v0.53: altura única de compromiso por antena y figura de mérito a cada altura en el JSON, porque la IA había supuesto un dato que faltaba. v0.54 y v0.57: archivo de datos para una IA en texto compacto (.txt, lo importante primero, termina en `END OF DATA`), descargable entero, uno por banda o una sola banda, porque una IA cortó el JSON de 183 kB a los ~55 kB; con el .txt de 51 kB de La Escondida el informe salió completo. Falta: el mapa de la estación en el reporte, el inventario en el enlace para compartir, agujeros para verticales, y probar el prompt nuevo.
 6. Más adelante: unificar la reflexión en el modo de emulación de HFTA; suelo real para horizontales en la onda completa; ganancia del 4 Square alineada con el Designer; sacar `GEO` a su propio archivo.
 
 Sin decidir: pestaña propia para comparar torres.
@@ -166,3 +166,14 @@ Lo que ya se decidió para el Designer y vale acá:
 - Every generated report is kept as a record in IndexedDB (`ta-reports`, last 20): the rendered HTML, the "View in Terrain" cases (`views`), the AI text files (all and per band) and the JSON. Listed in card 7 of the Guided report tab (Open / Export as a web page / Delete).
 - "Export as a web page": one self-contained `.html` (page CSS inlined, charts are SVG). Its "View in Terrain" buttons become links `#p=<project>&v=<destination code>`; on start-up such a link reuses the matching project (same name, coordinates, number of plan antennas) instead of importing a copy.
 - Limits: saved reports live in one browser (not in project export/import); a link from an exported page carries the project as the share link does (no destinations or inventory), so on another machine the case opens without the arrival-angle bars.
+
+## v0.57 — reports to and from files
+
+- "Export as a web page" opens a "Save as" dialog where the browser has `showSaveFilePicker` (Chrome, Edge), so the user picks a private folder; elsewhere it is a plain download.
+- The exported page embeds its own record (`<script type="application/json" id="ta-report">`, with the packed project in `pack`). "Load a report from a file…" (card 7) reads it back into the saved list; the HTML is sanitised on the way in (`repClean`: no scripts, handlers, links or images). Pages exported before v0.57 cannot be loaded.
+- "View in Terrain" from a loaded report whose project is not in the browser imports the project from `pack` (site and plan only, as a share link).
+
+## Roadmap — 3D view (asked by Martin, not started)
+
+1. Terrain mesh around the site from the same elevation tiles, three.js loaded only when the tab opens: orbit, zoom, vertical exaggeration, azimuth lines to destinations, towers; optional satellite drape.
+2. 3D lobe (MMANA/EZNEC look): full wave at 36–72 azimuths × an azimuth pattern per antenna type (to be added; today only elevation patterns exist). The lobe is symbolic (far field, not to map scale).
