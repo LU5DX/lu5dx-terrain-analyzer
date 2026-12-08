@@ -225,3 +225,8 @@ Lo que ya se decidió para el Designer y vale acá:
 - 4 Square as one source at its centre with the array factor as pattern, against the reference with each element on its own spot (`foursquare_dump.js` / `foursquare_compare.py`, 9 cases, 160/80/40 m): 0.06 dB on flat ground, 0.2 to 0.6 dB over a hill, a slope and La Escondida, 0.4 to 0.8 dB with a shore 100 m away, 1.2 dB (4.3 dB in a null) on a 60 m bluff 100 m away with sea. About the same as a single vertical on those profiles, so the one-source model stays. If more is ever needed near a shore or a cliff: three full-wave runs, one per element position, added with their phases.
 - `mom_v.py`: `sea=[(from, to)]`, `src_x`, `cplx=True` (complex far field referred to the point above x = 0, so sources can be added).
 - Still open: the ray method still stops at the first shore; land at or under 1.5 m (polders, salt flats) reads as sea; lakes above sea level are not detected; terrain behind the antenna is not in the full-wave method.
+
+## v0.67
+
+- "Export calculation case": the `engine` section now holds what antenna 1 really used. Full wave: forward profile of its place, `seaStretches`, land and sea constants, curvature flag. Rays: the simplified profile, as before.
+- Checked on a real bay (Ushuaia, az 51, vertical on 40 m, sea from 359 to 1617 m, far shore rising to 147 m): weighted error against `mom_v.py` 0.9 dB with the sea on its stretch, 1.8 dB with the old endless sea (6 dB too much at 2 degrees, a false null at 5). Above 20 degrees the error is 1.6 to 1.7 dB: the antenna stands on a 20 to 35 degree hillside, steeper than anything in the validation set, and the hill behind it is not modelled.
