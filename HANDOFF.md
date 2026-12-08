@@ -206,7 +206,7 @@ Lo que ya se decidió para el Designer y vale acá:
 
 ## v0.63 — ground of the site chosen by the user
 
-- Pattern card: "Ground at the site" with six kinds (urban 5/1, sandy dry 10/2, rocky 13/2, average 13/5, wet-low-wooded 12/7.5, rich farmland 20/30; eps / sigma in mS/m) and Custom. One ground for all the land of the profile; the sea is still found from the profile.
+- Pattern card: "Ground at the site" with seven kinds since v0.64 (urban 5/1, sandy dry 10/2, rocky 13/2, average 13/5, wet-low-wooded 12/7.5, farmland low hills 15/10, very rich farmland 20/30; eps / sigma in mS/m) and Custom. One ground for all the land of the profile; the sea is still found from the profile.
 - `S.gnd = { k, eps, sigma }`, saved with the project and carried in the share link (`o.s[9]`). `applyGround()` writes it into `TA_ENGINE.GROUND.land`, which every main-thread call reads (full wave, rays, flat references); the workers get it in each job (`peProfile` returns `ground`). `curvKey()` now includes the ground, so memo and Destinations caches follow it.
 - The report header and the AI text state the ground.
 - Why no map: no geocoded HF dataset of permittivity and conductivity was found. ITU-R P.832 and FCC M3 are medium-wave effective conductivity only; ITU-R P.527 models the constants from soil type and moisture but is not a map.

@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.63, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.64, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -76,7 +76,7 @@ El detalle, los casos y los scripts para repetirlo están en [`validation/`](val
 
 - Usa solo el terreno hacia adelante. Más allá del final del perfil el suelo se supone plano: por debajo de 1° los valores
   son poco confiables.
-- El suelo se elige por lugar (seis tipos o ε y σ a mano) y vale para toda la tierra del perfil; el mar se detecta solo. No se puede cambiar por tramo.
+- El suelo se elige por lugar (siete tipos o ε y σ a mano) y vale para toda la tierra del perfil; el mar se detecta solo. No se puede cambiar por tramo.
 - Los stacks no incluyen el acoplamiento entre antenas.
 - Datos de elevación de unos 30 m: dos torres a menos de 30 m entre sí son indistinguibles.
 - Las ganancias de las Yagis son valores típicos (los de HFTA), no un diseño concreto. La del 4 Square es provisoria.
@@ -172,7 +172,7 @@ Details, cases and the scripts to repeat it are in [`validation/`](validation/RE
 
 - Only the terrain in front is used. Beyond the end of the profile the ground is taken as flat: below 1° the values are
   not reliable.
-- The ground is chosen per site (six kinds, or ε and σ by hand) and applies to all the land of the profile; the sea is found on its own. It cannot be set per stretch.
+- The ground is chosen per site (seven kinds, or ε and σ by hand) and applies to all the land of the profile; the sea is found on its own. It cannot be set per stretch.
 - Stacks do not include the coupling between antennas.
 - Elevation data of about 30 m: two towers less than 30 m apart cannot be told apart.
 - Yagi gains are typical values (those of HFTA), not a specific design. The 4 Square gain is provisional.
