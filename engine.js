@@ -373,7 +373,8 @@ const TA_ENGINE = (() => {
       if (ok) break; if (Hc >= Hfull) { idx.fill(nx); break; } Hc = Math.min(Hfull, Hc * 1.25);
     }
     let M = 256; while (M - 1 < Hc / dz / (1 - TOP) + 1) M *= 2; const N = M - 1;
-    if (o.pol === 'v') {
+    if (o.pol === 'v' || (o.pol === 'h' && !o.pec)) {
+      const horiz = o.pol === 'h';
       /* Vertical polarisation over real ground (impedance boundary du/dz + alpha u = 0, alpha = -j k sqrt(n2 - 1) / n2), with the
          discrete mixed Fourier transform of Dockery and Kuttler: w[j] = u[j+1] - u[j-1] + 2 alpha dz u[j] is zero on the ground
          for every wave that the ground reflects with its own coefficient, so w marches with the sine transform exactly as the
@@ -382,8 +383,9 @@ const TA_ENGINE = (() => {
          (a distance) and o.groundFar from there on (the sea beyond the shore). Same staircase, same staged reading. */
       const K = M + 1, far = o.farFrom == null ? Infinity : o.farFrom, norm = 2 / M;
       const mkG = gr => {
-        const d = cdiv(csqrt([gr.eps - 1, -60 * lam * gr.sigma]), [gr.eps, -60 * lam * gr.sigma]), a = [k * dz * d[1], -k * dz * d[0]];   // a = alpha dz
-        const R = csub(csqrt(cadd([1, 0], cmul(a, a))), a), Rr = new Float64Array(K), Ri = new Float64Array(K); Rr[0] = 1;
+        const rt = csqrt([gr.eps - 1, -60 * lam * gr.sigma]), d = horiz ? rt : cdiv(rt, [gr.eps, -60 * lam * gr.sigma]), a = [k * dz * d[1], -k * dz * d[0]];   // a = alpha dz
+        // the root of r^2 + 2 a r - 1 = 0 that dies away going up: the surface wave for a vertical field; for a horizontal one (no surface wave) the other root
+        const sq = csqrt(cadd([1, 0], cmul(a, a))), Ra = csub(sq, a), R = cabs(Ra) < 1 ? Ra : csub([-sq[0], -sq[1]], a), Rr = new Float64Array(K), Ri = new Float64Array(K); Rr[0] = 1;
         for (let j = 1; j < K; j++) { Rr[j] = Rr[j - 1] * R[0] - Ri[j - 1] * R[1]; Ri[j] = Rr[j - 1] * R[1] + Ri[j - 1] * R[0]; }
         let S = [0, 0]; for (let j = 0; j < K; j++) { const wt = j === 0 || j === M ? 0.5 : 1; S[0] += wt * (Rr[j] * Rr[j] - Ri[j] * Ri[j]); S[1] += wt * 2 * Rr[j] * Ri[j]; }
         const kxOf = lnR => { const kap = [lnR[0] / dz, lnR[1] / dz]; return csqrt(cadd([k * k, 0], cmul(kap, kap))); };

@@ -11,6 +11,9 @@ solved with pulse basis functions and point matching (about 10 unknowns per wave
 the same integral with the far-field form of G. The ground can change along the profile (land, then sea). The surface is
 cut at both ends; a smooth window on the last stretch keeps the cut from radiating. Nothing here uses rays, diffraction
 coefficients or a marching solution: it is an independent check of the full-wave mode of engine.js for verticals.
+
+The same equation with alpha = -j k sqrt(n2 - 1) is the horizontal field E of an electric line source over the same ground
+(pol='h'): the reference for horizontal antennas over real ground.
 """
 import numpy as np
 from scipy.special import hankel2
@@ -23,15 +26,15 @@ def resample(xs, zs, step):
     mx = (ex[:-1] + ex[1:]) / 2; mz = (ez[:-1] + ez[1:]) / 2; dx = np.diff(ex); dz = np.diff(ez); dl = np.hypot(dx, dz)
     return mx, mz, dl, -dz / dl, dx / dl          # midpoints, lengths, upward normal
 
-def delta(gr, lam):
+def delta(gr, lam, pol='v'):
     n2 = gr[0] - 1j * 60 * lam * gr[1]
-    return np.sqrt(n2 - 1) / n2
+    return np.sqrt(n2 - 1) if pol == 'h' else np.sqrt(n2 - 1) / n2     # horizontal: the field is E, and the condition is dE/dn - j k sqrt(n2 - 1) E = 0
 
-def solve(xs, zs, h, f_mhz, angles_deg, ground=(13, 0.005), far_from=None, ground_far=(81, 5), per_wl=10, taper=None, chunk=500):
+def solve(xs, zs, h, f_mhz, angles_deg, ground=(13, 0.005), far_from=None, ground_far=(81, 5), per_wl=10, taper=None, chunk=500, pol='v'):
     lam = 299.792458 / f_mhz; k = 2 * np.pi / lam
     mx, mz, dl, nx, nz = resample(xs, zs, lam / per_wl); N = len(mx)
     z0 = np.interp(0.0, xs, zs); S = np.array([0.0, z0 + h])
-    d = np.where((mx >= far_from) if far_from is not None else np.zeros(N, bool), delta(ground_far, lam), delta(ground, lam))
+    d = np.where((mx >= far_from) if far_from is not None else np.zeros(N, bool), delta(ground_far, lam, pol), delta(ground, lam, pol))
     alpha = -1j * k * d
     A = np.empty((N, N), dtype=np.complex128)
     for a in range(0, N, chunk):
@@ -60,3 +63,8 @@ if __name__ == '__main__':
         F, N = solve([-L / 2, 0, L], [0, 0, 0], h, f, ang, ground=gr)
         s = np.sin(np.radians(ang)); dl_ = delta(gr, lam); rho = (s - dl_) / (s + dl_); ex = np.abs(np.exp(1j * k * h * s) + rho * np.exp(-1j * k * h * s))
         print(f, name, 'N', N, 'max err dB', np.max(np.abs(20 * np.log10(F / ex))).round(2), np.round(20 * np.log10(F), 1), np.round(20 * np.log10(ex), 1))
+    for f, h, gr, name in [(14.15, 15, (13, 0.005), 'land'), (3.65, 10, (13, 0.005), 'land'), (21.2, 30, (13, 0.005), 'land')]:
+        lam = 299.792458 / f; k = 2 * np.pi / lam; L = 160 * lam
+        F, N = solve([-L / 2, 0, L], [0, 0, 0], h, f, ang, ground=gr, pol='h')
+        s = np.sin(np.radians(ang)); dl_ = delta(gr, lam, 'h'); rho = (s - dl_) / (s + dl_); ex = np.abs(np.exp(1j * k * h * s) + rho * np.exp(-1j * k * h * s))
+        print('horizontal', f, name, 'N', N, 'max err dB', np.max(np.abs(20 * np.log10(F / ex))).round(2), np.round(20 * np.log10(F), 1), np.round(20 * np.log10(ex), 1))

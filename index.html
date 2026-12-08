@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.61
+  LU5DX Terrain Analyzer, v0.62
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -510,7 +510,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.61"></script>
+<script src="engine.js?v=0.62"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -829,7 +829,7 @@ const T = {
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso', el_ve: 'Vertical, radiales elevados', el_sq: '4 Square, radiales elevados',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Máxima sobre plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
-    pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Usa el terreno hacia adelante. Antenas horizontales: suelo conductor perfecto; contra el método de momentos, sobre dos perfiles reales (sierras de Córdoba y El Junco), el error es de 0,2 a 1,3 dB entre 160 y 15 m, sin saltos al cambiar la altura (el método de rayos llega a 2–4 dB). Verticales y 4 Square: suelo real, tierra hasta la costa y mar después; contra el método de momentos, en 80, 40 y 20 m, el error es de 0,2 a 0,8 dB sobre pendientes, una loma, costa a 100 y 300 m y los mismos dos perfiles reales, y de 1,7 dB en un barranco de 60 m a una longitud de onda de la antena (el método de rayos se equivoca hasta 8 dB cuando hay mar cerca).', peCalc: 'Calculando onda completa…',
+    pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Usa el terreno hacia adelante. Suelo real para todas las antenas: tierra hasta la costa y mar después. Antenas horizontales: contra el método de momentos sobre ese mismo suelo, entre 80 y 10 m y con alturas de 15 a 60 m, el error ponderado por potencia es de 0,03 a 0,4 dB sobre pendientes, una loma, un barranco con mar, costa a 300 m y dos perfiles reales (sierras de Córdoba y El Junco); dentro de los nulos puede ser de varios dB. Verticales y 4 Square: contra el método de momentos, en 80, 40 y 20 m, el error es de 0,2 a 0,8 dB sobre pendientes, una loma, costa a 100 y 300 m y los mismos dos perfiles reales, y de 1,7 dB en un barranco de 60 m a una longitud de onda de la antena (el método de rayos se equivoca hasta 8 dB cuando hay mar cerca).', peCalc: 'Calculando onda completa…',
     report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · método: ${meth}`, rSum: '1. Recomendación', rSumP: 'Una antena por banda, a la altura única que menos pierde contra el mejor caso de cada destino, según los pesos de la tabla de destinos. La tabla por banda de la sección 3 muestra el detalle.',
     rTer: '2. El terreno', rRose: r => `Altura del terreno respecto del sitio, en un radio de ${r} km. El norte está arriba.`, rSite: h => `Altura del sitio: ${h} m sobre el nivel del mar.`,
@@ -837,7 +837,7 @@ const T = {
     rSlope: (a, b) => `El terreno ${a} en los primeros 500 m y ${b} en los primeros 2 km.`, rSea: d => ` El mar empieza a ${d} km.`,
     rHor: (a, d) => `El horizonte, visto desde 20 m sobre el suelo, queda a ${a}° por un obstáculo a ${d} km: los ángulos por debajo quedan tapados.`, rHorPct: l => ` Del total de aperturas, esos ángulos son: ${l}.`, rHorFree: 'No hay obstáculos por encima del horizontal en este azimut: los ángulos bajos salen libres.',
     rVsFlat: l => `Respecto de un terreno plano, con la antena a la altura recomendada: ${l}.`, rIn: (v, b) => `${v} en ${b} m`, rBands: '3. Por banda', rAnt: a => `4. Antenas comparadas (${a})`, rAntP: 'Lo que está cargado en el diagrama de elevación del tab Terreno en este momento.',
-    rLim: 'Límites del cálculo', rLimP: 'Perfil del terreno sobre una sola línea por azimut (no hay efectos laterales), con datos de unos 30 m de resolución; árboles y construcciones no figuran. Antenas horizontales: onda completa sobre suelo conductor perfecto, solo terreno hacia adelante; error típico de 0,5 a 1,5 dB contra una solución de referencia. Los modelos de antena son genéricos. Por debajo de 2° los valores no son confiables. Las estadísticas de ángulos son las de los archivos .PRN de N6BV (ARRL). Tomalo como una guía para decidir, no como una medición.',
+    rLim: 'Límites del cálculo', rLimP: 'Perfil del terreno sobre una sola línea por azimut (no hay efectos laterales), con datos de unos 30 m de resolución; árboles y construcciones no figuran. Onda completa sobre suelo real (tierra promedio, y mar donde lo hay), solo terreno hacia adelante; error típico de menos de 0,5 dB contra una solución de referencia en los ángulos que llevan potencia, mayor dentro de los nulos. Los modelos de antena son genéricos. Por debajo de 2° los valores no son confiables. Las estadísticas de ángulos son las de los archivos .PRN de N6BV (ARRL). Tomalo como una guía para decidir, no como una medición.',
     popOut: 'Pantalla completa', popIn: 'Volver (Esc)',
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre del tab Planificación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', pCurv: 'Tener en cuenta la curvatura de la Tierra (radio efectivo 4/3): a 14 km el suelo queda 12 m más abajo, a 50 km 147 m. Vale para este diagrama y para Destinos; el gráfico del perfil muestra las alturas sobre el nivel del mar.', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
@@ -851,7 +851,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.61 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.62 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -907,7 +907,7 @@ const T = {
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials', el_ve: 'Vertical, elevated radials', el_sq: '4 Square, elevated radials',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Peak over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
-    pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It uses the terrain in front. Horizontal antennas: perfectly conducting ground; against the method of moments, over two real profiles (Córdoba hills and El Junco), the error is 0.2 to 1.3 dB from 160 to 15 m, with no jumps when the height changes (the ray method reaches 2–4 dB). Verticals and 4 Square: real ground, land up to the shore and sea beyond; against the method of moments, on 80, 40 and 20 m, the error is 0.2 to 0.8 dB over slopes, a hill, a shore at 100 and 300 m and the same two real profiles, and 1.7 dB on a 60 m bluff one wavelength from the antenna (the ray method is wrong by up to 8 dB when the sea is near).', peCalc: 'Calculating full wave…',
+    pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It uses the terrain in front. Real ground for every antenna: land up to the shore and sea beyond. Horizontal antennas: against the method of moments over that same ground, from 80 to 10 m and with heights of 15 to 60 m, the power-weighted error is 0.03 to 0.4 dB over slopes, a hill, a bluff with sea, a shore at 300 m and two real profiles (Córdoba hills and El Junco); inside the nulls it can be several dB. Verticals and 4 Square: against the method of moments, on 80, 40 and 20 m, the error is 0.2 to 0.8 dB over slopes, a hill, a shore at 100 and 300 m and the same two real profiles, and 1.7 dB on a 60 m bluff one wavelength from the antenna (the ray method is wrong by up to 8 dB when the sea is near).', peCalc: 'Calculating full wave…',
     report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · method: ${meth}`, rSum: '1. Recommendation', rSumP: 'One antenna per band, at the single height that loses least against the best case of each destination, with the weights of the destinations table. The per-band tables in section 3 give the detail.',
     rTer: '2. The terrain', rRose: r => `Terrain height relative to the site, within ${r} km. North is up.`, rSite: h => `Site elevation: ${h} m above sea level.`,
@@ -915,7 +915,7 @@ const T = {
     rSlope: (a, b) => `The terrain ${a} over the first 500 m and ${b} over the first 2 km.`, rSea: d => ` The sea starts at ${d} km.`,
     rHor: (a, d) => `The horizon, seen from 20 m above the ground, is at ${a}° because of an obstacle ${d} km away: the angles below it are blocked.`, rHorPct: l => ` Out of all openings, those angles are: ${l}.`, rHorFree: 'Nothing rises above the horizontal on this azimuth: low angles leave freely.',
     rVsFlat: l => `Against flat ground, with the antenna at the recommended height: ${l}.`, rIn: (v, b) => `${v} on ${b} m`, rBands: '3. By band', rAnt: a => `4. Antennas compared (${a})`, rAntP: 'What is loaded in the elevation pattern of the Terrain tab right now.',
-    rLim: 'Limits of the calculation', rLimP: 'Terrain profile along a single line per azimuth (no sideways effects), from data of about 30 m resolution; trees and buildings are not in it. Horizontal antennas: full wave over perfectly conducting ground, forward terrain only; typical error 0.5 to 1.5 dB against a reference solution. Antenna models are generic. Below 2° the values are not reliable. Angle statistics are those of the N6BV (ARRL) .PRN files. Take it as a guide for deciding, not as a measurement.',
+    rLim: 'Limits of the calculation', rLimP: 'Terrain profile along a single line per azimuth (no sideways effects), from data of about 30 m resolution; trees and buildings are not in it. Full wave over real ground (average land, and sea where there is any), forward terrain only; typical error under 0.5 dB against a reference solution at the angles that carry power, larger inside the nulls. Antenna models are generic. Below 2° the values are not reliable. Angle statistics are those of the N6BV (ARRL) .PRN files. Take it as a guide for deciding, not as a measurement.',
     popOut: 'Full screen', popIn: 'Back (Esc)',
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Planning tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', pCurv: 'Take the curvature of the Earth into account (4/3 effective radius): at 14 km the ground lies 12 m lower, at 50 km 147 m. It applies to this pattern and to Destinations; the profile chart shows heights above sea level.', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
@@ -929,7 +929,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.61 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.62 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1307,7 +1307,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.61'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.62'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1344,7 +1344,7 @@ function computePattern() {
       const one = A => { const a = TA_ENGINE.ANTENNAS[A.type], h = elHeight(A), g = gs.get(twId(A)), pe = usePE(A), flatP = { xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID };
         const rays = () => memo(keyOf(A, 'ray'), () => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }));
         // full wave: the raw profile, perfect ground (and the flat reference over perfect ground too, to compare like with like)
-        const r = pe ? memo(keyOf(A, 'pe'), () => TA_ENGINE.pePattern({ ...peArgs(A), pattern: a.pattern })) : rays(), fl = TA_ENGINE.elevationPattern(pe && a.pol === 'h' ? { ...flatP, grounds: PEC } : flatP);
+        const r = pe ? memo(keyOf(A, 'pe'), () => TA_ENGINE.pePattern({ ...peArgs(A), pattern: a.pattern })) : rays(), fl = TA_ENGINE.elevationPattern(flatP);
         return { ant: { ...A, tw: twId(A) }, pe, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), alt: pe && S.ant.method === 'both' ? avg5(rays().field, a.gain) : null, pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20) }; };
       const all = antList().map(one), idx = stackIdx();
       // stack: phasors added with equal power in every antenna, then the same 1.25 degree average as the single curves
@@ -1568,7 +1568,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.61')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.62')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1603,7 +1603,7 @@ async function runDest() {
   for (const band of bl) {
     const f = BANDS[band], tol = tolOf(band), type = typeOf(band), a = TA_ENGINE.ANTENNAS[type], pe = usePE({ type }), fixed = vertT(type), hs = fixed ? [isVE(type) ? veBase() : 0] : hsAll;
     const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
-    const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: pe && a.pol === 'h' ? PEC : g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
+    const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
     // candidate places for this band: each one has its own terrain profile towards every destination
     const sel = twSel(band), cands = sel === 'best' ? bestPlaces(type).map(T => ({ id: T.id, name: twName(T), T })) : sel ? [{ id: sel, name: twName(towers().find(T => T.id === sel)), T: towers().find(T => T.id === sel) }] : [{ id: '', name: '' }], perCand = [];
     for (const cand of cands) {
@@ -1967,7 +1967,7 @@ async function runGuide() {
             const ach = new Array(36).fill(-99), foms = hs.map((_, i) => { const c = avg5(at(i).field, A.gain); for (let q = 1; q <= 35; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach, foms };
             if (a.h == null) { cur = { ...at(rec), h: hs[rec] }; undec = true; } }
           if (!cur) { const h = v ? (isVE(a.type) ? Math.min(VE_MAX, a.h || 0) : 0) : a.h, R = await runs(a.type, band, pf, [h], tag); if (!R) return; cur = { ...R[0], h }; }
-          const fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: PGRID, ...(usePE({ type: a.type }) && A.pol === 'h' ? { grounds: PEC } : {}) });
+          const fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: PGRID });
           const real = avg5(cur.field, A.gain), flat = avg5(fl.field, A.gain);
           tried.push({ n, ant: a, type: a.type, h: cur.h, pid, undec, real, flat, fom: fomC(real, pct), fomF: fomC(flat, pct), ref, ph: cur.phasor, phF: fl.phasor, amp: 10 ** (A.gain / 20) }); }
         if (!tried.length) continue; tried.sort((x, y) => y.fom - x.fom); D.opts.push(tried[0]);

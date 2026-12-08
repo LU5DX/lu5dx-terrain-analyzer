@@ -239,3 +239,37 @@ the ground still continues flat. Full wave over flat ground, with and without th
 
 So within the distances the tool uses, the curvature is a small correction; what it mainly changes is how high a far
 ridge stands on the horizon.
+
+## Horizontal polarisation, full wave over real ground (v0.62)
+
+Up to v0.61 the full-wave mode treated the ground as a perfect conductor for horizontal antennas. From v0.62 it uses the
+same impedance boundary as for verticals, with `alpha = -j k sqrt(n2 - 1)`, land up to the shore and sea beyond.
+
+Reference: `fullwave/mom_v.py` with `pol='h'` (the same boundary integral equation; on flat ground it reproduces the two-ray
+formula within 0.1 dB from 5 degrees up). Run `node fullwave/horizontal_dump.js && python3 fullwave/horizontal_compare.py`.
+
+Error against the reference, 5 to 35 degrees, isotropic source, dB. "Weighted" is weighted by the power of the reference at
+each angle, so an error inside a null counts little; "max" is the largest error at any angle.
+
+| Case | MHz | h (m) | real ground: weighted | max | perfect conductor: weighted | max |
+|---|---|---|---|---|---|---|
+| slope down 3°, 3 km | 14.15 | 15 | 0.26 | 1.05 | 0.85 | 1.96 |
+| slope up 2°, 2 km | 14.15 | 15 | 0.14 | 0.39 | 0.64 | 1.01 |
+| hill 40 m at 600 m | 14.15 | 15 | 0.05 | 0.14 | 0.83 | 1.43 |
+| hill 40 m at 600 m | 14.15 | 30 | 0.10 | 0.44 | 0.86 | 8.07 |
+| hill 40 m at 600 m | 14.15 | 45 | 0.16 | 2.72 | 0.69 | 3.54 |
+| hill 40 m at 600 m | 7.1 | 20 | 0.07 | 0.13 | 0.69 | 1.02 |
+| hill 40 m at 600 m | 3.65 | 20 | 0.14 | 0.37 | 0.29 | 0.72 |
+| hill 40 m at 600 m | 21.2 | 20 | 0.07 | 3.07 | 0.81 | 11.85 |
+| bluff 60 m, edge at 100 m, sea | 14.15 | 15 | 0.19 | 0.47 | 0.87 | 1.51 |
+| flat, shore at 300 m | 7.1 | 20 | 0.03 | 0.10 | 0.70 | 1.07 |
+| slope down 3°, 3 km | 28.4 | 20 | 0.38 | 1.65 | 1.01 | 7.03 |
+| La Escondida az 40 | 7.1 | 20 | 0.42 | 0.74 | 0.83 | 1.83 |
+| La Escondida az 40 | 7.1 | 60 | 0.37 | 3.69 | 0.81 | 5.88 |
+| La Escondida az 40 | 14.15 | 30 | 0.37 | 6.20 | 0.93 | 3.56 |
+| La Escondida az 40 | 14.15 | 60 | 0.33 | 1.99 | 1.10 | 9.81 |
+| El Junco az 24 | 14.15 | 15 | 0.17 | 1.12 | 0.77 | 1.27 |
+
+On flat ground the march equals the two-ray formula with the reflection coefficient of the ground within 0.05 dB, from 1.8 to
+28 MHz and from 5 to 60 m of height (tests, group 17). The large "max" values are at the bottom of nulls, where a fraction
+of a degree of shift is several dB. Not covered: ground constants other than average land and sea, and the terrain behind.

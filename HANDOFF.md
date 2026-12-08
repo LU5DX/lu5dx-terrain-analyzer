@@ -62,7 +62,7 @@ No hay build: se sirve tal cual. Leaflet se carga de unpkg; la elevación, de AW
 
 **Onda completa** (`pePattern`): ecuación parabólica de ángulo ancho, split-step con transformada seno. Es el método **por defecto para antenas horizontales**.
 - Malla: `dz = λ/8`, `dx = λ/2`, escalera para el terreno, 25 % superior absorbente.
-- Suelo conductor perfecto, polarización horizontal, solo el terreno hacia adelante, plano después del último punto.
+- Hasta la v0.61: suelo conductor perfecto para polarización horizontal. Desde la v0.62: suelo real también (ver al final). Solo el terreno hacia adelante, plano después del último punto.
 - Lectura del campo lejano "por etapas": cada ángulo se lee en el último paso en que su parte del campo sigue dentro de la ventana.
 - Sobre suelo plano da los mismos fasores que el motor de rayos (prueba 14).
 
@@ -194,3 +194,12 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.61
 
 - Ray Tracer: a ray aimed at the sky gets its companion too, the ray sent to the ground that ends at the same angle (found by sweeping the launch angle in 0.1 degree steps and bisecting; nearest to the mirror angle when there are several; "none" when no reflection feeds that angle).
+
+## v0.62 — real ground for horizontal antennas in the full-wave method
+
+- `pePattern` with `pol: 'h'` now uses the same impedance-boundary march as verticals (discrete mixed Fourier transform), with `alpha = -j k sqrt(n2 - 1)` (no division by n2). For a horizontal field there is no surface wave: the root of `r^2 + 2ar - 1 = 0` with |r| < 1 is the other one, and `mkG` now picks whichever root decays. Land up to `farFrom`, sea beyond, as for verticals. `pec: true` (or no `pol`) keeps the old perfect conductor.
+- The UI needed no new plumbing (every call already passed `pol`); the three flat-ground references that forced a perfect conductor for horizontals now use the real ground, so "terrain effect" compares like with like.
+- Referee: `mom_v.py` takes `pol='h'` (same integral equation, other alpha). Cases in `horizontal_dump.js` / `horizontal_compare.py`: 3.65 to 28.4 MHz, heights 15 to 60 m, slopes, hill, bluff with sea, shore, La Escondida az 40, El Junco az 24. Power-weighted error 5..35 degrees: real ground 0.03 to 0.42 dB; perfect conductor (what the tool did) 0.3 to 1.1 dB. Unweighted maxima of 2 to 6 dB sit inside nulls.
+- Effect on results: over a perfect conductor the lobes above about 15 degrees were 0.5 to 1.5 dB too strong and the nulls too deep; low antennas on 80/160 m were about 1 to 2 dB too weak at low angles. Figures of merit move by tenths of a dB on 20 m and up, around 1 dB for low antennas on the low bands.
+- This also closes "not validated above 15 m" for horizontals (checked up to 60 m). Still open: verticals above 20 m, sea followed by land, the 4 Square array factor, ground constants per zone.
+- Cost: about 1.3 to 2 times the time of the perfect-conductor march.

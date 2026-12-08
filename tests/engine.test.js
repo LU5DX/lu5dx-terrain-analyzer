@@ -130,4 +130,17 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   const shore = E.pePattern({ ...base, farFrom: 100 }), i5 = angles.indexOf(5), i30 = angles.indexOf(30);
   ok('sea from 100 m on: 5 degrees gains more than 5 dB over pure land, 30 degrees stays within 2.5 dB of it', db(shore.field[i5]) - db(land.field[i5]) > 5 && Math.abs(db(shore.field[i30]) - db(land.field[i30])) < 2.5, `${(db(shore.field[i5]) - db(land.field[i5])).toFixed(1)} dB, ${(db(shore.field[i30]) - db(land.field[i30])).toFixed(1)} dB`); }
 
+// 17. full wave, horizontal polarisation over real ground (impedance boundary): flat ground is the two-ray formula with the
+// reflection coefficient of that ground, for a high and for a low antenna; pec: true still gives the perfect conductor
+{ const angles = []; for (let a = 2; a <= 35; a += 1) angles.push(a); const db = v => 20 * Math.log10(v), dB = (a, b) => Math.max(...a.map((v, i) => Math.abs(db(v) - db(b[i]))));
+  for (const [f, h] of [[14.15, 30], [3.65, 10], [1.83, 10]]) {
+    const base = { xs: [0, 5000], zs: [0, 0], h, fMHz: f, pol: 'h', pattern: E.ANTENNAS.y3.pattern, angles }, rl = E.elevationPattern({ ...base, xs: [-50000, 0, 200000], zs: [0, 0, 0] }), pe = E.pePattern(base);
+    ok(`horizontal full wave over flat land = ray engine within 0.1 dB (${f} MHz, ${h} m)`, dB(pe.field, rl.field) < 0.1, 'max ' + dB(pe.field, rl.field).toFixed(3) + ' dB');
+    if (f > 10) ok('horizontal full-wave phasors = ray phasors on flat land', Math.max(...angles.map((_, i) => Math.hypot(pe.phasor[i][0] - rl.phasor[i][0], pe.phasor[i][1] - rl.phasor[i][1]))) < 0.02);
+  }
+  const b = { xs: [0, 5000], zs: [0, 0], h: 10, fMHz: 3.65, pattern: E.PATTERNS.iso, angles }, old = E.pePattern(b), pec = E.pePattern({ ...b, pol: 'h', pec: true }), real = E.pePattern({ ...b, pol: 'h' });
+  ok('pec: true is the perfect conductor of before', dB(old.field, pec.field) < 1e-9);
+  ok('a low dipole on 80 m: real ground gives about 1 dB more at low angles than a perfect conductor', db(real.field[3]) - db(pec.field[3]) > 0.7 && db(real.field[3]) - db(pec.field[3]) < 1.7, (db(real.field[3]) - db(pec.field[3])).toFixed(2) + ' dB at 5 degrees');
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

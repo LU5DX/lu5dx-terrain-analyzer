@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.51, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.62, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -54,8 +54,8 @@ Los proyectos se guardan en el navegador; se pueden exportar, importar y compart
 
 Dos métodos, elegibles para comparar:
 
-- **Onda completa** (por defecto): ecuación parabólica de ángulo ancho sobre el perfil tal como es. Antenas horizontales
-  sobre suelo conductor perfecto; verticales y 4 Square sobre suelo real, con tierra hasta la costa y mar después.
+- **Onda completa** (por defecto): ecuación parabólica de ángulo ancho sobre el perfil tal como es. Todas las
+  antenas sobre suelo real, con tierra hasta la costa y mar después.
 - **Rayos**: reflexión y difracción (óptica geométrica + UTD) sobre el perfil simplificado.
 
 La curvatura terrestre se aplica al perfil con radio efectivo 4/3.
@@ -76,7 +76,7 @@ El detalle, los casos y los scripts para repetirlo están en [`validation/`](val
 
 - Usa solo el terreno hacia adelante. Más allá del final del perfil el suelo se supone plano: por debajo de 1° los valores
   son poco confiables.
-- Las antenas horizontales se calculan sobre suelo conductor perfecto.
+- El suelo es "tierra promedio" (ε 13, σ 5 mS/m) en todo el perfil, y mar donde lo hay; no se puede cambiar por zona.
 - Los stacks no incluyen el acoplamiento entre antenas.
 - Datos de elevación de unos 30 m: dos torres a menos de 30 m entre sí son indistinguibles.
 - Las ganancias de las Yagis son valores típicos (los de HFTA), no un diseño concreto. La del 4 Square es provisoria.
@@ -150,8 +150,8 @@ Projects are saved in the browser; they can be exported, imported and shared wit
 
 Two methods, selectable so that they can be compared:
 
-- **Full wave** (default): wide-angle parabolic equation over the profile as it is. Horizontal antennas over perfectly
-  conducting ground; verticals and the 4 Square over real ground, land up to the shore and sea beyond.
+- **Full wave** (default): wide-angle parabolic equation over the profile as it is. Every antenna over
+  real ground, land up to the shore and sea beyond.
 - **Rays**: reflection and diffraction (geometrical optics + UTD) over the simplified profile.
 
 Earth curvature is applied to the profile with a 4/3 effective radius.
@@ -172,7 +172,7 @@ Details, cases and the scripts to repeat it are in [`validation/`](validation/RE
 
 - Only the terrain in front is used. Beyond the end of the profile the ground is taken as flat: below 1° the values are
   not reliable.
-- Horizontal antennas are calculated over perfectly conducting ground.
+- The ground is "average land" (ε 13, σ 5 mS/m) along the whole profile, and sea where there is any; it cannot be set per zone.
 - Stacks do not include the coupling between antennas.
 - Elevation data of about 30 m: two towers less than 30 m apart cannot be told apart.
 - Yagi gains are typical values (those of HFTA), not a specific design. The 4 Square gain is provisional.
