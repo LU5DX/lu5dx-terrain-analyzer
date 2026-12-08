@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.59
+  LU5DX Terrain Analyzer, v0.60
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -510,7 +510,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.59"></script>
+<script src="engine.js?v=0.60"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -784,7 +784,7 @@ const T = {
     tSite: 'Altura del sitio', tSiteS: 'sobre el nivel del mar', tMax: 'Máxima', tMin: 'Mínima', tEnd: 'Al final',
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
-    rtZoom: 'Zoom', rtOne: 'Escala 1:1', rtAll: 'todo', rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre',
+    rtZoom: 'Zoom (o ruedita)', rtOne: 'Escala 1:1', rtAll: d => `todo (${d})`, rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre',
     rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo directo al mismo ángulo final. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
@@ -851,7 +851,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.59 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.60 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -862,7 +862,7 @@ const T = {
     tSite: 'Site elevation', tSiteS: 'above sea level', tMax: 'Highest', tMin: 'Lowest', tEnd: 'At the end',
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
-    rtZoom: 'Zoom', rtOne: '1:1 scale', rtAll: 'all', rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear',
+    rtZoom: 'Zoom (or wheel)', rtOne: '1:1 scale', rtAll: d => `all (${d})`, rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear',
     rtNote: 'Ray Tracer: a visual aid with geometric rays. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the direct ray at the same final angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
@@ -929,7 +929,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.59 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.60 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1170,10 +1170,16 @@ function rtShape(g, R, r, col, wide, labels) {
   if (R.direct && R.direct.blocked != null) { const q = R.direct.path[1], x = scale.X(q[0]), y = scale.Y(q[1] + drop(q[0])); g.append(el('path', { d: `M${x - 4} ${y - 4}L${x + 4} ${y + 4}M${x - 4} ${y + 4}L${x + 4} ${y - 4}`, stroke: col, 'stroke-width': 2 })); }
   if (labels) for (const h of R.hits) g.append(el('text', { x: Math.min(W - M.r - 70, scale.X(h.d) + 7), y: Math.max(M.t + 12, Math.min(H - M.b - 6, scale.Y(h.z + drop(h.d)) + 16)), 'font-size': 11.5, style: 'fill:var(--ink);paint-order:stroke;stroke:var(--panel, var(--bg));stroke-width:3px' }, `${fmt(h.inc, 1)}° → ${rtDeg(h.out)}`));
 }
+// the zoom list: fixed steps shorter than the profile, plus the current value when the wheel left it in between
+function rtZoomOpts() {
+  const DF = profile ? profile[profile.length - 1].d : 0, zs = $('rtZoomSel'); if (rt.view >= DF) rt.view = 0;
+  const L = [100, 250, 500, 1000, 2000, 5000, 10000, 20000, 30000, 40000].filter(v => v < DF); if (rt.view > 0 && !L.includes(rt.view)) { L.push(rt.view); L.sort((a, b) => a - b); }
+  zs.replaceChildren(new Option(t('rtAll')(rtKm(DF)), 0), ...L.map(v => new Option(rtKm(v), v))); zs.value = rt.view;
+}
 function rtControls() {
   const L = antList(), sig = [lang, rt.on, rt.i, L.map(A => A.type + A.h + twId(A)).join(), S.ant.band, towers().map(twName).join(), profile ? profile[profile.length - 1].d : 0].join('|');
   if (sig === rt.sig) return; rt.sig = sig; rt.i = Math.min(rt.i, L.length - 1);
-  const DF = profile ? profile[profile.length - 1].d : 0, zs = $('rtZoomSel'); zs.replaceChildren(new Option(t('rtAll'), 0), ...[100, 250, 500, 1000, 2000, 5000, 10000, 20000].filter(v => v < DF).map(v => new Option(rtKm(v), v))); if (![...zs.options].some(o => +o.value === rt.view)) rt.view = 0; zs.value = rt.view;
+  rtZoomOpts();
   $('rtBtn').setAttribute('aria-pressed', rt.on); $('rtCtl').hidden = !rt.on; $('rtNote').hidden = !rt.on; $('chart').classList.toggle('rt', rt.on);
   const A = L[rt.i], T = twOf(A); $('rtAnt').replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); })); $('rtAnt').value = rt.i;
   $('rtHLab').textContent = isVE(A.type) ? t('rtBase') : t('rtHgt'); $('rtH').disabled = A.type === 'vg'; $('rtH').max = isVE(A.type) ? VE_MAX : 100; $('rtH').value = A.type === 'vg' ? '' : rt.h == null ? A.h : rt.h;
@@ -1208,7 +1214,9 @@ function rtMove(ev) {
 $('chart').addEventListener('click', ev => { if (!rt.on || !scale || !profile) return; const aim = rtAim(ev); if (!aim || rtNear(aim.x, aim.y) >= 0) return; if (!S.rays) S.rays = []; if (S.rays.length >= 60) S.rays.shift(); S.rays.push({ az: S.az, a: aim.a, type: aim.type, h: aim.h, tw: aim.tw, band: aim.band }); saveProject(); render(); });
 $('chart').addEventListener('contextmenu', ev => { if (!rt.on || !scale) return; ev.preventDefault(); const aim = rtAim(ev), n = aim ? rtNear(aim.x, aim.y) : -1; if (n >= 0) rtRemove(rt.shown[n].k); });
 $('rtBtn').addEventListener('click', () => { rt.on = !rt.on; render(); });
-$('rtZoomSel').addEventListener('change', () => { rt.view = +$('rtZoomSel').value; render(); });
+$('rtZoomSel').addEventListener('change', () => { rt.view = +$('rtZoomSel').value; rtZoomOpts(); render(); });
+// mouse wheel over the profile: zoom in and out, the antenna stays at the left
+$('chart').addEventListener('wheel', ev => { if (!profile || !ev.deltaY) return; ev.preventDefault(); const DF = profile[profile.length - 1].d, cur = rt.view > 0 ? rt.view : DF, raw = cur * (ev.deltaY < 0 ? 1 / 1.25 : 1.25), st = 10 ** Math.floor(Math.log10(raw)) / 20, v = Math.max(50, Math.round(raw / st) * st); rt.view = v >= DF ? 0 : v; rtZoomOpts(); render(); hover(ev); }, { passive: false });
 $('rtOne').addEventListener('change', () => { rt.one = $('rtOne').checked; render(); });
 $('rtAnt').addEventListener('change', () => { rt.i = +$('rtAnt').value; rt.h = null; render(); });
 $('rtH').addEventListener('change', () => { const A = antList()[rt.i], v = +$('rtH').value; rt.h = isFinite(v) && v >= 1 ? Math.min(isVE(A.type) ? VE_MAX : 100, v) : null; rt.sig = ''; render(); });
@@ -1291,7 +1299,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.59'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.60'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1552,7 +1560,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.59')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.60')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {

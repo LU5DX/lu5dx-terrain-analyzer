@@ -186,3 +186,7 @@ Lo que ya se decidió para el Designer y vale acá:
 - Kept rays: `S.rays = [{ az, a, type, h, tw, band }]`, saved with the project (not in the share link), shown only on their azimuth and only while the tracer is on; recomputed from those parameters on every render.
 - Decision: slope is local (±60 m), not averaged over the Fresnel zone: at low grazing angles that zone is hundreds of metres to kilometres long, and a plane fitted through a ridge inside it would hide exactly what the tool is meant to show. The zone is drawn instead.
 - Limits: purely geometric (no diffraction, no phase, no gain); a click within 7 px of a kept ray is ignored; no touch gesture for aiming.
+
+## v0.60
+
+- Mouse wheel over the profile zooms (steps of 25 %, antenna fixed at the left; wheel out past the profile length = all). The zoom list keeps the in-between value. The profile never shows more than the "Distance" field of the site (up to 50 km).
