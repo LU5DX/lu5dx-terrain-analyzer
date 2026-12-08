@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.70
+  LU5DX Terrain Analyzer, v0.71
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -170,7 +170,7 @@ i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; mar
 tr.best td { font-weight: 600; } td.hl { color: var(--ok); font-weight: 600; }
 tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
-#tab3d { padding: 20px; } #v3Host { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; } #v3C { display: block; width: 100%; height: min(72vh, 760px); cursor: grab; } #v3C:active { cursor: grabbing; }
+#tab3d { padding: 20px; } #v3LobeBtn[aria-pressed=true] { background: var(--hot); color: #fff; border-color: var(--hot); } #v3LobeCtl { display: contents; } #v3Host { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; } #v3C { display: block; width: 100%; height: min(72vh, 760px); cursor: grab; } #v3C:active { cursor: grabbing; }
 #v3Labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } #v3Labels span { position: absolute; transform: translate(-50%, -100%); font: 600 12px var(--mono); color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; }
 #tabGuide { padding: 20px; } #gOut { display: grid; gap: 20px; max-width: 1100px; margin: 0 auto; }
 .gchk { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; } .grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -516,7 +516,12 @@ footer a { color: var(--accent); }
     <label class="inline"><input type="checkbox" id="v3Dests" checked> <span data-i="v3Dests"></span></label>
     <button type="button" class="btn x" id="v3Reset" data-i="v3Reset"></button>
   </div>
+  <div class="twpick">
+    <button type="button" class="btn x" id="v3LobeBtn" aria-pressed="false" data-i="v3Lobe"></button>
+    <span id="v3LobeCtl" hidden><label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="v3LobeAnt"></select></label> <label class="inline"><select id="v3LobeMode"></select></label> <label class="inline"><span class="small muted" data-i="v3LobeSize"></span> <select id="v3LobeSz"></select></label> <span class="small muted" id="v3LobeInfo"></span></span>
+  </div>
   <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div></div>
+  <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
 </section></div>
 
@@ -527,7 +532,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.70"></script>
+<script src="engine.js?v=0.71"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -871,7 +876,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.70 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.71 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -952,7 +957,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.70 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.71 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1343,7 +1348,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.70'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.71'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1609,7 +1614,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.70')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.71')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1873,6 +1878,8 @@ function reportProfile(P, az) {
 }
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 Object.assign(T.es, {
+  v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: p => `calculando… ${p} %`, v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
+  v3LobeNote: 'Lóbulo: diagrama de la antena (o del stack) sobre el terreno real de cada rumbo, con onda completa; primero cada 10° y después cada 5°. El tamaño va en dB (30 dB del máximo al centro) y el color sigue a la ganancia. En azimut la antena tiene una forma típica de su tipo (ancho de haz y frente/espalda de catálogo; el 4 Square, los del Designer), no un modelo NEC. Por encima de 35° de elevación, donde termina la onda completa, sigue el diagrama sobre suelo plano, en tono más pálido. Es campo lejano: el tamaño del lóbulo no está a escala del mapa. Usa la distancia del trayecto como largo de cada perfil.',
   tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
   v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con su altura real, exagerada igual que el terreno; desde lejos se dibujan más altos para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
   tabGuide: 'Reporte guiado', gTitle: 'Reporte guiado', gIntro: 'Genera un reporte de una sola vez con los datos que cargues acá: qué antenas hay en cada torre y cómo rinden hacia cada destino. No reemplaza todas las combinaciones que se pueden explorar a mano en las pestañas Terreno y Destinos: cada sección del reporte tiene un botón para abrir ese caso en Terreno y seguir probando.',
@@ -1897,6 +1904,8 @@ Object.assign(T.es, {
   gPromptText: 'Te adjunto uno o varios archivos de texto (puede venir uno por banda) generados por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y cómo rinde cada antena y cada stack frente a los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nAntes de empezar, verificá que cada archivo termine con la línea "END OF DATA". Si en alguno no la ves, avisame que llegó cortado y decime hasta qué sección lo recibiste.\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack instalado los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números los respalden, diciendo cuántos dB se ganan. Antes de recomendar otra altura para una antena, fijate en la sección "fom of a single antenna against its height" qué le pasa hacia todos los demás destinos, y decilo; la sección "One height for every destination" ya trae la altura de compromiso calculada.\n\nReglas: no afirmes nada que no esté en los datos. Respetá los límites de la sección "Limits of the calculation". Un agujero se mide contra lo que daría la mejor altura para ese ángulo, no contra el máximo del diagrama. Los nombres de las torres los puso el usuario y pueden parecerse a una banda o a una altura. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
 });
 Object.assign(T.en, {
+  v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: p => `calculating… ${p} %`, v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
+  v3LobeNote: 'Lobe: pattern of the antenna (or of the stack) over the real terrain of every bearing, full wave; every 10° first, then every 5°. Size is in dB (30 dB from the maximum to the centre) and the colour follows the gain. In azimuth the antenna has the typical shape of its kind (catalogue beamwidth and front-to-back; for the 4 Square, those of the Designer), not a NEC model. Above 35° of elevation, where the full wave stops, the pattern over flat ground carries on, in a paler tone. It is far field: the size of the lobe is not to the scale of the map. It uses the distance of the path as the length of each profile.',
   tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
   v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (at their real height, exaggerated like the terrain; from far away they are drawn taller, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
   tabGuide: 'Guided report', gTitle: 'Guided report', gIntro: 'Generates a report in one go from the data you enter here: which antennas are on each tower and how they perform towards each destination. It does not replace every combination you can explore by hand in the Terrain and Destinations tabs: each section of the report has a button to open that case in Terrain and keep trying.',
@@ -2674,9 +2683,9 @@ function v3Init() {
   if (!gl || (!(typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext) && !gl.getExtension('OES_element_index_uint'))) { $('v3Status').textContent = t('v3No'); return false; }
   const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p,c,n;uniform mat4 m;varying vec3 vc,vn;void main(){vc=c;vn=n;gl_Position=m*vec4(p,1.0);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vc,vn;uniform vec3 L;void main(){float d=dot(vn,vn)<0.25?1.0:0.42+0.58*max(dot(normalize(vn),L),0.0);gl_FragColor=vec4(vc*d,1.0);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vc,vn;uniform vec3 L;uniform float al;uniform vec4 ov;void main(){float d=dot(vn,vn)<0.25?1.0:0.42+0.58*max(dot(normalize(vn),L),0.0);gl_FragColor=ov.a>0.0?ov:vec4(vc*d,al);}'));
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { $('v3Status').textContent = t('v3No'); return false; }
-  V3.gl = gl; V3.prog = pr; V3.loc = { p: gl.getAttribLocation(pr, 'p'), c: gl.getAttribLocation(pr, 'c'), n: gl.getAttribLocation(pr, 'n'), m: gl.getUniformLocation(pr, 'm'), L: gl.getUniformLocation(pr, 'L') };
+  V3.gl = gl; V3.prog = pr; V3.loc = { p: gl.getAttribLocation(pr, 'p'), c: gl.getAttribLocation(pr, 'c'), n: gl.getAttribLocation(pr, 'n'), m: gl.getUniformLocation(pr, 'm'), L: gl.getUniformLocation(pr, 'L'), al: gl.getUniformLocation(pr, 'al'), ov: gl.getUniformLocation(pr, 'ov') };
   // drag turns, wheel zooms, shift or right drag moves the centre; double click goes back to the start
   let drag = null; const pinch = new Map();
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pinch.set(ev.pointerId, [ev.clientX, ev.clientY]); drag = { x: ev.clientX, y: ev.clientY, pan: ev.shiftKey || ev.button === 2, d0: pinch.size === 2 ? Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])) : 0, dist: V3.dist }; });
@@ -2705,20 +2714,86 @@ function v3Draw() {
   const view = new Float32Array([sx[0], u[0], -f[0], 0, sx[1], u[1], -f[1], 0, sx[2], u[2], -f[2], 0, -(sx[0] * eye[0] + sx[1] * eye[1] + sx[2] * eye[2]), -(u[0] * eye[0] + u[1] * eye[1] + u[2] * eye[2]), f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2], 1]);
   const near = Math.max(1, V3.dist * 0.02), farP = V3.dist + V3.R * 6, fo = 1 / Math.tan(0.38), proj = new Float32Array([fo / (w / h), 0, 0, 0, 0, fo, 0, 0, 0, 0, (farP + near) / (near - farP), -1, 0, 0, 2 * farP * near / (near - farP), 0]), M = v3Mul(proj, view);
   const bg = v3Hex('--panel'); gl.viewport(0, 0, w, h); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-  gl.useProgram(V3.prog); gl.uniformMatrix4fv(V3.loc.m, false, M); gl.uniform3f(V3.loc.L, -0.45, 0.78, -0.43);
+  gl.useProgram(V3.prog); gl.uniformMatrix4fv(V3.loc.m, false, M); gl.uniform3f(V3.loc.L, -0.45, 0.78, -0.43); gl.uniform1f(V3.loc.al, 1); gl.uniform4f(V3.loc.ov, 0, 0, 0, 0); gl.disable(gl.BLEND); gl.depthMask(true);
   for (const B of [V3.bufs, V3.ov]) { if (!B || !B.n) continue;
     for (const [k, b] of [['p', B.pos], ['c', B.col], ['n', B.nrm]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(V3.loc[k]); gl.vertexAttribPointer(V3.loc[k], 3, gl.FLOAT, false, 0, 0); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.idx); gl.drawElements(gl.TRIANGLES, B.n, gl.UNSIGNED_INT, 0); }
+  // the lobe: see-through, drawn after everything solid, so the ground in front hides it and the ground behind shows through
+  const LB = LOBE.on && LOBE.bufs; if (LB && LB.n) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    for (const [k, b] of [['p', LB.pos], ['c', LB.col], ['n', LB.nrm]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(V3.loc[k]); gl.vertexAttribPointer(V3.loc[k], 3, gl.FLOAT, false, 0, 0); }
+    // far side first (its triangles face the centre, so from outside they are the ones seen from within), then the near side
+    gl.uniform1f(V3.loc.al, 0.6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, LB.idx); gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK); gl.drawElements(gl.TRIANGLES, LB.n, gl.UNSIGNED_INT, 0); gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, LB.n, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE);
+    gl.uniform4f(V3.loc.ov, 1, 1, 1, 0.32); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, LB.lidx); gl.drawElements(gl.LINES, LB.ln, gl.UNSIGNED_INT, 0);
+    gl.uniform4f(V3.loc.ov, 0, 0, 0, 0); gl.depthMask(true); gl.disable(gl.BLEND); }
   const host = $('v3Labels'), cw = cv.clientWidth, chh = cv.clientHeight; host.replaceChildren();
-  for (const L of V3.labels) { const p = L.p, X = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], Y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], Wc = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; if (Wc <= 0) continue; const x = (X / Wc * 0.5 + 0.5) * cw, y = (0.5 - Y / Wc * 0.5) * chh; if (x < 0 || y < 0 || x > cw || y > chh) continue; const e = mk('span', null, L.txt); e.style.left = x + 'px'; e.style.top = (y - 4) + 'px'; host.append(e); }
+  for (const L of V3.labels.concat(LB && LOBE.label ? [LOBE.label] : [])) { const p = L.p, X = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], Y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], Wc = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; if (Wc <= 0) continue; const x = (X / Wc * 0.5 + 0.5) * cw, y = (0.5 - Y / Wc * 0.5) * chh; if (x < 0 || y < 0 || x > cw || y > chh) continue; const e = mk('span', null, L.txt); e.style.left = x + 'px'; e.style.top = (y - 4) + 'px'; host.append(e); }
 }
+/* ---------- 3D lobe: the pattern of one antenna (or the stack) over the real terrain of every bearing ---------- */
+// Each bearing is one full-wave run over its own profile (every 10 degrees first, then every 5). In azimuth the antenna has a
+// typical shape (beamwidth and front-to-back of that kind of antenna, not a NEC model). Above 35 degrees, where the full wave
+// stops, the pattern over flat ground carries on, in a paler tone. Size in dB: 30 dB from the maximum to the centre.
+const LOBE = { on: false, i: 0, mode: 'aim', size: 1, key: '', run: 0, data: null, bufs: null, label: null };
+const LOBE_A = (() => { const a = []; for (let v = 1; v <= 35; v++) a.push(v); return a; })(), LOBE_B = [37.5, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
+const AZP = { y2: [70, 12], y3: [66, 20], y4: [60, 22], y5: [56, 24], y6: [52, 25], y8: [46, 25], sq: [100, 22.8] };   // half-power beamwidth (degrees), front-to-back (dB); the 4 Square from the Designer
+function azGain(type, d) { const c = Math.cos(d * Math.PI / 180); if (type === 'dip') return 10 * Math.log10(Math.max(c * c, 0.003)); const p = AZP[type]; if (!p) return 0; const m = Math.log(0.5) / Math.log((1 + Math.cos(p[0] / 2 * Math.PI / 180)) / 2), fb = 10 ** (-p[1] / 10); return 10 * Math.log10(fb + (1 - fb) * ((1 + c) / 2) ** m); }
+const lobeAnts = () => { const L = antList(); if (LOBE.i === 'st') { const ix = stackIdx(); if (ix.length > 1) return ix.map(q => L[q]); LOBE.i = 0; } return [L[Math.min(+LOBE.i || 0, L.length - 1)]]; };
+function lobeControls() {
+  const L = antList(), st = stackIdx().length > 1, sel = $('v3LobeAnt'); sel.replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); }), ...(st ? [new Option('Stack', 'st')] : [])); if (LOBE.i === 'st' && !st) LOBE.i = 0; if (LOBE.i !== 'st') LOBE.i = Math.min(+LOBE.i || 0, L.length - 1); sel.value = LOBE.i;
+  $('v3LobeMode').replaceChildren(new Option(t('v3Aim')(fmt(S.az)), 'aim'), new Option(t('v3Turn'), 'turn')); $('v3LobeMode').value = LOBE.mode;
+  $('v3LobeSz').replaceChildren(...[0.5, 0.75, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
+  $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on;
+}
+async function lobeRun() {
+  const id = ++LOBE.run, alive = () => id === LOBE.run && LOBE.on && !$('tab3d').hidden, ants = lobeAnts(), A0 = ants[0], T = twOf(A0), lat = T ? T.lat : S.lat, lon = T ? T.lon : S.lon, f = elFreq();
+  const key = JSON.stringify([lat, lon, ants.map(A => [A.type, elHeight(A), A.ph || 0]), S.ant.band, S.dist, curvKey()]);
+  if (LOBE.key === key && LOBE.data && LOBE.data.done) { lobeBuild(); v3Draw(); return; }
+  LOBE.key = key; LOBE.bufs = null; const n = ants.length, rot = ants.map(A => { const a = n > 1 ? -(A.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; }), amp = ants.map(A => 10 ** (TA_ENGINE.ANTENNAS[A.type].gain / 20));
+  const mix = list => list[0].re.map((_, i) => { let re = 0, im = 0; list.forEach((v, q) => { re += amp[q] * (v.re[i] * rot[q][0] - v.im[i] * rot[q][1]); im += amp[q] * (v.re[i] * rot[q][1] + v.im[i] * rot[q][0]); }); return 20 * Math.log10(Math.max(Math.hypot(re, im) / Math.sqrt(n), 1e-6)); });
+  // flat ground, same antennas: what carries the lobe on above 35 degrees
+  const flat = mix(ants.map(A => { const a = TA_ENGINE.ANTENNAS[A.type], r = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: elHeight(A), fMHz: f, pol: a.pol, pattern: a.pattern, angles: [35, ...LOBE_B] }); return { re: r.phasor.map(v => v[0]), im: r.phasor.map(v => v[1]) }; }));
+  const D = LOBE.data = { az: [], G: [], type: A0.type, lat, lon, top: Math.max(...ants.map(A => elHeight(A))), flat, done: false }, total = 72 * n; let made = 0;
+  for (const first of [0, 5]) {
+    const azs = [], raws = []; for (let a = first; a < 360; a += 10) azs.push(a);
+    for (const az of azs) { if (!alive()) return; $('v3LobeInfo').textContent = t('v3Calc')(Math.round(100 * made / total)); let pf; try { pf = await fetchProfile(az, lat, lon); } catch (e) { $('v3LobeInfo').textContent = t('err') + e.message; return; } raws.push(peProfile(pf.P)); }
+    const per = []; for (const A of ants) { const base = made, res = await peBatch(raws.map(r => ({ ...r, h: elHeight(A), fMHz: f, angles: LOBE_A, pol: TA_ENGINE.ANTENNAS[A.type].pol })), A.type, d => { $('v3LobeInfo').textContent = t('v3Calc')(Math.round(100 * (base + d) / total)); }, alive); if (!res || !alive()) return; per.push(res); made += azs.length; }
+    azs.forEach((az, k) => { D.az.push(az); D.G.push(mix(per.map(r => r[k]))); });
+    const ord = D.az.map((_, i) => i).sort((a, b) => D.az[a] - D.az[b]); D.az = ord.map(i => D.az[i]); D.G = ord.map(i => D.G[i]);
+    lobeBuild(); v3Draw();
+  }
+  D.done = true; lobeBuild(); v3Draw();
+}
+function lobeBuild() {
+  const D = LOBE.data, gl = V3.gl; if (!D || !D.az.length || !gl || !V3.grid) return;
+  const nA = D.az.length, TH = [...LOBE_A, ...LOBE_B], nT = TH.length, nL = LOBE_A.length, dir = LOBE.mode === 'aim', Gs = [];
+  let gmax = -Infinity, kmax = 0, jmax = 0;
+  for (let k = 0; k < nA; k++) { const az = dir ? azGain(D.type, D.az[k] - S.az) : 0, g = new Float32Array(nT), e35 = D.G[k][nL - 1] - D.flat[0];
+    for (let j = 0; j < nT; j++) { g[j] = (j < nL ? D.G[k][j] : D.flat[j - nL + 1] + e35 * Math.max(0, 1 - (TH[j] - 35) / 15)) + az; if (g[j] > gmax) { gmax = g[j]; kmax = k; jmax = j; } } Gs.push(g); }
+  const [e0, n0] = GEO.toXY(D.lat, D.lon, S.lat, S.lon), hg = v3H(e0, n0), O = [e0, v3Y(Math.max(hg == null ? V3.grid.h0 : hg, 0)) + D.top * V3.ex, -n0], Rl = V3.R * 0.45 * LOBE.size;
+  const pos = [...O], col = [0, 0, 1], nrm = [0, 0, 0], idx = [], lidx = [], hue = u => { const h = (1 - u) * 4, i = Math.min(3, Math.floor(h)), f2 = h - i; return i === 0 ? [1, f2, 0] : i === 1 ? [1 - f2, 1, 0] : i === 2 ? [0, 1, f2] : [0, 1 - f2, 1]; };
+  const V = (k, j) => 1 + (k % nA) * nT + j;
+  for (let k = 0; k < nA; k++) { const ph = D.az[k] * Math.PI / 180, sp = Math.sin(ph), cp = Math.cos(ph);
+    for (let j = 0; j < nT; j++) { const u = Math.min(1, Math.max(0, (Gs[k][j] - gmax + 30) / 30)), r = Rl * u, th = TH[j] * Math.PI / 180, c = hue(u), pale = j >= nL ? 0.45 : 0;
+      pos.push(O[0] + r * Math.cos(th) * sp, O[1] + r * Math.sin(th), O[2] - r * Math.cos(th) * cp); col.push(c[0] + (0.75 - c[0]) * pale, c[1] + (0.75 - c[1]) * pale, c[2] + (0.75 - c[2]) * pale); nrm.push(0, 0, 0); } }
+  for (let k = 0; k < nA; k++) { idx.push(0, V(k, 0), V(k + 1, 0)); for (let j = 0; j < nT - 1; j++) { idx.push(V(k, j), V(k + 1, j), V(k, j + 1), V(k, j + 1), V(k + 1, j), V(k + 1, j + 1)); if (D.az[k] % 10 === 0) lidx.push(V(k, j), V(k, j + 1)); if (TH[j] % 5 === 0) lidx.push(V(k, j), V(k + 1, j)); } }
+  const mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.DYNAMIC_DRAW); return b; };
+  if (LOBE.bufs) for (const b of [LOBE.bufs.pos, LOBE.bufs.col, LOBE.bufs.nrm, LOBE.bufs.idx, LOBE.bufs.lidx]) gl.deleteBuffer(b);
+  LOBE.bufs = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), lidx: mk2(lidx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length, ln: lidx.length };
+  const q = 3 * V(kmax, jmax); LOBE.label = { p: [pos[q], pos[q + 1], pos[q + 2]], txt: `${fmt(gmax, 1)} dBi · ${fmt(TH[jmax], TH[jmax] % 1 ? 1 : 0)}° · az ${fmt(D.az[kmax])}°` };
+  if (D.done) $('v3LobeInfo').textContent = t('v3Leg')(fmt(gmax, 1), nA);
+}
+$('v3LobeBtn').addEventListener('click', () => { LOBE.on = !LOBE.on; v3Show(); });
+$('v3LobeAnt').addEventListener('change', () => { const v = $('v3LobeAnt').value; LOBE.i = v === 'st' ? 'st' : +v; v3Show(); });
+$('v3LobeMode').addEventListener('change', () => { LOBE.mode = $('v3LobeMode').value; lobeBuild(); v3Draw(); });
+$('v3LobeSz').addEventListener('change', () => { LOBE.size = +$('v3LobeSz').value; lobeBuild(); v3Draw(); });
 let v3Sig = '';
 async function v3Show() {
   v3Controls(); if (!v3Init()) return; const fresh = V3.key !== [S.lat, S.lon, V3.R].join();
   if (!(await v3Load())) return; if ($('tab3d').hidden) return;
   if (fresh || !V3.dist) v3Home();
-  const sig = [lang, S.az, V3.ex, $('v3Dests').checked, S.dests.map(d => d.code + d.az).join(), towers().map(T => T.id + T.lat + T.lon + twName(T)).join(), antList().map(A => A.type + A.h + twId(A)).join(), document.documentElement.dataset.theme || ''].join('|'); if (sig !== v3Sig) { v3Sig = sig; V3.bufs = null; }
-  v3Draw();
+  const sig = [lang, S.az, V3.ex, $('v3Dests').checked, S.dests.map(d => d.code + d.az).join(), towers().map(T => T.id + T.lat + T.lon + twName(T)).join(), antList().map(A => A.type + A.h + twId(A)).join(), document.documentElement.dataset.theme || ''].join('|'); if (sig !== v3Sig) { v3Sig = sig; V3.bufs = null; LOBE.bufs = null; }
+  lobeControls(); v3Draw();
+  if (LOBE.on) lobeRun(); else LOBE.run++;
 }
 $('v3Rsel').addEventListener('change', () => { V3.R = +$('v3Rsel').value; V3.dist = 0; v3Show(); });
 $('v3Exsel').addEventListener('change', () => { V3.ex = +$('v3Exsel').value; v3Show(); });

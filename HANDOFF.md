@@ -246,3 +246,10 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.70
 
 - 3D view: lines and masts are in their own buffers (`v3Over`), rebuilt when the zoom changes by a tenth, with widths proportional to the camera distance: they keep about the same size on screen at any zoom (they grew into wide bands when zooming in). Masts have their real height times the exaggeration, and a minimum of 2 % of the camera distance.
+
+## v0.71 — 3D lobe (stage 2 of the 3D view)
+
+- 3D tab, "3D lobe": pattern of one antenna of the Terrain tab, or of the stack, over the real terrain of every bearing. `lobeRun()` fetches a profile per bearing from the antenna's place (length = the path distance) and runs the full wave through the worker pool (`peBatch`), every 10 degrees first (drawn as soon as it is there), then the bearings in between (72 in all). Elevation 1 to 35 degrees from the full wave; above, the flat-ground pattern shifted to meet it at 35 and fading to the plain flat-ground value by 50 (`LOBE_B`), drawn paler. Kept in memory while antenna, place, band, distance, curvature and ground do not change.
+- Azimuth: `azGain(type, off)` gives a typical shape per kind (`AZP`: half-power beamwidth and front-to-back; cos squared for the dipole; the 4 Square with the Designer's 100 degrees and 22.8 dB; verticals omnidirectional). Two readings: "aimed at the path azimuth" (elevation pattern of each bearing plus the azimuth shape) and "turning the antenna" (each bearing with the antenna aimed there, no azimuth shape).
+- Drawing (`lobeBuild`, and the blended pass in `v3Draw`): radius in dB (30 dB from the maximum to the centre), rainbow by gain, 60 % opaque, white grid every 10 degrees of azimuth and 5 of elevation; far side drawn before the near side; depth-tested against the terrain, so ground in front hides it. Size selector x0.5 to x3 (its own zoom). A label marks the maximum (dBi, elevation, bearing).
+- Approximations to keep in mind: the 3D pattern is taken as (elevation pattern over that bearing's terrain) x (azimuth shape), which is not exact off the main beam; no terrain behind; far field drawn at the antenna, not to map scale.
