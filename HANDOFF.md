@@ -190,3 +190,7 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.60
 
 - Mouse wheel over the profile zooms (steps of 25 %, antenna fixed at the left; wheel out past the profile length = all). The zoom list keeps the in-between value. The profile never shows more than the "Distance" field of the site (up to 50 km).
+
+## v0.61
+
+- Ray Tracer: a ray aimed at the sky gets its companion too, the ray sent to the ground that ends at the same angle (found by sweeping the launch angle in 0.1 degree steps and bisecting; nearest to the mirror angle when there are several; "none" when no reflection feeds that angle).
