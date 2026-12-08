@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.64
+  LU5DX Terrain Analyzer, v0.65
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -512,7 +512,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.64"></script>
+<script src="engine.js?v=0.65"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -850,12 +850,12 @@ const T = {
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
     patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
-    patNoteV: 'Polarización vertical: el diagrama es el de la onda de espacio (no incluye la onda de superficie). Con el método de rayos sigue siendo experimental. El 4 Square (cuadrado de λ/4 de lado, disparo en diagonal) se supone apuntando justo al azimut, parado en un solo punto, con 5,5 dB sobre una vertical sola (valor provisorio).',
+    patNoteV: 'Polarización vertical: el diagrama es el de la onda de espacio (no incluye la onda de superficie). Con el método de rayos sigue siendo experimental. El 4 Square (cuadrado de λ/4 de lado, disparo en diagonal) se supone apuntando justo al azimut, parado en un solo punto, con corrientes ideales: 5,4 dB sobre una vertical sola a 20° de elevación, el valor del LU5DX Four Square Array Designer (con un enfasador real, alrededor de 0,1 dB menos y peor frente/espalda).',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.64 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.65 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -930,12 +930,12 @@ const T = {
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
     patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
-    patNoteV: 'Vertical polarisation: the pattern is that of the space wave (the surface wave is not included). With the ray method it is still experimental. The 4 Square (λ/4 square, firing along the diagonal) is assumed to point exactly at the azimuth, standing on one point, with 5.5 dB over a single vertical (provisional figure).',
+    patNoteV: 'Vertical polarisation: the pattern is that of the space wave (the surface wave is not included). With the ray method it is still experimental. The 4 Square (λ/4 square, firing along the diagonal) is assumed to point exactly at the azimuth, standing on one point, with ideal currents: 5.4 dB over a single vertical at 20° of elevation, the figure of the LU5DX Four Square Array Designer (with a real phaser, about 0.1 dB less and a worse front-to-back).',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.64 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.65 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1321,7 +1321,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.64'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.65'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1585,7 +1585,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.64')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.65')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {

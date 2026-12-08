@@ -305,7 +305,8 @@ const TA_ENGINE = (() => {
     // 0 / -90 / -90 / -180 degrees. Seen along the diagonal the elements stand at -d, 0, 0, +d with d = lambda/(4 sqrt 2),
     // and the array factor is 2 (1 + sin(k d cos a)): real, so the array keeps one phase centre. Gain: 5.5 dB over one
     // vertical, a provisional figure (to be aligned with the LU5DX Four Square Array Designer). No mutual coupling.
-    sq: { pol: 'v', gain: 2.15 - 3.01 + 5.5, pattern: (kd => a => Math.cos(a) * (1 + Math.sin(kd * Math.cos(a))) / (1 + Math.sin(kd)))(Math.PI / (2 * Math.SQRT2)) }
+    sq: { pol: 'v', gain: 2.15 - 3.01 + 5.55,   // 5.4 dB over one vertical at 20 degrees of elevation with ideal currents (LU5DX Four Square Array Designer); the array factor loses 0.15 dB from 0 to 20 degrees
+      pattern: (kd => a => Math.cos(a) * (1 + Math.sin(kd * Math.cos(a))) / (1 + Math.sin(kd)))(Math.PI / (2 * Math.SQRT2)) }
   };
 
   /* ---------- full-wave forward solution: split-step wide-angle parabolic equation ----------

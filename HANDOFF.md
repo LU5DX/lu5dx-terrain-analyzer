@@ -212,3 +212,7 @@ Lo que ya se decidió para el Designer y vale acá:
 - Why no map: no geocoded HF dataset of permittivity and conductivity was found. ITU-R P.832 and FCC M3 are medium-wave effective conductivity only; ITU-R P.527 models the constants from soil type and moisture but is not a map.
 - Sensitivity on flat ground against average: horizontals tenths of a dB at useful angles; verticals about -4 to -5 dB (poorest) and +4 to +5 dB (rich farmland) at 5 degrees.
 - Not done: ground per stretch of the profile, fresh water (lakes are not detected), frequency dependence of the constants.
+
+## v0.65
+
+- 4 Square gain aligned with the Designer: 5.4 dB over one vertical at 20 degrees of elevation with ideal currents (Martin's screenshot: 5.4 ideal, 5.3 with the chosen phaser). In `engine.js` that is 5.55 dB at the horizon, because the array factor drops 0.15 dB from 0 to 20 degrees. No longer provisional. The array factor in elevation is still not checked against a full-wave reference.
