@@ -216,3 +216,12 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.65
 
 - 4 Square gain aligned with the Designer: 5.4 dB over one vertical at 20 degrees of elevation with ideal currents (Martin's screenshot: 5.4 ideal, 5.3 with the chosen phaser). In `engine.js` that is 5.55 dB at the horizon, because the array factor drops 0.15 dB from 0 to 20 degrees. No longer provisional. The array factor in elevation is still not checked against a full-wave reference.
+
+## v0.66 — sea followed by land; the last gaps of the vertical validation
+
+- `pePattern` takes `o.sea = [[from, to], ...]` (distances; `to` may be Infinity); `o.farFrom` remains as the short form. `peProfile` now marks every run of two or more points at or under 1.5 m as sea, keeps the land after it, and cuts the profile only when it ends in the sea. Before, everything beyond the first shore was flat sea for ever.
+- Why it matters: with land after the sea (a bay, an island, the far shore) the old model overstated verticals at low angles by 2 to 10 dB (flat: land 100 m, sea to 400 m, land, 7.1 MHz: +1.7 dB shown at 5 degrees, -2.3 dB true). Against `mom_v.py` (`sea_land_dump.js` / `sea_land_compare.py`, 8 cases): weighted error 0.03 to 0.30 dB with the sea on its stretch (1.26 dB on a 40 m bluff 150 m away on 80 m, the known hard case), against 0.6 to 1.7 dB before. Horizontals barely change.
+- Verticals with the base at 10 m (radiating centre 12 to 26 m, 160 to 20 m): rms 0.26 to 0.79 dB against the reference over a hill, a slope, shores and La Escondida (cases added to `vertical_dump.js`). Closes "not validated above 20 m".
+- 4 Square as one source at its centre with the array factor as pattern, against the reference with each element on its own spot (`foursquare_dump.js` / `foursquare_compare.py`, 9 cases, 160/80/40 m): 0.06 dB on flat ground, 0.2 to 0.6 dB over a hill, a slope and La Escondida, 0.4 to 0.8 dB with a shore 100 m away, 1.2 dB (4.3 dB in a null) on a 60 m bluff 100 m away with sea. About the same as a single vertical on those profiles, so the one-source model stays. If more is ever needed near a shore or a cliff: three full-wave runs, one per element position, added with their phases.
+- `mom_v.py`: `sea=[(from, to)]`, `src_x`, `cplx=True` (complex far field referred to the point above x = 0, so sources can be added).
+- Still open: the ray method still stops at the first shore; land at or under 1.5 m (polders, salt flats) reads as sea; lakes above sea level are not detected; terrain behind the antenna is not in the full-wave method.

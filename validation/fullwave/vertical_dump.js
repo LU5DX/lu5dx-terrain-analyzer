@@ -20,6 +20,15 @@ const cases=[
  {name:'low source, shore at 100 m',xs:[0,100,5000],zs:[0,0,0],h:2.1,f:7.1,far:100},
  {name:'low source, hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:2.1,f:7.1,far:null},
  {name:'low source, La Escondida az 40',...prof(esc),h:4.1,f:3.65,far:null},
+ // base at 10 m (the most the tool allows): radiating centre at 10 m + 0.1 wavelength
+ {name:'high base, hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:26.4,f:1.83,far:null},
+ {name:'high base, shore at 300 m',xs:[0,300,5000],zs:[0,0,0],h:26.4,f:1.83,far:300},
+ {name:'high base, La Escondida az 40',...prof(esc),h:26.4,f:1.83,far:null},
+ {name:'high base, La Escondida az 40',...prof(esc),h:18.2,f:3.65,far:null},
+ {name:'high base, hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:18.2,f:3.65,far:null},
+ {name:'high base, slope down 3 deg, 3 km',xs:[0,3000,6000],zs:[157,0,0],h:14.2,f:7.1,far:null},
+ {name:'high base, shore at 100 m',xs:[0,100,5000],zs:[0,0,0],h:14.2,f:7.1,far:100},
+ {name:'high base, hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:12.1,f:14.15,far:null},
 ];
 const out=[];
 for(const c of cases){const base={xs:c.xs,zs:c.zs,h:c.h,fMHz:c.f,pol:'v',pattern:E.PATTERNS.iso,angles:ang};

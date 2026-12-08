@@ -380,9 +380,10 @@ const TA_ENGINE = (() => {
          discrete mixed Fourier transform of Dockery and Kuttler: w[j] = u[j+1] - u[j-1] + 2 alpha dz u[j] is zero on the ground
          for every wave that the ground reflects with its own coefficient, so w marches with the sine transform exactly as the
          horizontal field does; u comes back from w by two stable sweeps, plus the two solutions of the homogeneous equation
-         (R^j, the surface wave, and its mirror at the top), which march on their own. Two grounds: o.ground up to o.farFrom
-         (a distance) and o.groundFar from there on (the sea beyond the shore). Same staircase, same staged reading. */
-      const K = M + 1, far = o.farFrom == null ? Infinity : o.farFrom, norm = 2 / M;
+         (R^j, the surface wave, and its mirror at the top), which march on their own. Two grounds: o.ground, and o.groundFar
+         on the stretches listed in o.sea (or from o.farFrom on): land, sea, and land again if there is any. Same staircase, same staged reading. */
+      // sea: stretches [from, to] of the profile (distances) where the ground is o.groundFar; o.farFrom is the short form of one stretch that never ends
+      const K = M + 1, seas = Array.isArray(o.sea) ? o.sea : o.farFrom == null ? [] : [[o.farFrom, Infinity]], norm = 2 / M;
       const mkG = gr => {
         const rt = csqrt([gr.eps - 1, -60 * lam * gr.sigma]), d = horiz ? rt : cdiv(rt, [gr.eps, -60 * lam * gr.sigma]), a = [k * dz * d[1], -k * dz * d[0]];   // a = alpha dz
         // the root of r^2 + 2 a r - 1 = 0 that dies away going up: the surface wave for a vertical field; for a horizontal one (no surface wave) the other root
@@ -394,7 +395,7 @@ const TA_ENGINE = (() => {
         const lnR = [Math.log(cabs(R)), Math.atan2(R[1], R[0])], kx1 = kxOf(lnR);
         return { a, R, Rr, Ri, S, lnR, kx1, p1: prop(kx1), p2: prop(kxOf([lnR[0], lnR[1] + Math.PI])) };
       };
-      const G0 = mkG(o.ground || GROUND.land), G1 = far < Infinity ? mkG(o.groundFar || GROUND.sea) : G0, gAt = i => (i * dx >= far ? G1 : G0);
+      const G0 = mkG(o.ground || GROUND.land), G1 = seas.length ? mkG(o.groundFar || GROUND.sea) : G0, gAt = i => { const x = i * dx; for (const q of seas) if (x >= q[0] && x <= q[1]) return G1; return G0; };
       const ur = new Float64Array(K), ui = new Float64Array(K), xr = new Float64Array(N), xi = new Float64Array(N), wr = new Float64Array(2 * M), wi = new Float64Array(2 * M), Pr = new Float64Array(N), Pi = new Float64Array(N);
       // the source: every wave it sends up, with the wave that comes down to make it (the eigenfunction of this ground)
       { const Gs = gAt(0), a = Gs.a, s0 = k * Math.sin(42 * RAD), s1 = k * Math.sin(50 * RAD);

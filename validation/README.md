@@ -273,3 +273,32 @@ each angle, so an error inside a null counts little; "max" is the largest error 
 On flat ground the march equals the two-ray formula with the reflection coefficient of the ground within 0.05 dB, from 1.8 to
 28 MHz and from 5 to 60 m of height (tests, group 17). The large "max" values are at the bottom of nulls, where a fraction
 of a degree of shift is several dB. Not covered: ground constants other than average land and sea, and the terrain behind.
+
+## Sea followed by land, tall verticals and the 4 Square (v0.66)
+
+**Sea followed by land.** `pePattern` now takes the sea as stretches of the profile (`o.sea`), so the land beyond a bay or on an
+island counts. Reference: `mom_v.py` with `sea=[(from, to)]`. `node fullwave/sea_land_dump.js && python3 fullwave/sea_land_compare.py`.
+Power-weighted error, 5 to 35 degrees, dB; "before" is the sea going on for ever from the first shore.
+
+| Case | pol | MHz | h (m) | now | before |
+|---|---|---|---|---|---|
+| flat: land 300 m, sea to 1500 m, land | v | 7.1 | 7 | 0.21 | 0.77 |
+| flat: land 300 m, sea to 1500 m, land | v | 3.65 | 11 | 0.23 | 0.91 |
+| flat: land 100 m, sea to 400 m, land | v | 7.1 | 7 | 0.24 | 1.19 |
+| bay 200..1000 m, then a hill of 80 m at 2 km | v | 7.1 | 7 | 0.30 | 1.16 |
+| bay 200..1000 m, then a hill of 80 m at 2 km | v | 14.15 | 5 | 0.26 | 1.01 |
+| bluff 40 m, sea 150..2500 m, far shore rising | v | 3.65 | 11 | 1.26 | 1.72 |
+| flat: land 300 m, sea to 1500 m, land | h | 14.15 | 20 | 0.03 | 0.03 |
+| bay 200..1000 m, then a hill of 80 m at 2 km | h | 14.15 | 20 | 0.21 | 0.64 |
+
+The weighted figure hides where the old model failed: below 7 degrees it gave verticals 2 to 10 dB too much.
+
+**Verticals with the base at 10 m** (radiating centre at 10 m + 0.1 wavelength; `vertical_dump.js`, last eight cases): rms 0.42
+(160 m, hill), 0.51 (160 m, shore at 300 m), 0.79 and 0.62 (La Escondida, 160 and 80 m), 0.61 (80 m, hill), 0.55 (40 m, slope),
+0.26 (40 m, shore at 100 m), 0.27 (20 m, hill).
+
+**4 Square.** The tool takes the array as one source at its centre with the array factor as elevation pattern. Reference: the
+three element positions along the diagonal, each over its own ground, added with their phases
+(`node fullwave/foursquare_dump.js && python3 fullwave/foursquare_compare.py`). Weighted error, dB: flat 0.06; hill 0.55 (80 m)
+and 0.34 (160 m); slope 0.23; La Escondida 0.58 (80 m) and 0.37 (40 m); shore at 100 m 0.78 (80 m) and 0.36 (40 m); 60 m bluff
+100 m away with sea 1.18 (4.3 in a null).

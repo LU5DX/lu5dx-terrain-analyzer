@@ -30,11 +30,13 @@ def delta(gr, lam, pol='v'):
     n2 = gr[0] - 1j * 60 * lam * gr[1]
     return np.sqrt(n2 - 1) if pol == 'h' else np.sqrt(n2 - 1) / n2     # horizontal: the field is E, and the condition is dE/dn - j k sqrt(n2 - 1) E = 0
 
-def solve(xs, zs, h, f_mhz, angles_deg, ground=(13, 0.005), far_from=None, ground_far=(81, 5), per_wl=10, taper=None, chunk=500, pol='v'):
+def solve(xs, zs, h, f_mhz, angles_deg, ground=(13, 0.005), far_from=None, ground_far=(81, 5), per_wl=10, taper=None, chunk=500, pol='v', sea=None, src_x=0.0, cplx=False):
     lam = 299.792458 / f_mhz; k = 2 * np.pi / lam
     mx, mz, dl, nx, nz = resample(xs, zs, lam / per_wl); N = len(mx)
-    z0 = np.interp(0.0, xs, zs); S = np.array([0.0, z0 + h])
-    d = np.where((mx >= far_from) if far_from is not None else np.zeros(N, bool), delta(ground_far, lam, pol), delta(ground, lam, pol))
+    z0 = np.interp(src_x, xs, zs); S = np.array([src_x, z0 + h])
+    wet = (mx >= far_from) if far_from is not None else np.zeros(N, bool)
+    for a, b in (sea or []): wet = wet | ((mx >= a) & (mx <= b))          # sea: stretches (from, to) where the ground is ground_far
+    d = np.where(wet, delta(ground_far, lam, pol), delta(ground, lam, pol))
     alpha = -1j * k * d
     A = np.empty((N, N), dtype=np.complex128)
     for a in range(0, N, chunk):
@@ -53,7 +55,9 @@ def solve(xs, zs, h, f_mhz, angles_deg, ground=(13, 0.005), far_from=None, groun
     th = np.radians(np.asarray(angles_deg, float)); ux = np.cos(th); uz = np.sin(th)
     ph = np.exp(1j * k * ((mx[None, :] - S[0]) * ux[:, None] + (mz[None, :] - S[1]) * uz[:, None]))
     w = (1j * k * (nx[None, :] * ux[:, None] + nz[None, :] * uz[:, None]) + alpha[None, :]) * ph
-    return np.abs(1 + (w @ (psi * dl * win)) / 4j), N
+    F = 1 + (w @ (psi * dl * win)) / 4j
+    if cplx: return F * np.exp(1j * k * (S[0] * ux + (S[1] - np.interp(0.0, xs, zs) - h) * uz)), N      # phase referred to the point (0, ground at 0 + h): several sources can be added
+    return np.abs(F), N
 
 if __name__ == '__main__':
     # check on flat ground against the two-ray formula with the same boundary condition

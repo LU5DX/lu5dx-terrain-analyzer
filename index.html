@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.65
+  LU5DX Terrain Analyzer, v0.66
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -512,7 +512,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.65"></script>
+<script src="engine.js?v=0.66"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -831,7 +831,7 @@ const T = {
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso', el_ve: 'Vertical, radiales elevados', el_sq: '4 Square, radiales elevados',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Máxima sobre plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
-    pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Usa el terreno hacia adelante. Suelo real para todas las antenas: tierra hasta la costa y mar después. Antenas horizontales: contra el método de momentos sobre ese mismo suelo, entre 80 y 10 m y con alturas de 15 a 60 m, el error ponderado por potencia es de 0,03 a 0,4 dB sobre pendientes, una loma, un barranco con mar, costa a 300 m y dos perfiles reales (sierras de Córdoba y El Junco); dentro de los nulos puede ser de varios dB. Verticales y 4 Square: contra el método de momentos, en 80, 40 y 20 m, el error es de 0,2 a 0,8 dB sobre pendientes, una loma, costa a 100 y 300 m y los mismos dos perfiles reales, y de 1,7 dB en un barranco de 60 m a una longitud de onda de la antena (el método de rayos se equivoca hasta 8 dB cuando hay mar cerca).', peCalc: 'Calculando onda completa…',
+    pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Usa el terreno hacia adelante. Suelo real para todas las antenas: tierra, y mar en cada tramo donde lo hay (una bahía o una isla en el camino incluidas). Antenas horizontales: contra el método de momentos sobre ese mismo suelo, entre 80 y 10 m y con alturas de 15 a 60 m, el error ponderado por potencia es de 0,03 a 0,4 dB sobre pendientes, una loma, un barranco con mar, costa a 300 m y dos perfiles reales (sierras de Córdoba y El Junco); dentro de los nulos puede ser de varios dB. Verticales y 4 Square: contra el método de momentos, en 80, 40 y 20 m, el error es de 0,2 a 0,8 dB sobre pendientes, una loma, costa a 100 y 300 m y los mismos dos perfiles reales, y de 1,7 dB en un barranco de 60 m a una longitud de onda de la antena (el método de rayos se equivoca hasta 8 dB cuando hay mar cerca).', peCalc: 'Calculando onda completa…',
     report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · método: ${meth}`, rSum: '1. Recomendación', rSumP: 'Una antena por banda, a la altura única que menos pierde contra el mejor caso de cada destino, según los pesos de la tabla de destinos. La tabla por banda de la sección 3 muestra el detalle.',
     rTer: '2. El terreno', rRose: r => `Altura del terreno respecto del sitio, en un radio de ${r} km. El norte está arriba.`, rSite: h => `Altura del sitio: ${h} m sobre el nivel del mar.`,
@@ -855,7 +855,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.65 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.66 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -911,7 +911,7 @@ const T = {
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials', el_ve: 'Vertical, elevated radials', el_sq: '4 Square, elevated radials',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Peak over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
-    pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It uses the terrain in front. Real ground for every antenna: land up to the shore and sea beyond. Horizontal antennas: against the method of moments over that same ground, from 80 to 10 m and with heights of 15 to 60 m, the power-weighted error is 0.03 to 0.4 dB over slopes, a hill, a bluff with sea, a shore at 300 m and two real profiles (Córdoba hills and El Junco); inside the nulls it can be several dB. Verticals and 4 Square: against the method of moments, on 80, 40 and 20 m, the error is 0.2 to 0.8 dB over slopes, a hill, a shore at 100 and 300 m and the same two real profiles, and 1.7 dB on a 60 m bluff one wavelength from the antenna (the ray method is wrong by up to 8 dB when the sea is near).', peCalc: 'Calculating full wave…',
+    pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It uses the terrain in front. Real ground for every antenna: land, and sea on every stretch where there is any (a bay or an island on the way included). Horizontal antennas: against the method of moments over that same ground, from 80 to 10 m and with heights of 15 to 60 m, the power-weighted error is 0.03 to 0.4 dB over slopes, a hill, a bluff with sea, a shore at 300 m and two real profiles (Córdoba hills and El Junco); inside the nulls it can be several dB. Verticals and 4 Square: against the method of moments, on 80, 40 and 20 m, the error is 0.2 to 0.8 dB over slopes, a hill, a shore at 100 and 300 m and the same two real profiles, and 1.7 dB on a 60 m bluff one wavelength from the antenna (the ray method is wrong by up to 8 dB when the sea is near).', peCalc: 'Calculating full wave…',
     report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
     rMeta: (pos, when, meth) => `${pos} · ${when} · method: ${meth}`, rSum: '1. Recommendation', rSumP: 'One antenna per band, at the single height that loses least against the best case of each destination, with the weights of the destinations table. The per-band tables in section 3 give the detail.',
     rTer: '2. The terrain', rRose: r => `Terrain height relative to the site, within ${r} km. North is up.`, rSite: h => `Site elevation: ${h} m above sea level.`,
@@ -935,7 +935,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.65 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.66 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1292,8 +1292,13 @@ const gndText = () => { const g = gndNow(); return `${t('gnd_' + g.k)} (ε ${fmt
 function gndControls() { const g = gndNow(), sel = $('elGnd'); if (sel.options.length !== Object.keys(GNDS).length + 1 || sel.dataset.l !== lang) { sel.dataset.l = lang; sel.replaceChildren(...[...Object.keys(GNDS), 'custom'].map(k => new Option(t('gnd_' + k) + (GNDS[k] ? ` · ε ${GNDS[k][0]}, σ ${fmt(GNDS[k][1] * 1000, GNDS[k][1] * 1000 % 1 ? 1 : 0)} mS/m` : ''), k))); }
   sel.value = g.k; $('gndCustom').hidden = g.k !== 'custom'; $('elEps').value = g.eps; $('elSig').value = Math.round(g.sigma * 1e5) / 100; }
 function peProfile(P = profile) {
-  const ks = GEO.firstSea(P.map(q => q.h)), land = ks < 0 ? P : P.slice(0, ks + 1);
-  return { ground: { eps: TA_ENGINE.GROUND.land.eps, sigma: TA_ENGINE.GROUND.land.sigma }, xs: land.map(q => q.d), zs: land.map((q, i) => (ks >= 0 && i === ks ? 0 : q.h) - drop(q.d)), farFrom: ks >= 0 ? P[ks].d : null };   // farFrom: where the sea begins (verticals: real ground, land then sea)
+  // sea: every run of two or more points at sea level (the rule of GEO.firstSea, all along the profile). A profile that ends in
+  // the sea is cut at that last shore (flat sea beyond); sea with land after it (a bay, an island, the far shore) keeps its stretch.
+  const n = P.length, wet = new Array(n).fill(false); for (let i = 0; i < n - 1; i++) if (P[i].h <= 1.5 && P[i + 1].h <= 1.5) wet[i] = wet[i + 1] = true;
+  let end = n; if (wet[n - 1]) { end = n - 1; while (end > 0 && wet[end - 1]) end--; end++; }
+  const sea = []; for (let i = 0; i < end; i++) if (wet[i]) { let k = i; while (k + 1 < end && wet[k + 1]) k++; sea.push([P[i].d, k === end - 1 && end < n || k === n - 1 ? Infinity : P[k].d]); i = k; }
+  const land = P.slice(0, end), last = sea.length ? sea[sea.length - 1] : null;
+  return { ground: { eps: TA_ENGINE.GROUND.land.eps, sigma: TA_ENGINE.GROUND.land.sigma }, xs: land.map(q => q.d), zs: land.map((q, i) => (wet[i] ? 0 : q.h) - drop(q.d)), sea, farFrom: sea.length === 1 && last[1] === Infinity ? last[0] : null };
 }
 const usePE = A => S.ant.method !== 'ray' && !!TA_ENGINE.pePattern;
 const PEC = { eps: 1, sigma: 1e7 };
@@ -1321,7 +1326,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.65'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.66'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1585,7 +1590,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.65')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.66')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {

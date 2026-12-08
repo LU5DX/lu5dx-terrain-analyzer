@@ -143,4 +143,11 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   ok('a low dipole on 80 m: real ground gives about 1 dB more at low angles than a perfect conductor', db(real.field[3]) - db(pec.field[3]) > 0.7 && db(real.field[3]) - db(pec.field[3]) < 1.7, (db(real.field[3]) - db(pec.field[3])).toFixed(2) + ' dB at 5 degrees');
 }
 
+// 18. sea as a stretch of the profile: one endless stretch is the old farFrom; land after the sea takes the low angles of a vertical back down
+{ const angles = [3, 5, 10, 20, 30], base = { xs: [0, 100, 400, 5000], zs: [0, 0, 0, 0], h: 7, fMHz: 7.1, pol: 'v', pattern: E.PATTERNS.iso, angles }, db = v => 20 * Math.log10(v);
+  const a = E.pePattern({ ...base, farFrom: 100 }), b = E.pePattern({ ...base, sea: [[100, Infinity]] }), bay = E.pePattern({ ...base, sea: [[100, 400]] }), land = E.pePattern(base);
+  ok('sea: [[x, Infinity]] is farFrom: x', Math.max(...a.field.map((v, i) => Math.abs(v - b.field[i]))) < 1e-12);
+  ok('a bay 300 m wide, land after it: at 5 degrees between all land and all sea, 2 dB or more under all sea', db(bay.field[1]) > db(land.field[1]) && db(bay.field[1]) < db(a.field[1]) - 2, `${db(land.field[1]).toFixed(1)} / ${db(bay.field[1]).toFixed(1)} / ${db(a.field[1]).toFixed(1)} dB`);
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

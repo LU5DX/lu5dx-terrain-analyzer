@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.64, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.66, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -55,7 +55,7 @@ Los proyectos se guardan en el navegador; se pueden exportar, importar y compart
 Dos métodos, elegibles para comparar:
 
 - **Onda completa** (por defecto): ecuación parabólica de ángulo ancho sobre el perfil tal como es. Todas las
-  antenas sobre suelo real, con tierra hasta la costa y mar después.
+  antenas sobre suelo real, con tierra, y mar en cada tramo donde lo hay (una bahía o una isla en el camino incluidas).
 - **Rayos**: reflexión y difracción (óptica geométrica + UTD) sobre el perfil simplificado.
 
 La curvatura terrestre se aplica al perfil con radio efectivo 4/3.
@@ -151,7 +151,7 @@ Projects are saved in the browser; they can be exported, imported and shared wit
 Two methods, selectable so that they can be compared:
 
 - **Full wave** (default): wide-angle parabolic equation over the profile as it is. Every antenna over
-  real ground, land up to the shore and sea beyond.
+  real ground, land, and sea on every stretch where there is any (a bay or an island on the way included).
 - **Rays**: reflection and diffraction (geometrical optics + UTD) over the simplified profile.
 
 Earth curvature is applied to the profile with a 4/3 effective radius.
