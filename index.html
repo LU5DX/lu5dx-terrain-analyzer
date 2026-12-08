@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.71
+  LU5DX Terrain Analyzer, v0.72
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -411,7 +411,7 @@ footer a { color: var(--accent); }
       <label><span data-i="pTol"></span><select id="elTol"></select></label>
       <label><span data-i="pMeth"></span><select id="elMeth"></select></label>
       <label><span data-i="pAoa"></span><span class="btnrow"><button class="btn" id="aoaLoad" type="button" data-i="aoaLoad"></button><button class="btn" id="aoaClr" type="button" data-i="aoaClr" hidden></button></span></label>
-      <input type="file" id="aoaFile" accept=".prn,.PRN,.txt,text/plain" hidden>
+      <input type="file" id="aoaFile" multiple accept=".prn,.PRN,.txt,text/plain" hidden>
     </div>
     <div id="elMore"></div>
     <div class="btnrow"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><span class="small muted" data-i="elAddHint"></span></div>
@@ -532,7 +532,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.71"></script>
+<script src="engine.js?v=0.72"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -847,7 +847,7 @@ const T = {
     expPro: 'Exportar perfil .PRO', expCase: 'Exportar caso de cálculo',
     pAoa: 'Ángulos necesarios', aoaLoad: 'Cargar .PRN', aoaClr: 'Quitar', tFom: 'Figura de mérito', lgAoa: 'Porcentaje del tiempo en que hace falta cada ángulo',
     aoaNone: 'Sin estadísticas de ángulos. Cargá un archivo .PRN de los que acompañan a HFTA (ARRL Antenna Book) para ver qué ángulos hacen falta en este trayecto.',
-    aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
+    aoaMany: (n, code, az) => `${n} archivos cargados en Destinos (reemplazan la lista). Acá queda ${code} (${az}°), el de azimut más cercano al trayecto.`, aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
     fomFlat: (v, e) => `plano: ${v} dBi · terreno ${e} dB`, fomNeed: 'cargá un .PRN', fomNo: 'sin datos para la banda', pctOf: v => ` · ${v} % del tiempo`,
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
     el_dip: 'Dipolo horizontal', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso', el_ve: 'Vertical, radiales elevados', el_sq: '4 Square, radiales elevados',
@@ -876,7 +876,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.71 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.72 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -928,7 +928,7 @@ const T = {
     expPro: 'Export profile .PRO', expCase: 'Export calculation case',
     pAoa: 'Angles needed', aoaLoad: 'Load .PRN', aoaClr: 'Remove', tFom: 'Figure of merit', lgAoa: 'Share of the time each angle is needed',
     aoaNone: 'No elevation-angle statistics. Load one of the .PRN files that come with HFTA (ARRL Antenna Book) to see which angles this path needs.',
-    aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
+    aoaMany: (n, code, az) => `${n} files loaded into Destinations (they replace the list). Here stays ${code} (${az}°), the one whose azimuth is nearest the path.`, aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
     fomFlat: (v, e) => `flat: ${v} dBi · terrain ${e} dB`, fomNeed: 'load a .PRN', fomNo: 'no data for this band', pctOf: v => ` · ${v} % of the time`,
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
     el_dip: 'Horizontal dipole', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials', el_ve: 'Vertical, elevated radials', el_sq: '4 Square, elevated radials',
@@ -957,7 +957,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.71 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.72 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1348,7 +1348,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.71'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.72'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1457,7 +1457,12 @@ $('expCase').addEventListener('click', () => {
 });
 $('aoaLoad').addEventListener('click', () => $('aoaFile').click());
 $('aoaFile').addEventListener('change', async () => {
-  const f = $('aoaFile').files[0]; $('aoaFile').value = ''; if (!f) return;
+  const fl = [...$('aoaFile').files], f = fl[0]; $('aoaFile').value = ''; if (!f) return;
+  // several files at once: they are the destinations (they replace the list of the Destinations tab); here stays the one whose azimuth is nearest the path
+  if (fl.length > 1) { await loadPRNs(fl); if (!S.dests.length) { $('aoaInfo').textContent = t('aoaBad'); return; }
+    for (const d of S.dests) if (!d.edited && REGION[d.code]) d.az = Math.round(GEO.bearing(S.lat, S.lon, REGION[d.code][0], REGION[d.code][1])) % 360;
+    const off = d => Math.abs(((d.az - S.az) % 360 + 540) % 360 - 180), d = S.dests.slice().sort((a, b) => off(a) - off(b))[0];
+    S.aoa = { name: d.name, title: d.title, bands: d.bands }; patControls(); renderPattern(); saveProject(); $('aoaInfo').textContent = t('aoaMany')(S.dests.length, d.code, fmt(d.az)); return; }
   const r = GEO.parsePRN(await f.text());
   if (!r) { $('aoaInfo').textContent = t('aoaBad'); return; }
   S.aoa = GEO.sanitizeAoa({ name: f.name, title: r.title, bands: r.bands }); patControls(); renderPattern(); saveProject();
@@ -1614,7 +1619,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.71')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.72')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {

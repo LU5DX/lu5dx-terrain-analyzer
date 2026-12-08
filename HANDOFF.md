@@ -253,3 +253,7 @@ Lo que ya se decidió para el Designer y vale acá:
 - Azimuth: `azGain(type, off)` gives a typical shape per kind (`AZP`: half-power beamwidth and front-to-back; cos squared for the dipole; the 4 Square with the Designer's 100 degrees and 22.8 dB; verticals omnidirectional). Two readings: "aimed at the path azimuth" (elevation pattern of each bearing plus the azimuth shape) and "turning the antenna" (each bearing with the antenna aimed there, no azimuth shape).
 - Drawing (`lobeBuild`, and the blended pass in `v3Draw`): radius in dB (30 dB from the maximum to the centre), rainbow by gain, 60 % opaque, white grid every 10 degrees of azimuth and 5 of elevation; far side drawn before the near side; depth-tested against the terrain, so ground in front hides it. Size selector x0.5 to x3 (its own zoom). A label marks the maximum (dBi, elevation, bearing).
 - Approximations to keep in mind: the 3D pattern is taken as (elevation pattern over that bearing's terrain) x (azimuth shape), which is not exact off the main beam; no terrain behind; far field drawn at the antenna, not to map scale.
+
+## v0.72
+
+- Terrain tab, "Load .PRN": several files can be chosen at once. They go to the Destinations tab (replacing its list, as its own loader does) and the Terrain tab keeps the one whose azimuth is nearest the path. One file behaves as before.
