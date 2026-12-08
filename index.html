@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.69
+  LU5DX Terrain Analyzer, v0.70
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -527,7 +527,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.69"></script>
+<script src="engine.js?v=0.70"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -871,7 +871,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.69 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.70 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -952,7 +952,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.69 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.70 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1343,7 +1343,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.69'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.70'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1609,7 +1609,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.69')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.70')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1874,7 +1874,7 @@ function reportProfile(P, az) {
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 Object.assign(T.es, {
   tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
-  v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con radios grandes se dibujan más altos de lo real para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
+  v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con su altura real, exagerada igual que el terreno; desde lejos se dibujan más altos para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
   tabGuide: 'Reporte guiado', gTitle: 'Reporte guiado', gIntro: 'Genera un reporte de una sola vez con los datos que cargues acá: qué antenas hay en cada torre y cómo rinden hacia cada destino. No reemplaza todas las combinaciones que se pueden explorar a mano en las pestañas Terreno y Destinos: cada sección del reporte tiene un botón para abrir ese caso en Terreno y seguir probando.',
   gBands: 'Bandas del reporte', gAll: 'todas', gNone: 'ninguna', gPlaces: 'Torres y lugares', gNoPlaces: 'No hay torres ni lugares cargados: todas las antenas se calculan desde el punto del sitio.', gGoPlan: 'Ir a Planificación', gSiteToo: 'Además de estos, siempre está el punto del sitio.',
   gAnts: 'Antenas de la estación', gAdd: '+ Agregar antena', gBring: 'Traer las de Terreno', gcBand: 'Banda', gcAnt: 'Antena', gcPlace: 'Lugar', gcH: 'Altura (m)', gcUndec: 'Altura sin decidir', gUndecP: 'Sin decidir (comparar lugares)', gNoAnts: 'Todavía no hay antenas. Agregá una por cada antena de la estación.',
@@ -1898,7 +1898,7 @@ Object.assign(T.es, {
 });
 Object.assign(T.en, {
   tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
-  v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (with a large radius they are drawn taller than they are, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
+  v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (at their real height, exaggerated like the terrain; from far away they are drawn taller, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
   tabGuide: 'Guided report', gTitle: 'Guided report', gIntro: 'Generates a report in one go from the data you enter here: which antennas are on each tower and how they perform towards each destination. It does not replace every combination you can explore by hand in the Terrain and Destinations tabs: each section of the report has a button to open that case in Terrain and keep trying.',
   gBands: 'Bands in the report', gAll: 'all', gNone: 'none', gPlaces: 'Towers and places', gNoPlaces: 'No towers or places yet: every antenna is calculated from the site point.', gGoPlan: 'Go to Planning', gSiteToo: 'Besides these, the site point is always there.',
   gAnts: 'Antennas of the station', gAdd: '+ Add antenna', gBring: 'Bring those of Terrain', gcBand: 'Band', gcAnt: 'Antenna', gcPlace: 'Place', gcH: 'Height (m)', gcUndec: 'Height undecided', gUndecP: 'Undecided (compare places)', gNoAnts: 'No antennas yet. Add one for each antenna of the station.',
@@ -2645,22 +2645,29 @@ function v3Build() {
   const Y = (i, j) => pos[3 * (Math.min(N - 1, Math.max(0, j)) * N + Math.min(N - 1, Math.max(0, i))) + 1];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const dx = (Y(i + 1, j) - Y(i - 1, j)) / (2 * g.st), dz = (Y(i, j + 1) - Y(i, j - 1)) / (2 * g.st), l = Math.hypot(dx, 1, dz); nrm.push(-dx / l, 1 / l, -dz / l); }
   for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; idx.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); }
-  // everything drawn over the terrain: unlit strips (normal 0)
-  const lift = Math.max(2 * V3.ex, g.R * 0.004), quad = (a, b, c, d, cl) => { const o = pos.length / 3; pos.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { col.push(...cl); nrm.push(0, 0, 0); } idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); };
+  const gl = V3.gl, mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.STATIC_DRAW); return b; };
+  if (V3.bufs) for (const b of [V3.bufs.pos, V3.bufs.col, V3.bufs.nrm, V3.bufs.idx]) gl.deleteBuffer(b);
+  V3.bufs = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length }; V3.ovDist = 0;
+}
+// everything drawn over the terrain: unlit strips (normal 0). Widths follow the distance of the camera, so that lines and masts
+// keep about the same size on the screen at any zoom; rebuilt when the zoom has changed by a tenth.
+function v3Over() {
+  const g = V3.grid, pos = [], col = [], nrm = [], idx = [], sc = V3.dist;
+  const lift = Math.max(1.5 * V3.ex, sc * 0.0015), quad = (a, b, c, d, cl) => { const o = pos.length / 3; pos.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { col.push(...cl); nrm.push(0, 0, 0); } idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); };
   const ribbon = (az, len, w, cl) => { const sa = Math.sin(az * Math.PI / 180), ca = Math.cos(az * Math.PI / 180), n = Math.max(2, Math.round(len / g.st * 1.5)); let prev = null, end = null;
     for (let k = 0; k <= n; k++) { const d = len * k / n, e = sa * d, nn = ca * d, h = v3H(e, nn); if (h == null) break; const y = v3Y(Math.max(h, 0)) + lift, L = [e - ca * w, y, -nn - sa * w], Rr = [e + ca * w, y, -nn + sa * w]; if (prev) quad(prev[0], prev[1], L, Rr, cl); prev = [L, Rr]; end = [e, y, -nn]; } return end; };
-  const mast = (e, n, hgt, w, cl) => { const h = v3H(e, n); if (h == null) return null; const y0 = v3Y(Math.max(h, 0)), y1 = y0 + Math.max(hgt * V3.ex, g.R * 0.035), z = -n;   /* never shorter than 3.5 % of the radius, or it could not be seen */ quad([e - w, y0, z], [e + w, y0, z], [e - w, y1, z], [e + w, y1, z], cl); quad([e, y0, z - w], [e, y0, z + w], [e, y1, z - w], [e, y1, z + w], cl); return [e, y1, z]; };
-  const labels = [], W = g.R * 0.006, hot = v3Hex('--hot'), acc = v3Hex('--accent'), ink = v3Hex('--ink'), far = g.R * 0.985;
+  const mast = (e, n, hgt, w, cl) => { const h = v3H(e, n); if (h == null) return null; const y0 = v3Y(Math.max(h, 0)), y1 = y0 + Math.max(hgt * V3.ex, sc * 0.02), z = -n;   /* its real height, exaggerated like the terrain; from far away, tall enough to be seen */ quad([e - w, y0, z], [e + w, y0, z], [e - w, y1, z], [e + w, y1, z], cl); quad([e, y0, z - w], [e, y0, z + w], [e, y1, z - w], [e, y1, z + w], cl); return [e, y1, z]; };
+  const labels = [], W = sc * 0.0026, hot = v3Hex('--hot'), acc = v3Hex('--accent'), ink = v3Hex('--ink'), far = g.R * 0.985;
   { const p = ribbon(0, far, W * 0.6, ink); if (p) labels.push({ p, txt: 'N' }); }
   if ($('v3Dests').checked) for (const d of S.dests) { if (Math.abs(d.az - S.az) < 0.5) continue; const p = ribbon(d.az, far, W * 0.8, acc); if (p) labels.push({ p, txt: d.code + ' ' + fmt(d.az) + '°' }); }
   { const d = S.dests.find(x => Math.abs(x.az - S.az) < 0.5), p = ribbon(S.az, far, W * 1.3, hot); if (p) labels.push({ p, txt: (d ? d.code + ' ' : '') + fmt(S.az) + '°' }); }
   // the site point and the places of the Planning tab, each with a mast as tall as the highest antenna of the Terrain tab that stands there (20 m if none)
-  const hOf = id => { const L = antList().filter(A => twId(A) === id).map(A => elHeight(A)); return L.length ? Math.max(3, ...L) : null; }, mw = Math.max(1.2, g.R * 0.003);
+  const hOf = id => { const L = antList().filter(A => twId(A) === id).map(A => elHeight(A)); return L.length ? Math.max(3, ...L) : null; }, mw = sc * 0.0022;
   { const p = mast(0, 0, hOf('') || 10, mw, hot); if (p) labels.push({ p, txt: t('twSite') }); }
   towers().forEach((T, k) => { const [e, n] = GEO.toXY(T.lat, T.lon, S.lat, S.lon), p = mast(e, n, hOf(T.id) || 20, mw, v3Hex('--ok')); if (p) labels.push({ p, txt: twName(T) }); });
-  const gl = V3.gl, mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.STATIC_DRAW); return b; };
-  if (V3.bufs) for (const b of [V3.bufs.pos, V3.bufs.col, V3.bufs.nrm, V3.bufs.idx]) gl.deleteBuffer(b);
-  V3.bufs = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length }; V3.labels = labels;
+  const gl = V3.gl, mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.DYNAMIC_DRAW); return b; };
+  if (V3.ov) for (const b of [V3.ov.pos, V3.ov.col, V3.ov.nrm, V3.ov.idx]) gl.deleteBuffer(b);
+  V3.ov = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length }; V3.labels = labels; V3.ovDist = sc;
 }
 function v3Init() {
   if (V3.gl) return true; const cv = $('v3C'), gl = cv.getContext('webgl2', { antialias: true }) || cv.getContext('webgl', { antialias: true });
@@ -2690,6 +2697,7 @@ function v3Home() { V3.th = (S.az + 180 + 35) * Math.PI / 180; V3.ph = 0.5; V3.d
 const v3Mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 function v3Draw() {
   const gl = V3.gl; if (!gl || !V3.grid) return; if (!V3.bufs) v3Build();
+  if (!V3.ovDist || Math.abs(Math.log(V3.dist / V3.ovDist)) > 0.1) v3Over();
   const cv = $('v3C'), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const T = [V3.tx, v3Y(Math.max(0, v3H(V3.tx, -V3.tz) == null ? V3.grid.h0 : v3H(V3.tx, -V3.tz))), V3.tz], cp = Math.cos(V3.ph), eye = [T[0] + V3.dist * cp * Math.sin(V3.th), T[1] + V3.dist * Math.sin(V3.ph), T[2] + V3.dist * cp * Math.cos(V3.th)];
   const f = [T[0] - eye[0], T[1] - eye[1], T[2] - eye[2]], fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
@@ -2698,8 +2706,9 @@ function v3Draw() {
   const near = Math.max(1, V3.dist * 0.02), farP = V3.dist + V3.R * 6, fo = 1 / Math.tan(0.38), proj = new Float32Array([fo / (w / h), 0, 0, 0, 0, fo, 0, 0, 0, 0, (farP + near) / (near - farP), -1, 0, 0, 2 * farP * near / (near - farP), 0]), M = v3Mul(proj, view);
   const bg = v3Hex('--panel'); gl.viewport(0, 0, w, h); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
   gl.useProgram(V3.prog); gl.uniformMatrix4fv(V3.loc.m, false, M); gl.uniform3f(V3.loc.L, -0.45, 0.78, -0.43);
-  for (const [k, b] of [['p', V3.bufs.pos], ['c', V3.bufs.col], ['n', V3.bufs.nrm]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(V3.loc[k]); gl.vertexAttribPointer(V3.loc[k], 3, gl.FLOAT, false, 0, 0); }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, V3.bufs.idx); gl.drawElements(gl.TRIANGLES, V3.bufs.n, gl.UNSIGNED_INT, 0);
+  for (const B of [V3.bufs, V3.ov]) { if (!B || !B.n) continue;
+    for (const [k, b] of [['p', B.pos], ['c', B.col], ['n', B.nrm]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(V3.loc[k]); gl.vertexAttribPointer(V3.loc[k], 3, gl.FLOAT, false, 0, 0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.idx); gl.drawElements(gl.TRIANGLES, B.n, gl.UNSIGNED_INT, 0); }
   const host = $('v3Labels'), cw = cv.clientWidth, chh = cv.clientHeight; host.replaceChildren();
   for (const L of V3.labels) { const p = L.p, X = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], Y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], Wc = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; if (Wc <= 0) continue; const x = (X / Wc * 0.5 + 0.5) * cw, y = (0.5 - Y / Wc * 0.5) * chh; if (x < 0 || y < 0 || x > cw || y > chh) continue; const e = mk('span', null, L.txt); e.style.left = x + 'px'; e.style.top = (y - 4) + 'px'; host.append(e); }
 }

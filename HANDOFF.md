@@ -242,3 +242,7 @@ Lo que ya se decidió para el Designer y vale acá:
 - Controls: radius 1 to 20 km, vertical exaggeration x1 to x5, destinations on/off, drag to orbit, wheel to zoom, Shift or right drag to pan, pinch on touch, double click or the button to go home (from behind the site, looking along the azimuth).
 - Decision: no three.js. A terrain mesh plus strips is about 100 lines of WebGL, keeps the tool a single page with no new dependency, and the later lobe is just another mesh.
 - Not done (stage 2 and beyond): the 3D lobe (needs an azimuth pattern per antenna type and 36 to 72 full-wave runs), satellite drape, click on the surface to set the azimuth, the 3D view inside the report. Masts are drawn at least 3.5 % of the radius tall.
+
+## v0.70
+
+- 3D view: lines and masts are in their own buffers (`v3Over`), rebuilt when the zoom changes by a tenth, with widths proportional to the camera distance: they keep about the same size on screen at any zoom (they grew into wide bands when zooming in). Masts have their real height times the exaggeration, and a minimum of 2 % of the camera distance.
