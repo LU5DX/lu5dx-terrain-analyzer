@@ -257,3 +257,7 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.72
 
 - Terrain tab, "Load .PRN": several files can be chosen at once. They go to the Destinations tab (replacing its list, as its own loader does) and the Terrain tab keeps the one whose azimuth is nearest the path. One file behaves as before.
+
+## v0.73
+
+- 3D view: the small azimuth wheel of the elevation pattern is also in a corner of the 3D view (`mini3`, same code: `drawMiniOn`, `azSet`). Changing the azimuth turns the lobe at once (the per-bearing runs are kept; only `lobeBuild` runs again) and does not move the camera. A lobe run under way is no longer restarted by an azimuth change.

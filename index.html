@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.72
+  LU5DX Terrain Analyzer, v0.73
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -170,7 +170,7 @@ i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; mar
 tr.best td { font-weight: 600; } td.hl { color: var(--ok); font-weight: 600; }
 tr.comp td { border-top: 2px solid var(--ink); }
 .stale { opacity: .45; }
-#tab3d { padding: 20px; } #v3LobeBtn[aria-pressed=true] { background: var(--hot); color: #fff; border-color: var(--hot); } #v3LobeCtl { display: contents; } #v3Host { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; } #v3C { display: block; width: 100%; height: min(72vh, 760px); cursor: grab; } #v3C:active { cursor: grabbing; }
+#tab3d { padding: 20px; } #mini3Box { position: absolute; top: 10px; right: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); opacity: .93; touch-action: none; } #mini3 { width: 120px; height: 120px; cursor: crosshair; } #v3LobeBtn[aria-pressed=true] { background: var(--hot); color: #fff; border-color: var(--hot); } #v3LobeCtl { display: contents; } #v3Host { position: relative; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; } #v3C { display: block; width: 100%; height: min(72vh, 760px); cursor: grab; } #v3C:active { cursor: grabbing; }
 #v3Labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } #v3Labels span { position: absolute; transform: translate(-50%, -100%); font: 600 12px var(--mono); color: var(--ink); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; }
 #tabGuide { padding: 20px; } #gOut { display: grid; gap: 20px; max-width: 1100px; margin: 0 auto; }
 .gchk { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; } .grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -520,7 +520,8 @@ footer a { color: var(--accent); }
     <button type="button" class="btn x" id="v3LobeBtn" aria-pressed="false" data-i="v3Lobe"></button>
     <span id="v3LobeCtl" hidden><label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="v3LobeAnt"></select></label> <label class="inline"><select id="v3LobeMode"></select></label> <label class="inline"><span class="small muted" data-i="v3LobeSize"></span> <select id="v3LobeSz"></select></label> <span class="small muted" id="v3LobeInfo"></span></span>
   </div>
-  <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div></div>
+  <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div>
+    <div class="mini" id="mini3Box"><canvas id="mini3" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn3" type="button" aria-label="-1°">−</button><b id="miniAz3"></b><button class="btn x" id="azUp3" type="button" aria-label="+1°">+</button></div></div></div>
   <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
 </section></div>
@@ -532,7 +533,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.72"></script>
+<script src="engine.js?v=0.73"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -876,7 +877,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.72 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.73 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -957,7 +958,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.72 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.73 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1348,7 +1349,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.72'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.73'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1619,7 +1620,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.72')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.73')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -2432,8 +2433,9 @@ function drawRose() {
   drawScale(); roseZoomInfo(); drawMini();
 }
 // small copy of the 360 degree view beside the elevation pattern, to turn the antenna without scrolling up
-function drawMini() {
-  const cv = $('mini'); if (!cv) return; const size = 150, dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr); if (cv.width !== px) cv.width = cv.height = px;
+function drawMini() { drawMiniOn('mini', 'miniAz', 150); if (!$('tab3d').hidden) drawMiniOn('mini3', 'miniAz3', 120); }
+function drawMiniOn(cvId, lblId, size) {
+  const cv = $(cvId); if (!cv) return; const dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr); if (cv.width !== px) cv.width = cv.height = px;
   const g = cv.getContext('2d'), c = size / 2, R = c - 13, ink = cssRGB('--ink').join(','); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (rose && roseImg) { const rg = roseGeom(roseImg.width); g.save(); g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.clip(); g.drawImage(roseImg, rg.c - rg.R, rg.c - rg.R, 2 * rg.R, 2 * rg.R, c - R, c - R, 2 * R, 2 * R); g.restore(); }
   g.strokeStyle = `rgba(${ink},.5)`; g.lineWidth = 1; g.beginPath(); g.arc(c, c, R, 0, 2 * Math.PI); g.stroke();
@@ -2442,12 +2444,14 @@ function drawMini() {
   [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], [t('west'), -1, 0]].forEach(([s2, x, y]) => g.fillText(s2, c + x * (R + 8), c + y * (R + 8)));
   const a = S.az * Math.PI / 180; g.strokeStyle = `rgb(${ink})`; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(c + R * Math.sin(a), c - R * Math.cos(a)); g.stroke();
   g.fillStyle = `rgb(${cssRGB('--hot').join(',')})`; g.beginPath(); g.arc(c, c, 3.5, 0, 2 * Math.PI); g.fill();
-  $('miniAz').textContent = S.az + '°';
+  $(lblId).textContent = S.az + '°';
 }
-{ let drag = false; const cv = $('mini'), aim = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < 4) return; S.az = Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360) % 360; syncInputs(); update(false); };
+// the small azimuth wheel: under the elevation pattern and in a corner of the 3D view. Drag on it or use - and +.
+const azSet = v => { S.az = ((Math.round(v) % 360) + 360) % 360; syncInputs(); update(false); if (!$('tab3d').hidden) v3Show(); };
+for (const [cvId, dn, up] of [['mini', 'azDn', 'azUp'], ['mini3', 'azDn3', 'azUp3']]) { let drag = false; const cv = $(cvId), aim = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < 4) return; azSet(Math.atan2(x, -y) * 180 / Math.PI); };
   cv.addEventListener('pointerdown', ev => { drag = true; cv.setPointerCapture(ev.pointerId); aim(ev); }); cv.addEventListener('pointermove', ev => { if (drag) aim(ev); });
   for (const e of ['pointerup', 'pointercancel']) cv.addEventListener(e, () => { drag = false; });
-  for (const [id, d] of [['azDn', -1], ['azUp', 1]]) $(id).addEventListener('click', () => { S.az = (S.az + d + 360) % 360; syncInputs(); update(false); }); }
+  for (const [id, d] of [[dn, -1], [up, 1]]) $(id).addEventListener('click', () => azSet(S.az + d)); }
 function rosePoint(ev) {
   const cv = $('rose'), r = cv.getBoundingClientRect(), { c, R } = roseGeom(r.width), x = ev.clientX - r.left - c, y = ev.clientY - r.top - c;
   return { az: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, f: Math.hypot(x, y) / R };
@@ -2750,9 +2754,11 @@ function lobeControls() {
   $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on;
 }
 async function lobeRun() {
-  const id = ++LOBE.run, alive = () => id === LOBE.run && LOBE.on && !$('tab3d').hidden, ants = lobeAnts(), A0 = ants[0], T = twOf(A0), lat = T ? T.lat : S.lat, lon = T ? T.lon : S.lon, f = elFreq();
+  const ants = lobeAnts(), A0 = ants[0], T = twOf(A0), lat = T ? T.lat : S.lat, lon = T ? T.lon : S.lon, f = elFreq();
   const key = JSON.stringify([lat, lon, ants.map(A => [A.type, elHeight(A), A.ph || 0]), S.ant.band, S.dist, curvKey()]);
-  if (LOBE.key === key && LOBE.data && LOBE.data.done) { lobeBuild(); v3Draw(); return; }
+  // same antenna and terrain: nothing to compute again (a change of azimuth only turns the lobe), and a run under way goes on
+  if (LOBE.key === key && LOBE.data && (LOBE.data.done || LOBE.live)) { lobeBuild(); v3Draw(); return; }
+  const id = ++LOBE.run, alive = () => { const ok = id === LOBE.run && LOBE.on && !$('tab3d').hidden; if (!ok && id === LOBE.run) LOBE.live = false; return ok; }; LOBE.live = true;
   LOBE.key = key; LOBE.bufs = null; const n = ants.length, rot = ants.map(A => { const a = n > 1 ? -(A.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; }), amp = ants.map(A => 10 ** (TA_ENGINE.ANTENNAS[A.type].gain / 20));
   const mix = list => list[0].re.map((_, i) => { let re = 0, im = 0; list.forEach((v, q) => { re += amp[q] * (v.re[i] * rot[q][0] - v.im[i] * rot[q][1]); im += amp[q] * (v.re[i] * rot[q][1] + v.im[i] * rot[q][0]); }); return 20 * Math.log10(Math.max(Math.hypot(re, im) / Math.sqrt(n), 1e-6)); });
   // flat ground, same antennas: what carries the lobe on above 35 degrees
@@ -2766,7 +2772,7 @@ async function lobeRun() {
     const ord = D.az.map((_, i) => i).sort((a, b) => D.az[a] - D.az[b]); D.az = ord.map(i => D.az[i]); D.G = ord.map(i => D.G[i]);
     lobeBuild(); v3Draw();
   }
-  D.done = true; lobeBuild(); v3Draw();
+  D.done = true; LOBE.live = false; lobeBuild(); v3Draw();
 }
 function lobeBuild() {
   const D = LOBE.data, gl = V3.gl; if (!D || !D.az.length || !gl || !V3.grid) return;
@@ -2797,8 +2803,8 @@ async function v3Show() {
   if (!(await v3Load())) return; if ($('tab3d').hidden) return;
   if (fresh || !V3.dist) v3Home();
   const sig = [lang, S.az, V3.ex, $('v3Dests').checked, S.dests.map(d => d.code + d.az).join(), towers().map(T => T.id + T.lat + T.lon + twName(T)).join(), antList().map(A => A.type + A.h + twId(A)).join(), document.documentElement.dataset.theme || ''].join('|'); if (sig !== v3Sig) { v3Sig = sig; V3.bufs = null; LOBE.bufs = null; }
-  lobeControls(); v3Draw();
-  if (LOBE.on) lobeRun(); else LOBE.run++;
+  lobeControls(); v3Draw(); drawMiniOn('mini3', 'miniAz3', 120);
+  if (LOBE.on) lobeRun(); else { LOBE.run++; LOBE.live = false; }
 }
 $('v3Rsel').addEventListener('change', () => { V3.R = +$('v3Rsel').value; V3.dist = 0; v3Show(); });
 $('v3Exsel').addEventListener('change', () => { V3.ex = +$('v3Exsel').value; v3Show(); });
