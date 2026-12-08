@@ -203,3 +203,12 @@ Lo que ya se decidió para el Designer y vale acá:
 - Effect on results: over a perfect conductor the lobes above about 15 degrees were 0.5 to 1.5 dB too strong and the nulls too deep; low antennas on 80/160 m were about 1 to 2 dB too weak at low angles. Figures of merit move by tenths of a dB on 20 m and up, around 1 dB for low antennas on the low bands.
 - This also closes "not validated above 15 m" for horizontals (checked up to 60 m). Still open: verticals above 20 m, sea followed by land, the 4 Square array factor, ground constants per zone.
 - Cost: about 1.3 to 2 times the time of the perfect-conductor march.
+
+## v0.63 — ground of the site chosen by the user
+
+- Pattern card: "Ground at the site" with six kinds (urban 5/1, sandy dry 10/2, rocky 13/2, average 13/5, wet-low-wooded 12/7.5, rich farmland 20/30; eps / sigma in mS/m) and Custom. One ground for all the land of the profile; the sea is still found from the profile.
+- `S.gnd = { k, eps, sigma }`, saved with the project and carried in the share link (`o.s[9]`). `applyGround()` writes it into `TA_ENGINE.GROUND.land`, which every main-thread call reads (full wave, rays, flat references); the workers get it in each job (`peProfile` returns `ground`). `curvKey()` now includes the ground, so memo and Destinations caches follow it.
+- The report header and the AI text state the ground.
+- Why no map: no geocoded HF dataset of permittivity and conductivity was found. ITU-R P.832 and FCC M3 are medium-wave effective conductivity only; ITU-R P.527 models the constants from soil type and moisture but is not a map.
+- Sensitivity on flat ground against average: horizontals tenths of a dB at useful angles; verticals about -4 to -5 dB (poorest) and +4 to +5 dB (rich farmland) at 5 degrees.
+- Not done: ground per stretch of the profile, fresh water (lakes are not detected), frequency dependence of the constants.
