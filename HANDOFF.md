@@ -326,3 +326,10 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 - HFTA-X (EA5RA): en el navegador, motor compatible con HFTA, mapas con VOACAP.
 - OpenHFTA (RioDXGroup): línea de comandos, reproduce HFTA.
 - HFTA (N6BV): Windows de 32 bits, sin actualizaciones.
+
+## v0.78 — feedback from Ezequiel LU1FP
+
+- Stack line under the antennas: spacing between neighbours in wavelengths and metres, and the middle of the stack (half way between lowest and highest) in metres and wavelengths.
+- The close-spacing warning now starts at 0.67 wavelengths (was 0.5): below that the missing mutual coupling overstates the gain.
+- Under the ground selector: the pseudo-Brewster angle of the ground in use and of the sea on the band in use (minimum of the vertical reflection coefficient, `TA_ENGINE.fresnel`).
+- Answered, not built: his other two asks already exist (loading HFTA .PRN statistics and best heights by figure of merit: Terrain and Destinations tabs); a map of ground constants of Argentina does not exist for HF (see v0.63), the ground is chosen by type.

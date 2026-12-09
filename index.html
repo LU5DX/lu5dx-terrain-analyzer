@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.77
+  LU5DX Terrain Analyzer, v0.78
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -419,6 +419,7 @@ footer a { color: var(--accent); }
     <label class="inline" style="display:flex;margin-top:6px"><input type="checkbox" id="elCurv"><span data-i="pCurv"></span></label>
     <div class="twpick" style="margin-top:8px"><label class="inline"><span data-i="pGnd"></span> <select id="elGnd"></select></label><span id="gndCustom" hidden><label class="inline">ε <input type="number" id="elEps" min="1" max="100" step="0.5" style="width:5em"></label> <label class="inline">σ (mS/m) <input type="number" id="elSig" min="0.1" max="10000" step="0.1" style="width:6em"></label></span></div>
     <p class="small muted" data-i="pGndNote"></p>
+    <p class="small muted" id="gndPB"></p>
     <p class="small muted" id="stInfo"></p>
     <p class="small" id="stWarn" style="color:var(--warn)" hidden></p>
     <p class="small" id="backWarn" style="color:var(--warn)" hidden></p>
@@ -533,7 +534,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.77"></script>
+<script src="engine.js?v=0.78"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -851,7 +852,7 @@ const T = {
     aoaMany: (n, code, az) => `${n} archivos cargados en Destinos (reemplazan la lista). Acá queda ${code} (${az}°), el de azimut más cercano al trayecto.`, aoaHave: (n, tt) => `Ángulos: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` Ese archivo no trae datos para ${b} m.`, aoaBad: 'Ese archivo no tiene el formato .PRN de HFTA.',
     fomFlat: (v, e) => `plano: ${v} dBi · terreno ${e} dB`, fomNeed: 'cargá un .PRN', fomNo: 'sin datos para la banda', pctOf: v => ` · ${v} % del tiempo`,
     hPat: 'Diagrama de elevación', pAnt: 'Antena', pBand: 'Banda', pH: 'Altura (m)', pHBase: 'Altura de la base (m)', pHNone: 'Altura', pTol: 'Simplificar el perfil',
-    el_dip: 'Dipolo horizontal', el_dl: 'Delta loop, vértice arriba', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de media onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, el_vg: 'Vertical, radiales en el piso', el_ve: 'Vertical, radiales elevados', el_sq: '4 Square, radiales elevados',
+    el_dip: 'Dipolo horizontal', el_dl: 'Delta loop, vértice arriba', el_y2: 'Yagi 2 elementos', el_y3: 'Yagi 3 elementos', el_y4: 'Yagi 4 elementos', el_y5: 'Yagi 5 elementos', el_y6: 'Yagi 6 elementos', el_y8: 'Yagi 8 elementos', stClose: (l, m) => `Atención: las antenas ${l} están a menos de 0,67 longitudes de onda (${m} m) una de otra. El cálculo no incluye el acoplamiento entre antenas y a esa separación muestra más ganancia que la real.`, stGeo: (g, m, w, b) => `Separación entre vecinas: ${g}. Centro del stack a ${m} m del suelo, ${w} λ en ${b} m.`, gndPB: (b, l, s) => `Ángulo pseudo-Brewster en ${b} m: ${l}° sobre este suelo y ${s}° sobre el mar. Es donde la reflexión de una onda de polarización vertical es más débil y cambia de signo: por debajo, el rayo reflejado resta del directo y la vertical pierde ángulos bajos; por eso el mar le sirve tanto. El cálculo ya lo incluye; el Ray Tracer muestra en cada rayo si se refuerzan o se cancelan.`, el_vg: 'Vertical, radiales en el piso', el_ve: 'Vertical, radiales elevados', el_sq: '4 Square, radiales elevados',
     tolAuto: m => `Automático (${m} m)`, tPk: 'Ganancia máxima', tPkFlat: 'Máxima sobre plano', tLow: 'Promedio 2° a 12°', tLowS: 'respecto del terreno plano', tVert: 'Quiebres del terreno', tVertS: 'usados en el cálculo',
     pMeth: 'Método', m_ray: 'Rayos', m_pe: 'Onda completa', m_both: 'Onda completa + rayos', lgAlt: 'Punteado: la misma antena con el método de rayos', patNotePE: 'Onda completa (ecuación parabólica de ángulo ancho): el campo avanza paso a paso sobre el perfil tal como es, sin simplificarlo y sin rayos ni coeficientes de difracción. Usa el terreno hacia adelante. Suelo real para todas las antenas: tierra, y mar en cada tramo donde lo hay (una bahía o una isla en el camino incluidas). Antenas horizontales: contra el método de momentos sobre ese mismo suelo, entre 80 y 10 m y con alturas de 15 a 60 m (y de 120 a 240 m en las bandas de 160 a 20 m, con 0,2 a 0,7 dB), el error ponderado por potencia es de 0,03 a 0,4 dB sobre pendientes, una loma, un barranco con mar, costa a 300 m y dos perfiles reales (sierras de Córdoba y El Junco); dentro de los nulos puede ser de varios dB. Verticales y 4 Square: contra el método de momentos, en 80, 40 y 20 m, el error es de 0,2 a 0,8 dB sobre pendientes, una loma, costa a 100 y 300 m y los mismos dos perfiles reales, y de 1,7 dB en un barranco de 60 m a una longitud de onda de la antena (el método de rayos se equivoca hasta 8 dB cuando hay mar cerca).', peCalc: 'Calculando onda completa…',
     report: 'Reporte', rTitle: 'Reporte de emplazamiento', rPrint: 'Imprimir / guardar PDF', rClose: 'Cerrar', rNeed: 'Primero calculá el tab Destinos (con los .PRN del lugar y las bandas que te interesen); el reporte se arma con ese resultado.', rStale: 'El resultado de Destinos quedó viejo (cambió algo desde el último cálculo). Volvé a calcular antes de generar el reporte.',
@@ -877,7 +878,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.77 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.78 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -932,7 +933,7 @@ const T = {
     aoaMany: (n, code, az) => `${n} files loaded into Destinations (they replace the list). Here stays ${code} (${az}°), the one whose azimuth is nearest the path.`, aoaHave: (n, tt) => `Angles: ${n}${tt ? ' · ' + tt : ''}`, aoaNoBand: b => ` That file has no data for ${b} m.`, aoaBad: 'That file is not in the HFTA .PRN format.',
     fomFlat: (v, e) => `flat: ${v} dBi · terrain ${e} dB`, fomNeed: 'load a .PRN', fomNo: 'no data for this band', pctOf: v => ` · ${v} % of the time`,
     hPat: 'Elevation pattern', pAnt: 'Antenna', pBand: 'Band', pH: 'Height (m)', pHBase: 'Base height (m)', pHNone: 'Height', pTol: 'Simplify the profile',
-    el_dip: 'Horizontal dipole', el_dl: 'Delta loop, apex up', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than half a wavelength (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, el_vg: 'Vertical, ground radials', el_ve: 'Vertical, elevated radials', el_sq: '4 Square, elevated radials',
+    el_dip: 'Horizontal dipole', el_dl: 'Delta loop, apex up', el_y2: '2-element Yagi', el_y3: '3-element Yagi', el_y4: '4-element Yagi', el_y5: '5-element Yagi', el_y6: '6-element Yagi', el_y8: '8-element Yagi', stClose: (l, m) => `Warning: antennas ${l} are less than 0.67 wavelengths (${m} m) apart. The calculation leaves out the coupling between antennas and at that spacing it shows more gain than there really is.`, stGeo: (g, m, w, b) => `Spacing between neighbours: ${g}. Middle of the stack ${m} m above ground, ${w} λ on ${b} m.`, gndPB: (b, l, s) => `Pseudo-Brewster angle on ${b} m: ${l}° over this ground and ${s}° over the sea. It is where the reflection of a vertically polarised wave is weakest and changes sign: below it the reflected ray takes away from the direct one and a vertical loses the low angles, which is why the sea helps it so much. The calculation already includes it; the Ray Tracer shows for each ray whether they add or cancel.`, el_vg: 'Vertical, ground radials', el_ve: 'Vertical, elevated radials', el_sq: '4 Square, elevated radials',
     tolAuto: m => `Automatic (${m} m)`, tPk: 'Peak gain', tPkFlat: 'Peak over flat ground', tLow: 'Average 2° to 12°', tLowS: 'relative to flat ground', tVert: 'Terrain bends', tVertS: 'used in the calculation',
     pMeth: 'Method', m_ray: 'Rays', m_pe: 'Full wave', m_both: 'Full wave + rays', lgAlt: 'Dotted: the same antenna with the ray method', patNotePE: 'Full wave (wide-angle parabolic equation): the field marches step by step over the profile as it is, with no simplification and no rays or diffraction coefficients. It uses the terrain in front. Real ground for every antenna: land, and sea on every stretch where there is any (a bay or an island on the way included). Horizontal antennas: against the method of moments over that same ground, from 80 to 10 m and with heights of 15 to 60 m (and of 120 to 240 m on the bands from 160 to 20 m, with 0.2 to 0.7 dB), the power-weighted error is 0.03 to 0.4 dB over slopes, a hill, a bluff with sea, a shore at 300 m and two real profiles (Córdoba hills and El Junco); inside the nulls it can be several dB. Verticals and 4 Square: against the method of moments, on 80, 40 and 20 m, the error is 0.2 to 0.8 dB over slopes, a hill, a shore at 100 and 300 m and the same two real profiles, and 1.7 dB on a 60 m bluff one wavelength from the antenna (the ray method is wrong by up to 8 dB when the sea is near).', peCalc: 'Calculating full wave…',
     report: 'Report', rTitle: 'Site report', rPrint: 'Print / save PDF', rClose: 'Close', rNeed: 'Calculate the Destinations tab first (with the .PRN files of the place and the bands you care about); the report is built from that result.', rStale: 'The Destinations result is out of date (something changed since the last calculation). Calculate again before generating the report.',
@@ -958,7 +959,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.77 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.78 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1364,7 +1365,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.77'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.78'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1428,8 +1429,13 @@ function patControls() {
   $('elMeth').replaceChildren(...['pe', 'ray', 'both'].map(m => new Option(t('m_' + m), m))); $('elMeth').value = S.ant.method || 'pe'; $('elTol').disabled = antList().every(usePE);   // the simplification only matters to the antennas that use rays
   $('elDel1').style.visibility = S.more.length ? 'visible' : 'hidden';
   $('elSt').checked = !!S.ant.st && canStack(S.ant); $('elSt').disabled = !canStack(S.ant); $('elShow').checked = !S.ant.hide; $('elPh').value = S.ant.ph || 0; $('elPh').disabled = !(S.ant.st && canStack(S.ant)); $('elOop').checked = !!S.oop; gndControls(); $('elCurv').checked = !S.flat; $('elOop').disabled = !stackIdx().some(i => antList()[i].ph > 0);
-  { const ix = stackIdx(); $('stInfo').textContent = (ix.length > 1 ? t('stHave')(ix.map(i => i + 1).join(' + ')) : t('stNeed')) + (towers().length ? ' ' + t('twNote') : ''); }
-  { const ix = stackIdx(), L = antList(), half = elLam() / 2, close = [];
+  // the stack in wavelengths: spacing between neighbours and height of its middle (half way between the lowest and the highest)
+  { const ix = stackIdx(), L = antList(), lam = elLam(), hs = ix.map(i => elHeight(L[i])).sort((a, b) => a - b), gaps = hs.slice(1).map((h, k) => h - hs[k]), mid = hs.length ? (hs[0] + hs[hs.length - 1]) / 2 : 0;
+    $('stInfo').textContent = (ix.length > 1 ? t('stHave')(ix.map(i => i + 1).join(' + ')) + ' ' + t('stGeo')(gaps.map(g => `${fmt(g / lam, 2)} λ (${fmt(g, 1)} m)`).join(' · '), fmt(mid, 1), fmt(mid / lam, 2), S.ant.band) : t('stNeed')) + (towers().length ? ' ' + t('twNote') : ''); }
+  // pseudo-Brewster angle of the ground in use, on this band: where the reflection of a vertically polarised wave is weakest and turns over
+  { const f = elFreq(), pb = g => { let best = 0, m = Infinity; for (let a = 0.1; a < 89; a += 0.1) { const r = TA_ENGINE.fresnel('v', a * Math.PI / 180, g.eps, g.sigma, f), v = Math.hypot(r[0], r[1]); if (v < m) { m = v; best = a; } } return best; };
+    $('gndPB').textContent = t('gndPB')(S.ant.band, fmt(pb(TA_ENGINE.GROUND.land), 1), fmt(pb(TA_ENGINE.GROUND.sea), 1)); }
+  { const ix = stackIdx(), L = antList(), half = 0.67 * elLam(), close = [];
     for (let i = 0; i < ix.length; i++) for (let j = i + 1; j < ix.length; j++) if (Math.abs(L[ix[i]].h - L[ix[j]].h) < half - 1e-9) close.push(`${ix[i] + 1} y ${ix[j] + 1}`.replace(' y ', lang === 'es' ? ' y ' : ' and '));
     $('stWarn').hidden = !close.length; $('stWarn').textContent = close.length ? t('stClose')(close.join(', '), fmt(half, 1)) : ''; }
   drawMini();
@@ -1531,7 +1537,7 @@ function renderPattern() {
   }
   const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(PANG[i]).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   if (pat.all.length < 2) svg.append(el('path', { d: path(pat.flat), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
-  pat.all.forEach((q, k) => q.ant.hide || svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': inSt(k) ? 1.2 : 2.2, 'stroke-opacity': inSt(k) ? 0.77 : 1, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
+  pat.all.forEach((q, k) => q.ant.hide || svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': inSt(k) ? 1.2 : 2.2, 'stroke-opacity': inSt(k) ? 0.78 : 1, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
   pat.all.forEach((q, k) => q.ant.hide || !q.alt || svg.append(el('path', { d: path(q.alt), fill: 'none', stroke: ACOL[k], 'stroke-width': 1.3, 'stroke-dasharray': '2 4', 'stroke-linejoin': 'round' })));
   $('lgAlt').hidden = !pat.all.some(q => q.alt);
   if (stk) svg.append(el('path', { d: path(stk.real), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }));
@@ -1635,7 +1641,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.77')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.78')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -2677,7 +2683,7 @@ async function v3Load() {
 // height at an east/north offset from the site (bilinear); null outside the grid
 function v3H(e, n) { const g = V3.grid, x = (e + g.R) / g.st, y = (g.R - n) / g.st; if (x < 0 || y < 0 || x > g.N - 1 || y > g.N - 1) return null; const i = Math.min(g.N - 2, Math.floor(x)), j = Math.min(g.N - 2, Math.floor(y)), fx = x - i, fy = y - j, k = j * g.N + i; return g.h[k] * (1 - fx) * (1 - fy) + g.h[k + 1] * fx * (1 - fy) + g.h[k + g.N] * (1 - fx) * fy + g.h[k + g.N + 1] * fx * fy; }
 const v3Y = h => (h - V3.grid.h0) * V3.ex;                                   // world: x east, y up (exaggerated), z south, origin on the ground at the site
-const V3RAMP = [[0, [0.31, 0.50, 0.35]], [0.3, [0.56, 0.66, 0.40]], [0.55, [0.77, 0.64, 0.43]], [0.8, [0.60, 0.48, 0.38]], [1, [0.80, 0.77, 0.66]]];
+const V3RAMP = [[0, [0.31, 0.50, 0.35]], [0.3, [0.56, 0.66, 0.40]], [0.55, [0.78, 0.64, 0.43]], [0.8, [0.60, 0.48, 0.38]], [1, [0.80, 0.78, 0.66]]];
 function v3Build() {
   const g = V3.grid, N = g.N, pos = [], col = [], nrm = [], idx = [], sea = [0.20, 0.40, 0.58];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = g.h[j * N + i]; pos.push(-g.R + i * g.st, v3Y(Math.max(h, 0)), -g.R + j * g.st);
@@ -2772,7 +2778,7 @@ const lobeAnts = () => { const L = antList(); if (LOBE.i === 'st') { const ix = 
 function lobeControls() {
   const L = antList(), st = stackIdx().length > 1, sel = $('v3LobeAnt'); sel.replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); }), ...(st ? [new Option('Stack', 'st')] : [])); if (LOBE.i === 'st' && !st) LOBE.i = 0; if (LOBE.i !== 'st') LOBE.i = Math.min(+LOBE.i || 0, L.length - 1); sel.value = LOBE.i;
   $('v3LobeMode').replaceChildren(new Option(t('v3Aim')(fmt(S.az)), 'aim'), new Option(t('v3Turn'), 'turn')); $('v3LobeMode').value = LOBE.mode;
-  $('v3LobeSz').replaceChildren(...[0.5, 0.77, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
+  $('v3LobeSz').replaceChildren(...[0.5, 0.78, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
   $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on;
 }
 async function lobeRun() {
@@ -2807,7 +2813,7 @@ function lobeBuild() {
   const V = (k, j) => 1 + (k % nA) * nT + j;
   for (let k = 0; k < nA; k++) { const ph = D.az[k] * Math.PI / 180, sp = Math.sin(ph), cp = Math.cos(ph);
     for (let j = 0; j < nT; j++) { const u = Math.min(1, Math.max(0, (Gs[k][j] - gmax + 30) / 30)), r = Rl * u, th = TH[j] * Math.PI / 180, c = hue(u), pale = j >= nL ? 0.45 : 0;
-      pos.push(O[0] + r * Math.cos(th) * sp, O[1] + r * Math.sin(th), O[2] - r * Math.cos(th) * cp); col.push(c[0] + (0.77 - c[0]) * pale, c[1] + (0.77 - c[1]) * pale, c[2] + (0.77 - c[2]) * pale); nrm.push(0, 0, 0); } }
+      pos.push(O[0] + r * Math.cos(th) * sp, O[1] + r * Math.sin(th), O[2] - r * Math.cos(th) * cp); col.push(c[0] + (0.78 - c[0]) * pale, c[1] + (0.78 - c[1]) * pale, c[2] + (0.78 - c[2]) * pale); nrm.push(0, 0, 0); } }
   for (let k = 0; k < nA; k++) { idx.push(0, V(k, 0), V(k + 1, 0)); for (let j = 0; j < nT - 1; j++) { idx.push(V(k, j), V(k + 1, j), V(k, j + 1), V(k, j + 1), V(k + 1, j), V(k + 1, j + 1)); if (D.az[k] % 10 === 0) lidx.push(V(k, j), V(k, j + 1)); if (TH[j] % 5 === 0) lidx.push(V(k, j), V(k + 1, j)); } }
   const mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.DYNAMIC_DRAW); return b; };
   if (LOBE.bufs) for (const b of [LOBE.bufs.pos, LOBE.bufs.col, LOBE.bufs.nrm, LOBE.bufs.idx, LOBE.bufs.lidx]) gl.deleteBuffer(b);
