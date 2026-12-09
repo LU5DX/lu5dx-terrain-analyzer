@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.76
+  LU5DX Terrain Analyzer, v0.77
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -388,7 +388,7 @@ footer a { color: var(--accent); }
       <span id="rtCtl" hidden><label class="inline"><span class="small muted" data-i="rtBandL"></span> <select id="rtBand"></select></label> <label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="rtAnt"></select></label> <label class="inline"><span class="small muted" id="rtHLab"></span> <input type="number" id="rtH" min="1" max="100" step="0.5" style="width:5.5em"></label> <button type="button" class="btn x" id="rtClear" data-i="rtClear"></button></span>
     </div>
     <div id="rtList" hidden></div>
-    <p class="small muted" id="rtNote" data-i="rtNote" hidden></p>
+    <p class="small muted" id="rtNote" hidden></p>
     <div class="twpick" id="cmpTwRow" hidden><span class="small muted" data-i="cmpTw"></span><span id="cmpTwList"></span></div>
     <div class="scroll" id="twFacts" hidden><table id="twTable"></table><p class="small muted" data-i="cmpTwNote"></p></div>
     <p class="note" id="srcNote" hidden></p>
@@ -533,7 +533,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.76"></script>
+<script src="engine.js?v=0.77"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -808,7 +808,7 @@ const T = {
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
     rtZoom: 'Zoom (o ruedita)', rtOne: 'Escala 1:1', rtAll: d => `todo (${d})`, rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre', rtBandL: 'Banda', rtFz: (a, b) => `zona de Fresnel de ${a} a ${b}`, rtFzCut: '(sigue más allá del perfil)', rtSmooth: (d, l) => `suelo liso para esta banda (desniveles de ${d} m, límite ${l} m)`, rtRough: (d, l) => `aproximación floja: desniveles de ${d} m en la zona, el espejo vale hasta ${l} m`, rtWave: (dl, ph, db, v, sea) => `el reflejado recorre ${dl} λ más y la reflexión${sea ? ' en el mar' : ''} gira ${ph}°: ${db} dB respecto del directo solo, ${v}`, rtAdd: 'se refuerzan', rtCancel: 'se cancelan', rtPart: 'se suman a medias', rtMate: a => `reflejado que termina en ${a}: `, rtNoMate: 'ninguno (el terreno no refleja nada hacia ese ángulo)',
-    rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El trazo muestra un solo rayo, el del ángulo que elegís: la antena emite en todos los ángulos a la vez y alrededor de cada rayo hay vecinos que también llegan; el diagrama de elevación es la suma de todos. La banda fija la longitud de onda, y de ella dependen el tamaño de la zona de Fresnel, cuánto desnivel tolera el suelo para seguir siendo un espejo y si el rayo reflejado llega en fase con el directo (con un solo rebote y el directo libre, el texto dice cuánto suman). La misma geometría que refuerza en una banda puede cancelar en otra. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo compañero: el directo al mismo ángulo final o, si apuntás al cielo, el que va al suelo y termina en ese mismo ángulo. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
+    rtBandOf: b => `banda de ${b} m`, rtNote: (w, b) => 'Ray Tracer: ayuda visual con rayos geométricos. El trazo muestra un solo rayo, el del ángulo que elegís: la antena emite en todos los ángulos a la vez y alrededor de cada rayo hay vecinos que también llegan; el diagrama de elevación es la suma de todos. La banda fija la longitud de onda, y de ella dependen el tamaño de la zona de Fresnel, cuánto desnivel tolera el suelo para seguir siendo un espejo y si el rayo reflejado llega en fase con el directo (con un solo rebote y el directo libre, el texto dice cuánto suman). La misma geometría que refuerza en una banda puede cancelar en otra. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega: ' + `±${w} m en la banda de ${b} m` + ' (dos longitudes de onda a cada lado, y nunca menos de 60 m, que es lo que resuelven los datos de altura); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo compañero: el directo al mismo ángulo final o, si apuntás al cielo, el que va al suelo y termina en ese mismo ángulo. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
     backWarn: 'Terreno que sube detrás de la antena: el cálculo de onda completa usa solo el terreno hacia adelante, así que esa pared no está en el diagrama.', backOne: (n, a, d, omni) => `Antena ${n}: el horizonte hacia atrás está a ${a}° (a ${d} m). ` + (omni ? 'Esta antena irradia igual hacia atrás; el diagrama real puede diferir en 1 a 2 dB, y en varios dB por encima de 20°.' : 'Irradia poco hacia atrás, pero con una pared así el diagrama real puede diferir alrededor de 1 dB.'), tallAnt: n => `Antena ${n}:`, tallShort: (km, h) => `a ${h} m de altura el suelo que refleja hacia los ángulos bajos queda más lejos que el perfil; poné la Distancia en ${km} km o más (más allá del perfil el cálculo supone terreno plano).`, tallFine: (wl, deg) => `está a ${wl} longitudes de onda de altura: los lóbulos miden unos ${deg}° y el diagrama, que promedia sobre 1,25°, los muestra suavizados; por encima de 6 longitudes de onda no hay validación.`, backRep: 'Para una vertical sola o un dipolo el resultado real puede diferir en 1 a 2 dB, y más por encima de 20°; para una Yagi o un 4 Square, alrededor de 1 dB.',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
@@ -877,7 +877,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.76 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.77 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -889,7 +889,7 @@ const T = {
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
     rtZoom: 'Zoom (or wheel)', rtOne: '1:1 scale', rtAll: d => `all (${d})`, rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear', rtBandL: 'Band', rtFz: (a, b) => `Fresnel zone from ${a} to ${b}`, rtFzCut: '(it goes on beyond the profile)', rtSmooth: (d, l) => `smooth ground for this band (height differences of ${d} m, limit ${l} m)`, rtRough: (d, l) => `weak approximation: height differences of ${d} m in the zone, a mirror holds up to ${l} m`, rtWave: (dl, ph, db, v, sea) => `the bounced ray travels ${dl} λ more and the reflection${sea ? ' on the sea' : ''} turns ${ph}°: ${db} dB against the direct ray alone, ${v}`, rtAdd: 'they add up', rtCancel: 'they cancel', rtPart: 'they add in part', rtMate: a => `reflected ray that ends at ${a}: `, rtNoMate: 'none (the ground reflects nothing towards that angle)',
-    rtNote: 'Ray Tracer: a visual aid with geometric rays. The line shows a single ray, the one at the angle you choose: the antenna radiates at every angle at once and around each ray there are neighbours that arrive too; the elevation pattern is the sum of them all. The band sets the wavelength, and on it depend the size of the Fresnel zone, how much unevenness the ground can have and still be a mirror, and whether the bounced ray arrives in step with the direct one (with a single bounce and the direct ray clear, the text says how they add). The same geometry that reinforces on one band can cancel on another. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the companion ray: the direct one at the same final angle or, when you aim at the sky, the one sent to the ground that ends at that same angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
+    rtBandOf: b => `${b} m band`, rtNote: (w, b) => 'Ray Tracer: a visual aid with geometric rays. The line shows a single ray, the one at the angle you choose: the antenna radiates at every angle at once and around each ray there are neighbours that arrive too; the elevation pattern is the sum of them all. The band sets the wavelength, and on it depend the size of the Fresnel zone, how much unevenness the ground can have and still be a mirror, and whether the bounced ray arrives in step with the direct one (with a single bounce and the direct ray clear, the text says how they add). The same geometry that reinforces on one band can cancel on another. The ray is mirrored on the slope of the ground around the point it hits: ' + `±${w} m on the ${b} m band` + ' (two wavelengths to each side, and never less than 60 m, which is what the elevation data resolve); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the companion ray: the direct one at the same final angle or, when you aim at the sky, the one sent to the ground that ends at that same angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
     backWarn: 'Ground that rises behind the antenna: the full-wave calculation only uses the terrain in front, so that wall is not in the pattern.', backOne: (n, a, d, omni) => `Antenna ${n}: the horizon looking back is at ${a}° (${d} m away). ` + (omni ? 'This antenna radiates backwards just as much; the real pattern can differ by 1 to 2 dB, and by several dB above 20°.' : 'It radiates little backwards, but with such a wall the real pattern can differ by about 1 dB.'), tallAnt: n => `Antenna ${n}:`, tallShort: (km, h) => `at ${h} m of height the ground that reflects towards the low angles lies beyond the profile; set Distance to ${km} km or more (beyond the profile the calculation takes flat ground).`, tallFine: (wl, deg) => `it is ${wl} wavelengths high: the lobes are about ${deg}° wide and the pattern, which averages over 1.25°, shows them smoothed; above 6 wavelengths nothing has been validated.`, backRep: 'For a single vertical or a dipole the real result can differ by 1 to 2 dB, and more above 20°; for a Yagi or a 4 Square, by about 1 dB.',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
@@ -958,7 +958,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.76 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.77 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1172,14 +1172,16 @@ const rtHere = () => (S.rays || []).map((r, k) => ({ r, k })).filter(x => Math.a
 function rtNeed() { const tw = new Set(); let site = false; if (rt.on) for (const r of [rtAntNow(), ...rtHere().map(x => x.r)]) { if (r.tw) tw.add(r.tw); else site = true; } return { tw, site }; }
 const rtProf = (r, TW) => { if (!r.tw) return profile; const x = TW.find(x => x.T.id === r.tw); return x ? x.e.data.P : null; };
 function rtSources(TW) { return [rtAntNow(), ...rtHere().map(x => x.r)].map(r => { const P = rtProf(r, TW); return P ? { z: P[0].h + rtCentre(r) } : null; }).filter(Boolean); }
+// the stretch of ground whose slope mirrors the ray: two wavelengths to each side of the hit, and never less than 60 m (two cells of the elevation data)
+const rtWin = lam => Math.max(60, 2 * lam);
 function rtRun(r, TW) {
   const P = rtProf(r, TW); if (!P) return null;
-  const pts = P.map(q => ({ d: q.d, z: q.h - drop(q.d) })), zs = P[0].h + rtCentre(r), lam = 299.792458 / BANDS[r.band], R = GEO.rayTrace(pts, zs, r.a, lam);
+  const pts = P.map(q => ({ d: q.d, z: q.h - drop(q.d) })), zs = P[0].h + rtCentre(r), lam = 299.792458 / BANDS[r.band], win = rtWin(lam), R = GEO.rayTrace(pts, zs, r.a, lam, win);
   // the companion: the direct ray at the angle the bounced one ends with, to see whether that one gets through too
   if (R.hits.length && R.end !== 'back' && R.af > -89 && R.af < 89) { const Dr = GEO.rayTrace(pts, zs, R.af, 0, 60, 1); R.direct = { path: Dr.path.slice(0, 2), blocked: Dr.hits.length ? Dr.hits[0].d : null }; }
   // the other way round: for a ray aimed at the sky, the ray sent to the ground that ends at that same angle after bouncing (on flat ground, the mirror angle).
   // Found by sweeping the launch angle; of several, the one nearest the mirror angle. None: no reflection feeds that angle.
-  if (!R.hits.length && r.a > 0.05 && r.a < 80) { const f = b => { const Q = GEO.rayTrace(pts, zs, b, lam); return Q.hits.length && Q.end === 'free' ? Q : null; }; let best = null, pb = null, pq = null;
+  if (!R.hits.length && r.a > 0.05 && r.a < 80) { const f = b => { const Q = GEO.rayTrace(pts, zs, b, lam, win); return Q.hits.length && Q.end === 'free' ? Q : null; }; let best = null, pb = null, pq = null;
     for (let b = -0.1; b >= -75; b -= 0.1) { const Q = f(b); if (Q && pq && (pq.af - r.a) * (Q.af - r.a) <= 0) { let lo = pb, hi = b, ql = pq, m = Q; for (let k = 0; k < 18; k++) { const c = (lo + hi) / 2, qc = f(c); if (!qc) break; m = qc; if ((ql.af - r.a) * (qc.af - r.a) <= 0) hi = c; else { lo = c; ql = qc; } m.b = c; } if (m.b != null && Math.abs(m.af - r.a) < 0.1 && (!best || Math.abs(m.b + r.a) < Math.abs(best.b + r.a))) best = m; } pb = b; pq = Q; }
     R.mate = best || false; }
   for (const h of R.hits) if (h.fz) h.band = [[h.fz[0], null], ...pts.filter(q => q.d > h.fz[0] && q.d < h.fz[1]).map(q => [q.d, q.z]), [h.fz[1], null]].map(([d, z], i, L) => [d, z != null ? z : (L[i ? i - 1 : 1] || [0, h.z])[1]]);
@@ -1196,7 +1198,7 @@ function rtRun(r, TW) {
 const rtDeg = a => (a > 0 ? '+' : a < 0 ? '−' : '') + fmt(Math.abs(a), 1) + '°', rtKm = d => (d < 1000 ? fmt(d) + ' m' : fmt(d / 1000, 2) + ' km');
 function rtText(R, a0) {
   const chain = Q => Q.hits.map(h => ' → ' + t('rtHit')(rtKm(h.d), fmt(h.inc, 1), rtDeg(h.slope)) + ' → ' + rtDeg(h.out)).join('');
-  let s = R.band + ' m · ' + t('rtOut')(rtDeg(a0)) + chain(R);
+  let s = t('rtBandOf')(R.band) + ' · ' + t('rtOut')(rtDeg(a0)) + chain(R);
   s += ' · ' + (R.end === 'back' ? t('rtBack') : R.end === 'max' ? t('rtMax') : R.af <= 0 && R.hits.length ? t('rtDown')(rtKm(R.dEnd)) : t('rtFree')(rtKm(R.dEnd)));
   if (R.mate) s += ' · ' + t('rtMate')(rtDeg(a0)) + t('rtOut')(rtDeg(R.mate.b)) + chain(R.mate); else if (R.mate === false) s += ' · ' + t('rtMate')(rtDeg(a0)) + t('rtNoMate');
   if (R.direct) s += ' · ' + t('rtDir')(rtDeg(R.af)) + (R.direct.blocked != null ? t('rtBlk')(rtKm(R.direct.blocked)) : t('rtClear2'));
@@ -1226,6 +1228,7 @@ function rtZoomOpts() {
 function rtControls() {
   const L = antList(), sig = [lang, rt.on, rt.i, L.map(A => A.type + A.h + twId(A)).join(), S.ant.band, rt.band, towers().map(twName).join(), profile ? profile[profile.length - 1].d : 0].join('|');
   if (sig === rt.sig) return; rt.sig = sig; rt.i = Math.min(rt.i, L.length - 1);
+  $('rtNote').textContent = t('rtNote')(fmt(rtWin(299.792458 / BANDS[rt.band || S.ant.band])), rt.band || S.ant.band);
   $('rtBand').replaceChildren(...[...$('elBand').options].map(o => new Option(o.textContent, o.value))); $('rtBand').value = rt.band || S.ant.band;
   rtZoomOpts();
   $('rtBtn').setAttribute('aria-pressed', rt.on); $('rtCtl').hidden = !rt.on; $('rtNote').hidden = !rt.on; $('chart').classList.toggle('rt', rt.on);
@@ -1361,7 +1364,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.76'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.77'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1528,7 +1531,7 @@ function renderPattern() {
   }
   const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(PANG[i]).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   if (pat.all.length < 2) svg.append(el('path', { d: path(pat.flat), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
-  pat.all.forEach((q, k) => q.ant.hide || svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': inSt(k) ? 1.2 : 2.2, 'stroke-opacity': inSt(k) ? 0.76 : 1, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
+  pat.all.forEach((q, k) => q.ant.hide || svg.append(el('path', { d: path(q.real), fill: 'none', stroke: ACOL[k], 'stroke-width': inSt(k) ? 1.2 : 2.2, 'stroke-opacity': inSt(k) ? 0.77 : 1, 'stroke-linejoin': 'round', 'stroke-dasharray': ADASH[k] })));
   pat.all.forEach((q, k) => q.ant.hide || !q.alt || svg.append(el('path', { d: path(q.alt), fill: 'none', stroke: ACOL[k], 'stroke-width': 1.3, 'stroke-dasharray': '2 4', 'stroke-linejoin': 'round' })));
   $('lgAlt').hidden = !pat.all.some(q => q.alt);
   if (stk) svg.append(el('path', { d: path(stk.real), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }));
@@ -1632,7 +1635,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.76')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.77')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -2674,7 +2677,7 @@ async function v3Load() {
 // height at an east/north offset from the site (bilinear); null outside the grid
 function v3H(e, n) { const g = V3.grid, x = (e + g.R) / g.st, y = (g.R - n) / g.st; if (x < 0 || y < 0 || x > g.N - 1 || y > g.N - 1) return null; const i = Math.min(g.N - 2, Math.floor(x)), j = Math.min(g.N - 2, Math.floor(y)), fx = x - i, fy = y - j, k = j * g.N + i; return g.h[k] * (1 - fx) * (1 - fy) + g.h[k + 1] * fx * (1 - fy) + g.h[k + g.N] * (1 - fx) * fy + g.h[k + g.N + 1] * fx * fy; }
 const v3Y = h => (h - V3.grid.h0) * V3.ex;                                   // world: x east, y up (exaggerated), z south, origin on the ground at the site
-const V3RAMP = [[0, [0.31, 0.50, 0.35]], [0.3, [0.56, 0.66, 0.40]], [0.55, [0.76, 0.64, 0.43]], [0.8, [0.60, 0.48, 0.38]], [1, [0.80, 0.76, 0.66]]];
+const V3RAMP = [[0, [0.31, 0.50, 0.35]], [0.3, [0.56, 0.66, 0.40]], [0.55, [0.77, 0.64, 0.43]], [0.8, [0.60, 0.48, 0.38]], [1, [0.80, 0.77, 0.66]]];
 function v3Build() {
   const g = V3.grid, N = g.N, pos = [], col = [], nrm = [], idx = [], sea = [0.20, 0.40, 0.58];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = g.h[j * N + i]; pos.push(-g.R + i * g.st, v3Y(Math.max(h, 0)), -g.R + j * g.st);
@@ -2769,7 +2772,7 @@ const lobeAnts = () => { const L = antList(); if (LOBE.i === 'st') { const ix = 
 function lobeControls() {
   const L = antList(), st = stackIdx().length > 1, sel = $('v3LobeAnt'); sel.replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); }), ...(st ? [new Option('Stack', 'st')] : [])); if (LOBE.i === 'st' && !st) LOBE.i = 0; if (LOBE.i !== 'st') LOBE.i = Math.min(+LOBE.i || 0, L.length - 1); sel.value = LOBE.i;
   $('v3LobeMode').replaceChildren(new Option(t('v3Aim')(fmt(S.az)), 'aim'), new Option(t('v3Turn'), 'turn')); $('v3LobeMode').value = LOBE.mode;
-  $('v3LobeSz').replaceChildren(...[0.5, 0.76, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
+  $('v3LobeSz').replaceChildren(...[0.5, 0.77, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
   $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on;
 }
 async function lobeRun() {
@@ -2804,7 +2807,7 @@ function lobeBuild() {
   const V = (k, j) => 1 + (k % nA) * nT + j;
   for (let k = 0; k < nA; k++) { const ph = D.az[k] * Math.PI / 180, sp = Math.sin(ph), cp = Math.cos(ph);
     for (let j = 0; j < nT; j++) { const u = Math.min(1, Math.max(0, (Gs[k][j] - gmax + 30) / 30)), r = Rl * u, th = TH[j] * Math.PI / 180, c = hue(u), pale = j >= nL ? 0.45 : 0;
-      pos.push(O[0] + r * Math.cos(th) * sp, O[1] + r * Math.sin(th), O[2] - r * Math.cos(th) * cp); col.push(c[0] + (0.76 - c[0]) * pale, c[1] + (0.76 - c[1]) * pale, c[2] + (0.76 - c[2]) * pale); nrm.push(0, 0, 0); } }
+      pos.push(O[0] + r * Math.cos(th) * sp, O[1] + r * Math.sin(th), O[2] - r * Math.cos(th) * cp); col.push(c[0] + (0.77 - c[0]) * pale, c[1] + (0.77 - c[1]) * pale, c[2] + (0.77 - c[2]) * pale); nrm.push(0, 0, 0); } }
   for (let k = 0; k < nA; k++) { idx.push(0, V(k, 0), V(k + 1, 0)); for (let j = 0; j < nT - 1; j++) { idx.push(V(k, j), V(k + 1, j), V(k, j + 1), V(k, j + 1), V(k + 1, j), V(k + 1, j + 1)); if (D.az[k] % 10 === 0) lidx.push(V(k, j), V(k, j + 1)); if (TH[j] % 5 === 0) lidx.push(V(k, j), V(k + 1, j)); } }
   const mk2 = (data, type, Arr) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, new Arr(data), gl.DYNAMIC_DRAW); return b; };
   if (LOBE.bufs) for (const b of [LOBE.bufs.pos, LOBE.bufs.col, LOBE.bufs.nrm, LOBE.bufs.idx, LOBE.bufs.lidx]) gl.deleteBuffer(b);

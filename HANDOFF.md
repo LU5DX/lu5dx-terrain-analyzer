@@ -283,3 +283,7 @@ Lo que ya se decidió para el Designer y vale acá:
 - Against NEC with the real triangle over average ground, flat (`delta_loop_over_ground.py`, ten cases from 160 to 20 m, base 3 to 190 m): rms 0.1 to 0.9 dB within 15 dB of the peak; worst with the base under 0.1 wavelengths (160 m, base at 10 m: 1 dB). Tests group 19.
 - Azimuth shape for the 3D lobe: cos squared with a floor of -17.8 dB in the plane of the loop (NEC).
 - Decided with Martin: horizontal polarisation only. The corner-fed, vertically polarised delta is a low antenna; hung high it behaves like any raised vertical.
+
+## v0.77
+
+- Ray Tracer: the stretch of ground whose slope mirrors the ray now follows the band: two wavelengths to each side of the hit, never under 60 m (`rtWin`): 60 m from 10 to 30 m, 84 m on 40 m, 164 m on 80 m, 328 m on 160 m. The note under the tracer states the value for the band in use; ray texts say "banda de N m".
