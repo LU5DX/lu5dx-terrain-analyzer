@@ -338,3 +338,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 
 - Table under the elevation pattern: short headers (Alt. λ, Sep. λ, G máx., 2°–12°, FOM, vs mejor, FOM plano, Terreno, Mejor, ≤ 1 dB), each with its explanation on hover (`th[title]`, dotted underline). New columns: height in wavelengths (stack row: middle of the stack) and, when there is a stack, spacing to the antenna below in wavelengths (amber under 0.67). Peak gain and its angle share one cell.
 - Side panel of the Terrain, Destinations and Planning tabs folds down to a strip with a three-line button (`:root.side-off`, remembered in localStorage `ta-side`; always shown in print).
+
+## v0.80
+
+- Table under the elevation pattern: the name column takes the spare width, number columns hug their content and their headers are centred over them (the height column keeps its header to the right because the stack row makes it wide).
