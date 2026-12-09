@@ -268,3 +268,18 @@ Lo que ya se decidió para el Designer y vale acá:
 - Per ray (`rtRun`, shown by `rtText`): extent of the first Fresnel zone; Rayleigh check of the ground inside it (height differences against lambda / (8 sin grazing); "weak approximation" when exceeded; note when the zone runs past the profile); and, for a single bounce with the direct ray clear, `R.wave`: extra path of the bounced ray in wavelengths, phase turn of the reflection (`TA_ENGINE.fresnel` with the antenna's polarisation and land or sea at the hit point) and the sum against the direct ray alone in dB ("they add up" at +3 dB or more, "they cancel" at -3 or less). The antenna's own pattern is not in that sum.
 - Note under the tracer rewritten: one ray among many, the pattern is the sum, what the band changes.
 - Decided with Martin: rays are not limited by antenna height (they exist at any height; height changes whether they add). Next: raise the 100 m height cap (a 240 m support on 160 m, balloons) with validation above 60 m; add a full-wave delta loop, horizontal polarisation only (apex up; fed at the centre of the base or at the apex), from a NEC model: gain, own elevation pattern and height of the radiating centre above the base.
+
+## v0.75 — horizontal antennas up to 300 m
+
+- Height cap of horizontal antennas raised from 100 to 300 m (`H_MAX`; fields of the Terrain tab, Destinations sweep, Ray Tracer, guided-report inventory, project sanitising). Verticals keep the 10 m base cap: a long wire under a balloon is another antenna, not a taller base.
+- Checked first: on flat ground the full wave equals the two-ray formula within 0.04 dB at 240 m from 1.83 to 28.4 MHz (up to 23 wavelengths), in 50 to 300 ms. Against `mom_v.py` over terrain (eight cases added to `horizontal_dump.js`: 240 m on 160 and 80 m, 150 and 120 m on 40 m, 120 m on 20 m; hill, a 120 m ridge at 3 km, La Escondida): weighted error 0.16 to 0.68 dB (rms 0.4 to 0.85).
+- Warnings under the pattern (same line as the back-terrain one): the profile is too short for the height (the ground that reflects towards 2 degrees is at 29 times the height; beyond the profile the terrain is taken flat), and height above 6 wavelengths (lobes finer than the 1.25 degree averaging window; not validated).
+- Next: full-wave delta loop, horizontal polarisation, apex up.
+
+## v0.76 — delta loop
+
+- New antenna `dl`: full-wave delta loop, apex up, fed at the centre of the base, horizontal polarisation, broadside to the azimuth. `ANTENNAS.dl = { pol: 'h', gain: 2.93, centre: 0.081, pattern }` from a NEC-2 model in free space (`validation/nec/delta_loop_free_space.py`, PyNEC): perimeter 1.05 wavelengths (Z = 112 - 35j ohm), triangle 0.303 wavelengths tall, pattern falling to 0.76 at the zenith, phase centre 0.081 wavelengths above the base (phase residual under 1 degree).
+- `centre` is new: the callers (`elHeight`, `centreAt`, `rtCentre`) add `centre * wavelength` to the height typed, which for this antenna is the height of the base (labels say "base"). Other antennas have no `centre`.
+- Against NEC with the real triangle over average ground, flat (`delta_loop_over_ground.py`, ten cases from 160 to 20 m, base 3 to 190 m): rms 0.1 to 0.9 dB within 15 dB of the peak; worst with the base under 0.1 wavelengths (160 m, base at 10 m: 1 dB). Tests group 19.
+- Azimuth shape for the 3D lobe: cos squared with a floor of -17.8 dB in the plane of the loop (NEC).
+- Decided with Martin: horizontal polarisation only. The corner-fed, vertically polarised delta is a low antenna; hung high it behaves like any raised vertical.

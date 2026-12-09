@@ -302,3 +302,23 @@ three element positions along the diagonal, each over its own ground, added with
 (`node fullwave/foursquare_dump.js && python3 fullwave/foursquare_compare.py`). Weighted error, dB: flat 0.06; hill 0.55 (80 m)
 and 0.34 (160 m); slope 0.23; La Escondida 0.58 (80 m) and 0.37 (40 m); shore at 100 m 0.78 (80 m) and 0.36 (40 m); 60 m bluff
 100 m away with sea 1.18 (4.3 in a null).
+
+## Very tall horizontal antennas (v0.75)
+
+The height cap went from 100 to 300 m. On flat ground the full wave equals the two-ray formula within 0.04 dB with the
+antenna at 240 m from 1.83 to 28.4 MHz. Against `mom_v.py` (`pol='h'`), last eight cases of `horizontal_dump.js`,
+5 to 35 degrees, dB:
+
+| Case | MHz | h (m) | weighted | rms | max |
+|---|---|---|---|---|---|
+| hill 40 m at 600 m | 1.83 | 240 | 0.33 | 0.55 | 1.70 |
+| La Escondida az 40 | 1.83 | 240 | 0.32 | 0.39 | 1.25 |
+| hill 40 m at 600 m | 3.65 | 240 | 0.51 | 0.71 | 2.17 |
+| La Escondida az 40 | 3.65 | 240 | 0.68 | 0.85 | 1.69 |
+| ridge 120 m at 3 km | 3.65 | 240 | 0.16 | 0.40 | 1.29 |
+| hill 40 m at 600 m | 7.1 | 150 | 0.49 | 0.75 | 2.36 |
+| La Escondida az 40 | 7.1 | 120 | 0.43 | 0.84 | 3.83 |
+| hill 40 m at 600 m | 14.15 | 120 | 0.41 | 0.43 | 1.15 |
+
+Not covered: more than about 6 wavelengths of height over terrain. A tall antenna also needs a long profile: the
+ground that reflects towards 2 degrees is at 29 times the height.

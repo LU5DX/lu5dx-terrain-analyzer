@@ -296,6 +296,11 @@ const TA_ENGINE = (() => {
   const cosPow = hp => { const p = Math.log(Math.SQRT1_2) / Math.log(Math.cos(hp / 2 * RAD)); return a => (Math.abs(a) < Math.PI / 2 ? Math.cos(a) ** p : 0); };
   const ANTENNAS = {
     dip: { pol: 'h', gain: 2.15, pattern: PATTERNS.iso },
+    // Full-wave delta loop, apex up, fed at the centre of the base (or at the apex): horizontal polarisation, broadside to its
+    // plane. From a NEC-2 model in free space (perimeter 1.05 wavelengths, triangle 0.30 wavelengths tall): 2.93 dBi, a pattern
+    // that falls slowly to 0.76 at the zenith, and a radiating centre 0.081 wavelengths above the base (0.27 of its height).
+    // The height the tool takes for it is that of the base; the callers add centre * wavelength.
+    dl: { pol: 'h', gain: 2.93, centre: 0.081, pattern: a => Math.sqrt(0.585 + 0.415 * Math.cos(a) ** 2) },
     // free-space gains as in HFTA (ARRL Antenna Book), so that results can be compared with it
     y2: { pol: 'h', gain: 5.5, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.0, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
     y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 11.0, pattern: cosPow(72) }, y8: { pol: 'h', gain: 12.0, pattern: cosPow(62) },

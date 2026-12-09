@@ -150,4 +150,11 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
   ok('a bay 300 m wide, land after it: at 5 degrees between all land and all sea, 2 dB or more under all sea', db(bay.field[1]) > db(land.field[1]) && db(bay.field[1]) < db(a.field[1]) - 2, `${db(land.field[1]).toFixed(1)} / ${db(bay.field[1]).toFixed(1)} / ${db(a.field[1]).toFixed(1)} dB`);
 }
 
+// 19. delta loop as a point source (gain, own pattern, centre 0.081 wavelengths above the base) against NEC-2 with the real
+// triangle over average ground (Sommerfeld), flat: gain in dBi at 5, 10, 20 and 30 degrees
+{ const d = E.ANTENNAS.dl, nec = [[14.15, 3, [-9.2, -3.5, 1.5, 3.7]], [14.15, 21, [3.9, 8.0, 5.4, -3.4]], [3.65, 10, [-9.6, -3.8, 1.4, 3.7]], [1.83, 190, [4.9, 8.5, 1.0, 5.0]], [7.1, 10, [-6.7, -1.0, 3.8, 5.5]]];
+  for (const [f, hb, ref] of nec) { const lam = 299.792458 / f, r = E.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: hb + d.centre * lam, fMHz: f, pol: d.pol, pattern: d.pattern, angles: [5, 10, 20, 30] }).field.map(v => 20 * Math.log10(v) + d.gain), worst = Math.max(...r.map((v, i) => Math.abs(v - ref[i])));
+    ok(`delta loop, base at ${hb} m on ${f} MHz: within 0.9 dB of NEC`, worst < 0.9, 'worst ' + worst.toFixed(2) + ' dB'); }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

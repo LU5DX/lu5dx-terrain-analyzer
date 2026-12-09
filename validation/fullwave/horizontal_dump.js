@@ -23,6 +23,15 @@ const cases=[
  {name:'El Junco az 24',...prof(jun),h:15,f:14.15,far:null},
  {name:'hill 40 m at 600 m',xs:[0,300,600,900,3000],zs:[0,0,40,0,0],h:20,f:21.2,far:null},
  {name:'slope down 3 deg, 3 km',xs:[0,3000,4000],zs:[157,0,0],h:20,f:28.4,far:null},
+ // very tall supports (a 240 m mast on 160 m, a balloon): above the 60 m of the cases before
+ {name:'tall: hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:240,f:1.83,far:null},
+ {name:'tall: La Escondida az 40',...prof(esc),h:240,f:1.83,far:null},
+ {name:'tall: hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:240,f:3.65,far:null},
+ {name:'tall: La Escondida az 40',...prof(esc),h:240,f:3.65,far:null},
+ {name:'tall: ridge 120 m at 3 km',xs:[0,2000,3000,4000,8000],zs:[0,0,120,0,0],h:240,f:3.65,far:null},
+ {name:'tall: hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:150,f:7.1,far:null},
+ {name:'tall: La Escondida az 40',...prof(esc),h:120,f:7.1,far:null},
+ {name:'tall: hill 40 m at 600 m',xs:[0,300,600,900,5000],zs:[0,0,40,0,0],h:120,f:14.15,far:null},
 ];
 const out=[];
 for(const c of cases){const base={xs:c.xs,zs:c.zs,h:c.h,fMHz:c.f,pattern:E.PATTERNS.iso,angles:ang};
