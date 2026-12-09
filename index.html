@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.73
+  LU5DX Terrain Analyzer, v0.74
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -385,7 +385,7 @@ footer a { color: var(--accent); }
       <button type="button" class="btn x" id="rtBtn" aria-pressed="false">Ray Tracer</button>
       <label class="inline"><span class="small muted" data-i="rtZoom"></span> <select id="rtZoomSel"></select></label>
       <label class="inline"><input type="checkbox" id="rtOne"> <span data-i="rtOne"></span></label>
-      <span id="rtCtl" hidden><label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="rtAnt"></select></label> <label class="inline"><span class="small muted" id="rtHLab"></span> <input type="number" id="rtH" min="1" max="100" step="0.5" style="width:5.5em"></label> <button type="button" class="btn x" id="rtClear" data-i="rtClear"></button></span>
+      <span id="rtCtl" hidden><label class="inline"><span class="small muted" data-i="rtBandL"></span> <select id="rtBand"></select></label> <label class="inline"><span class="small muted" data-i="pAnt"></span> <select id="rtAnt"></select></label> <label class="inline"><span class="small muted" id="rtHLab"></span> <input type="number" id="rtH" min="1" max="100" step="0.5" style="width:5.5em"></label> <button type="button" class="btn x" id="rtClear" data-i="rtClear"></button></span>
     </div>
     <div id="rtList" hidden></div>
     <p class="small muted" id="rtNote" data-i="rtNote" hidden></p>
@@ -533,7 +533,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.73"></script>
+<script src="engine.js?v=0.74"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -807,8 +807,8 @@ const T = {
     tSite: 'Altura del sitio', tSiteS: 'sobre el nivel del mar', tMax: 'Máxima', tMin: 'Mínima', tEnd: 'Al final',
     at: 'a', vsSite: 'respecto del sitio', loading: 'Bajando elevación…', ready: n => `${n} puntos`,
     err: 'No se pudo bajar la elevación: ', src: 'Fuentes de elevación en este trayecto: ', exag: 'exageración vertical',
-    rtZoom: 'Zoom (o ruedita)', rtOne: 'Escala 1:1', rtAll: d => `todo (${d})`, rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre', rtMate: a => `reflejado que termina en ${a}: `, rtNoMate: 'ninguno (el terreno no refleja nada hacia ese ángulo)',
-    rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo compañero: el directo al mismo ángulo final o, si apuntás al cielo, el que va al suelo y termina en ese mismo ángulo. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
+    rtZoom: 'Zoom (o ruedita)', rtOne: 'Escala 1:1', rtAll: d => `todo (${d})`, rtClear: 'Borrar rayos', rtHgt: 'Altura (m)', rtBase: 'Base (m)', rtDel: 'Quitar este rayo', rtRight: 'clic derecho para quitarlo', rtHint: 'Mové el mouse por delante de la antena para apuntar el rayo; clic para dejarlo fijo.', rtOut: a => `sale a ${a}`, rtHit: (d, i, s) => `pega a ${d} (incidencia ${i}°, pendiente ${s})`, rtFree: d => `libre hasta ${d}`, rtDown: d => `no levanta: sigue bajo el horizonte hasta ${d}`, rtBack: 'rebota hacia atrás', rtMax: 'sigue rebotando', rtDir: a => `directo a ${a}: `, rtBlk: d => `bloqueado a ${d}`, rtClear2: 'libre', rtBandL: 'Banda', rtFz: (a, b) => `zona de Fresnel de ${a} a ${b}`, rtFzCut: '(sigue más allá del perfil)', rtSmooth: (d, l) => `suelo liso para esta banda (desniveles de ${d} m, límite ${l} m)`, rtRough: (d, l) => `aproximación floja: desniveles de ${d} m en la zona, el espejo vale hasta ${l} m`, rtWave: (dl, ph, db, v, sea) => `el reflejado recorre ${dl} λ más y la reflexión${sea ? ' en el mar' : ''} gira ${ph}°: ${db} dB respecto del directo solo, ${v}`, rtAdd: 'se refuerzan', rtCancel: 'se cancelan', rtPart: 'se suman a medias', rtMate: a => `reflejado que termina en ${a}: `, rtNoMate: 'ninguno (el terreno no refleja nada hacia ese ángulo)',
+    rtNote: 'Ray Tracer: ayuda visual con rayos geométricos. El trazo muestra un solo rayo, el del ángulo que elegís: la antena emite en todos los ángulos a la vez y alrededor de cada rayo hay vecinos que también llegan; el diagrama de elevación es la suma de todos. La banda fija la longitud de onda, y de ella dependen el tamaño de la zona de Fresnel, cuánto desnivel tolera el suelo para seguir siendo un espejo y si el rayo reflejado llega en fase con el directo (con un solo rebote y el directo libre, el texto dice cuánto suman). La misma geometría que refuerza en una banda puede cancelar en otra. El rayo se refleja como en un espejo sobre la pendiente del terreno alrededor del punto donde pega (±60 m); la franja gruesa marca la primera zona de Fresnel, el suelo que de verdad participa en esa reflexión. La línea punteada es el rayo compañero: el directo al mismo ángulo final o, si apuntás al cielo, el que va al suelo y termina en ese mismo ángulo. No ve la difracción: donde dice bloqueado, la onda real todavía deja pasar algo. El cálculo es el diagrama de elevación. Con exageración vertical los ángulos dibujados engañan; usá el zoom con escala 1:1 para verlos como son. Los rayos fijos se guardan con el proyecto.',
     backWarn: 'Terreno que sube detrás de la antena: el cálculo de onda completa usa solo el terreno hacia adelante, así que esa pared no está en el diagrama.', backOne: (n, a, d, omni) => `Antena ${n}: el horizonte hacia atrás está a ${a}° (a ${d} m). ` + (omni ? 'Esta antena irradia igual hacia atrás; el diagrama real puede diferir en 1 a 2 dB, y en varios dB por encima de 20°.' : 'Irradia poco hacia atrás, pero con una pared así el diagrama real puede diferir alrededor de 1 dB.'), backRep: 'Para una vertical sola o un dipolo el resultado real puede diferir en 1 a 2 dB, y más por encima de 20°; para una Yagi o un 4 Square, alrededor de 1 dB.',
     xAxis: 'distancia (km)', yAxis: 'altura (m s.n.m.)', hover: (d, h, dh) => `${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
     hRose: 'Vista 360°', roseNote: 'Altura del terreno respecto del sitio, en todas las direcciones. El norte está arriba.',
@@ -877,7 +877,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.73 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.74 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -888,8 +888,8 @@ const T = {
     tSite: 'Site elevation', tSiteS: 'above sea level', tMax: 'Highest', tMin: 'Lowest', tEnd: 'At the end',
     at: 'at', vsSite: 'relative to the site', loading: 'Fetching elevation…', ready: n => `${n} points`,
     err: 'Could not fetch elevation: ', src: 'Elevation sources on this path: ', exag: 'vertical exaggeration',
-    rtZoom: 'Zoom (or wheel)', rtOne: '1:1 scale', rtAll: d => `all (${d})`, rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear', rtMate: a => `reflected ray that ends at ${a}: `, rtNoMate: 'none (the ground reflects nothing towards that angle)',
-    rtNote: 'Ray Tracer: a visual aid with geometric rays. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the companion ray: the direct one at the same final angle or, when you aim at the sky, the one sent to the ground that ends at that same angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
+    rtZoom: 'Zoom (or wheel)', rtOne: '1:1 scale', rtAll: d => `all (${d})`, rtClear: 'Clear rays', rtHgt: 'Height (m)', rtBase: 'Base (m)', rtDel: 'Remove this ray', rtRight: 'right click to remove it', rtHint: 'Move the mouse ahead of the antenna to aim the ray; click to keep it.', rtOut: a => `leaves at ${a}`, rtHit: (d, i, s) => `hits at ${d} (incidence ${i}°, slope ${s})`, rtFree: d => `clear up to ${d}`, rtDown: d => `does not rise: stays under the horizon up to ${d}`, rtBack: 'bounces backwards', rtMax: 'keeps bouncing', rtDir: a => `direct at ${a}: `, rtBlk: d => `blocked at ${d}`, rtClear2: 'clear', rtBandL: 'Band', rtFz: (a, b) => `Fresnel zone from ${a} to ${b}`, rtFzCut: '(it goes on beyond the profile)', rtSmooth: (d, l) => `smooth ground for this band (height differences of ${d} m, limit ${l} m)`, rtRough: (d, l) => `weak approximation: height differences of ${d} m in the zone, a mirror holds up to ${l} m`, rtWave: (dl, ph, db, v, sea) => `the bounced ray travels ${dl} λ more and the reflection${sea ? ' on the sea' : ''} turns ${ph}°: ${db} dB against the direct ray alone, ${v}`, rtAdd: 'they add up', rtCancel: 'they cancel', rtPart: 'they add in part', rtMate: a => `reflected ray that ends at ${a}: `, rtNoMate: 'none (the ground reflects nothing towards that angle)',
+    rtNote: 'Ray Tracer: a visual aid with geometric rays. The line shows a single ray, the one at the angle you choose: the antenna radiates at every angle at once and around each ray there are neighbours that arrive too; the elevation pattern is the sum of them all. The band sets the wavelength, and on it depend the size of the Fresnel zone, how much unevenness the ground can have and still be a mirror, and whether the bounced ray arrives in step with the direct one (with a single bounce and the direct ray clear, the text says how they add). The same geometry that reinforces on one band can cancel on another. The ray is mirrored on the slope of the ground around the point it hits (±60 m); the thick band marks the first Fresnel zone, the ground that really takes part in that reflection. The dashed line is the companion ray: the direct one at the same final angle or, when you aim at the sky, the one sent to the ground that ends at that same angle. It does not see diffraction: where it says blocked, the real wave still lets something through. The calculation is the elevation pattern. With vertical exaggeration the drawn angles mislead; use the zoom with 1:1 scale to see them as they are. Kept rays are saved with the project.',
     backWarn: 'Ground that rises behind the antenna: the full-wave calculation only uses the terrain in front, so that wall is not in the pattern.', backOne: (n, a, d, omni) => `Antenna ${n}: the horizon looking back is at ${a}° (${d} m away). ` + (omni ? 'This antenna radiates backwards just as much; the real pattern can differ by 1 to 2 dB, and by several dB above 20°.' : 'It radiates little backwards, but with such a wall the real pattern can differ by about 1 dB.'), backRep: 'For a single vertical or a dipole the real result can differ by 1 to 2 dB, and more above 20°; for a Yagi or a 4 Square, by about 1 dB.',
     xAxis: 'distance (km)', yAxis: 'elevation (m a.s.l.)', hover: (d, h, dh) => `${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
     hRose: '360° view', roseNote: 'Terrain height relative to the site, in every direction. North is up.',
@@ -958,7 +958,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.73 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.74 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1163,9 +1163,9 @@ function unhover() {
 }
 /* ---------- Ray Tracer: geometric rays drawn on the profile (a teaching aid, not the calculation) ---------- */
 // rt.on: tracer active · rt.i: antenna of the Terrain tab it uses · rt.h: height typed here (null = that antenna's) · rt.view: metres shown (0 = all) · rt.one: 1:1 scale
-const rt = { on: false, i: 0, h: null, view: 0, one: false, hot: -1, sig: '', shown: [] };
+const rt = { on: false, band: null, i: 0, h: null, view: 0, one: false, hot: -1, sig: '', shown: [] };
 const RCOL = ['#a274e0', 'var(--ok)', 'var(--warn)', 'var(--accent)', '#e06aa8', 'var(--ink)', '#7d8a96'];
-const rtAntNow = () => { const L = antList(), A = L[Math.min(rt.i, L.length - 1)]; return { type: A.type, h: rt.h == null ? A.h : rt.h, tw: twId(A), band: S.ant.band }; };
+const rtAntNow = () => { const L = antList(), A = L[Math.min(rt.i, L.length - 1)]; return { type: A.type, h: rt.h == null ? A.h : rt.h, tw: twId(A), band: rt.band || S.ant.band }; };
 const rtCentre = r => { const lam = 299.792458 / BANDS[r.band]; return r.type === 'vg' ? 0.05 * lam : isVE(r.type) ? Math.min(VE_MAX, r.h) + 0.1 * lam : r.h; };
 const rtHere = () => (S.rays || []).map((r, k) => ({ r, k })).filter(x => Math.abs(x.r.az - S.az) < 0.01 && (!x.r.tw || towers().some(T => T.id === x.r.tw)));
 // which profiles the tracer needs on the chart: the one under its antenna and those of the rays kept on this azimuth
@@ -1183,15 +1183,25 @@ function rtRun(r, TW) {
     for (let b = -0.1; b >= -75; b -= 0.1) { const Q = f(b); if (Q && pq && (pq.af - r.a) * (Q.af - r.a) <= 0) { let lo = pb, hi = b, ql = pq, m = Q; for (let k = 0; k < 18; k++) { const c = (lo + hi) / 2, qc = f(c); if (!qc) break; m = qc; if ((ql.af - r.a) * (qc.af - r.a) <= 0) hi = c; else { lo = c; ql = qc; } m.b = c; } if (m.b != null && Math.abs(m.af - r.a) < 0.1 && (!best || Math.abs(m.b + r.a) < Math.abs(best.b + r.a))) best = m; } pb = b; pq = Q; }
     R.mate = best || false; }
   for (const h of R.hits) if (h.fz) h.band = [[h.fz[0], null], ...pts.filter(q => q.d > h.fz[0] && q.d < h.fz[1]).map(q => [q.d, q.z]), [h.fz[1], null]].map(([d, z], i, L) => [d, z != null ? z : (L[i ? i - 1 : 1] || [0, h.z])[1]]);
-  R.zs = zs; R.g0 = P[0].h; return R;
+  // what the band adds, for a single bounce: how rough the ground is inside the first Fresnel zone compared with what a mirror
+  // may be (Rayleigh: height differences under lambda / (8 sin grazing)), and, when the direct ray at the final angle is clear,
+  // whether the bounced ray arrives in step with it: extra path in wavelengths plus the phase turn of the reflection on that ground
+  { const h = R.hits[0]; if (h && h.fz && h.inc > 0.05) { const Z = pts.filter(q => q.d >= h.fz[0] && q.d <= h.fz[1]); if (Z.length > 2) { let sx = 0, sz = 0, sxx = 0, sxz = 0; for (const q of Z) { sx += q.d; sz += q.z; sxx += q.d * q.d; sxz += q.d * q.z; } const m = Z.length, den = m * sxx - sx * sx, b = den > 0 ? (m * sxz - sx * sz) / den : 0, a = (sz - b * sx) / m; let lo = Infinity, hi = -Infinity; for (const q of Z) { const e = q.z - a - b * q.d; lo = Math.min(lo, e); hi = Math.max(hi, e); }
+      h.rough = { dh: hi - lo, lim: lam / (8 * Math.sin(h.inc * Math.PI / 180)), cut: h.fz[1] >= R.dEnd - 1 }; } }
+    if (h && R.hits.length === 1 && R.end === 'free' && R.af > 0.05 && R.direct && R.direct.blocked == null) { const u = R.af * Math.PI / 180, ex = Math.hypot(h.d, h.z - zs) - (h.d * Math.cos(u) + (h.z - zs) * Math.sin(u));
+      const near = P.reduce((best, q) => (Math.abs(q.d - h.d) < Math.abs(best.d - h.d) ? q : best), P[0]), g = near.h <= 1.5 ? TA_ENGINE.GROUND.sea : TA_ENGINE.GROUND.land, rho = TA_ENGINE.fresnel(TA_ENGINE.ANTENNAS[r.type].pol, h.inc * Math.PI / 180, g.eps, g.sigma, BANDS[r.band]);
+      const mag = Math.hypot(rho[0], rho[1]), turn = Math.atan2(rho[1], rho[0]), ph = turn - 2 * Math.PI * ex / lam; R.wave = { dl: ex / lam, turn: turn * 180 / Math.PI, db: 20 * Math.log10(Math.max(1e-3, Math.hypot(1 + mag * Math.cos(ph), mag * Math.sin(ph)))), sea: near.h <= 1.5 }; } }
+  R.zs = zs; R.g0 = P[0].h; R.band = r.band; return R;
 }
 const rtDeg = a => (a > 0 ? '+' : a < 0 ? '−' : '') + fmt(Math.abs(a), 1) + '°', rtKm = d => (d < 1000 ? fmt(d) + ' m' : fmt(d / 1000, 2) + ' km');
 function rtText(R, a0) {
   const chain = Q => Q.hits.map(h => ' → ' + t('rtHit')(rtKm(h.d), fmt(h.inc, 1), rtDeg(h.slope)) + ' → ' + rtDeg(h.out)).join('');
-  let s = t('rtOut')(rtDeg(a0)) + chain(R);
+  let s = R.band + ' m · ' + t('rtOut')(rtDeg(a0)) + chain(R);
   s += ' · ' + (R.end === 'back' ? t('rtBack') : R.end === 'max' ? t('rtMax') : R.af <= 0 && R.hits.length ? t('rtDown')(rtKm(R.dEnd)) : t('rtFree')(rtKm(R.dEnd)));
   if (R.mate) s += ' · ' + t('rtMate')(rtDeg(a0)) + t('rtOut')(rtDeg(R.mate.b)) + chain(R.mate); else if (R.mate === false) s += ' · ' + t('rtMate')(rtDeg(a0)) + t('rtNoMate');
   if (R.direct) s += ' · ' + t('rtDir')(rtDeg(R.af)) + (R.direct.blocked != null ? t('rtBlk')(rtKm(R.direct.blocked)) : t('rtClear2'));
+  const h = R.hits[0]; if (h && h.fz) s += ' · ' + t('rtFz')(rtKm(h.fz[0]), rtKm(h.fz[1])) + (h.rough ? (h.rough.cut ? ' ' + t('rtFzCut') : '') + ', ' + t(h.rough.dh <= h.rough.lim ? 'rtSmooth' : 'rtRough')(fmt(h.rough.dh, h.rough.dh < 10 ? 1 : 0), fmt(h.rough.lim, h.rough.lim < 10 ? 1 : 0)) : '');
+  if (R.wave) s += ' · ' + t('rtWave')(fmt(R.wave.dl, 2), fmt(R.wave.turn), (R.wave.db >= 0 ? '+' : '−') + fmt(Math.abs(R.wave.db), 1), t(R.wave.db >= 3 ? 'rtAdd' : R.wave.db <= -3 ? 'rtCancel' : 'rtPart'), R.wave.sea);
   return s;
 }
 // a path of the tracer on the chart: straight in the flattened frame, so sampled (it bends up slightly on the true-altitude axis)
@@ -1214,8 +1224,9 @@ function rtZoomOpts() {
   zs.replaceChildren(new Option(t('rtAll')(rtKm(DF)), 0), ...L.map(v => new Option(rtKm(v), v))); zs.value = rt.view;
 }
 function rtControls() {
-  const L = antList(), sig = [lang, rt.on, rt.i, L.map(A => A.type + A.h + twId(A)).join(), S.ant.band, towers().map(twName).join(), profile ? profile[profile.length - 1].d : 0].join('|');
+  const L = antList(), sig = [lang, rt.on, rt.i, L.map(A => A.type + A.h + twId(A)).join(), S.ant.band, rt.band, towers().map(twName).join(), profile ? profile[profile.length - 1].d : 0].join('|');
   if (sig === rt.sig) return; rt.sig = sig; rt.i = Math.min(rt.i, L.length - 1);
+  $('rtBand').replaceChildren(...[...$('elBand').options].map(o => new Option(o.textContent, o.value))); $('rtBand').value = rt.band || S.ant.band;
   rtZoomOpts();
   $('rtBtn').setAttribute('aria-pressed', rt.on); $('rtCtl').hidden = !rt.on; $('rtNote').hidden = !rt.on; $('chart').classList.toggle('rt', rt.on);
   const A = L[rt.i], T = twOf(A); $('rtAnt').replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); })); $('rtAnt').value = rt.i;
@@ -1256,6 +1267,7 @@ $('rtZoomSel').addEventListener('change', () => { rt.view = +$('rtZoomSel').valu
 $('chart').addEventListener('wheel', ev => { if (!profile || !ev.deltaY) return; ev.preventDefault(); const DF = profile[profile.length - 1].d, cur = rt.view > 0 ? rt.view : DF, raw = cur * (ev.deltaY < 0 ? 1 / 1.25 : 1.25), st = 10 ** Math.floor(Math.log10(raw)) / 20, v = Math.max(50, Math.round(raw / st) * st); rt.view = v >= DF ? 0 : v; rtZoomOpts(); render(); hover(ev); }, { passive: false });
 $('rtOne').addEventListener('change', () => { rt.one = $('rtOne').checked; render(); });
 $('rtAnt').addEventListener('change', () => { rt.i = +$('rtAnt').value; rt.h = null; render(); });
+$('rtBand').addEventListener('change', () => { rt.band = $('rtBand').value; rt.sig = ''; render(); });
 $('rtH').addEventListener('change', () => { const A = antList()[rt.i], v = +$('rtH').value; rt.h = isFinite(v) && v >= 1 ? Math.min(isVE(A.type) ? VE_MAX : 100, v) : null; rt.sig = ''; render(); });
 $('rtClear').addEventListener('click', () => { const ks = new Set(rtHere().map(x => x.k)); S.rays = S.rays.filter((_, k) => !ks.has(k)); saveProject(); render(); });
 $('chart').addEventListener('pointermove', hover);
@@ -1349,7 +1361,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.73'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.74'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1620,7 +1632,7 @@ $('dOrg').addEventListener('change', () => { if (prnPool && prnPool[$('dOrg').va
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.73')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.74')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {

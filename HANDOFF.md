@@ -261,3 +261,10 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.73
 
 - 3D view: the small azimuth wheel of the elevation pattern is also in a corner of the 3D view (`mini3`, same code: `drawMiniOn`, `azSet`). Changing the azimuth turns the lobe at once (the per-bearing runs are kept; only `lobeBuild` runs again) and does not move the camera. A lobe run under way is no longer restarted by an azimuth change.
+
+## v0.74 — Ray Tracer: band, Fresnel numbers, in step or not
+
+- Band selector in the tracer (`rt.band`, null = the band of the Terrain tab). Each kept ray already stored its band; it now shows in the texts.
+- Per ray (`rtRun`, shown by `rtText`): extent of the first Fresnel zone; Rayleigh check of the ground inside it (height differences against lambda / (8 sin grazing); "weak approximation" when exceeded; note when the zone runs past the profile); and, for a single bounce with the direct ray clear, `R.wave`: extra path of the bounced ray in wavelengths, phase turn of the reflection (`TA_ENGINE.fresnel` with the antenna's polarisation and land or sea at the hit point) and the sum against the direct ray alone in dB ("they add up" at +3 dB or more, "they cancel" at -3 or less). The antenna's own pattern is not in that sum.
+- Note under the tracer rewritten: one ray among many, the pattern is the sum, what the band changes.
+- Decided with Martin: rays are not limited by antenna height (they exist at any height; height changes whether they add). Next: raise the 100 m height cap (a 240 m support on 160 m, balloons) with validation above 60 m; add a full-wave delta loop, horizontal polarisation only (apex up; fed at the centre of the base or at the apex), from a NEC model: gain, own elevation pattern and height of the radiating centre above the base.
