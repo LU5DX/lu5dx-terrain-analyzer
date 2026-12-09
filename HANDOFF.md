@@ -102,6 +102,8 @@ Errores rms contra el método de momentos:
 
 ## 7. Limitaciones y riesgos (deben figurar en la documentación)
 
+> Las secciones 7 y 8 reflejan el estado a la v0.55. El estado vigente de límites y pendientes está en la sección final, "Pendientes y límites al v0.77". Varios puntos de abajo ya se resolvieron (suelo real para horizontales, validación en altura, ganancia del 4 Square).
+
 1. **Curvatura terrestre** (v0.50): el perfil que reciben los dos motores baja d²/2R con R = 4/3 del radio real; casilla en el diagrama de elevación, activa por defecto, se guarda con el proyecto. Más allá del último punto del perfil el suelo sigue plano, así que por debajo de ~1° los valores siguen siendo poco confiables. El efecto dentro de 50 km es chico: décimas de dB por debajo de 2°, nada por encima.
 2. **Onda completa**: horizontales con suelo perfecto; verticales con suelo real. Solo terreno hacia adelante. Horizontales no validadas por encima de 15 m; verticales no validadas por encima de 20 m, ni con mar seguido de tierra, ni el factor de arreglo del 4 Square.
 3. Error de escalera en pendientes a ángulos altos: 0,3 a 0,6 dB.
@@ -287,3 +289,40 @@ Lo que ya se decidió para el Designer y vale acá:
 ## v0.77
 
 - Ray Tracer: the stretch of ground whose slope mirrors the ray now follows the band: two wavelengths to each side of the hit, never under 60 m (`rtWin`): 60 m from 10 to 30 m, 84 m on 40 m, 164 m on 80 m, 328 m on 160 m. The note under the tracer states the value for the band in use; ray texts say "banda de N m".
+
+## Pendientes y límites al v0.77 (lista vigente; reemplaza a las secciones 7 y 8)
+
+Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comercial. Objetivo: ser la mejor herramienta abierta para terreno en HF.
+
+### Pendientes, en el orden sugerido
+
+1. **Terreno detrás de la antena en onda completa.** Hoy solo hay un aviso (v0.68). Es el hueco físico que queda. Efecto medido en Ushuaia: 1 a 2 dB en una vertical, varios dB por encima de 20° en una fuente horizontal sin frente/espalda. Modelarlo pide un método de ida y vuelta y validación nueva.
+2. **Hilo vertical largo** (antena colgada de un globo). Quedó afuera al subir el tope de altura: las verticales siguen con base de hasta 10 m. Es otra antena, con otro diagrama; conviene sacarla de un modelo NEC como se hizo con la delta (`validation/nec/`).
+3. **Comparación cruzada con TERA (K6TU.NET) y HFTA.** Correr La Escondida, El Junco y Ushuaia en las tres y publicar los resultados en `validation/`. Las corridas en TERA y HFTA las hace Martin (tiene que registrar cuenta en K6TU.NET).
+4. **Pulido.**
+   - Reporte guiado: mapa de la estación dentro del reporte; agujeros también para verticales; encabezados "Lugar" en vez de "Torre"; inventario y rayos en el enlace para compartir; suelo elegido en la tabla de la estación; decidir si los rayos fijados entran en el reporte.
+   - Ray Tracer: arrastre para ver un tramo lejano (hoy el zoom deja la antena fija a la izquierda); apuntar en pantalla táctil; un clic a menos de 7 px de un rayo fijo no agrega otro.
+   - 3D: etiquetas de torres que se pisan cuando están juntas; transparencia del lóbulo sin ordenar caras; clic sobre la superficie para fijar el azimut; cobertura satelital; el 3D dentro del reporte.
+   - Destinos: campo propio para la base de la vertical (hoy la toma de la antena 1 de Terreno); tope de 12 destinos.
+5. **Agua y terreno bajo.** Lagos por encima del nivel del mar no se detectan; el terreno a 1,5 m o menos se toma como mar, también en medio del perfil; el método de rayos todavía corta en la primera costa. Suelo por tramos y agua dulce como tipo de suelo no están.
+6. **Estadísticas de ángulos propias (.PRN).** Proyecto aparte, en otro chat y otro repositorio; ver `PRN-GENERATOR-HANDOFF.md`. Cuando exista la base, la herramienta la carga sola por locator y hay que ampliar el tope de destinos y la tabla `REGION`.
+7. **Documentación en MkDocs** (sección 9 de este archivo), en otro chat.
+8. Heredados sin tocar: auditoría H2 y H3 (solo afectan al método de rayos); sacar `GEO` a su propio archivo; pestaña propia para comparar torres (sin decidir).
+
+### Límites vigentes del cálculo
+
+- Onda completa: suelo real para todas las antenas (un solo tipo de suelo para toda la tierra del perfil, elegido por el usuario; mar por tramos). Solo terreno hacia adelante; plano después del último punto del perfil.
+- Validado contra el método de momentos: horizontales de 3,65 a 28,4 MHz y hasta 240 m de altura (hasta unas 6 longitudes de onda); verticales con base de hasta 10 m; 4 Square como una fuente en su centro. Casos difíciles conocidos: barranco a menos de una longitud de onda (1,2 a 1,7 dB), ladera de 20° a 35° bajo la antena (1,6 a 1,7 dB por encima de 20° de elevación).
+- El diagrama promedia sobre 1,25°: por encima de unas 6 longitudes de onda de altura los lóbulos salen suavizados.
+- Stacks sin acoplamiento mutuo. Antenas como fuentes puntuales con diagrama propio; la delta loop sale de NEC (0,1 a 0,9 dB contra NEC sobre suelo plano).
+- Lóbulo 3D: diagrama de elevación de cada rumbo por una forma típica de azimut; no es exacto fuera del haz principal.
+- Ray Tracer: geométrico; es una ayuda visual, no el cálculo.
+- Datos de elevación de unos 30 m. Dependencia de AWS Terrain Tiles y unpkg (Leaflet).
+- Las estadísticas de ángulos siguen siendo los .PRN de la ARRL, que cada usuario carga; la herramienta no los distribuye.
+
+### Herramientas parecidas (relevadas el 2026-12-08)
+
+- TERA (K6TU.NET): en el navegador, método de momentos desde agosto de 2026, gratis con registro; perfil hasta 10 km.
+- HFTA-X (EA5RA): en el navegador, motor compatible con HFTA, mapas con VOACAP.
+- OpenHFTA (RioDXGroup): línea de comandos, reproduce HFTA.
+- HFTA (N6BV): Windows de 32 bits, sin actualizaciones.
