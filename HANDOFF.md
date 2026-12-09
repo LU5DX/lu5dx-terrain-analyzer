@@ -333,3 +333,8 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 - The close-spacing warning now starts at 0.67 wavelengths (was 0.5): below that the missing mutual coupling overstates the gain.
 - Under the ground selector: the pseudo-Brewster angle of the ground in use and of the sea on the band in use (minimum of the vertical reflection coefficient, `TA_ENGINE.fresnel`).
 - Answered, not built: his other two asks already exist (loading HFTA .PRN statistics and best heights by figure of merit: Terrain and Destinations tabs); a map of ground constants of Argentina does not exist for HF (see v0.63), the ground is chosen by type.
+
+## v0.79
+
+- Table under the elevation pattern: short headers (Alt. λ, Sep. λ, G máx., 2°–12°, FOM, vs mejor, FOM plano, Terreno, Mejor, ≤ 1 dB), each with its explanation on hover (`th[title]`, dotted underline). New columns: height in wavelengths (stack row: middle of the stack) and, when there is a stack, spacing to the antenna below in wavelengths (amber under 0.67). Peak gain and its angle share one cell.
+- Side panel of the Terrain, Destinations and Planning tabs folds down to a strip with a three-line button (`:root.side-off`, remembered in localStorage `ta-side`; always shown in print).
