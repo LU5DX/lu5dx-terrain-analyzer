@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.82
+  LU5DX Terrain Analyzer, v0.83
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -884,7 +884,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.82 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.83 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -967,7 +967,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.82 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.83 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1928,7 +1928,7 @@ Object.assign(T.es, {
   v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: p => (p < 50 ? `calculando… ${p} %` : `afinando a cada 5°… ${p} % (el lóbulo que se ve es cada 10°)`), v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
   v3LobeNote: 'Lóbulo: diagrama de la antena (o del stack) sobre el terreno real de cada rumbo, con onda completa; primero cada 10° y después cada 5°. El tamaño va en dB (30 dB del máximo al centro) y el color sigue a la ganancia. En azimut la antena tiene una forma típica de su tipo (ancho de haz y frente/espalda de catálogo; el 4 Square, los del Designer), no un modelo NEC. Por encima de 35° de elevación, donde termina la onda completa, sigue el diagrama sobre suelo plano, en tono más pálido. Es campo lejano: el tamaño del lóbulo no está a escala del mapa. Usa la distancia del trayecto como largo de cada perfil. Cada lóbulo terminado queda guardado en este navegador (los últimos 40) y no se vuelve a calcular mientras no cambien el lugar, la antena, la altura, la banda, la distancia o el suelo.',
   tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
-  v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con su altura real, exagerada igual que el terreno; desde lejos se dibujan más altos para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
+  v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, Ctrl + arrastrar (o Ctrl + ruedita) para subir y bajar la vista sin girarla, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con su altura real, exagerada igual que el terreno; desde lejos se dibujan más altos para que se vean). Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
   tabGuide: 'Reporte guiado', gTitle: 'Reporte guiado', gIntro: 'Genera un reporte de una sola vez con los datos que cargues acá: qué antenas hay en cada torre y cómo rinden hacia cada destino. No reemplaza todas las combinaciones que se pueden explorar a mano en las pestañas Terreno y Destinos: cada sección del reporte tiene un botón para abrir ese caso en Terreno y seguir probando.',
   gBands: 'Bandas del reporte', gAll: 'todas', gNone: 'ninguna', gPlaces: 'Torres y lugares', gNoPlaces: 'No hay torres ni lugares cargados: todas las antenas se calculan desde el punto del sitio.', gGoPlan: 'Ir a Planificación', gSiteToo: 'Además de estos, siempre está el punto del sitio.',
   gAnts: 'Antenas de la estación', gAdd: '+ Agregar antena', gBring: 'Traer las de Terreno', gcBand: 'Banda', gcAnt: 'Antena', gcPlace: 'Lugar', gcH: 'Altura (m)', gcUndec: 'Altura sin decidir', gUndecP: 'Sin decidir (comparar lugares)', gNoAnts: 'Todavía no hay antenas. Agregá una por cada antena de la estación.',
@@ -1954,7 +1954,7 @@ Object.assign(T.en, {
   v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: p => (p < 50 ? `calculating… ${p} %` : `refining to every 5°… ${p} % (the lobe on screen is every 10°)`), v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
   v3LobeNote: 'Lobe: pattern of the antenna (or of the stack) over the real terrain of every bearing, full wave; every 10° first, then every 5°. Size is in dB (30 dB from the maximum to the centre) and the colour follows the gain. In azimuth the antenna has the typical shape of its kind (catalogue beamwidth and front-to-back; for the 4 Square, those of the Designer), not a NEC model. Above 35° of elevation, where the full wave stops, the pattern over flat ground carries on, in a paler tone. It is far field: the size of the lobe is not to the scale of the map. It uses the distance of the path as the length of each profile. Each finished lobe is kept in this browser (the last 40) and is not calculated again while the place, the antenna, the height, the band, the distance and the ground stay the same.',
   tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
-  v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (at their real height, exaggerated like the terrain; from far away they are drawn taller, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
+  v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, Ctrl + drag (or Ctrl + wheel) to raise and lower the view without turning it, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (at their real height, exaggerated like the terrain; from far away they are drawn taller, to be seen). Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
   tabGuide: 'Guided report', gTitle: 'Guided report', gIntro: 'Generates a report in one go from the data you enter here: which antennas are on each tower and how they perform towards each destination. It does not replace every combination you can explore by hand in the Terrain and Destinations tabs: each section of the report has a button to open that case in Terrain and keep trying.',
   gBands: 'Bands in the report', gAll: 'all', gNone: 'none', gPlaces: 'Towers and places', gNoPlaces: 'No towers or places yet: every antenna is calculated from the site point.', gGoPlan: 'Go to Planning', gSiteToo: 'Besides these, the site point is always there.',
   gAnts: 'Antennas of the station', gAdd: '+ Add antenna', gBring: 'Bring those of Terrain', gcBand: 'Band', gcAnt: 'Antenna', gcPlace: 'Place', gcH: 'Height (m)', gcUndec: 'Height undecided', gUndecP: 'Undecided (compare places)', gNoAnts: 'No antennas yet. Add one for each antenna of the station.',
@@ -2736,29 +2736,32 @@ function v3Init() {
   gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vc,vn;uniform vec3 L;uniform float al;uniform vec4 ov;void main(){float d=dot(vn,vn)<0.25?1.0:0.42+0.58*max(dot(normalize(vn),L),0.0);gl_FragColor=ov.a>0.0?ov:vec4(vc*d,al);}'));
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { $('v3Status').textContent = t('v3No'); return false; }
   V3.gl = gl; V3.prog = pr; V3.loc = { p: gl.getAttribLocation(pr, 'p'), c: gl.getAttribLocation(pr, 'c'), n: gl.getAttribLocation(pr, 'n'), m: gl.getUniformLocation(pr, 'm'), L: gl.getUniformLocation(pr, 'L'), al: gl.getUniformLocation(pr, 'al'), ov: gl.getUniformLocation(pr, 'ov') };
-  // drag turns, wheel zooms, shift or right drag moves the centre; double click goes back to the start
+  // drag turns, wheel zooms, shift or right drag moves the centre, ctrl + drag or ctrl + wheel lifts the view; double click goes back to the start
   let drag = null; const pinch = new Map();
-  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pinch.set(ev.pointerId, [ev.clientX, ev.clientY]); drag = { x: ev.clientX, y: ev.clientY, pan: ev.shiftKey || ev.button === 2, d0: pinch.size === 2 ? Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])) : 0, dist: V3.dist }; });
+  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pinch.set(ev.pointerId, [ev.clientX, ev.clientY]); drag = { x: ev.clientX, y: ev.clientY, pan: ev.shiftKey || ev.button === 2, lift: ev.ctrlKey && !ev.shiftKey && ev.button !== 2, d0: pinch.size === 2 ? Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])) : 0, dist: V3.dist }; });
   cv.addEventListener('pointermove', ev => { if (!drag || !pinch.has(ev.pointerId)) return; pinch.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (pinch.size === 2 && drag.d0) { const d = Math.hypot(...[...pinch.values()].reduce((a, b) => [a[0] - b[0], a[1] - b[1]])); V3.dist = Math.min(V3.R * 8, Math.max(V3.R * 0.05, drag.dist * drag.d0 / Math.max(1, d))); v3Draw(); return; }
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; drag.x = ev.clientX; drag.y = ev.clientY;
-    if (drag.pan) { const k = V3.dist / cv.clientHeight * 1.2, c = Math.cos(V3.th), sn = Math.sin(V3.th); V3.tx = Math.min(V3.R, Math.max(-V3.R, V3.tx - (dx * c + dy * sn) * k)); V3.tz = Math.min(V3.R, Math.max(-V3.R, V3.tz - (-dx * sn + dy * c) * k)); }
+    if (drag.lift) v3Lift(dy * V3.dist / cv.clientHeight * 1.2);   /* Ctrl + drag: up and down, same angle */
+    else if (drag.pan) { const k = V3.dist / cv.clientHeight * 1.2, c = Math.cos(V3.th), sn = Math.sin(V3.th); V3.tx = Math.min(V3.R, Math.max(-V3.R, V3.tx - (dx * c + dy * sn) * k)); V3.tz = Math.min(V3.R, Math.max(-V3.R, V3.tz - (-dx * sn + dy * c) * k)); }
     else { V3.th -= dx * 0.006; V3.ph = Math.min(1.5, Math.max(0.03, V3.ph + dy * 0.005)); }
     v3Draw(); });
   const up = ev => { pinch.delete(ev.pointerId); if (!pinch.size) drag = null; else if (drag) drag.d0 = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('contextmenu', ev => ev.preventDefault());
-  cv.addEventListener('wheel', ev => { ev.preventDefault(); V3.dist = Math.min(V3.R * 8, Math.max(V3.R * 0.05, V3.dist * (ev.deltaY < 0 ? 0.87 : 1.15))); v3Draw(); }, { passive: false });
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); if (ev.ctrlKey) { v3Lift((ev.deltaY < 0 ? 1 : -1) * V3.dist * 0.05); v3Draw(); return; } V3.dist = Math.min(V3.R * 8, Math.max(V3.R * 0.05, V3.dist * (ev.deltaY < 0 ? 0.87 : 1.15))); v3Draw(); }, { passive: false });
   cv.addEventListener('dblclick', () => { v3Home(); v3Draw(); });
   if (window.ResizeObserver) new ResizeObserver(() => { if (!$('tab3d').hidden) v3Draw(); }).observe($('v3Host'));
   return true;
 }
-function v3Home() { V3.th = (S.az + 180 + 35) * Math.PI / 180; V3.ph = 0.5; V3.dist = V3.R * 2.6; V3.tx = 0; V3.tz = 0; }   // from behind the site, a little to one side, looking along the azimuth
+// the point looked at goes up and down with the camera: the view from higher, at the same angle
+function v3Lift(d) { V3.ty = Math.min(V3.R, Math.max(0, (V3.ty || 0) + d)); }
+function v3Home() { V3.ty = 0; V3.th = (S.az + 180 + 35) * Math.PI / 180; V3.ph = 0.5; V3.dist = V3.R * 2.6; V3.tx = 0; V3.tz = 0; }   // from behind the site, a little to one side, looking along the azimuth
 const v3Mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 function v3Draw() {
   const gl = V3.gl; if (!gl || !V3.grid) return; if (!V3.bufs) v3Build();
   if (!V3.ovDist || Math.abs(Math.log(V3.dist / V3.ovDist)) > 0.1) v3Over();
   const cv = $('v3C'), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(cv.clientWidth * dpr)), h = Math.max(2, Math.round(cv.clientHeight * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  const T = [V3.tx, v3Y(Math.max(0, v3H(V3.tx, -V3.tz) == null ? V3.grid.h0 : v3H(V3.tx, -V3.tz))), V3.tz], cp = Math.cos(V3.ph), eye = [T[0] + V3.dist * cp * Math.sin(V3.th), T[1] + V3.dist * Math.sin(V3.ph), T[2] + V3.dist * cp * Math.cos(V3.th)];
+  const T = [V3.tx, v3Y(Math.max(0, v3H(V3.tx, -V3.tz) == null ? V3.grid.h0 : v3H(V3.tx, -V3.tz))) + (V3.ty || 0), V3.tz], cp = Math.cos(V3.ph), eye = [T[0] + V3.dist * cp * Math.sin(V3.th), T[1] + V3.dist * Math.sin(V3.ph), T[2] + V3.dist * cp * Math.cos(V3.th)];
   const f = [T[0] - eye[0], T[1] - eye[1], T[2] - eye[2]], fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
   const sx = [-f[2], 0, f[0]], sl = Math.hypot(sx[0], sx[2]) || 1; sx[0] /= sl; sx[2] /= sl; const u = [sx[1] * f[2] - sx[2] * f[1], sx[2] * f[0] - sx[0] * f[2], sx[0] * f[1] - sx[1] * f[0]];
   const view = new Float32Array([sx[0], u[0], -f[0], 0, sx[1], u[1], -f[1], 0, sx[2], u[2], -f[2], 0, -(sx[0] * eye[0] + sx[1] * eye[1] + sx[2] * eye[2]), -(u[0] * eye[0] + u[1] * eye[1] + u[2] * eye[2]), f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2], 1]);

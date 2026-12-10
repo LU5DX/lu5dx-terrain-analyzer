@@ -350,3 +350,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.82
 
 - 3D lobe: the store is written after each pass, not only at the end. A run left after the first pass (36 bearings, already drawn) is kept and, on coming back, goes on with the second pass instead of starting again. The status says when it is refining.
+
+## v0.83
+
+3D view: the point looked at can be lifted (`V3.ty`, `v3Lift`), so the camera goes up and down at the same angle and distance. Ctrl + drag or Ctrl + wheel; clamped to 0..`V3.R`; `v3Home` (double click) puts it back to 0. Left drag (turn) and right/Shift drag (move over the ground) are unchanged. Not done: touch gesture for the lift, and a "centre on the lobe" button.
