@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.83
+  LU5DX Terrain Analyzer, v0.84
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -101,6 +101,7 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 .duo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: stretch; }
 .duo > .card { grid-template-rows: auto 1fr; }
 #chart { touch-action: pan-y; cursor: crosshair; }
+.lobetab { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 6px 0 10px; } .lobetab table { width: auto; font-variant-numeric: tabular-nums; } .lobetab th, .lobetab td { text-align: right; padding: 2px 10px; } .lobetab tbody tr { cursor: pointer; } .lobetab tbody tr:hover td { background: var(--bg); } .lobetab tr.best td { color: var(--ok); font-weight: 700; } .lobetab tr.worst td { color: var(--bad); } .lobetab tr.now td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); } .lobetab td.bar { padding: 2px 0; width: 70px; } .lobetab td.bar i { display: block; height: 8px; border-radius: 2px; background: var(--accent); opacity: .75; }
 .note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
 .note.bad { border-color: var(--bad); }
 .readout { font: 13px var(--mono); color: var(--muted); min-height: 1.5em; }
@@ -527,6 +528,7 @@ footer a { color: var(--accent); }
   </div>
   <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div>
     <div class="mini" id="mini3Box"><canvas id="mini3" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn3" type="button" aria-label="-1°">−</button><b id="miniAz3"></b><button class="btn x" id="azUp3" type="button" aria-label="+1°">+</button></div></div></div>
+  <div id="v3Tab" hidden><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div>
   <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
 </section></div>
@@ -884,7 +886,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.83 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.84 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -967,7 +969,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.83 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.84 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1925,6 +1927,7 @@ function reportProfile(P, az) {
 }
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 Object.assign(T.es, {
+  v3TabT: 'Girando la antena: ganancia máxima en cada rumbo', v3TabC: ['Rumbo', 'G máx', 'Ángulo'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Mejor rumbo: ${az}°, con ${g} dBi a ${a}. Peor: ${az2}°, con ${g2} dBi a ${a2}. Diferencia por el terreno: ${d} dB (${n} rumbos).`, v3TabNote: 'Cada fila es la antena apuntada a ese rumbo: la ganancia máxima sobre el terreno real y el ángulo de elevación donde ocurre, buscados entre 1° y 35° (onda completa). “≥ 35°” quiere decir que el máximo está más arriba. No depende del azimut elegido; la fila recuadrada es la más cercana a ese azimut. Un clic en una fila apunta la antena ahí.',
   v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: p => (p < 50 ? `calculando… ${p} %` : `afinando a cada 5°… ${p} % (el lóbulo que se ve es cada 10°)`), v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
   v3LobeNote: 'Lóbulo: diagrama de la antena (o del stack) sobre el terreno real de cada rumbo, con onda completa; primero cada 10° y después cada 5°. El tamaño va en dB (30 dB del máximo al centro) y el color sigue a la ganancia. En azimut la antena tiene una forma típica de su tipo (ancho de haz y frente/espalda de catálogo; el 4 Square, los del Designer), no un modelo NEC. Por encima de 35° de elevación, donde termina la onda completa, sigue el diagrama sobre suelo plano, en tono más pálido. Es campo lejano: el tamaño del lóbulo no está a escala del mapa. Usa la distancia del trayecto como largo de cada perfil. Cada lóbulo terminado queda guardado en este navegador (los últimos 40) y no se vuelve a calcular mientras no cambien el lugar, la antena, la altura, la banda, la distancia o el suelo.',
   tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
@@ -1951,6 +1954,7 @@ Object.assign(T.es, {
   gPromptText: 'Te adjunto uno o varios archivos de texto (puede venir uno por banda) generados por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y cómo rinde cada antena y cada stack frente a los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nAntes de empezar, verificá que cada archivo termine con la línea "END OF DATA". Si en alguno no la ves, avisame que llegó cortado y decime hasta qué sección lo recibiste.\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack instalado los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números los respalden, diciendo cuántos dB se ganan. Antes de recomendar otra altura para una antena, fijate en la sección "fom of a single antenna against its height" qué le pasa hacia todos los demás destinos, y decilo; la sección "One height for every destination" ya trae la altura de compromiso calculada.\n\nReglas: no afirmes nada que no esté en los datos. Respetá los límites de la sección "Limits of the calculation". Un agujero se mide contra lo que daría la mejor altura para ese ángulo, no contra el máximo del diagrama. Los nombres de las torres los puso el usuario y pueden parecerse a una banda o a una altura. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
 });
 Object.assign(T.en, {
+  v3TabT: 'Turning the antenna: peak gain on each bearing', v3TabC: ['Bearing', 'Peak', 'Angle'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Best bearing: ${az}°, with ${g} dBi at ${a}. Worst: ${az2}°, with ${g2} dBi at ${a2}. Difference made by the terrain: ${d} dB (${n} bearings).`, v3TabNote: 'Each row is the antenna aimed at that bearing: the peak gain over the real terrain and the elevation angle where it happens, searched between 1° and 35° (full wave). “≥ 35°” means the peak lies higher. It does not depend on the azimuth chosen; the boxed row is the nearest to that azimuth. A click on a row aims the antenna there.',
   v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: p => (p < 50 ? `calculating… ${p} %` : `refining to every 5°… ${p} % (the lobe on screen is every 10°)`), v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
   v3LobeNote: 'Lobe: pattern of the antenna (or of the stack) over the real terrain of every bearing, full wave; every 10° first, then every 5°. Size is in dB (30 dB from the maximum to the centre) and the colour follows the gain. In azimuth the antenna has the typical shape of its kind (catalogue beamwidth and front-to-back; for the 4 Square, those of the Designer), not a NEC model. Above 35° of elevation, where the full wave stops, the pattern over flat ground carries on, in a paler tone. It is far field: the size of the lobe is not to the scale of the map. It uses the distance of the path as the length of each profile. Each finished lobe is kept in this browser (the last 40) and is not calculated again while the place, the antenna, the height, the band, the distance and the ground stay the same.',
   tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
@@ -2802,7 +2806,7 @@ function lobeControls() {
   const L = antList(), st = stackIdx().length > 1, sel = $('v3LobeAnt'); sel.replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); }), ...(st ? [new Option('Stack', 'st')] : [])); if (LOBE.i === 'st' && !st) LOBE.i = 0; if (LOBE.i !== 'st') LOBE.i = Math.min(+LOBE.i || 0, L.length - 1); sel.value = LOBE.i;
   $('v3LobeMode').replaceChildren(new Option(t('v3Aim')(fmt(S.az)), 'aim'), new Option(t('v3Turn'), 'turn')); $('v3LobeMode').value = LOBE.mode;
   $('v3LobeSz').replaceChildren(...[0.5, 0.82, 1, 1.5, 2, 3].map(v => new Option('×' + fmt(v, v % 1 ? 2 : 0), v))); $('v3LobeSz').value = LOBE.size;
-  $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on;
+  $('v3LobeBtn').setAttribute('aria-pressed', LOBE.on); $('v3LobeCtl').hidden = !LOBE.on; $('v3LobeNote').hidden = !LOBE.on; if (!LOBE.on) $('v3Tab').hidden = true;
 }
 async function lobeRun() {
   const ants = lobeAnts(), A0 = ants[0], T = twOf(A0), lat = T ? T.lat : S.lat, lon = T ? T.lon : S.lon, f = elFreq();
@@ -2821,6 +2825,7 @@ async function lobeRun() {
   $('v3LobeInfo').textContent = t('v3Calc')(kept ? 50 : 0);
   const D = LOBE.data = kept || { az: [], G: [], type: A0.type, lat, lon, top: Math.max(...ants.map(A => elHeight(A))), flat, done: false }, total = 72 * n; let made = 0;
   if (D.az.length) { lobeBuild(); v3Draw(); }
+  lobeTable();
   for (const first of [0, 5]) {
     if (D.az.includes(first)) { made += 36 * n; continue; }
     const azs = [], raws = []; for (let a = first; a < 360; a += 10) azs.push(a);
@@ -2832,6 +2837,20 @@ async function lobeRun() {
     lobeBuild(); v3Draw();
   }
   D.done = true; LOBE.live = false; lobeBuild(); v3Draw();
+}
+// under the 3D view: the antenna turned to every bearing, its peak gain over the real terrain and the angle where it happens
+function lobeTable() {
+  const D = LOBE.data, box = $('v3Tab'); if (!LOBE.on || !D || !D.az.length) { box.hidden = true; return; }
+  const nL = LOBE_A.length, rows = D.az.map((az, k) => { let j = 0; for (let q = 1; q < nL; q++) if (D.G[k][q] > D.G[k][j]) j = q; return { az, g: D.G[k][j], a: LOBE_A[j], top: j === nL - 1 }; });
+  const best = rows.reduce((a, b) => (b.g > a.g ? b : a)), worst = rows.reduce((a, b) => (b.g < a.g ? b : a)), span = Math.max(3, best.g - worst.g), off = r => Math.abs(((r.az - S.az + 540) % 360) - 180), now = rows.reduce((a, b) => (off(b) < off(a) ? b : a));
+  const ang = r => (r.top ? '≥ ' : '') + fmt(r.a, r.a % 1 ? 1 : 0) + '°', C = t('v3TabC'), el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+  $('v3TabSum').textContent = t('v3TabSum')(fmt(best.g, 1), ang(best), fmt(best.az), fmt(worst.g, 1), ang(worst), fmt(worst.az), fmt(best.g - worst.g, 1), rows.length);
+  const per = Math.ceil(rows.length / 4), tabs = [];
+  for (let q = 0; q < rows.length; q += per) { const tb = el('table'), hd = el('thead'), hr = el('tr'), bd = el('tbody'); C.forEach(c => hr.append(el('th', c))); hr.append(el('th')); hd.append(hr);
+    for (const r of rows.slice(q, q + per)) { const tr = el('tr', null, [r === best ? 'best' : r === worst ? 'worst' : '', r === now ? 'now' : ''].join(' ').trim()), bar = el('td', null, 'bar'), i = el('i'); i.style.width = Math.round(100 - 92 * (best.g - r.g) / span) + '%'; bar.append(i);
+      tr.append(el('td', fmt(r.az) + '°'), el('td', fmt(r.g, 1) + ' dBi'), el('td', ang(r)), bar); tr.addEventListener('click', () => azSet(r.az)); bd.append(tr); }
+    tb.append(hd, bd); tabs.push(tb); }
+  $('v3TabBody').replaceChildren(...tabs); box.hidden = false;
 }
 function lobeBuild() {
   const D = LOBE.data, gl = V3.gl; if (!D || !D.az.length || !gl || !V3.grid) return;
@@ -2851,6 +2870,7 @@ function lobeBuild() {
   LOBE.bufs = { pos: mk2(pos, gl.ARRAY_BUFFER, Float32Array), col: mk2(col, gl.ARRAY_BUFFER, Float32Array), nrm: mk2(nrm, gl.ARRAY_BUFFER, Float32Array), idx: mk2(idx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), lidx: mk2(lidx, gl.ELEMENT_ARRAY_BUFFER, Uint32Array), n: idx.length, ln: lidx.length };
   const q = 3 * V(kmax, jmax); LOBE.label = { p: [pos[q], pos[q + 1], pos[q + 2]], txt: `${fmt(gmax, 1)} dBi · ${fmt(TH[jmax], TH[jmax] % 1 ? 1 : 0)}° · az ${fmt(D.az[kmax])}°` };
   if (D.done) $('v3LobeInfo').textContent = t('v3Leg')(fmt(gmax, 1), nA);
+  lobeTable();
 }
 $('v3LobeBtn').addEventListener('click', () => { LOBE.on = !LOBE.on; v3Show(); });
 $('v3LobeAnt').addEventListener('change', () => { const v = $('v3LobeAnt').value; LOBE.i = v === 'st' ? 'st' : +v; v3Show(); });

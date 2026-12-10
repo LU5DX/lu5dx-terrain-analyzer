@@ -354,3 +354,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.83
 
 3D view: the point looked at can be lifted (`V3.ty`, `v3Lift`), so the camera goes up and down at the same angle and distance. Ctrl + drag or Ctrl + wheel; clamped to 0..`V3.R`; `v3Home` (double click) puts it back to 0. Left drag (turn) and right/Shift drag (move over the ground) are unchanged. Not done: touch gesture for the lift, and a "centre on the lobe" button.
+
+## v0.84
+
+3D lobe: table under the view (`lobeTable`, `#v3Tab`), one row per bearing with the antenna aimed there: peak gain over the real terrain and its elevation angle, from `LOBE.data.G` (1..35 degrees; a peak on the last angle is shown as "≥ 35°"). Best and worst rows marked, a summary line with the spread, the row nearest to the azimuth boxed; a click on a row calls `azSet`. It does not depend on the azimuth nor on the aim/turn mode. Filled after each pass (36 rows, then 72). Not there: the same over flat ground as a column.
