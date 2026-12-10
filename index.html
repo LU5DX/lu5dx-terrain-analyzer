@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.84
+  LU5DX Terrain Analyzer, v0.85
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -101,6 +101,7 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 .duo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: stretch; }
 .duo > .card { grid-template-rows: auto 1fr; }
 #chart { touch-action: pan-y; cursor: crosshair; }
+#v3ChartBox { width: 100%; max-width: 1100px; } #v3Chart { display: block; width: 100%; height: 400px; cursor: crosshair; } #v3ChartRead { min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .lobetab { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 6px 0 10px; } .lobetab table { width: auto; font-variant-numeric: tabular-nums; } .lobetab th, .lobetab td { text-align: right; padding: 2px 10px; } .lobetab tbody tr { cursor: pointer; } .lobetab tbody tr:hover td { background: var(--bg); } .lobetab tr.best td { color: var(--ok); font-weight: 700; } .lobetab tr.worst td { color: var(--bad); } .lobetab tr.now td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); } .lobetab td.bar { padding: 2px 0; width: 70px; } .lobetab td.bar i { display: block; height: 8px; border-radius: 2px; background: var(--accent); opacity: .75; }
 .note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
 .note.bad { border-color: var(--bad); }
@@ -528,7 +529,7 @@ footer a { color: var(--accent); }
   </div>
   <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div>
     <div class="mini" id="mini3Box"><canvas id="mini3" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn3" type="button" aria-label="-1°">−</button><b id="miniAz3"></b><button class="btn x" id="azUp3" type="button" aria-label="+1°">+</button></div></div></div>
-  <div id="v3Tab" hidden><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div>
+  <div id="v3Tab" hidden><h3 data-i="v3ChT"></h3><div id="v3ChartBox"><canvas id="v3Chart" role="img"></canvas></div><p class="small" id="v3ChartRead">&nbsp;</p><p class="small muted" data-i="v3ChNote"></p><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div>
   <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
 </section></div>
@@ -886,7 +887,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.84 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.85 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -969,7 +970,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.84 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.85 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1927,6 +1928,7 @@ function reportProfile(P, az) {
 }
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 Object.assign(T.es, {
+  v3ChT: 'Ganancia según el rumbo y el ángulo de elevación', v3ChPk: 'G máx (dBi)', v3ChEl: 'elevación (°)', v3ChAz: 'rumbo de la antena (°)', v3ChRead: (az, a, g, pk, pa) => `Rumbo ${az}° · a ${a}° de elevación: ${g} dBi · máximo de ese rumbo: ${pk} dBi a ${pa}`, v3ChRead1: (az, pk, pa) => `Rumbo ${az}° · máximo: ${pk} dBi a ${pa}`, v3ChNote: 'Arriba, la ganancia máxima con la antena apuntada a cada rumbo. Abajo, el lóbulo desenrollado: en cada rumbo, la ganancia a cada ángulo de elevación (el color cubre 20 dB desde el máximo); los puntos blancos marcan dónde cae el máximo. La línea naranja es el azimut elegido y las marcas de abajo, los destinos cargados. Un clic apunta la antena a ese rumbo.',
   v3TabT: 'Girando la antena: ganancia máxima en cada rumbo', v3TabC: ['Rumbo', 'G máx', 'Ángulo'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Mejor rumbo: ${az}°, con ${g} dBi a ${a}. Peor: ${az2}°, con ${g2} dBi a ${a2}. Diferencia por el terreno: ${d} dB (${n} rumbos).`, v3TabNote: 'Cada fila es la antena apuntada a ese rumbo: la ganancia máxima sobre el terreno real y el ángulo de elevación donde ocurre, buscados entre 1° y 35° (onda completa). “≥ 35°” quiere decir que el máximo está más arriba. No depende del azimut elegido; la fila recuadrada es la más cercana a ese azimut. Un clic en una fila apunta la antena ahí.',
   v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: p => (p < 50 ? `calculando… ${p} %` : `afinando a cada 5°… ${p} % (el lóbulo que se ve es cada 10°)`), v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
   v3LobeNote: 'Lóbulo: diagrama de la antena (o del stack) sobre el terreno real de cada rumbo, con onda completa; primero cada 10° y después cada 5°. El tamaño va en dB (30 dB del máximo al centro) y el color sigue a la ganancia. En azimut la antena tiene una forma típica de su tipo (ancho de haz y frente/espalda de catálogo; el 4 Square, los del Designer), no un modelo NEC. Por encima de 35° de elevación, donde termina la onda completa, sigue el diagrama sobre suelo plano, en tono más pálido. Es campo lejano: el tamaño del lóbulo no está a escala del mapa. Usa la distancia del trayecto como largo de cada perfil. Cada lóbulo terminado queda guardado en este navegador (los últimos 40) y no se vuelve a calcular mientras no cambien el lugar, la antena, la altura, la banda, la distancia o el suelo.',
@@ -1954,6 +1956,7 @@ Object.assign(T.es, {
   gPromptText: 'Te adjunto uno o varios archivos de texto (puede venir uno por banda) generados por LU5DX Terrain Analyzer con el análisis de mi estación de radioaficionado en HF: las antenas instaladas en cada torre, el terreno hacia cada destino y cómo rinde cada antena y cada stack frente a los ángulos de llegada que la propagación necesita (estadística de N6BV).\n\nAntes de empezar, verificá que cada archivo termine con la línea "END OF DATA". Si en alguno no la ves, avisame que llegó cortado y decime hasta qué sección lo recibiste.\n\nEscribí un informe para el dueño de la estación:\n1. Qué bandas y destinos están bien servidos y cuáles no, con los números.\n2. Por qué: cómo el terreno hacia cada destino (pendientes, horizonte, mar) favorece o perjudica los ángulos que se necesitan.\n3. Los agujeros de cobertura que marca el archivo y qué antena o stack instalado los cubre mejor.\n4. Cambios concretos (otra altura, otro lugar, un stack) solo cuando los números los respalden, diciendo cuántos dB se ganan. Antes de recomendar otra altura para una antena, fijate en la sección "fom of a single antenna against its height" qué le pasa hacia todos los demás destinos, y decilo; la sección "One height for every destination" ya trae la altura de compromiso calculada.\n\nReglas: no afirmes nada que no esté en los datos. Respetá los límites de la sección "Limits of the calculation". Un agujero se mide contra lo que daría la mejor altura para ese ángulo, no contra el máximo del diagrama. Los nombres de las torres los puso el usuario y pueden parecerse a una banda o a una altura. Escribí en castellano, para un radioaficionado con experiencia pero sin formación en electromagnetismo.'
 });
 Object.assign(T.en, {
+  v3ChT: 'Gain by bearing and elevation angle', v3ChPk: 'Peak (dBi)', v3ChEl: 'elevation (°)', v3ChAz: 'bearing of the antenna (°)', v3ChRead: (az, a, g, pk, pa) => `Bearing ${az}° · at ${a}° of elevation: ${g} dBi · peak on that bearing: ${pk} dBi at ${pa}`, v3ChRead1: (az, pk, pa) => `Bearing ${az}° · peak: ${pk} dBi at ${pa}`, v3ChNote: 'Above, the peak gain with the antenna aimed at each bearing. Below, the lobe unrolled: on each bearing, the gain at every elevation angle (the colour spans 20 dB down from the maximum); the white dots mark where the peak falls. The orange line is the azimuth chosen and the marks at the bottom, the destinations loaded. A click aims the antenna at that bearing.',
   v3TabT: 'Turning the antenna: peak gain on each bearing', v3TabC: ['Bearing', 'Peak', 'Angle'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Best bearing: ${az}°, with ${g} dBi at ${a}. Worst: ${az2}°, with ${g2} dBi at ${a2}. Difference made by the terrain: ${d} dB (${n} bearings).`, v3TabNote: 'Each row is the antenna aimed at that bearing: the peak gain over the real terrain and the elevation angle where it happens, searched between 1° and 35° (full wave). “≥ 35°” means the peak lies higher. It does not depend on the azimuth chosen; the boxed row is the nearest to that azimuth. A click on a row aims the antenna there.',
   v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: p => (p < 50 ? `calculating… ${p} %` : `refining to every 5°… ${p} % (the lobe on screen is every 10°)`), v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
   v3LobeNote: 'Lobe: pattern of the antenna (or of the stack) over the real terrain of every bearing, full wave; every 10° first, then every 5°. Size is in dB (30 dB from the maximum to the centre) and the colour follows the gain. In azimuth the antenna has the typical shape of its kind (catalogue beamwidth and front-to-back; for the 4 Square, those of the Designer), not a NEC model. Above 35° of elevation, where the full wave stops, the pattern over flat ground carries on, in a paler tone. It is far field: the size of the lobe is not to the scale of the map. It uses the distance of the path as the length of each profile. Each finished lobe is kept in this browser (the last 40) and is not calculated again while the place, the antenna, the height, the band, the distance and the ground stay the same.',
@@ -2838,6 +2841,47 @@ async function lobeRun() {
   }
   D.done = true; LOBE.live = false; lobeBuild(); v3Draw();
 }
+// between the 3D view and the table: peak gain by bearing, and the lobe unrolled (bearing across, elevation up, colour = gain)
+const lobeHue = u => { const h = (1 - u) * 4, i = Math.min(3, Math.floor(h)), f2 = h - i; return i === 0 ? [1, f2, 0] : i === 1 ? [1 - f2, 1, 0] : i === 2 ? [0, 1, f2] : [0, 1 - f2, 1]; }, LOBE_SPAN = 20;
+function lobeChart(rows, best, worst) {
+  const D = LOBE.data, cv = $('v3Chart'), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), ink = css('--ink'), muted = css('--muted'), line = css('--line'), hot = css('--hot'), ok = css('--ok'), bad = css('--bad');
+  const x0 = 50, x1 = W - 66, t0 = 12, t1 = 96, h0 = 122, h1 = H - 44, X = az => x0 + (x1 - x0) * az / 360, nA = rows.length, nL = LOBE_A.length, aLo = LOBE_A[0], aHi = LOBE_A[nL - 1], Y = a => h1 - (h1 - h0) * (a - aLo) / (aHi - aLo);
+  const lo = Math.floor(Math.min(worst.g, best.g - 2) - 0.3), hi = Math.ceil(best.g + 0.2), YG = g => t1 - (t1 - t0) * (g - lo) / (hi - lo);
+  c.font = '11px ' + (css('--mono') || 'monospace'); c.textBaseline = 'middle'; c.lineWidth = 1;
+  // the unrolled lobe: one pixel per bearing and angle, stretched smooth (the first bearing repeated at the end, to close the turn)
+  const im = document.createElement('canvas'); im.width = nA + 1; im.height = nL; const ic = im.getContext('2d'), px = ic.createImageData(nA + 1, nL);
+  for (let k = 0; k <= nA; k++) for (let j = 0; j < nL; j++) { const col = lobeHue(Math.min(1, Math.max(0, (D.G[k % nA][j] - best.g + LOBE_SPAN) / LOBE_SPAN))), q = 4 * ((nL - 1 - j) * (nA + 1) + k); px.data[q] = 255 * col[0]; px.data[q + 1] = 255 * col[1]; px.data[q + 2] = 255 * col[2]; px.data[q + 3] = 255; }
+  ic.putImageData(px, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(im, 0.5, 0.5, nA, nL - 1, x0, h0, x1 - x0, h1 - h0);
+  // grids and scales
+  c.strokeStyle = line; c.fillStyle = muted; c.textAlign = 'right';
+  for (let g = lo; g <= hi; g += (hi - lo > 8 ? 2 : 1)) { c.globalAlpha = 0.6; c.beginPath(); c.moveTo(x0, YG(g) + 0.5); c.lineTo(x1, YG(g) + 0.5); c.stroke(); c.globalAlpha = 1; c.fillText(fmt(g), x0 - 6, YG(g)); }
+  for (const a of [aLo, 5, 10, 15, 20, 25, 30, aHi]) { c.fillText(fmt(a) + '°', x0 - 6, Y(a)); if (a > aLo && a < aHi) { c.globalAlpha = 0.25; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(x0, Y(a) + 0.5); c.lineTo(x1, Y(a) + 0.5); c.stroke(); c.globalAlpha = 1; c.strokeStyle = line; } }
+  c.textAlign = 'center'; for (let az = 0; az <= 360; az += 30) { c.globalAlpha = 0.6; c.beginPath(); c.moveTo(X(az) + 0.5, t0); c.lineTo(X(az) + 0.5, t1); c.stroke(); c.globalAlpha = 0.25; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(X(az) + 0.5, h0); c.lineTo(X(az) + 0.5, h1); c.stroke(); c.strokeStyle = line; c.globalAlpha = 1; c.fillText(fmt(az) + '°', X(az), h1 + 12); }
+  c.strokeRect(x0 + 0.5, t0 + 0.5, x1 - x0, t1 - t0); c.strokeRect(x0 + 0.5, h0 + 0.5, x1 - x0, h1 - h0);
+  c.fillText(t('v3ChAz'), (x0 + x1) / 2, H - 6); c.textAlign = 'left'; c.fillText(t('v3ChPk'), x0 + 6, t1 - 9);
+  c.save(); c.translate(11, (h0 + h1) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(t('v3ChEl'), 0, 0); c.restore();
+  // colour scale
+  const sx = x1 + 14; for (let y = h0; y < h1; y++) { const col = lobeHue(1 - (y - h0) / (h1 - h0)); c.fillStyle = `rgb(${255 * col[0] | 0},${255 * col[1] | 0},${255 * col[2] | 0})`; c.fillRect(sx, y, 10, 1.5); }
+  c.fillStyle = muted; c.textAlign = 'left'; for (let d = 0; d <= LOBE_SPAN; d += 5) c.fillText(fmt(best.g - d, 0), sx + 14, h0 + (h1 - h0) * d / LOBE_SPAN); c.fillText('dBi', sx, h0 - 10);
+  // peak gain by bearing (closed at 360), best and worst
+  const all = [...rows, { ...rows[0], az: 360 }]; c.strokeStyle = ink; c.lineWidth = 1.8; c.beginPath(); all.forEach((r, i) => (i ? c.lineTo(X(r.az), YG(r.g)) : c.moveTo(X(r.az), YG(r.g)))); c.stroke();
+  for (const [r, col] of [[best, ok], [worst, bad]]) { c.fillStyle = col; c.beginPath(); c.arc(X(r.az), YG(r.g), 4, 0, 7); c.fill(); }
+  // where the peak falls, on the unrolled lobe
+  for (const r of all) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(X(r.az), Y(r.a), 2.8, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(X(r.az), Y(r.a), 1.7, 0, 7); c.fill(); }
+  // destinations and the azimuth chosen
+  c.textAlign = 'center'; c.fillStyle = muted; c.strokeStyle = muted; c.lineWidth = 1; let last = -99; for (const d of [...S.dests].sort((a, b) => a.az - b.az)) { const x = X(((d.az % 360) + 360) % 360); c.beginPath(); c.moveTo(x + 0.5, h1 + 19); c.lineTo(x + 0.5, h1 + 24); c.stroke(); if (x - last > 26) { c.fillText(d.code, x, h1 + 30); last = x; } }
+  c.strokeStyle = hot; c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(S.az), t0); c.lineTo(X(S.az), t1); c.moveTo(X(S.az), h0); c.lineTo(X(S.az), h1); c.stroke();
+  LOBE.chart = { x0, x1, t0, t1, h0, h1, aLo, aHi, rows, best, worst };
+}
+function lobeChartAt(ev) { const G = LOBE.chart, D = LOBE.data; if (!G || !D) return null; const b = $('v3Chart').getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; if (x < G.x0 || x > G.x1 || y < G.t0 || y > G.h1) return null;
+  const az = Math.round(360 * (x - G.x0) / (G.x1 - G.x0)) % 360, off = r => Math.abs(((r.az - az + 540) % 360) - 180), r = G.rows.reduce((a, q) => (off(q) < off(a) ? q : a)), a = y >= G.h0 ? Math.round(G.aLo + (G.aHi - G.aLo) * (G.h1 - y) / (G.h1 - G.h0)) : null; return { az, r, a, g: a == null ? null : D.G[D.az.indexOf(r.az)][LOBE_A.indexOf(a)] }; }
+$('v3Chart').addEventListener('pointermove', ev => { const p = lobeChartAt(ev), ang = r => (r.top ? '≥ ' : '') + fmt(r.a, 0) + '°'; $('v3ChartRead').textContent = !p ? ' ' : p.g == null ? t('v3ChRead1')(fmt(p.r.az), fmt(p.r.g, 1), ang(p.r)) : t('v3ChRead')(fmt(p.r.az), fmt(p.a), fmt(p.g, 1), fmt(p.r.g, 1), ang(p.r)); });
+$('v3Chart').addEventListener('pointerleave', () => { $('v3ChartRead').textContent = ' '; });
+$('v3Chart').addEventListener('click', ev => { const p = lobeChartAt(ev); if (p) azSet(p.az); });
+if (window.ResizeObserver) new ResizeObserver(() => { if (!$('v3Tab').hidden && LOBE.chart) lobeChart(LOBE.chart.rows, LOBE.chart.best, LOBE.chart.worst); }).observe($('v3ChartBox'));
 // under the 3D view: the antenna turned to every bearing, its peak gain over the real terrain and the angle where it happens
 function lobeTable() {
   const D = LOBE.data, box = $('v3Tab'); if (!LOBE.on || !D || !D.az.length) { box.hidden = true; return; }
@@ -2850,7 +2894,7 @@ function lobeTable() {
     for (const r of rows.slice(q, q + per)) { const tr = el('tr', null, [r === best ? 'best' : r === worst ? 'worst' : '', r === now ? 'now' : ''].join(' ').trim()), bar = el('td', null, 'bar'), i = el('i'); i.style.width = Math.round(100 - 92 * (best.g - r.g) / span) + '%'; bar.append(i);
       tr.append(el('td', fmt(r.az) + '°'), el('td', fmt(r.g, 1) + ' dBi'), el('td', ang(r)), bar); tr.addEventListener('click', () => azSet(r.az)); bd.append(tr); }
     tb.append(hd, bd); tabs.push(tb); }
-  $('v3TabBody').replaceChildren(...tabs); box.hidden = false;
+  $('v3TabBody').replaceChildren(...tabs); box.hidden = false; lobeChart(rows, best, worst);
 }
 function lobeBuild() {
   const D = LOBE.data, gl = V3.gl; if (!D || !D.az.length || !gl || !V3.grid) return;

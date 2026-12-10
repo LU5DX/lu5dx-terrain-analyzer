@@ -358,3 +358,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.84
 
 3D lobe: table under the view (`lobeTable`, `#v3Tab`), one row per bearing with the antenna aimed there: peak gain over the real terrain and its elevation angle, from `LOBE.data.G` (1..35 degrees; a peak on the last angle is shown as "≥ 35°"). Best and worst rows marked, a summary line with the spread, the row nearest to the azimuth boxed; a click on a row calls `azSet`. It does not depend on the azimuth nor on the aim/turn mode. Filled after each pass (36 rows, then 72). Not there: the same over flat ground as a column.
+
+## v0.85
+
+3D lobe: chart between the view and the table (`lobeChart`, canvas `#v3Chart`, drawn from `lobeTable`). Two panels sharing the bearing axis: peak gain by bearing (best and worst marked) and the lobe unrolled (bearing across, elevation 1..35 up, colour = gain, `LOBE_SPAN` = 20 dB down from the best peak, palette `lobeHue`), with white dots on the peak angle, an orange line on the azimuth and marks for the destinations. Hover reads bearing, angle and gain (`lobeChartAt`); a click calls `azSet`. Redrawn on resize.
