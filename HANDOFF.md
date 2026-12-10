@@ -362,3 +362,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.85
 
 3D lobe: chart between the view and the table (`lobeChart`, canvas `#v3Chart`, drawn from `lobeTable`). Two panels sharing the bearing axis: peak gain by bearing (best and worst marked) and the lobe unrolled (bearing across, elevation 1..35 up, colour = gain, `LOBE_SPAN` = 20 dB down from the best peak, palette `lobeHue`), with white dots on the peak angle, an orange line on the azimuth and marks for the destinations. Hover reads bearing, angle and gain (`lobeChartAt`); a click calls `azSet`. Redrawn on resize.
+
+## v0.86
+
+3D tab: layout switcher (`#v3Lay`, shown only while the lobe has data). `#v3Split[data-lay]` = `stack` (as before), `side` (3D left; chart fixed on top and table scrolling on the right; divider `#v3Div` dragged, 30..75 %), `only3`, `data`. `v3Lay()` works out the effective layout: `stack` when there is no table, and `side` falls back to `stack` under 1000 px. Default `side` from 1300 px. Choice and divider kept in localStorage (`ta-v3lay`, `ta-v3lay-w`). In `side` the boxed row of the table is scrolled into sight inside `#v3TabList`. Not done: maximising the chart or the table on their own ("only data" covers it).
