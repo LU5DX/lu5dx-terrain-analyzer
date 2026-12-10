@@ -342,3 +342,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.80
 
 - Table under the elevation pattern: the name column takes the spare width, number columns hug their content and their headers are centred over them (the height column keeps its header to the right because the stack row makes it wide).
+
+## v0.81
+
+- 3D lobe: finished lobes are kept. In memory for the session (`LOBE.mem`) and in IndexedDB `ta-lobes` (the last 40), keyed by `LOBE_REV`, place, antennas with heights and phases, band, profile length, curvature and ground. Switching antenna or coming back another day draws at once. Bump `LOBE_REV` whenever the calculation behind the lobe changes, or old lobes will be shown.
