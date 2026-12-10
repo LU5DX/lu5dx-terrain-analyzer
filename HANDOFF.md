@@ -366,3 +366,12 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.86
 
 3D tab: layout switcher (`#v3Lay`, shown only while the lobe has data). `#v3Split[data-lay]` = `stack` (as before), `side` (3D left; chart fixed on top and table scrolling on the right; divider `#v3Div` dragged, 30..75 %), `only3`, `data`. `v3Lay()` works out the effective layout: `stack` when there is no table, and `side` falls back to `stack` under 1000 px. Default `side` from 1300 px. Choice and divider kept in localStorage (`ta-v3lay`, `ta-v3lay-w`). In `side` the boxed row of the table is scrolled into sight inside `#v3TabList`. Not done: maximising the chart or the table on their own ("only data" covers it).
+
+## v0.87
+
+3D lobe, comparisons between the antennas of the list:
+- The lobe calculation is split from the display: `lobeSet(id)`, `lobeIds()`, `lobeKeyOf(ants)`, `lobeNew(ants)`, `lobeFill(D, key, ants, prog, alive, step)`; `lobeRun` uses them (and no longer leaves `LOBE.live` set when a profile fails).
+- `CMP` (`sel`, `all`), `cmpControls` (ticks `#v3CmpList`, button `#v3CmpAll`), `cmpRun` (fills the lobes wanted, one at a time, only while the lobe on screen is whole; data lives in `LOBE.mem` / IndexedDB like any other lobe).
+- `lobeChartAll` draws everything: `lobeChart(main, others)` (peak curves, colours `CMP_COL`), `lobeHeatPanel` (one unrolled lobe), and with `CMP.all` the grid `#v3Grid`, two to a row, same colour scale (`gref` = best peak of all). `CMP.all` turns the `side` layout into `data` while it is on.
+- The charts take the full width (the 1100 px cap is gone).
+- `peBatch`: batches run one after another (`PEW.chain`) and each has its own range of ids (`PEW.seq`), so a late answer from a batch that was left is ignored instead of being written into the new batch (it could spoil one bearing when antennas were switched quickly).
