@@ -346,3 +346,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.81
 
 - 3D lobe: finished lobes are kept. In memory for the session (`LOBE.mem`) and in IndexedDB `ta-lobes` (the last 40), keyed by `LOBE_REV`, place, antennas with heights and phases, band, profile length, curvature and ground. Switching antenna or coming back another day draws at once. Bump `LOBE_REV` whenever the calculation behind the lobe changes, or old lobes will be shown.
+
+## v0.82
+
+- 3D lobe: the store is written after each pass, not only at the end. A run left after the first pass (36 bearings, already drawn) is kept and, on coming back, goes on with the second pass instead of starting again. The status says when it is refining.
