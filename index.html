@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.87
+  LU5DX Terrain Analyzer, v0.88
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -109,8 +109,8 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 #v3Split[data-lay=side] .lobetab { gap: 6px 14px; } #v3Split[data-lay=side] .lobetab th, #v3Split[data-lay=side] .lobetab td { padding: 2px 7px; } #v3Split[data-lay=side] .lobetab td.bar { padding: 2px 0; width: 54px; }
 #v3Split[data-lay=only3] #v3Tab { display: none; } #v3Split[data-lay=data] #v3Host { display: none; }
 .card.pop #v3Split[data-lay=side] { height: calc(100vh - 200px); } .card.pop #v3Split[data-lay=only3] #v3C { height: calc(100vh - 230px); }
-#v3ChartBox { width: 100%; } #v3Chart.onlytop { height: 116px; } #v3Cmp { margin: 4px 0 8px; } #v3CmpList { display: contents; } #v3CmpList i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; } #v3CmpAll[aria-pressed=true] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
-#v3Grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 26px; margin-top: 10px; } #v3Grid figure { margin: 0; min-width: 0; } #v3Grid figcaption { margin-bottom: 4px; font-weight: 600; } #v3Grid canvas { display: block; width: 100%; height: 300px; cursor: crosshair; } @media (max-width: 1000px) { #v3Grid { grid-template-columns: 1fr; } }
+#v3ChartBox { width: 100%; position: relative; } .chw { position: relative; } .chx, .chy { position: absolute; pointer-events: none; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); opacity: .85; } .chx { width: 1px; } .chy { height: 1px; } .chx[hidden], .chy[hidden] { display: none; } p.read { min-height: 1.4em; margin: 4px 0 0; font-variant-numeric: tabular-nums; } #v3Chart.onlytop { height: 132px; } #v3Cmp { margin: 4px 0 8px; } #v3CmpList { display: contents; } #v3CmpList i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; } #v3CmpAll[aria-pressed=true] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+#v3Grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 26px; margin-top: 10px; } #v3Grid figure { margin: 0; min-width: 0; } #v3Grid figcaption { margin-bottom: 4px; font-weight: 600; } #v3Grid canvas { display: block; width: 100%; height: 300px; cursor: crosshair; } #v3Chart { cursor: crosshair; } @media (max-width: 1000px) { #v3Grid { grid-template-columns: 1fr; } }
  #v3Chart { display: block; width: 100%; height: 400px; cursor: crosshair; } #v3ChartRead { min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .lobetab { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 6px 0 10px; } .lobetab table { width: auto; font-variant-numeric: tabular-nums; } .lobetab th, .lobetab td { text-align: right; padding: 2px 10px; } .lobetab tbody tr { cursor: pointer; } .lobetab tbody tr:hover td { background: var(--bg); } .lobetab tr.best td { color: var(--ok); font-weight: 700; } .lobetab tr.worst td { color: var(--bad); } .lobetab tr.now td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); } .lobetab td.bar { padding: 2px 0; width: 70px; } .lobetab td.bar i { display: block; height: 8px; border-radius: 2px; background: var(--accent); opacity: .75; }
 .note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 13.5px; }
@@ -542,7 +542,7 @@ footer a { color: var(--accent); }
   <div id="v3Host"><canvas id="v3C"></canvas><div id="v3Labels"></div>
     <div class="mini" id="mini3Box"><canvas id="mini3" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn3" type="button" aria-label="-1°">−</button><b id="miniAz3"></b><button class="btn x" id="azUp3" type="button" aria-label="+1°">+</button></div></div></div>
   <div id="v3Div" role="separator" aria-orientation="vertical"></div>
-  <div id="v3Tab" hidden><div id="v3TabTop"><h3 data-i="v3ChT"></h3><div class="twpick" id="v3Cmp" hidden><span class="small muted" data-i="v3CmpT"></span> <span id="v3CmpList"></span> <button type="button" class="btn x" id="v3CmpAll" aria-pressed="false" data-i="v3CmpAll"></button> <span class="small muted" id="v3CmpInfo" role="status"></span></div><div id="v3ChartBox"><canvas id="v3Chart" role="img"></canvas></div><div id="v3Grid" hidden></div><p class="small" id="v3ChartRead">&nbsp;</p></div><div id="v3TabList"><p class="small muted" data-i="v3ChNote"></p><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div></div>
+  <div id="v3Tab" hidden><div id="v3TabTop"><h3 data-i="v3ChT"></h3><div class="twpick" id="v3Cmp" hidden><span class="small muted" data-i="v3CmpT"></span> <span id="v3CmpList"></span> <button type="button" class="btn x" id="v3CmpAll" aria-pressed="false" data-i="v3CmpAll"></button> <span class="small muted" id="v3CmpInfo" role="status"></span></div><div id="v3ChartBox"><canvas id="v3Chart" role="img"></canvas></div><p class="small read" id="v3ChartRead">&nbsp;</p><div id="v3Grid" hidden></div></div><div id="v3TabList"><p class="small muted" data-i="v3ChNote"></p><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div></div>
   </div>
   <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
@@ -901,7 +901,7 @@ const T = {
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.87 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.88 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -984,7 +984,7 @@ const T = {
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.87 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.88 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -2912,7 +2912,7 @@ function lobeHeatPanel(c, it, x0, x1, h0, h1, H, gref) {
   c.strokeStyle = line; c.strokeRect(x0 + 0.5, h0 + 0.5, x1 - x0, h1 - h0); c.fillText(t('v3ChAz'), (x0 + x1) / 2, H - 6);
   c.save(); c.translate(11, (h0 + h1) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(t('v3ChEl'), 0, 0); c.restore();
   const sx = x1 + 14; for (let y = h0; y < h1; y++) { const col = lobeHue(1 - (y - h0) / (h1 - h0)); c.fillStyle = `rgb(${255 * col[0] | 0},${255 * col[1] | 0},${255 * col[2] | 0})`; c.fillRect(sx, y, 10, 1.5); }
-  c.fillStyle = muted; c.textAlign = 'left'; for (let d = 0; d <= LOBE_SPAN; d += 5) c.fillText(fmt(gref - d, 0), sx + 14, h0 + (h1 - h0) * d / LOBE_SPAN); if (h0 > 14) c.fillText('dBi', sx, h0 - 10);
+  c.fillStyle = muted; c.textAlign = 'left'; for (let d = 0; d <= LOBE_SPAN; d += 5) c.fillText(fmt(gref - d, 0), sx + 14, h0 + (h1 - h0) * d / LOBE_SPAN); c.fillText('dBi', sx + 14, h1 + 12);
   // where the peak falls
   for (const r of [...rows, { ...rows[0], az: 360 }]) { c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(X(r.az), Y(r.a), 2.8, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(X(r.az), Y(r.a), 1.7, 0, 7); c.fill(); }
   // destinations and the azimuth chosen
@@ -2922,12 +2922,12 @@ function lobeHeatPanel(c, it, x0, x1, h0, h1, H, gref) {
 // the main chart: peak gain by bearing of the antenna of the lobe (and of the others ticked), and under it its unrolled lobe (unless all of them are shown below)
 function lobeChart(main, others) {
   const cv = $('v3Chart'); cv.classList.toggle('onlytop', CMP.all); const K = lobeCanvas(cv); if (!K) return; const { c, W, H } = K;
-  const ink = lobeCss('--ink'), muted = lobeCss('--muted'), line = lobeCss('--line'), x0 = 50, x1 = W - 66, t0 = 12, t1 = 96, h0 = 122, h1 = H - 44, X = az => x0 + (x1 - x0) * az / 360, every = [main, ...others];
+  const ink = lobeCss('--ink'), muted = lobeCss('--muted'), line = lobeCss('--line'), x0 = 50, x1 = W - 66, t0 = 24, t1 = 110, h0 = 136, h1 = H - 44, X = az => x0 + (x1 - x0) * az / 360, every = [main, ...others];
   const top = Math.max(...every.map(o => o.best.g)), bot = Math.min(...every.map(o => o.worst.g)), lo = Math.floor(Math.min(bot, top - 2) - 0.3), hi = Math.ceil(top + 0.2), YG = g => t1 - (t1 - t0) * (g - lo) / (hi - lo);
   c.strokeStyle = line; c.fillStyle = muted; c.textAlign = 'right';
   for (let g = lo; g <= hi; g += (hi - lo > 8 ? 2 : 1)) { c.globalAlpha = 0.6; c.beginPath(); c.moveTo(x0, YG(g) + 0.5); c.lineTo(x1, YG(g) + 0.5); c.stroke(); c.globalAlpha = 1; c.fillText(fmt(g), x0 - 6, YG(g)); }
   c.textAlign = 'center'; for (let az = 0; az <= 360; az += 30) { c.globalAlpha = 0.6; c.beginPath(); c.moveTo(X(az) + 0.5, t0); c.lineTo(X(az) + 0.5, t1); c.stroke(); c.globalAlpha = 1; if (CMP.all) c.fillText(fmt(az) + '°', X(az), t1 + 10); }
-  c.strokeRect(x0 + 0.5, t0 + 0.5, x1 - x0, t1 - t0); c.textAlign = 'left'; c.fillText(t('v3ChPk'), x0 + 6, t1 - 9);
+  c.strokeRect(x0 + 0.5, t0 + 0.5, x1 - x0, t1 - t0); c.textAlign = 'left'; c.fillText(t('v3ChPk'), x0, t0 - 11);
   const ids = lobeIds(); for (const o of [...others, main]) { c.strokeStyle = o === main ? ink : CMP_COL[ids.indexOf(o.id) % CMP_COL.length]; c.lineWidth = o === main ? 1.9 : 1.5; c.beginPath(); [...o.rows, { ...o.rows[0], az: 360 }].forEach((r, i) => (i ? c.lineTo(X(r.az), YG(r.g)) : c.moveTo(X(r.az), YG(r.g)))); c.stroke(); }
   for (const [r, col] of [[main.best, lobeCss('--ok')], [main.worst, lobeCss('--bad')]]) { c.fillStyle = col; c.beginPath(); c.arc(X(r.az), YG(r.g), 4, 0, 7); c.fill(); }
   c.strokeStyle = lobeCss('--hot'); c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(S.az), t0); c.lineTo(X(S.az), t1); c.stroke(); c.lineWidth = 1;
@@ -2938,19 +2938,29 @@ function lobeChartAll() {
   if ($('v3Tab').hidden || !LOBE.data || !LOBE.data.az.length) return;
   const main = { id: lobeMainId(), D: LOBE.data, ...lobeRows(LOBE.data) }, others = cmpWanted().map(id => { const D = cmpData(id); return D && D.az.length ? { id, D, ...lobeRows(D) } : null; }).filter(Boolean);
   lobeChart(main, others); const grid = $('v3Grid'); grid.hidden = !CMP.all; if (!CMP.all) { grid.replaceChildren(); return; }
-  const every = [main, ...others].sort((a, b) => lobeIds().indexOf(a.id) - lobeIds().indexOf(b.id)), gref = Math.max(...every.map(o => o.best.g)), figs = every.map(o => { const f = document.createElement('figure'), cap = document.createElement('figcaption'), cv = document.createElement('canvas'); cap.textContent = lobeName(o.id) + ' — ' + t('v3CmpPk')(fmt(o.best.g, 1), lobeAng(o.best), fmt(o.best.az)); cap.className = 'small'; f.append(cap, cv); lobeChartEvents(cv); return [f, cv, o]; });
+  const every = [main, ...others].sort((a, b) => lobeIds().indexOf(a.id) - lobeIds().indexOf(b.id)), gref = Math.max(...every.map(o => o.best.g)), figs = every.map(o => { const f = document.createElement('figure'), cap = document.createElement('figcaption'), cv = document.createElement('canvas'), wr = document.createElement('div'), rd = document.createElement('p'); wr.className = 'chw'; wr.append(cv); rd.className = 'small read'; rd.textContent = '\u00a0'; cv._read = rd; cap.textContent = lobeName(o.id) + ' — ' + t('v3CmpPk')(fmt(o.best.g, 1), lobeAng(o.best), fmt(o.best.az)); cap.className = 'small'; f.append(cap, wr, rd); lobeChartEvents(cv); return [f, cv, o]; });
   grid.replaceChildren(...figs.map(x => x[0]));
   for (const [, cv, o] of figs) { const K = lobeCanvas(cv); if (!K) continue; const x0 = 50, x1 = K.W - 66, h0 = 8, h1 = K.H - 44; lobeHeatPanel(K.c, o, x0, x1, h0, h1, K.H, gref); cv._g = { x0, x1, t0: null, t1: null, h0, h1, it: o, others: [], name: lobeName(o.id) }; }
 }
-function lobeChartAt(ev) { const cv = ev.currentTarget, G = cv._g; if (!G) return null; const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, inTop = G.t0 != null && y >= G.t0 && y <= G.t1, inHeat = G.h0 != null && y >= G.h0 && y <= G.h1; if (x < G.x0 || x > G.x1 || !(inTop || inHeat)) return null;
-  const az = Math.round(360 * (x - G.x0) / (G.x1 - G.x0)) % 360, off = r => Math.abs(((r.az - az + 540) % 360) - 180), near = rows => rows.reduce((a, q) => (off(q) < off(a) ? q : a)), r = near(G.it.rows), a = inHeat ? Math.round(LOBE_A[0] + (LOBE_A[LOBE_A.length - 1] - LOBE_A[0]) * (G.h1 - y) / (G.h1 - G.h0)) : null;
-  return { az, r, a, g: a == null ? null : G.it.D.G[G.it.D.az.indexOf(r.az)][LOBE_A.indexOf(a)], name: G.name, more: inTop ? G.others.map(o => `${o.id === 'st' ? 'Stack' : +o.id + 1}: ${fmt(near(o.rows).g, 1)} dBi`) : [] }; }
-function lobeChartEvents(cv) {
-  cv.addEventListener('pointermove', ev => { const p = lobeChartAt(ev); $('v3ChartRead').textContent = !p ? ' ' : (p.name ? p.name + ' — ' : '') + (p.g == null ? t('v3ChRead1')(fmt(p.r.az), fmt(p.r.g, 1), lobeAng(p.r)) : t('v3ChRead')(fmt(p.r.az), fmt(p.a), fmt(p.g, 1), fmt(p.r.g, 1), lobeAng(p.r))) + (p.more.length ? ' · ' + p.more.join(' · ') : ''); });
-  cv.addEventListener('pointerleave', () => { $('v3ChartRead').textContent = ' '; });
-  cv.addEventListener('click', ev => { const p = lobeChartAt(ev); if (p) azSet(p.az); });
+// the cross hair and the reading under each chart: the same bearing (and elevation) on all of them at once
+const lobeCanvases = () => [$('v3Chart'), ...$('v3Grid').querySelectorAll('canvas')].filter(cv => cv._g && cv.clientWidth);
+function lobeLines(cv) { if (!cv._x) { const mk = cls => { const d = document.createElement('div'); d.className = cls; d.hidden = true; cv.parentNode.append(d); return d; }; cv._x = mk('chx'); cv._y = mk('chy'); } return cv; }
+function lobeCross(az, a) {
+  for (const cv of lobeCanvases()) { const G = lobeLines(cv)._g, x = G.x0 + (G.x1 - G.x0) * az / 360, top = G.t0 != null ? G.t0 : G.h0, bot = G.h1 != null ? G.h1 : G.t1, aLo = LOBE_A[0], aHi = LOBE_A[LOBE_A.length - 1];
+    cv._x.hidden = false; cv._x.style.left = x + 'px'; cv._x.style.top = top + 'px'; cv._x.style.height = (bot - top) + 'px';
+    cv._y.hidden = a == null || G.h0 == null; if (!cv._y.hidden) { cv._y.style.left = G.x0 + 'px'; cv._y.style.width = (G.x1 - G.x0) + 'px'; cv._y.style.top = (G.h1 - (G.h1 - G.h0) * (a - aLo) / (aHi - aLo)) + 'px'; }
+    const off = r => Math.abs(((r.az - az + 540) % 360) - 180), near = rows => rows.reduce((p2, q) => (off(q) < off(p2) ? q : p2)), r = near(G.it.rows), ai = a == null || G.h0 == null ? -1 : LOBE_A.indexOf(Math.round(a));
+    if (cv._read) cv._read.textContent = (ai < 0 ? t('v3ChRead1')(fmt(r.az), fmt(r.g, 1), lobeAng(r)) : t('v3ChRead')(fmt(r.az), fmt(LOBE_A[ai]), fmt(G.it.D.G[G.it.D.az.indexOf(r.az)][ai], 1), fmt(r.g, 1), lobeAng(r))) + G.others.map(o => ` · ${o.id === 'st' ? 'Stack' : +o.id + 1}: ${fmt(near(o.rows).g, 1)} dBi`).join(''); }
 }
-lobeChartEvents($('v3Chart'));
+function lobeCrossOff() { for (const cv of lobeCanvases()) { if (cv._x) { cv._x.hidden = true; cv._y.hidden = true; } if (cv._read) cv._read.textContent = ' '; } }
+function lobeChartAt(ev) { const cv = ev.currentTarget, G = cv._g; if (!G) return null; const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, inTop = G.t0 != null && y >= G.t0 && y <= G.t1, inHeat = G.h0 != null && y >= G.h0 && y <= G.h1; if (x < G.x0 || x > G.x1 || !(inTop || inHeat)) return null;
+  return { az: Math.min(359.99, 360 * (x - G.x0) / (G.x1 - G.x0)), a: inHeat ? LOBE_A[0] + (LOBE_A[LOBE_A.length - 1] - LOBE_A[0]) * (G.h1 - y) / (G.h1 - G.h0) : null }; }
+function lobeChartEvents(cv) {
+  cv.addEventListener('pointermove', ev => { const p = lobeChartAt(ev); if (p) lobeCross(p.az, p.a); else lobeCrossOff(); });
+  cv.addEventListener('pointerleave', lobeCrossOff);
+  cv.addEventListener('click', ev => { const p = lobeChartAt(ev); if (p) azSet(Math.round(p.az) % 360); });
+}
+$('v3Chart')._read = $('v3ChartRead'); lobeChartEvents($('v3Chart'));
 if (window.ResizeObserver) new ResizeObserver(() => lobeChartAll()).observe($('v3ChartBox'));
 // the ticks of the antennas to compare, and the button that shows every unrolled lobe
 function cmpControls() {

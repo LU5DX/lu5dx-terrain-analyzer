@@ -375,3 +375,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 - `lobeChartAll` draws everything: `lobeChart(main, others)` (peak curves, colours `CMP_COL`), `lobeHeatPanel` (one unrolled lobe), and with `CMP.all` the grid `#v3Grid`, two to a row, same colour scale (`gref` = best peak of all). `CMP.all` turns the `side` layout into `data` while it is on.
 - The charts take the full width (the 1100 px cap is gone).
 - `peBatch`: batches run one after another (`PEW.chain`) and each has its own range of ids (`PEW.seq`), so a late answer from a batch that was left is ignored instead of being written into the new batch (it could spoil one bearing when antennas were switched quickly).
+
+## v0.88
+
+3D lobe charts: cross hair (`lobeCross`, `lobeCrossOff`; line divs `.chx` / `.chy` over each canvas) shared by every chart on screen: the same bearing on all, and the same elevation on every unrolled lobe. Each chart has its own reading under it (`cv._read`), all updated together. The label of the peak-gain panel sits above its frame; `dBi` under the colour scale.
