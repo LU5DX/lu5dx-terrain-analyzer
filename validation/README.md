@@ -408,3 +408,13 @@ best; where the ground falls steeply from the foot nothing measured here gets un
 
 Not covered: the join between the two methods near 35 degrees; stacks; 160 m; verticals beyond these cases. The steep real
 profiles are two bearings of one site, sampled every 30 m, without its real ground behind.
+
+### Where the two PR1T profiles come from
+
+`profiles/PR1T-torre1-30.00.PRO` and `profiles/PR1T-torre1-270.00.PRO` are two of the 80 test profiles of OpenHFTA
+(`test/pro/` in https://github.com/RioDXGroup/openhfta), the same numbers with other line endings. They came into this
+repository with the first comparison against OpenHFTA (commit 78b99cd, 2026-12-05). OpenHFTA is published under the BSD
+Zero Clause License (its `LICENSE` file, as of its commit 7d62e86 of 2026-06-04), which allows using, copying and
+distributing it for any purpose and asks for no notice; that file sets no separate terms for the test profiles. The
+files carry no coordinates: here they are a shape of ground and nothing else, so whatever needs the place itself
+(statistics of arrival angles for that square, the real ground behind the tower) cannot use them.
