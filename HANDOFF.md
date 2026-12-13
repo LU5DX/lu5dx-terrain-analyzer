@@ -485,7 +485,16 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - Note under the pattern with a 4 Square: approximate above 65 degrees (`patNoteSq`).
 - Times, same machine, median of 7 heights, La Escondida profile: pattern of one antenna v0.89 -> v0.90: 232 -> 255 ms (3-element Yagi, 20 m), 66 -> 69 ms (80 m), 435 -> 476 ms (10 m). Drawing the chart: 0.8 ms at 35 degrees, 1.2 ms at 90. Guided report, 2 antennas, 3 far destinations, 20 m: 13.5 -> 14.8 s.
 - `tests/ui/test_view90.py`.
-- Still to 35 degrees: the 3D lobe and its unrolled view (step 4).
+- A peak above the view: the tile says "out of view" and the cell of the table carries an arrow (class `outv`); a click on either takes the chart to 90 degrees (`view90`).
+
+### Step 4 — 3D lobe up to 90 degrees
+
+- `LOBE_REV = 2`. Each bearing holds 90 gains (`LOBE_ALL`, whole degrees 1 to 90): full wave at `LOBE_PE` (1 to 39), rays over the profile simplified to a sixteenth of a wavelength at `LOBE_HI` (36 to 90) with `ANTENNAS[type].high`, joined by `lobeJoin` (stacks: phasors added within each method first). `D.flat` and `LOBE_A` / `LOBE_B` are gone; lobes stored with revision 1 are not read (the key starts with the revision, and `lobeGet` asks for rows of 90).
+- The mesh has a ring per degree up to 90, without the paler tone. Table by bearing, summary and label: peak over the 90 elevations; the "≥ 35°" mark is gone.
+- Unrolled lobe: `lobeTop()` gives 35, or 90 when the statistics of the Terrain tab or a destination loaded has time above 35 degrees on the band; `#v3Top` chooses by hand until the band or the destinations change (`LOBE_VIEW`). A peak above the view is a small arrow at the top edge.
+- Each bearing is a calculation in two dimensions on its own: at the zenith the bearings do not give the same number (said in the note of the lobe).
+- Times, lobe of 72 bearings, first pass / whole, v0.89 -> v0.90: 3-element Yagi on 20 m 7.9 / 14.9 -> 7.8 / 15.1 s; 2-element Yagi on 80 m 1.5 / 2.4 -> 1.4 / 2.2 s; 3-element Yagi on 10 m 15.2 / 29.2 -> 15.0 / 29.4 s. One run each: the differences are inside what two runs of the same version differ by.
+- `tests/ui/test_lobe90.py`.
 
 ## The version after v0.90: accuracy, with a new baseline
 

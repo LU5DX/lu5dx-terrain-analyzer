@@ -27,6 +27,7 @@ From `tests/ui`:
     python test_fom.py
     python test_floor.py
     python test_view90.py
+    python test_lobe90.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -37,6 +38,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | `test_fom.py` | The two figures of merit (the full-range one ranks, the one of HFTA shows where it differs) in Terrain, Destinations and the guided report; a project and an exported report page of v0.89 (`fixtures_v089/`) still open, the report labelled as 1 to 35 degrees | about 60 s |
 | `test_floor.py` | The floor towards the zenith in the patterns of the Yagis (rays above 35.5 degrees), the note about what a "Yagi" is, and the line under the table of antennas and under the sweep when a horizontal antenna is under half a wavelength. |
 | `test_view90.py` | Charts up to 90 degrees: the view of the Terrain tab (35 by default, 90 with the selector or on its own with statistics above 35 degrees), the mark where the two methods meet and the line that names them, peaks over the whole range, and the charts of the guided report. |
+| `test_lobe90.py` | 3D lobe up to 90 degrees: 90 elevations on every bearing, flat ground gives the flat-ground pattern, peaks over the whole range, the unrolled lobe to 35 degrees by default and to 90 with the selector or with statistics above 35 degrees. |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |
 | `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |

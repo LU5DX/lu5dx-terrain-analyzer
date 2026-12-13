@@ -30,6 +30,10 @@ with sync_playwright() as pw:
     pk = pg.evaluate("(() => { const i = pat.real90.indexOf(Math.max(...pat.real90)); return [(i + 1) / 4, pat.real90[i], Math.max(...pat.real)]; })()")
     tile = pg.inner_text('#vPk') + ' ' + pg.inner_text('#vPkS')
     T.ok('"Ganancia máxima" looks over the whole range: this antenna peaks above 35 degrees and the tile says where', pk[0] > 35 and pk[1] > pk[2] + 0.05 and ('%.1f' % pk[1]).replace('.', ',') in tile and ('a %s' % ('%.1f' % pk[0]).replace('.', ',')) in tile, [pk, tile])
+    T.ok('...and that the angle is out of the view', 'fuera de la vista' in tile and 'fuera de la vista' in pg.inner_text('#vPkFS'), tile)
+    pg.click('#vPkS'); pg.wait_for_timeout(300)
+    T.ok('...a click on it takes the chart to 90 degrees, and the words go', pg.input_value('#patTop') == '90' and 'fuera de la vista' not in pg.inner_text('#vPkS') and npts(pg) == 360)
+    pg.select_option('#patTop', '35'); pg.wait_for_timeout(200)
     pg.select_option('#patTop', '90'); pg.wait_for_timeout(300)
     T.ok('selector to 90: 360 points, ticks up to 90, the mark between 35.5 and 40 degrees and the line that names the methods',
          max(ticks(pg)) == 90 and npts(pg) == 360 and pg.locator('#pjoin').count() == 1 and 'onda completa' in pg.inner_text('#lgMeth') and 'rayos' in pg.inner_text('#lgMeth'), pg.inner_text('#lgMeth'))
@@ -52,6 +56,10 @@ with sync_playwright() as pw:
     want = pg.evaluate("pat.all.map(q => { const i = q.real90.indexOf(Math.max(...q.real90)); return [q.real90[i], (i + 1) / 4]; })")
     k = [i for i, c in enumerate(cells[0]) if 'dBi ·' in c][0]
     T.ok('table of antennas: the peak of each one over the whole range', all(('%.1f' % want[i][0]).replace('.', ',') + ' dBi' in cells[i][k] and ('%.1f' % want[i][1]).replace('.', ',') + '°' in cells[i][k] for i in range(2)), [cells[0][k], want[0]])
+    pg.select_option('#patTop', '35'); pg.wait_for_timeout(300)
+    set_antenna(pg, 'y2', '80', '12'); settle(pg); oc = pg.locator('#cmpTable td.outv')
+    T.ok('table of antennas at 35 degrees: a peak above the view is marked', oc.count() >= 1 and '↗' in oc.first.inner_text() and 'fuera de la vista' in oc.first.get_attribute('title'), oc.count())
+    oc.first.click(); pg.wait_for_timeout(300); T.ok('...and a click on it takes the chart to 90 degrees', pg.input_value('#patTop') == '90' and pg.locator('#cmpTable td.outv').count() == 0)
     set_antenna(pg, 'sq', '40', '3'); settle(pg)
     T.ok('4 Square: the note under the pattern says its result is approximate above 65 degrees', 'Por encima de 65° el resultado del 4 Square es aproximado' in pg.inner_text('#patNote'))
 
