@@ -379,3 +379,25 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
 ## v0.88
 
 3D lobe charts: cross hair (`lobeCross`, `lobeCrossOff`; line divs `.chx` / `.chy` over each canvas) shared by every chart on screen: the same bearing on all, and the same elevation on every unrolled lobe. Each chart has its own reading under it (`cv._read`), all updated together. The label of the peak-gain panel sits above its frame; `dBi` under the colour scale.
+
+## After v0.88: UI tests in the repository, and what was measured for the work on angles above 35 degrees
+
+No change to the tool (still v0.88).
+
+**UI tests.** `tests/ui/` (see its README): `harness.py` (local web server, synthetic elevation tile, local Leaflet, nothing leaves the machine), `test_prn_format.py`, `test_3d_lobe.py`, `test_lobe_compare.py`. All pass on v0.88. Until now these tests lived outside the repository.
+
+**Where the 35-degree limit is, in the code as of v0.88** (checked by reading it):
+- `GEO.parsePRN` already reads rows 0 to 90 into 91 values per band and skips any row whose first value is not an integer from 0 to 90, so the `Modes` and `Added` rows of the lu5dx-prn-generator files are ignored. Confirmed by `test_prn_format.py`.
+- `GEO.figureOfMerit` sums whole degrees 1 to 35, without dividing by the share of the time found there (as HFTA does), and returns null when nothing lies between 1 and 35.
+- The pattern curves the figure of merit reads are sampled every 0.25 degrees (`curve[x * 4 - 1]`) up to 35.
+- 3D lobe: `LOBE_A` = 1..35 (full wave); above that, `LOBE_B` and the flat-ground pattern. The table marks a peak on the last angle as ">= 35°". Raising the limit changes the stored lobes: bump `LOBE_REV`.
+- Destinations: `REGION` has nine keys for seven groups (US/NA, EU, JA/FE, SA, AS, OC, AF). The limit of 12 destinations is in `useDests` (`list.slice(0, 12)`) and in `GEO.sanitizeProject` (`dests ... .slice(0, 12)`).
+- `readPRNs` takes the destination code from what follows the last hyphen of the file name, upper case, underscore kept (`GF05-US_AL.PRN` -> `US_AL`). But `GEO.sanitizeProject` strips everything that is not A-Z or 0-9 from the code and cuts it to 6 characters, so after saving and reopening a project `US_AL` becomes `USAL` and `LU_COR` becomes `LUCOR`. Any table of the 146 codes has to deal with both, or the sanitiser has to change.
+- Loading a whole folder already exists (`#dFolderIn`, `webkitdirectory`; `prnPool` groups the files by origin).
+
+**The full-wave engine above 35 degrees: measured, flat ground** (`node validation/fullwave/high_angles_flat.js`, where the two-ray formula is exact):
+- 1 to 42 degrees: within 0.2 dB of the exact answer for the five antennas tried (dipoles on 80, 20 and 10 m, elevated vertical, 3-element Yagi).
+- 44 degrees: 1.5 dB low. 46: 6.5 dB low. 48: 17.6 dB low. From 50 degrees up the engine returns practically nothing (more than 70 dB low).
+- So `pePattern` as it stands cannot give patterns above about 42 degrees; this is a limit of the method as built (the range of angles the marching field carries), not a matter of asking for more angles. Asking for 1 to 88 instead of 1 to 35 also took 3 to 10 times longer on a 5 km profile.
+- Not measured: the same over sloping terrain (the referee `mom_v.py` can do it), and where exactly the limit comes from in `pePattern` (source aperture, filter or window).
+- Options to weigh: (a) widen the engine (smaller steps or a different source, cost unknown); (b) above some angle use rays over the real profile (`elevationPattern`, which has no angle limit) and blend near 35 to 40 degrees; (c) above it use flat ground, as the 3D lobe does today. At high angles the reflection point is close to the mast (at 45 degrees, at a distance equal to the height), so nearby ground is what counts there; that favours (b), but it has not been measured against the referee.

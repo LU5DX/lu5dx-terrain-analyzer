@@ -1,0 +1,49 @@
+# UI tests
+
+Browser tests for the page, run headless with Playwright. They need no network: the page is
+served from the repository root by a local web server, the elevation tiles are replaced by one
+synthetic tile (sea to the west, a slope rising to the east and a hill) and Leaflet comes from a
+local copy. Every run sees the same terrain, so the numbers in the checks do not move.
+
+The engine has its own tests, in `tests/engine.test.js` (`node tests/engine.test.js`).
+
+## Setup (once)
+
+    pip install playwright pillow
+    python -m playwright install chromium
+    cd tests/ui
+    npm install
+
+## Running
+
+From `tests/ui`:
+
+    python test_prn_format.py
+    python test_3d_lobe.py
+    python test_lobe_compare.py
+
+Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
+that failed (exit code 1). The last check of every test is that the browser console had no errors.
+
+| Test | What it covers | Time |
+|---|---|---|
+| `test_prn_format.py` | Parser and figure of merit with a 90-row statistics file (invented numbers) | seconds |
+| `test_3d_lobe.py` | 3D tab: camera controls, lobe, table by bearing, charts, cross hair, layouts | about 1 min |
+| `test_lobe_compare.py` | Lobe store, comparison between antennas, all unrolled lobes at once | about 1.5 min |
+
+## Writing a test
+
+`harness.py` has what the tests share:
+
+- `open_app(pw, width, height, scheme, expose)` opens the tool and returns the browser, the page,
+  the list of console errors and the web server. `expose=('V3', 'GEO')` publishes those top-level
+  constants of the page script on `window`, so the test can read them with `page.evaluate`; only
+  the copy served to the test is changed.
+- `set_site`, `set_antenna`, `add_antennas`, `tab`: the usual first steps.
+- `wait_text`, `wait_empty`: wait for a status line instead of sleeping a fixed time.
+- `Checks`: named checks, one line each, and the exit code.
+
+The interface is tested in Spanish, its default language, so the texts looked for are in Spanish.
+
+Statistics files from other sources are not kept in the repository. A test that needs one builds
+it with invented numbers, as `test_prn_format.py` does.

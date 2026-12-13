@@ -1,0 +1,6 @@
+{
+  "name": "lu5dx-terrain-analyzer-ui-tests",
+  "private": true,
+  "description": "Local copy of Leaflet for the UI tests (the page loads it from a CDN).",
+  "dependencies": { "leaflet": "^1.9.4" }
+}
