@@ -566,6 +566,48 @@ elements the high angles are side lobes, and no single curve fits two designs.
 Aside, not a matter of high angles: the elevated vertical with its base at a quarter wave (10 m on 40 m) has its largest
 gain 2.5 dB under NEC.
 
+
+### The same antennas low over the ground: what the free-space pattern leaves out
+
+The table above has the Yagis at half a wavelength and more. Near destinations open on 80 and 40 m, where antennas are a
+quarter of a wavelength high or less, and there the tool assumes something it does not check: that an antenna over the ground
+keeps the pattern and the gain it has in free space. `low_heights_models.py` and `low_heights_compare.js` set the tool beside
+a whole antenna in NEC-2 over average ground (Sommerfeld-Norton) on 80 and 40 m, at 0.15, 0.25, 0.35, 0.5 and 1 wavelength;
+the full table is in `low_heights_results.txt`. Tool - NEC, gains in dBi, 80 m (40 m is within 0.2 dB of it):
+
+| antenna | height | 1-35, mean | 36-60, mean | 61-89, largest | largest gain |
+|---|---|---|---|---|---|
+| Dipole | 0.15 / 0.25 / 0.35 / 0.5 / 1 | -0.8 / +0.7 / +0.9 / -0.4 / -0.1 | the same | the same | the same |
+| Yagi 2 el | 0.15 / 0.25 / 0.35 / 0.5 / 1 | -1.4 / -0.6 / -0.4 / -0.9 / -0.8 | -1.8 / -0.9 / -0.7 / -1.5 / -1.3 | -13.8 / -12.1 / -11.8 / -13.7 / -3.7 | -1.8 / -0.8 / -0.5 / -0.9 / -0.7 |
+| Yagi 3 el | 0.15 / 0.25 / 0.35 / 0.5 / 1 | -0.9 / -0.2 / +0.1 / -0.3 / -0.2 | -1.5 / -0.7 / -0.4 / -1.0 / -0.9 | -20.5 / -18.8 / -18.4 / -3.0 / -3.7 | -1.3 / -0.4 / -0.0 / -0.3 / -0.2 |
+
+- Dipole: the shape is the same at every height, to 0.0 dB; what changes is the gain, by -0.8 to +0.9 dB, the same amount at
+  every angle. It is the feed resistance, which the nearness of the ground moves (58, 82, 85, 63 and 67 ohms at those heights,
+  69 in free space): 10 log of the ratio gives +0.7, -0.8, -0.9, +0.4 and +0.2 dB, the differences above with the sign
+  turned. Two dipoles at 0.15 and 0.35 wavelengths are compared 1.7 dB wrong, at low angles too.
+- Yagis: of the differences below 35 degrees, 0.6 dB (2 elements) and 0.1 dB (3 elements) are the gain in free space of these
+  designs against the one the tool takes. Without that, the height moves the gain by -0.8 dB at 0.15 wavelengths and by
+  +0.2 to -0.3 dB from 0.25 wavelengths up. Above 60 degrees the missing radiation towards the zenith is there at every height.
+- A 3-element Yagi of more gain (NBS, 9.7 dBi in free space) is 2.2 to 2.9 dB above the tool below 35 degrees and under it
+  above 60: between designs the differences are larger than between heights.
+
+With a trial floor above 35 degrees (pattern^2 = cosPow^2 + z^2 sin^2((a - 35) / 55 x 90 deg), z = -5 dB for 2 elements and -8 dB
+for 3) the largest difference between 61 and 89 degrees comes down to 0.7 to 1.3 dB for both Yagis at the five heights.
+
+Figure of merit over 1-89 degrees with the weights of GF05 to CX (all of the time above 35 degrees) and to LU_COR (a quarter of
+it below 35), tool - NEC, 80 and 40 m together, smallest to largest over the five heights:
+
+| antenna | CX, today | CX, with the floor | LU_COR, today | LU_COR, with the floor |
+|---|---|---|---|---|
+| Dipole | -0.8 to +0.9 | | -0.8 to +0.9 | |
+| Yagi 2 el | -2.9 to -1.2 | -1.1 to +0.2 | -2.0 to -0.7 | -1.3 to -0.3 |
+| Yagi 3 el | -2.9 to -0.8 | -1.3 to -0.0 | -1.7 to -0.3 | -1.2 to -0.1 |
+| Yagi 3 el, NBS design | -0.5 to +1.8 | -0.3 to +3.2 | -1.4 to -0.7 | -1.3 to -0.4 |
+
+The best of the five heights is the same with the three patterns in every case (0.25 wavelengths to CX, 0.35 to LU_COR). The
+step between heights is not: from 0.15 to 0.25 wavelengths the 2-element Yagi on 80 m gains 2.0 dB to CX by the tool and 0.9
+by NEC, with the floor or without it. Flat ground only; five heights; full-size elements.
+
 ### A real flat place as a control
 
 `cases/gf05-pampa-llana-az64-80m-caso.json` is a case exported from the tool in the pampa (GF05hj, azimuth 64, 15 km: 30 m
