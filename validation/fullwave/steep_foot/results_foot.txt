@@ -1,0 +1,100 @@
+
+== sweep: published engine, rms / weighted rms / error of the mean power
+                                                                                                  5-35                5-20                21-35               | 21-35 weighted: filter at 80-89, rays wl/16
+slope 0 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                           0.1 / 0.0 / -0.0    0.0 / 0.0 / +0.0    0.1 / 0.1 / -0.0    |  0.1   0.1
+slope 0 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                             0.0 / 0.0 / +0.0    0.0 / 0.0 / +0.0    0.0 / 0.0 / +0.0    |  0.0   0.0
+slope -3 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                          0.8 / 0.3 / +0.0    0.1 / 0.1 / -0.1    1.1 / 0.6 / +0.5    |  1.4   0.2
+slope -3 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                            0.3 / 0.2 / -0.1    0.3 / 0.3 / -0.3    0.2 / 0.2 / +0.1    |  0.2   0.0
+slope -6 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                          1.3 / 0.5 / +0.1    0.2 / 0.2 / -0.1    1.9 / 1.3 / +1.1    |  2.6   0.1
+slope -6 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                            0.4 / 0.4 / -0.1    0.4 / 0.4 / -0.4    0.3 / 0.3 / +0.1    |  0.4   0.0
+slope -10 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                         2.6 / 1.6 / -0.2    0.7 / 0.5 / -0.2    3.7 / 3.1 / -0.3    |  2.3   0.1
+slope -10 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                           0.8 / 0.8 / -0.4    0.4 / 0.4 / -0.3    1.1 / 1.0 / -0.4    |  0.3   0.0
+slope -15 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                         4.3 / 2.4 / -0.8    5.3 / 1.3 / +0.1    2.8 / 3.2 / -2.0    |  3.6   0.1
+slope -15 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                           0.9 / 0.9 / -0.6    0.7 / 0.8 / -0.3    1.0 / 1.0 / -1.0    |  0.4   0.1
+slope -20 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                         3.1 / 3.1 / -1.3    2.7 / 2.3 / -0.2    3.5 / 3.8 / -3.1    |  4.1   0.0
+slope -20 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                           1.0 / 1.2 / -0.9    1.3 / 1.4 / -1.2    0.7 / 0.8 / -0.5    |  0.8   0.1
+slope -25 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                         5.5 / 3.7 / -1.4    6.6 / 3.5 / -0.4    4.0 / 4.0 / -3.4    |  3.1   0.1
+slope -25 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                           1.3 / 1.4 / -1.2    1.6 / 1.6 / -1.5    0.8 / 1.0 / -0.6    |  1.1   0.1
+slope 6 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                           0.8 / 0.6 / -0.5    0.2 / 0.2 / -0.2    1.1 / 0.8 / -0.7    |  1.2   0.2
+slope 6 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                             0.3 / 0.3 / -0.1    0.4 / 0.3 / +0.3    0.3 / 0.3 / -0.2    |  0.3   0.1
+slope 10 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                          0.9 / 1.0 / -0.7    0.1 / 0.2 / -0.2    1.2 / 1.1 / -0.9    |  0.5   0.3
+slope 10 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                            0.5 / 0.3 / -0.1    0.6 / 0.5 / +0.5    0.3 / 0.3 / -0.2    |  0.2   0.2
+slope 15 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                          0.8 / 1.1 / -0.9    0.4 / 0.2 / +0.2    1.1 / 1.2 / -1.0    |  0.5   0.3
+slope 15 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                            0.9 / 0.4 / +0.3    1.2 / 1.0 / +1.0    0.5 / 0.3 / +0.2    |  0.7   0.4
+slope 20 deg for 400 m, then flat · 14.15 MHz · dipole at 20 m (0.94 wl)                          0.7 / 1.2 / -1.1    0.4 / 0.2 / +0.2    0.9 / 1.2 / -1.1    |  0.4   0.3
+slope 20 deg for 400 m, then flat · 7.1 MHz · dipole at 20 m (0.47 wl)                            1.0 / 0.4 / +0.2    1.2 / 1.1 / +1.1    0.6 / 0.4 / +0.2    |  1.0   0.5
+
+== mech: published engine, rms / weighted rms / error of the mean power
+                                                                                                  5-35                5-20                21-35               | 21-35 weighted: filter at 80-89, rays wl/16
+slope -10 deg, array without back lobe · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)        2.4 / 1.6 / -0.2    0.7 / 0.5 / -0.1    3.3 / 2.9 / -0.3    |  2.1   0.1
+slope -10 deg, flat for 100 m first · 14.15 MHz · dipole at 20 m (0.94 wl)                        0.8 / 0.3 / -0.0    0.1 / 0.1 / +0.0    1.1 / 0.5 / -0.1    |  0.2   0.1
+slope -10 deg, hillside going on up behind · 14.15 MHz · dipole at 20 m (0.94 wl)                 2.5 / 1.7 / -0.2    0.8 / 0.5 / -0.1    3.5 / 3.1 / -0.6    |  2.6   0.1
+slope -10 deg, hillside going on up behind, array · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)2.4 / 1.6 / -0.2    0.8 / 0.5 / -0.1    3.3 / 3.0 / -0.4    |  2.2   0.1
+slope -10 deg, vertical · 7.1 MHz · vertical at 7 m (0.17 wl)                                     0.8 / 0.8 / +0.3    0.5 / 0.5 / +0.5    1.0 / 1.0 / +0.1    |  0.7   0.1
+slope -20 deg, array without back lobe · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)        2.8 / 2.7 / -1.1    2.4 / 2.0 / -0.1    3.1 / 3.3 / -2.8    |  3.4   0.1
+slope -20 deg, flat for 100 m first · 14.15 MHz · dipole at 20 m (0.94 wl)                        0.7 / 0.3 / -0.1    0.2 / 0.2 / -0.2    0.9 / 0.4 / +0.2    |  0.1   0.1
+slope -20 deg, hillside going on up behind · 14.15 MHz · dipole at 20 m (0.94 wl)                 3.3 / 3.4 / -1.5    2.6 / 2.2 / -0.1    4.0 / 4.3 / -3.7    |  4.6   0.0
+slope -20 deg, hillside going on up behind, array · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)2.9 / 2.8 / -1.1    2.4 / 2.0 / -0.1    3.3 / 3.5 / -3.0    |  3.6   0.0
+slope -20 deg, vertical · 7.1 MHz · vertical at 7 m (0.17 wl)                                     0.5 / 0.5 / +0.4    0.6 / 0.5 / +0.4    0.5 / 0.5 / +0.4    |  1.3   0.3
+flat, array without back lobe · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)                 0.1 / 0.0 / -0.0    0.0 / 0.0 / +0.0    0.1 / 0.1 / -0.0    |  0.1   0.1
+
+== real: published engine, rms / weighted rms / error of the mean power
+                                                                                                  5-35                5-20                21-35               | 21-35 weighted: filter at 80-89, rays wl/16
+PR1T az 30 (21 deg down from the foot) · 14.15 MHz · dipole at 20 m (0.94 wl)                     2.0 / 1.3 / +0.1    1.0 / 0.5 / -0.2    2.7 / 2.4 / +0.7    |  2.1   4.6
+PR1T az 30 (21 deg down from the foot) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)        1.8 / 1.2 / +0.1    1.0 / 0.5 / -0.1    2.4 / 2.3 / +0.7    |  2.0   4.5
+PR1T az 30 (21 deg down from the foot) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl)         1.4 / 1.1 / -0.2    1.0 / 0.6 / +0.4    1.7 / 1.5 / -1.1    |  2.0   4.0
+PR1T az 30 (21 deg down from the foot) · 7.1 MHz · dipole at 20 m (0.47 wl)                       0.5 / 0.6 / -0.5    0.6 / 0.6 / -0.6    0.5 / 0.5 / -0.4    |  0.6   2.1
+PR1T az 30 (21 deg down from the foot) · 7.1 MHz · vertical at 7 m (0.17 wl)                      0.3 / 0.4 / +0.0    0.2 / 0.2 / +0.2    0.4 / 0.4 / -0.1    |  0.5   0.4
+PR1T az 30 (21 deg down from the foot) · 3.65 MHz · dipole at 15 m (0.18 wl)                      2.0 / 2.0 / -1.6    0.8 / 1.0 / -0.7    2.7 / 2.5 / -2.4    |  1.3   5.8
+PR1T az 30 (21 deg down from the foot) · 14.15 MHz · dipole at 20 m (0.94 wl) · summit            2.0 / 1.3 / +0.1    1.0 / 0.5 / -0.2    2.8 / 2.4 / +0.8    |  2.1   4.7
+PR1T az 30 (21 deg down from the foot) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl) · summit1.8 / 1.2 / +0.1    0.9 / 0.5 / -0.1    2.4 / 2.2 / +0.7    |  2.0   4.5
+PR1T az 30 (21 deg down from the foot) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl) · summit1.4 / 1.1 / -0.2    1.0 / 0.6 / +0.4    1.7 / 1.5 / -1.1    |  2.0   4.0
+PR1T az 30 (21 deg down from the foot) · 7.1 MHz · dipole at 20 m (0.47 wl) · summit              0.5 / 0.5 / -0.5    0.6 / 0.6 / -0.6    0.5 / 0.5 / -0.5    |  0.5   2.1
+PR1T az 30 (21 deg down from the foot) · 7.1 MHz · vertical at 7 m (0.17 wl) · summit             0.3 / 0.4 / -0.1    0.1 / 0.1 / +0.0    0.5 / 0.5 / -0.3    |  0.5   0.4
+PR1T az 30 (21 deg down from the foot) · 3.65 MHz · dipole at 15 m (0.18 wl) · summit             1.9 / 2.0 / -1.6    0.7 / 0.9 / -0.7    2.7 / 2.5 / -2.3    |  1.3   5.8
+PR1T az 270 (14 to 20 deg down) · 14.15 MHz · dipole at 20 m (0.94 wl)                            1.5 / 0.9 / -0.1    0.5 / 0.2 / -0.0    2.2 / 1.7 / -0.4    |  2.9   3.1
+PR1T az 270 (14 to 20 deg down) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)               1.5 / 0.8 / -0.1    0.5 / 0.2 / -0.0    2.1 / 1.6 / -0.4    |  2.6   3.1
+PR1T az 270 (14 to 20 deg down) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl)                1.1 / 0.9 / +0.0    1.0 / 0.7 / +0.6    1.2 / 1.2 / -1.0    |  2.0   1.9
+PR1T az 270 (14 to 20 deg down) · 7.1 MHz · dipole at 20 m (0.47 wl)                              0.5 / 0.5 / -0.1    0.2 / 0.2 / -0.1    0.7 / 0.7 / -0.1    |  0.6   2.4
+PR1T az 270 (14 to 20 deg down) · 7.1 MHz · vertical at 7 m (0.17 wl)                             0.7 / 0.7 / +0.5    0.7 / 0.7 / +0.6    0.7 / 0.7 / +0.4    |  0.4   0.9
+PR1T az 270 (14 to 20 deg down) · 3.65 MHz · dipole at 15 m (0.18 wl)                             1.9 / 2.0 / -0.6    0.9 / 0.9 / +0.8    2.5 / 2.5 / -1.9    |  0.7   2.5
+PR1T az 270 (14 to 20 deg down) · 14.15 MHz · dipole at 20 m (0.94 wl) · summit                   1.6 / 0.9 / -0.1    0.5 / 0.2 / -0.1    2.2 / 1.7 / -0.4    |  2.8   3.2
+PR1T az 270 (14 to 20 deg down) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl) · summit      1.5 / 0.8 / -0.1    0.5 / 0.2 / -0.0    2.1 / 1.6 / -0.4    |  2.5   3.2
+PR1T az 270 (14 to 20 deg down) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl) · summit       1.1 / 0.9 / +0.0    1.1 / 0.7 / +0.6    1.2 / 1.2 / -1.0    |  2.0   2.1
+PR1T az 270 (14 to 20 deg down) · 7.1 MHz · dipole at 20 m (0.47 wl) · summit                     0.5 / 0.5 / -0.1    0.2 / 0.2 / -0.1    0.6 / 0.6 / -0.1    |  0.6   1.5
+PR1T az 270 (14 to 20 deg down) · 7.1 MHz · vertical at 7 m (0.17 wl) · summit                    0.7 / 0.6 / +0.5    0.7 / 0.6 / +0.6    0.7 / 0.7 / +0.4    |  0.4   0.9
+PR1T az 270 (14 to 20 deg down) · 3.65 MHz · dipole at 15 m (0.18 wl) · summit                    1.9 / 2.0 / -0.5    0.9 / 0.9 / +0.8    2.5 / 2.5 / -1.8    |  0.7   2.7
+El Junco az 24 (5 to 6 deg down) · 14.15 MHz · dipole at 20 m (0.94 wl)                           1.3 / 0.7 / +0.2    0.2 / 0.2 / -0.1    1.8 / 1.7 / +1.4    |  1.2   0.4
+El Junco az 24 (5 to 6 deg down) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)              1.2 / 0.6 / +0.1    0.2 / 0.2 / -0.1    1.7 / 1.7 / +1.4    |  1.0   0.3
+El Junco az 24 (5 to 6 deg down) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl)               0.8 / 0.6 / +0.1    0.3 / 0.2 / -0.1    1.1 / 1.1 / +0.9    |  0.6   0.7
+El Junco az 24 (5 to 6 deg down) · 7.1 MHz · dipole at 20 m (0.47 wl)                             0.4 / 0.4 / +0.1    0.4 / 0.3 / -0.3    0.5 / 0.5 / +0.3    |  0.1   0.2
+El Junco az 24 (5 to 6 deg down) · 7.1 MHz · vertical at 7 m (0.17 wl)                            0.4 / 0.4 / +0.3    0.2 / 0.2 / +0.2    0.5 / 0.5 / +0.4    |  0.4   0.6
+El Junco az 24 (5 to 6 deg down) · 3.65 MHz · dipole at 15 m (0.18 wl)                            0.4 / 0.5 / +0.3    0.2 / 0.2 / -0.1    0.6 / 0.6 / +0.4    |  1.0   0.2
+La Escondida az 40 (2 deg down) · 14.15 MHz · dipole at 20 m (0.94 wl)                            1.2 / 0.4 / +0.1    0.2 / 0.2 / +0.0    1.7 / 0.9 / +0.4    |  0.9   0.4
+La Escondida az 40 (2 deg down) · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)               1.2 / 0.4 / +0.1    0.2 / 0.2 / +0.0    1.7 / 0.9 / +0.4    |  0.9   0.4
+La Escondida az 40 (2 deg down) · 21.2 MHz · array, no back lobe at 15 m (1.06 wl)                0.3 / 0.3 / +0.2    0.2 / 0.2 / +0.2    0.4 / 0.4 / -0.1    |  0.7   0.6
+La Escondida az 40 (2 deg down) · 7.1 MHz · dipole at 20 m (0.47 wl)                              0.4 / 0.4 / -0.1    0.5 / 0.5 / -0.5    0.4 / 0.4 / +0.1    |  0.2   0.3
+La Escondida az 40 (2 deg down) · 7.1 MHz · vertical at 7 m (0.17 wl)                             0.4 / 0.4 / +0.0    0.3 / 0.3 / -0.2    0.4 / 0.4 / +0.1    |  0.3   0.6
+La Escondida az 40 (2 deg down) · 3.65 MHz · dipole at 15 m (0.18 wl)                             0.5 / 0.5 / +0.1    0.6 / 0.6 / -0.6    0.5 / 0.5 / +0.3    |  0.4   0.2
+Loanco bluff · 14.15 MHz · dipole at 20 m (0.94 wl)                                               1.5 / 0.6 / +0.1    0.3 / 0.3 / -0.0    2.1 / 1.3 / +0.7    |  0.2   0.1
+Loanco bluff · 14.15 MHz · array, no back lobe at 20 m (0.94 wl)                                  1.4 / 0.6 / +0.1    0.3 / 0.3 / -0.0    2.0 / 1.2 / +0.6    |  0.2   0.1
+Loanco bluff · 21.2 MHz · array, no back lobe at 15 m (1.06 wl)                                   1.0 / 0.4 / -0.0    0.1 / 0.1 / -0.1    1.5 / 0.8 / +0.2    |  0.2   0.1
+Loanco bluff · 7.1 MHz · dipole at 20 m (0.47 wl)                                                 0.6 / 0.7 / +0.3    0.5 / 0.4 / -0.4    0.8 / 0.8 / +0.7    |  0.1   0.1
+Loanco bluff · 7.1 MHz · vertical at 7 m (0.17 wl)                                                0.4 / 0.4 / +0.3    0.1 / 0.1 / -0.0    0.6 / 0.6 / +0.5    |  0.1   0.4
+Loanco bluff · 3.65 MHz · dipole at 15 m (0.18 wl)                                                0.9 / 1.0 / +0.8    0.5 / 0.5 / +0.2    1.2 / 1.1 / +1.1    |  0.2   0.2
+
+PR1T, steep from the foot: weighted rms, median / worst (12 cases)
+                 5-20        21-35
+pe          0.6 / 1.0    1.6 / 2.5
+wide        1.0 / 1.9    2.0 / 2.9
+rayA        1.7 / 8.4    3.7 / 5.9
+ray16       1.0 / 3.6    3.1 / 5.8
+flat        3.9 / 5.3    7.2 / 8.8
+
+El Junco, La Escondida and the Loanco bluff: weighted rms, median / worst (18 cases)
+                 5-20        21-35
+pe          0.2 / 0.6    0.8 / 1.7
+wide        0.2 / 1.4    0.4 / 1.2
+rayA        0.5 / 1.4    0.3 / 3.5
+ray16       1.0 / 2.9    0.3 / 0.7
+flat        2.2 / 2.7    0.7 / 5.3

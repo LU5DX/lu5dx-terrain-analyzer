@@ -322,3 +322,89 @@ antenna at 240 m from 1.83 to 28.4 MHz. Against `mom_v.py` (`pol='h'`), last eig
 
 Not covered: more than about 6 wavelengths of height over terrain. A tall antenna also needs a long profile: the
 ground that reflects towards 2 degrees is at 29 times the height.
+
+## Ground that falls away from the foot of the antenna, and angles above 35 degrees (after v0.89)
+
+Scripts, cases and results: `fullwave/steep_foot/`. Nothing in the engine changed; this is a measurement of where it
+stops being good, made before taking the patterns beyond 35 degrees.
+
+    cd validation/fullwave/steep_foot
+    node foot_cases.js && node report.js foot                  # 75 cases, 2 to 40 degrees
+    node high_cases.js && node report.js high                  # 30 cases, real profiles, 2 to 88 degrees
+    node synthetic_high_cases.js && node report.js synthetic   # 21 cases, simple shapes, 2 to 88 degrees
+    python referee.py foot                                     # only to make the reference again (about 15 minutes)
+
+The reference (`ref_*.json`, method of moments of `mom_v.py`) is stored; the cases are made again by the first command of
+each line. The printed tables are in `results_*.txt`. Errors are in dB against the reference: plain rms, rms weighted by
+power, and the error of the mean power of the band. Sources: an isotropic line source (the pattern of a dipole in the
+vertical plane), a vertical, and three line sources in line with no radiation backwards, standing for a Yagi.
+
+### The limit: a slope that starts under the antenna
+
+**Between 21 and 35 degrees the engine loses accuracy when the ground falls away from the very foot of the antenna.**
+A slope for 400 m from the foot, then flat; dipole at 20 m on 14.15 MHz; published engine, weighted rms:
+
+| slope from the foot | 5 to 20 deg | 21 to 35 deg | mean power, 21 to 35 |
+|---|---|---|---|
+| level | 0.0 | 0.1 | 0.0 |
+| 3 deg down | 0.1 | 0.6 | +0.5 |
+| 6 deg down | 0.2 | 1.3 | +1.1 |
+| 10 deg down | 0.5 | 3.1 | -0.3 |
+| 15 deg down | 1.3 | 3.2 | -2.0 |
+| 20 deg down | 2.3 | 3.8 | -3.1 |
+| 25 deg down | 3.5 | 4.0 | -3.4 |
+| 6 to 20 deg up | 0.2 | 0.8 to 1.2 | -0.7 to -1.1 |
+
+The same slopes at 7.1 MHz (antenna at half a wavelength) stay within 1.1 dB up to 15 degrees down and 1.6 dB at 25.
+
+What it is and what it is not, on the 10 and 20 degree slopes:
+
+- It is the ground of the first 100 m. With 100 m of level ground before the same slope the error between 21 and 35
+  degrees goes from 3.1 and 3.8 dB to 0.5 and 0.4.
+- It is not the radiation towards the back: the array with no back lobe gives 2.9 and 3.3 dB, the dipole 3.1 and 3.8.
+- It is not the ground behind: with the hillside going on up behind the antenna, 3.1 and 4.3 dB.
+- Part of it is the angular filter of the source in `pePattern`, which passes nothing steeper than 42 to 50 degrees: over
+  ground that falls by an angle t, the reflected wave that ends at an elevation a leaves the antenna going down at a + 2t.
+  With the filter moved to 80-89 degrees (`wide_filter.js`) some cases mend (Loanco bluff, 20 m: 1.3 to 0.2 dB; PR1T on
+  80 m: 2.5 to 1.3 and 0.7) and others get worse (PR1T az 270 on 20 m: 1.7 to 2.9). The rest is not explained; the
+  stepped ground of the method is the suspect, not shown.
+
+Real profiles, published engine, weighted rms (`results_foot.txt` has each case):
+
+| profile | slope at the foot | 5 to 20 deg, median / worst | 21 to 35 deg, median / worst |
+|---|---|---|---|
+| PR1T az 30 and az 270 (12 cases) | 14 to 21 deg down | 0.6 / 1.0 | 1.6 / 2.5 |
+| El Junco az 24, La Escondida az 40, Loanco bluff (18 cases) | 2 to 6 deg down | 0.2 / 0.6 | 0.8 / 1.7 |
+
+On PR1T the worst cases are the antennas near one wavelength high on 20 m (2.3 and 2.4 dB, mean power +0.7 dB) and the
+80 m dipole at 15 m (2.5 dB, mean power 2.4 dB low). On 40 m (dipole at 20 m, vertical at 7 m) the error is 0.4 to 0.7 dB.
+Summit or level ground behind makes no difference (within 0.1 dB). Over 5 to 35 degrees the cases that were already in
+this file stay where they were: La Escondida 0.4 dB, Loanco 0.6, El Junco 0.6 to 0.7 (20 m, weighted).
+
+Rays over the same profiles are not a way out below 35 degrees on steep ground: between 21 and 35 degrees on PR1T they
+give 3.1 dB (median) and 5.8 (worst) with a tolerance of a sixteenth of a wavelength, and 3.7 / 5.9 with the tolerance the
+page uses. On the gentle profiles they give 0.3 / 0.7.
+
+### Above 35 degrees: three candidates
+
+The engine gives nothing above 42 to 50 degrees (`high_angles_flat.js`). Candidates, real profiles, weighted rms,
+median / worst (`results_high.txt`):
+
+| | PR1T 36-50 | PR1T 51-70 | PR1T 71-88 | gentle 36-50 | gentle 51-70 | gentle 71-88 |
+|---|---|---|---|---|---|---|
+| rays, tolerance wl/16 | 1.9 / 3.2 | 1.3 / 3.0 | 0.8 / 1.1 | 0.3 / 1.1 | 0.2 / 0.9 | 0.4 / 0.6 |
+| rays, tolerance of the page (10 to 20 m) | 3.2 / 8.8 | 2.7 / 5.8 | 1.4 / 2.2 | 0.3 / 3.0 | 0.3 / 0.7 | 0.2 / 0.9 |
+| full wave, source filter at 80-89 deg | 2.0 / 2.8 | 1.6 / 2.6 | no | 0.8 / 2.2 | 1.0 / 1.6 | no |
+| flat ground | 2.7 / 10.1 | 2.1 / 4.0 | 1.6 / 1.8 | 0.7 / 4.4 | 0.5 / 1.2 | 0.4 / 1.0 |
+
+"Gentle" is El Junco (az 24 and az 355) and La Escondida, first 3 km. On flat ground the full wave with the filter moved is
+exact up to 80 degrees (0.34 dB), at 8 to 10 times the computing time of the 1 to 35 degree run; rays take a few
+milliseconds. On the 21 simple shapes of `results_synthetic.txt` rays with wl/16 stay within 0.9 dB (worst case) from 21 to
+88 degrees. The fine tolerance is for the high angles only: from 5 to 20 degrees it is worse than the full wave on the
+real profiles (1.3 / 2.9 against 0.2 / 0.6 on the gentle ones).
+
+Reading: above 35 degrees, rays over the real profile with a fine tolerance are the best of the three or level with the
+best; where the ground falls steeply from the foot nothing measured here gets under 2 to 3 dB.
+
+Not covered: the join between the two methods near 35 degrees; stacks; 160 m; verticals beyond these cases. The steep real
+profiles are two bearings of one site, sampled every 30 m, without its real ground behind.
