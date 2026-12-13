@@ -21,6 +21,7 @@ From `tests/ui`:
     python test_prn_format.py
     python test_3d_lobe.py
     python test_lobe_compare.py
+    python test_destinations.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -28,6 +29,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | Test | What it covers | Time |
 |---|---|---|
 | `test_prn_format.py` | Parser and figure of merit with a 90-row statistics file (invented numbers) | seconds |
+| `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |
 | `test_3d_lobe.py` | 3D tab: camera controls, lobe, table by bearing, charts, cross hair, layouts | about 1 min |
 | `test_lobe_compare.py` | Lobe store, comparison between antennas, all unrolled lobes at once | about 1.5 min |
 
