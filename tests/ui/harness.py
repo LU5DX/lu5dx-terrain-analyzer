@@ -39,11 +39,15 @@ def serve():
     return srv, 'http://127.0.0.1:%d' % srv.server_address[1]
 
 
-def open_app(pw, width=1500, height=950, scheme='dark', expose=()):
+def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None):
     """Opens the tool. Returns (browser, page, errors, server).
 
     expose: names of top-level constants of the page script to publish on window,
     so a test can read them with page.evaluate (for example expose=('V3', 'LOBE')).
+    watch: names of top-level variables declared as "let NAME = null" whose current value a test
+    needs to read (for example watch=('pat',)); each one is published on window under the same name.
+    terrain: a function (z, x, y) -> PNG bytes of a Terrarium tile, to give a test its own ground;
+    without it every tile is the synthetic one.
     Only the copy served to the test is changed.
     """
     if not os.path.isfile(os.path.join(LEAFLET, 'leaflet.js')):
@@ -57,16 +61,22 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=()):
     def route(r):
         u = r.request.url
         if 'elevation-tiles-prod' in u:
-            r.fulfill(body=tile, content_type='image/png', headers={
+            body = tile
+            if terrain:
+                z, x, y = (int(v) for v in u.split('?')[0].rsplit('.', 1)[0].split('/')[-3:]); body = terrain(z, x, y)
+            r.fulfill(body=body, content_type='image/png', headers={
                 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'x-amz-meta-x-imagery-sources',
                 'x-amz-meta-x-imagery-sources': 'srtm/S38W060.tif, gmted/x.tif'})
         elif 'leaflet.js' in u: r.fulfill(path=os.path.join(LEAFLET, 'leaflet.js'), content_type='text/javascript')
         elif 'leaflet.css' in u: r.fulfill(path=os.path.join(LEAFLET, 'leaflet.css'), content_type='text/css')
-        elif expose and u.split('?')[0].endswith('/index.html'):
+        elif (expose or watch) and u.split('?')[0].endswith('/index.html'):
             s = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
             for name in expose:
                 assert ('const %s = ' % name) in s, 'no top-level const ' + name
                 s = s.replace('const %s = ' % name, 'const %s = window.%s = ' % (name, name), 1)
+            for name in watch:
+                assert ('let %s = null' % name) in s, 'no top-level "let %s = null"' % name
+                s = s.replace('let %s = null' % name, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = null" % (name, name, name), 1)
             r.fulfill(body=s, content_type='text/html')
         elif u.startswith(base): r.continue_()
         else: r.abort()
@@ -114,6 +124,45 @@ def wait_empty(pg, selector, tenths=1200):
         pg.wait_for_timeout(100)
         if pg.inner_text(selector).strip() == '': return True
     return False
+
+
+def column_tile(height_at, lat0, lon0):
+    """A terrain for open_app(terrain=...): the ground depends only on the distance east of the meridian lon0,
+    height_at(metres east) -> metres, so a profile from (lat0, lon0) towards azimuth 90 follows that shape.
+    Returns the function (z, x, y) -> PNG bytes."""
+    import math
+    cache = {}
+    def tile(z, x, y):
+        if (z, x) not in cache:
+            row = []
+            for c in range(256):
+                lon = (x + (c + 0.5) / 256) / 2 ** z * 360 - 180
+                v = height_at((lon - lon0) * math.pi / 180 * 6371008.8 * math.cos(math.radians(lat0))) + 32768
+                row.append((int(v) // 256, int(v) % 256, int((v % 1) * 256)))
+            im = Image.new('RGB', (256, 1)); im.putdata(row); b = io.BytesIO(); im.resize((256, 256), Image.NEAREST).save(b, 'PNG'); cache[(z, x)] = b.getvalue()
+        return cache[(z, x)]
+    return tile
+
+
+SITE = (-37.3217, -59.09)          # where set_site() leaves the antenna: latitude, longitude
+
+
+def profile_shape(name):
+    """Height (m) against distance (m) of a ground of validation/: 'flat', 'escondida', 'junco' or 'pr1t30'. For column_tile."""
+    import json
+    if name == 'flat': return lambda d: 50.0
+    if name == 'pr1t30':
+        rows = [l.split() for l in open(os.path.join(ROOT, 'validation', 'profiles', 'PR1T-torre1-30.00.PRO')).read().splitlines()[1:] if len(l.split()) == 2]
+        pts = [(float(a), float(b)) for a, b in rows]
+    else:
+        f = {'escondida': 'lp1h-la-escondida-az40-80m-caso.json', 'junco': 'hd8r-el-junco-az24-20m-caso.json'}[name]
+        pts = [(q[0], q[1]) for q in json.load(open(os.path.join(ROOT, 'validation', 'cases', f)))['profile']['forward']]
+    def at(d):
+        if d <= pts[0][0]: return pts[0][1]
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            if d <= x1: return z0 + (z1 - z0) * (d - x0) / (x1 - x0)
+        return pts[-1][1]
+    return at
 
 
 class Checks:

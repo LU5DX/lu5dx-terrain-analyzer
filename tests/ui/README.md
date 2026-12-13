@@ -22,6 +22,7 @@ From `tests/ui`:
     python test_3d_lobe.py
     python test_lobe_compare.py
     python test_destinations.py
+    python test_below_35.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -29,6 +30,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | Test | What it covers | Time |
 |---|---|---|
 | `test_prn_format.py` | Parser and figure of merit with a 90-row statistics file (invented numbers) | seconds |
+| `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |
 | `test_3d_lobe.py` | 3D tab: camera controls, lobe, table by bearing, charts, cross hair, layouts | about 1 min |
 | `test_lobe_compare.py` | Lobe store, comparison between antennas, all unrolled lobes at once | about 1.5 min |
@@ -49,3 +51,5 @@ The interface is tested in Spanish, its default language, so the texts looked fo
 
 Statistics files from other sources are not kept in the repository. A test that needs one builds
 it with invented numbers, as `test_prn_format.py` does.
+
+A test can bring its own ground: `open_app(terrain=column_tile(profile_shape('junco'), *SITE))` lays a profile of `validation/` east of the site, so the page works over a known shape instead of the synthetic tile. `watch=('pat',)` lets a test read the pattern the page has worked out.
