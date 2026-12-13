@@ -524,3 +524,58 @@ Zero Clause License (its `LICENSE` file, as of its commit 7d62e86 of 2026-06-04)
 distributing it for any purpose and asks for no notice; that file sets no separate terms for the test profiles. The
 files carry no coordinates: here they are a shape of ground and nothing else, so whatever needs the place itself
 (statistics of arrival angles for that square, the real ground behind the tower) cannot use them.
+
+## The patterns of the antennas at high angles, against NEC-2 (v0.90)
+
+    pip install PyNEC
+    python validation/nec/high_angle_models.py     # writes high_angles_nec.json
+    node validation/nec/high_angles_compare.js      # high_angles_results.txt
+
+What was checked above 35 degrees against the method of moments is the ground, with a dipole and a plain directive source.
+The pattern each antenna of the tool has of its own (`ANTENNAS` in `engine.js`) was set with low angles in mind and is now
+used up to 89 degrees. Here each one is set beside a NEC-2 model, in free space (shape relative to straight ahead) and
+over flat average ground (shape relative to the largest gain of each, so a different free-space gain does not count).
+Largest difference tool - NEC in dB per band of elevation; in brackets, how far down NEC is there.
+
+| antenna, NEC model | 35-50 | 51-65 | 66-80 | 81-89 |
+|---|---|---|---|---|
+| dipole | 0.0 | 0.0 | 0.0 | 0.0 |
+| delta loop (free space; over ground up to 1.1) | +0.3 | +0.3 | +0.3 | +0.3 |
+| Yagi 2 el, 6.1 dBi | -0.6 (-1) | -1.4 (-2) | -3.7 (-4) | -12.5 (-5) |
+| Yagi 3 el, 7.1 dBi | -0.7 (-2) | -1.8 (-4) | -5.6 (-6) | -19.5 (-8) |
+| Yagi 4 el, 8.6 dBi | +0.2 (-3) | -0.7 (-7) | -5.7 (-9) | -24.4 (-11) |
+| Yagi 5 el, 9.6 dBi | +1.1 (-6) | +1.4 (-10) | -5.6 (-14) | -32.1 (-14) |
+| Yagi 6 el, 10.9 dBi | +4.4 (-11) | +5.1 (-13) | -12.1 (-13) | -44.1 (-13) |
+| Yagi 8 el, 12.1 dBi | +6.3 (-12) | -7.8 (-9) | -17.4 (-17) | -60.1 (-19) |
+| vertical on the ground (over ground) | +0.7 (-2) | +1.1 (-6) | +1.4 (-14) | +1.4 (-19) |
+| elevated vertical, base at 0.05 and 0.12 wl (over ground) | +1.0 (-7) | +1.2 (-12) | +1.1 (-14) | +0.9 (-19) |
+| 4 Square, elevated radials, base at 0.05 wl (over ground) | -0.3 (-4) | -2.1 (-8) | -8.1 (-12) | -27.0 (-15) |
+| 4 Square, base at 0.12 wl (over ground) | -0.4 (-7) | -4.4 (-11) | -15.7 (-11) | -38.3 (-10) |
+
+The Yagis of the table are plain designs (elements after NBS Technical Note 688) with the boom scaled so that the gain in
+free space is the one the tool takes for that number of elements. `high_angles_results.txt` also has the NBS designs as
+they are, which have 0.8 to 2.7 dB more gain and a narrower main lobe: against those of 3 to 6 elements the tool is 3 to 13 dB
+high between 35 and 65 degrees, where they are 6 to 18 dB down. So for a Yagi the pattern above 35 degrees depends on the design, more
+so the more elements it has.
+
+Reading: the dipole, the delta loop and the single verticals keep within 1.4 dB up to the zenith. The Yagi pattern of the
+tool, cos^p, goes to nothing at the zenith, where a real Yagi of 2 to 4 elements is 5 to 11 dB under its forward gain: from
+about 50 degrees up the tool gives a small Yagi too little. The 4 Square does the same from about 50 degrees. With 6 and 8
+elements the high angles are side lobes, and no single curve fits two designs.
+
+Aside, not a matter of high angles: the elevated vertical with its base at a quarter wave (10 m on 40 m) has its largest
+gain 2.5 dB under NEC.
+
+### A real flat place as a control
+
+`cases/gf05-pampa-llana-az64-80m-caso.json` is a case exported from the tool in the pampa (GF05hj, azimuth 64, 15 km: 30 m
+between the lowest and the highest point). The terrain does nothing there, and the tool has to say so: `tests/engine.test.js`
+(group 21) holds the rays from 36 to 89 degrees and the full wave from 1 to 35 to flat ground (0.31 and 0.13 dB for the
+2-element Yagi on 80 m at 23 m of the case; 0.28 and 0.17 dB for a dipole on 40 m at 20 m).
+
+The same profile shows what the fine tolerance does with the small ripples of the elevation data (1 to 2 m): with a
+sixteenth of a wavelength the rays follow them, and a vertical on 40 m moves up to 1.3 dB away from the method of moments
+between 36 and 88 degrees (0.8 dB with an eighth), while the method of moments over that profile stays within 0.6 dB of flat
+ground. On 20 m a horizontal antenna at 20 m is 1.9 dB off flat ground at 36 degrees by the method of moments itself: the
+first 60 m rise 1 m, and that moves the null next to that angle.
+

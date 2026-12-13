@@ -305,6 +305,9 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
    - Ray Tracer: arrastre para ver un tramo lejano (hoy el zoom deja la antena fija a la izquierda); apuntar en pantalla táctil; un clic a menos de 7 px de un rayo fijo no agrega otro.
    - 3D: etiquetas de torres que se pisan cuando están juntas; transparencia del lóbulo sin ordenar caras; clic sobre la superficie para fijar el azimut; cobertura satelital; el 3D dentro del reporte.
    - Destinos: campo propio para la base de la vertical (hoy la toma de la antena 1 de Terreno).
+   - Destinos: el barrido tarda 28 % más que en la v0.89 con cinco bandas (rayos por encima de 35,5° para los destinos con tiempo ahí arriba). Se puede bajar: calcular esos rayos solo en los ángulos que el destino pesa, o interpolar en altura como la onda completa. Sin medir.
+   - Planificación: si el sitio se mueve lejos y el proyecto tiene torres, las torres quedan donde estaban, sin aviso, y los cálculos usan su perfil (un proyecto de El Junco llevado a GF05 dio −2,6 dB de efecto del terreno en la pampa). Hace falta un aviso, o preguntar si las torres se mueven con el sitio.
+   - Rayos por encima de 35°: la tolerancia de un dieciseisavo de onda sigue las ondulaciones de 1 a 2 m de los datos de elevación; en terreno llano real una vertical en 40 m se aparta hasta 1,3 dB del método de momentos (0,8 dB con un octavo). Evaluar un piso para la tolerancia atado a la exactitud vertical de los datos.
 6. **Agua y terreno bajo.** Lagos por encima del nivel del mar no se detectan; el terreno a 1,5 m o menos se toma como mar, también en medio del perfil; el método de rayos todavía corta en la primera costa. Suelo por tramos y agua dulce como tipo de suelo no están.
 7. **Estadísticas de ángulos propias (.PRN).** Proyecto aparte, en otro chat y otro repositorio; ver `PRN-GENERATOR-HANDOFF.md`. Cuando exista la base, la herramienta la carga sola por locator y hay que ampliar el tope de destinos y la tabla `REGION`.
 8. **Documentación en MkDocs** (sección 9 de este archivo), en otro chat.
@@ -455,4 +458,10 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - Time of the sweep, same machine, 12 real destinations of GF05 (two of them with time above 35 degrees on 20 m), heights 3 to 40 m: v0.89 19 s on one band and 104 s on five; now 22 s and 133 s. The difference is the rays above 35.5 degrees for the destinations that need them.
 - Holes above 40 degrees against the referee (`validation/fullwave/steep_foot/holes_check.js`): 3000 points, a hole with both 1043, with the rays only 102 (3.4 %), with the referee only 79 (2.6 %); 55 of the 102 have the referee between 2 and 3 dB.
 - Tests: `tests/ui/test_fom.py` (with `fixtures_v089/`: a project export and an exported report page made with the page of v0.89).
+
+### Between steps 2 and 3 — the antenna patterns at high angles, and a flat control case
+
+- `validation/nec/high_angle_models.py` and `high_angles_compare.js`: every antenna of the tool beside a NEC-2 model from 35 to 89 degrees (table in `validation/README.md`). Dipole, delta loop and single verticals within 1.4 dB. Yagis of 2 to 4 elements: the tool gives too little from about 50 degrees up (its cos^p goes to nothing at the zenith; NEC has 5 to 11 dB under the forward gain there). 4 Square: the same. Yagis of 6 and 8 elements: side lobes, design by design. Whether and how to correct is to be decided; a floor added above 35 degrees fits the 2 to 4 element designs within 1 dB.
+- `validation/cases/gf05-pampa-llana-az64-80m-caso.json`: real flat ground as a control, tested in `tests/engine.test.js` (group 21).
+- For step 3: "Peak gain" and "Peak over flat ground" have to look for the maximum over the whole range (with CX and a Yagi at 23 m on 80 m they show the edge of the chart, 35 degrees).
 

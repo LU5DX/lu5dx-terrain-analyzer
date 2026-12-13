@@ -174,4 +174,19 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
     ok('full wave: the angles up to 35.5 do not depend on asking up to 40', a35.every((_, i) => p.field[i] === q.field[i] && p.phasor[i][0] === q.phasor[i][0] && p.phasor[i][1] === q.phasor[i][1])); }
 }
 
+// 21. a real flat place as a control (validation/cases/gf05-pampa-llana-az64-80m-caso.json: the pampa, 15 km with 30 m between the
+// lowest and the highest point): the terrain does nothing there, so the rays above 35 degrees, over the profile simplified to a
+// sixteenth of a wavelength, give flat ground, and so does the full wave below
+{ const c = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'validation', 'cases', 'gf05-pampa-llana-az64-80m-caso.json'), 'utf8')), db = v => 20 * Math.log10(Math.max(v, 1e-9));
+  const F = c.profile.forward, B = c.profile.back.slice().sort((p, q) => p[0] - q[0]), X = [...B.map(q => q[0]), ...F.map(q => q[0])], Z = [...B.map(q => q[1]), ...F.map(q => q[1])];
+  X.unshift(X[0] - 50000); Z.unshift(Z[0]); X.push(X[X.length - 1] + 200000); Z.push(Z[Z.length - 1]);
+  const hi = [], lo = []; for (let a = 36; a <= 89; a++) hi.push(a); for (let a = 1; a <= 35; a++) lo.push(a);
+  const far = (a, b) => { const pk = Math.max(...b); return Math.max(...a.map((v, i) => (b[i] > pk / 10 ? Math.abs(db(v) - db(b[i])) : 0))); };
+  for (const [f, h, type, name] of [[c.freqMHz, c.centreHeight, c.antenna.type, 'the antenna of the case, a 2-element Yagi on 80 m at 23 m'], [7.1, 20, 'dip', 'a dipole on 40 m at 20 m']]) {
+    const A = E.ANTENNAS[type], base = { h, fMHz: f, pol: A.pol, pattern: A.pattern }, keep = E.simplify(X, Z, 299.792458 / f * E.JOIN.tolWl), flat = an => E.elevationPattern({ ...base, xs: [-50000, 0, 200000], zs: [0, 0, 0], angles: an }).field;
+    const d1 = far(E.elevationPattern({ ...base, xs: keep.map(i => X[i]), zs: keep.map(i => Z[i]), angles: hi }).field, flat(hi)), d2 = far(E.pePattern({ ...base, xs: F.map(q => q[0]), zs: F.map(q => q[1]), angles: lo }).field, flat(lo));
+    ok(`flat pampa, ${name}: rays from 36 to 89 degrees = flat ground within 0.5 dB`, d1 < 0.5, 'largest ' + d1.toFixed(2) + ' dB');
+    ok(`flat pampa, ${name}: full wave from 1 to 35 degrees = flat ground within 0.3 dB`, d2 < 0.3, 'largest ' + d2.toFixed(2) + ' dB'); }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);
