@@ -1,0 +1,15 @@
+angles from 40 to 89 degrees, 15 grounds and bands, four heights each: 3000 points
+hole with both: 1043   with the rays only: 102 (3.4 %)   with the referee only: 79 (2.6 %)   with neither: 1776
+  Flat ground          both  190   rays only   1   referee only   0   of 600
+  La Escondida az 40   both  176   rays only  12   referee only   7   of 600
+  El Junco az 24       both  159   rays only  27   referee only  13   of 600
+  PR1T az 270          both  271   rays only  27   referee only  31   of 600
+  PR1T az 30           both  247   rays only  35   referee only  28   of 600
+holes of the rays alone, by how far they are from the referee: gap with the rays / gap with the referee (a hole needs more than 3 dB)
+  25.3 / 2.8 dB   PR1T az 270 20 m 2 wl at 44 deg
+  8.8 / 0.5 dB   PR1T az 270 20 m 1 wl at 46 deg
+  8.0 / 0.0 dB   PR1T az 30 20 m 0.5 wl at 40 deg
+  10.2 / 3.0 dB   PR1T az 30 10 m 2 wl at 58 deg
+  8.2 / 1.3 dB   PR1T az 270 40 m 0.5 wl at 45 deg
+  8.6 / 2.5 dB   PR1T az 30 10 m 1.5 wl at 70 deg
+of the 102 holes of the rays alone, 55 have the referee between 2 and 3 dB: the same dip, just under the mark

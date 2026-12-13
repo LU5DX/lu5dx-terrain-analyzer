@@ -451,6 +451,29 @@ pattern as the tool builds it (`engine.js`: `JOIN`, `joinField`), weighted rms a
 Not measured: ground that rises steeply from the foot, on real profiles. The simple slopes of 6 to 20 degrees up give 0.8
 to 1.2 dB between 21 and 35 degrees; their effect on the figure of merit was not worked out.
 
+### Holes above 40 degrees
+
+    node fom_cases.js && node holes_check.js        # results_holes.txt
+
+The guided report marks a hole where what is installed is more than 3 dB under what the best height would give at an angle
+needed 5 % of the time or more. Since v0.90 it looks up to 90 degrees, and above 40 the pattern is rays, whose nulls are
+narrower and deeper than the real ones. Do they make holes that are not there? For the 15 grounds and bands of
+`fom_cases.js`, each of the four heights in turn as "installed" and the best of the four at each angle as the reference,
+every whole degree from 40 to 89 was marked with the rays and with the referee: 3000 points.
+
+| | points |
+|---|---|
+| hole with both | 1043 |
+| hole with the rays only | 102 (3.4 %) |
+| hole with the referee only | 79 (2.6 %) |
+| no hole with either | 1776 |
+
+Of the 102 holes of the rays alone, 55 have the referee between 2 and 3 dB (the same dip, just under the mark). The rest
+are on the sloping grounds: 1 on flat ground, 12 on La Escondida, 27 on El Junco, 27 and 35 on PR1T; the furthest is a
+null of the rays 25 dB deep where the referee has 2.8 dB (PR1T az 270, 20 m, 2 wavelengths, 44 degrees). The rays miss
+about as many holes as they add. Whole degrees were used, without the 1.25 degree average of the page, which is the harder
+case for a narrow null.
+
 ### What it does to the figure of merit
 
     node fom_cases.js && node fom_report.js        # python fom_referee.py makes ref_fom.json again (about 20 minutes, 4 GB)

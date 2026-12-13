@@ -24,6 +24,7 @@ From `tests/ui`:
     python test_destinations.py
     python test_below_35.py
     python test_high_angles.py
+    python test_fom.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -31,6 +32,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | Test | What it covers | Time |
 |---|---|---|
 | `test_prn_format.py` | Parser and figure of merit with a 90-row statistics file (invented numbers) | seconds |
+| `test_fom.py` | The two figures of merit (the full-range one ranks, the one of HFTA shows where it differs) in Terrain, Destinations and the guided report; a project and an exported report page of v0.89 (`fixtures_v089/`) still open, the report labelled as 1 to 35 degrees | about 60 s |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |
 | `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |

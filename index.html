@@ -733,8 +733,10 @@ const GEO = (() => {
   }
   // Figure of merit, as HFTA defines it: the gain at each whole degree from 1 to 35, weighted in power by the share of
   // the time that angle is needed. gainAt(angle) in dBi; pct[angle] in percent. Returns dBi, or null when the band never opens.
-  function figureOfMerit(gainAt, pct) {
-    let sum = 0, w = 0; for (let a = 1; a <= 35; a++) { const q = (pct[a] || 0) / 100; sum += q * 10 ** (gainAt(a) / 10); w += q; }
+  // top = 90 gives the same sum over the whole range of the statistics, 1 to 90 degrees: the figure the tool ranks by since
+  // v0.90. The two are the same number whenever the statistics have nothing above 35 degrees.
+  function figureOfMerit(gainAt, pct, top = 35) {
+    let sum = 0, w = 0; for (let a = 1; a <= top; a++) { const q = (pct[a] || 0) / 100; sum += q * 10 ** (gainAt(a) / 10); w += q; }
     return w > 0 && sum > 0 ? 10 * Math.log10(sum) : null;
   }
   function sanitizeAoa(a) {
@@ -885,7 +887,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     dEmpty: 'Todavía no hay resultados. Cargá los archivos y tocá Calcular.', dStale: 'Cambió la configuración: estos resultados son de la anterior. Tocá Calcular.', dWork: (c, k, n) => `Calculando ${c} (${k} de ${n})…`, dDone: (n, sec) => `${n} destinos en ${sec} s`,
     dFixed: 'a nivel del suelo', dBase: h => `base a ${h} m`, dNowBar: 'altura actual',
     dVert: 'En las bandas con vertical no se barre la altura: para una vertical lo que cuenta es dónde está parada, no a qué altura. La tabla da la figura de mérito de cada destino, con la base a nivel del suelo o, con radiales elevados, a la altura de la antena 1 del tab Terreno (hasta 10 m). Con varios lugares, el de cada destino es el mejor lugar.',
-    dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Altura recomendada" es la cima de la primera loma de la curva que llega a menos de 0,5 dB del máximo: las demás lomas se listan al lado con cuánto quedan por debajo del máximo, y el máximo absoluto se marca con un círculo vacío en el gráfico. El peso de cada destino (0 lo ignora) decide cuánto cuenta en la altura única para todos. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
+    dNear: 'La figura de mérito suma todos los ángulos de la estadística, de 1° a 90°. HFTA suma de 1° a 35°. Para un destino lejano las dos cuentas dan lo mismo, porque todo llega por debajo de 35°. Para un destino cercano, buena parte del tiempo los ángulos que hacen falta están por encima de 35°: ahí las dos figuras difieren, y la altura recomendada acá puede no ser la que daría HFTA, porque esta cuenta también pondera esos ángulos altos. Cuando difieren se muestran las dos, la de 1° a 35° en la columna «FOM 1–35°».', dNote: 'Para cada banda y cada destino: perfil del terreno en su azimut, y la figura de mérito con la antena a cada altura. "Altura recomendada" es la cima de la primera loma de la curva que llega a menos de 0,5 dB del máximo: las demás lomas se listan al lado con cuánto quedan por debajo del máximo, y el máximo absoluto se marca con un círculo vacío en el gráfico. El peso de cada destino (0 lo ignora) decide cuánto cuenta en la altura única para todos. Un "≥" o "≤" delante de la altura indica que el máximo cayó en el borde de las alturas probadas: el óptimo real puede estar más allá. El azimut de cada destino apunta a un punto de referencia de la región y se puede corregir. Una antena sola, sin apilar.',
     tabTerrain: 'Terreno', tabPlan: 'Planificación', go: 'Ir', qPh: 'Locator o lat, lon', qBad: 'No lo entiendo. Ejemplos: FF34qk  ·  -35.5769, -72.6165', cPos: 'Posición', pCentre: 'Centro del mapa', pCur: 'Cursor',
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
@@ -920,7 +922,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     pCurv: 'Tener en cuenta la curvatura de la Tierra (radio efectivo 4/3): a 14 km el suelo queda 12 m más abajo, a 50 km 147 m. Vale para este diagrama y para Destinos; el gráfico del perfil muestra las alturas sobre el nivel del mar.', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
     stName: l => `Stack ${l}`, stNeed: 'Tildá «Stack» en dos o más antenas horizontales para ver el stack: alimentadas en fase, con la potencia repartida en partes iguales y sin acoplamiento entre ellas.', stHave: l => `Stack de las antenas ${l}: potencia repartida en partes iguales, sin acoplamiento entre ellas. El trazo blanco grueso usa la fase de cada fila (retraso en grados; 0 en todas = en fase). Las antenas del stack quedan en trazo fino.`,
     elAdd: '+ Agregar antena', elAddHint: 'Hasta 6, para comparar tipos y alturas en la misma banda y con el mismo .PRN.', elDel: 'Quitar', ctHL: 'Alt. λ', ttHL: 'Altura del centro de radiación en longitudes de onda.', ttMid: 'Centro del stack (a mitad de camino entre la antena más baja y la más alta), en longitudes de onda.', ctSep: 'Sep. λ', ttSep: 'Separación con la antena de abajo en el stack, en longitudes de onda. Por debajo de 0,67 el cálculo, que no incluye el acoplamiento, muestra más ganancia que la real.', ttSepLow: 'Menos de 0,67 longitudes de onda: la ganancia del stack sale sobrestimada.', ctPk: 'G máx.', ttPk: 'Ganancia máxima sobre el terreno real y ángulo de elevación donde ocurre.', ctLow: '2°–12°', ttLow: 'Promedio de 2° a 12° de elevación respecto del mismo caso sobre terreno plano.', ctFom: 'FOM', ttFom: 'Figura de mérito (FOM).', ctVs: 'vs mejor', ttVs: 'Diferencia de figura de mérito con la mejor opción de la tabla.', ctFomF: 'FOM plano', ttFomF: 'Figura de mérito de la misma antena sobre terreno plano.', ctEff: 'Terreno', ctWin: 'Mejor', ttWin: 'Porcentaje del tiempo (según el .PRN) en que esta opción da más ganancia que todas las demás de la tabla.', ctNear: '≤ 1 dB', ttNear: 'Porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.',
-    cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Fig. de mérito sobre plano', cEff: 'Efecto del terreno', fomTip: 'Ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo (1° a 35°, del .PRN). No es la ganancia en un ángulo.', effTip: 'Figura de mérito sobre el terreno real menos la misma sobre terreno plano.', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
+    cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Fig. de mérito sobre plano', cEff: 'Efecto del terreno', fomTip: 'Ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo (1° a 90°, del .PRN). No es la ganancia en un ángulo.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'La misma figura sumando solo de 1° a 35°, que es como la calcula HFTA. Difiere de la principal cuando parte del tiempo los ángulos que hacen falta están por encima de 35°.', fomSame: 'La figura de mérito coincide con la de HFTA (1° a 35°): estas estadísticas no tienen nada por encima de 35°.', fomTwo: 'La figura de mérito suma de 1° a 90°. La columna «FOM 1–35°» es la misma cuenta hasta 35°, como la hace HFTA: con parte del tiempo por encima de 35°, las dos difieren y la herramienta ordena por la de rango completo.', effTip: 'Figura de mérito sobre el terreno real menos la misma sobre terreno plano.', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
     patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
@@ -974,7 +976,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     dEmpty: 'No results yet. Load the files and press Calculate.', dStale: 'The settings changed: these results belong to the previous ones. Press Calculate.', dWork: (c, k, n) => `Calculating ${c} (${k} of ${n})…`, dDone: (n, sec) => `${n} destinations in ${sec} s`,
     dFixed: 'at ground level', dBase: h => `base at ${h} m`, dNowBar: 'current height',
     dVert: 'Bands with a vertical are not swept in height: for a vertical what counts is where it stands, not how high. The table gives the figure of merit for each destination, with the base at ground level or, with elevated radials, at the height of antenna 1 of the Terrain tab (up to 10 m). With several places, the one of each destination is the best place.',
-    dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the top of the first hump of the curve that comes within 0.5 dB of the maximum: the other humps are listed beside it with how far under the maximum they are, and the absolute maximum is marked with a hollow circle on the chart. The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. One antenna per band, no stacking.',
+    dNear: 'The figure of merit sums every angle of the statistics, from 1 to 90 degrees. HFTA sums from 1 to 35. For a far destination the two sums give the same, because everything arrives below 35 degrees. For a near destination the angles needed are above 35 degrees a good part of the time: there the two figures differ, and the height recommended here may not be the one HFTA would give, because this sum weighs those high angles too. Where they differ both are shown, the one of 1 to 35 degrees in the column “FOM 1–35°”.', dNote: 'For each band and each destination: the terrain profile on its azimuth, and the figure of merit with the antenna at each height. "Recommended height" is the top of the first hump of the curve that comes within 0.5 dB of the maximum: the other humps are listed beside it with how far under the maximum they are, and the absolute maximum is marked with a hollow circle on the chart. The weight of each destination (0 ignores it) decides how much it counts in the single height for all. A "≥" or "≤" before a height means the maximum fell on the edge of the heights tried: the true optimum may lie beyond. Each destination\'s azimuth points at a reference point of the region and can be corrected. One antenna per band, no stacking.',
     tabTerrain: 'Terrain', tabPlan: 'Planning', go: 'Go', qPh: 'Locator or lat, lon', qBad: 'Not understood. Examples: FF34qk  ·  -35.5769, -72.6165', cPos: 'Position', pCentre: 'Map centre', pCur: 'Cursor',
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
@@ -1009,7 +1011,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     pCurv: 'Take the curvature of the Earth into account (4/3 effective radius): at 14 km the ground lies 12 m lower, at 50 km 147 m. It applies to this pattern and to Destinations; the profile chart shows heights above sea level.', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
     stName: l => `Stack ${l}`, stNeed: 'Tick “Stack” on two or more horizontal antennas to see the stack: fed in phase, with the power split equally and no coupling between them.', stHave: l => `Stack of antennas ${l}: power split equally, no coupling between them. The thick white line uses the phase of each row (lag in degrees; 0 on all of them = in phase). The antennas of the stack are drawn thin.`,
     elAdd: '+ Add antenna', elAddHint: 'Up to 6, to compare types and heights on the same band and with the same .PRN.', elDel: 'Remove', ctHL: 'Hgt λ', ttHL: 'Height of the radiating centre in wavelengths.', ttMid: 'Middle of the stack (half way between the lowest and the highest antenna), in wavelengths.', ctSep: 'Sep. λ', ttSep: 'Spacing to the antenna below in the stack, in wavelengths. Under 0.67 the calculation, which leaves out the coupling, shows more gain than there really is.', ttSepLow: 'Less than 0.67 wavelengths: the gain of the stack is overstated.', ctPk: 'Peak', ttPk: 'Peak gain over the real terrain and the elevation angle where it happens.', ctLow: '2°–12°', ttLow: 'Average from 2° to 12° of elevation against the same case over flat ground.', ctFom: 'FOM', ttFom: 'Figure of merit (FOM).', ctVs: 'vs best', ttVs: 'Difference in figure of merit with the best option of the table.', ctFomF: 'FOM flat', ttFomF: 'Figure of merit of the same antenna over flat ground.', ctEff: 'Terrain', ctWin: 'Best', ttWin: 'Share of the time (from the .PRN) in which this option gives more gain than every other one in the table.', ctNear: '≤ 1 dB', ttNear: 'Share of the time in which it is the best or within 1 dB of the best.',
-    cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Figure of merit, flat ground', cEff: 'Terrain effect', fomTip: 'Gain weighted by the share of the time each angle is needed (1° to 35°, from the .PRN). It is not the gain at one angle.', effTip: 'Figure of merit over the real terrain minus the same over flat ground.', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
+    cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Figure of merit, flat ground', cEff: 'Terrain effect', fomTip: 'Gain weighted by the share of the time each angle is needed (1 to 90 degrees, from the .PRN). It is not the gain at one angle.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'The same figure summed from 1 to 35 degrees only, which is how HFTA works it out. It differs from the main one when part of the time the angles needed are above 35 degrees.', fomSame: 'The figure of merit is the same as the one of HFTA (1 to 35 degrees): these statistics have nothing above 35 degrees.', fomTwo: 'The figure of merit sums from 1 to 90 degrees. The column “FOM 1–35°” is the same sum up to 35 degrees, as HFTA does it: with part of the time above 35 degrees the two differ, and the tool ranks by the full-range one.', effTip: 'Figure of merit over the real terrain minus the same over flat ground.', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
     patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
@@ -1347,6 +1349,10 @@ const EL = ['dip', 'dl', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'], 
 const PANG90 = (() => { const a = []; for (let i = 1; i <= 360; i++) a.push(i / 4); return a; })(), G90 = [0.01, 0.01, ...PANG90, 90, 90];
 const JOIN = typeof TA_ENGINE !== 'undefined' ? TA_ENGINE.JOIN : { from: 35.5, to: 40, tolWl: 1 / 16 }, HI0 = G90.findIndex(a => a >= JOIN.from), G_PE = G90.slice(0, G90.findIndex(a => a > JOIN.to)), G_HI = G90.slice(HI0);
 const avg90 = (fld, gain) => PANG90.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
+// The two figures of merit of a curve of 360 points: the one the tool ranks by (1 to 90 degrees) and the one of HFTA (1 to 35).
+// They are shown side by side only where they differ.
+const FOM_TOP = 90, fomFull = (c90, pct) => GEO.figureOfMerit(a => c90[a * 4 - 1], pct, FOM_TOP), fomHfta = (c, pct) => GEO.figureOfMerit(a => c[a * 4 - 1], pct);
+const fomDiff = (a, b) => (a == null || b == null ? (a == null) !== (b == null) : Math.abs(a - b) >= 0.05), above35 = pct => !!pct && pct.some((v, a) => a > 35 && v > 0);
 // one curve over G90 from the part of each method: low[k] for the points of G_PE, high[k - HI0] for the points of G_HI
 const join90 = (low, high) => G90.map((a, k) => (k < HI0 ? low[k] : k >= low.length ? high[k - HI0] : TA_ENGINE.joinField(a, low[k], high[k - HI0])));
 const PGRID = [0.01, 0.01, ...PANG, 35.25, 35.5], avg5 = (fld, gain) => PANG.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
@@ -1596,8 +1602,8 @@ function renderPattern() {
   // statistics of the angles needed: figure of merit, and bars behind the curves
   const pct = aoaPct(), at = arr => a => arr[a * 4 - 1];
   if (pct) {
-    const fr = GEO.figureOfMerit(at(pat.real), pct), ff = GEO.figureOfMerit(at(pat.flat), pct);
-    if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1), signed1(fr - ff)); }
+    const fr = fomFull(pat.real90, pct), ff = fomFull(pat.flat90, pct), frH = fomHfta(pat.real, pct);
+    if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1), signed1(fr - ff)) + (fomDiff(fr, frH) ? ' · ' + t('fomHfta')(frH == null ? '—' : fmt(frH, 1) + ' dBi') : ''); }
   } else $('vFomS').textContent = t(S.aoa ? 'fomNo' : 'fomNeed');
   const multi = pat.all.length > 1, stk = pat.stack, inSt = k => !!stk && stk.idx.includes(k), top = Math.ceil((Math.max(pat.all.length < 2 ? pat.flat[ifl] : -99, stk ? Math.max(...stk.real) : -99, stk && stk.oop ? Math.max(...stk.oop.real) : -99, ...pat.all.map(q => Math.max(...q.real))) + 1) / 5) * 5, lo = top - 35;
   const X = a => m.l + (PW - m.l - m.r) * a / 35, Y = v => m.t + (PH - m.t - m.b) * (top - Math.max(lo, v)) / (top - lo);
@@ -1623,20 +1629,20 @@ function renderPattern() {
   document.querySelector('[data-i="lgFlat"]').parentElement.hidden = multi;
   if (multi) {
     const line = q => { const i = pk(q.real); let a1 = 0, a2 = 0; PANG.forEach((a, j) => { if (a >= 2 && a <= 12) { a1 += 10 ** (q.real[j] / 10); a2 += 10 ** (q.flat[j] / 10); } });
-      return { q, i, low: 10 * Math.log10(a1 / a2), fom: pct ? GEO.figureOfMerit(at(q.real), pct) : null, fomF: pct ? GEO.figureOfMerit(at(q.flat), pct) : null }; };
+      return { q, i, low: 10 * Math.log10(a1 / a2), fom: pct ? fomFull(q.real90, pct) : null, fomF: pct ? fomFull(q.flat90, pct) : null, fomH: pct ? fomHfta(q.real, pct) : null }; };
     const rows = pat.all.map(line), sl = stk ? stk.idx.map(i => i + 1).join(' + ') : '';
     if (stk) rows.push({ ...line(stk), stack: stk.anyPh ? t('stPh')(sl, stk.idx.map(i => (pat.all[i].ant.ph || 0) + '°').join(' / ')) : t('stName')(sl) });
     if (stk && stk.oop) rows.push({ ...line(stk.oop), stack: t('stPh')(sl, t('stIn')), dash: true });
-    // share of the time (weights of the .PRN, 1 to 35 degrees) in which each option is the best one, or within 1 dB of the best
+    // share of the time (weights of the .PRN, 1 to 90 degrees) in which each option is the best one, or within 1 dB of the best
     if (pct) { let tot = 0; for (const r of rows) { r.best = 0; r.near = 0; }
-      for (let a = 1; a <= 35; a++) { const w = pct[a] || 0; if (!w) continue; tot += w; const top1 = Math.max(...rows.map(r => r.q.real[a * 4 - 1]));
-        let won = false; for (const r of rows) { const v = r.q.real[a * 4 - 1]; if (v >= top1 - 1) r.near += w; if (!won && v >= top1 - 1e-9) { r.best += w; won = true; } } }
+      for (let a = 1; a <= FOM_TOP; a++) { const w = pct[a] || 0; if (!w) continue; tot += w; const top1 = Math.max(...rows.map(r => r.q.real90[a * 4 - 1]));
+        let won = false; for (const r of rows) { const v = r.q.real90[a * 4 - 1]; if (v >= top1 - 1) r.near += w; if (!won && v >= top1 - 1e-9) { r.best += w; won = true; } } }
       for (const r of rows) { r.best = tot ? 100 * r.best / tot : null; r.near = tot ? 100 * r.near / tot : null; } }
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real[r.i]));
-    $('cmpNote').hidden = !haveFom; const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
+    const hfCol = haveFom && rows.some(r => fomDiff(r.fom, r.fomH)); $('cmpNote').hidden = !haveFom; $('cmpNote').textContent = t('cmpNote') + ' ' + t(hfCol ? 'fomTwo' : 'fomSame'); const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
     // short headers, each explained on hover; heights also in wavelengths, and for a stack the spacing to the antenna below
     const lamT = elLam(), sIdx = stk ? stk.idx.slice().sort((a, b) => elHeight(pat.all[a].ant) - elHeight(pat.all[b].ant)) : [], sepOf = i => { const k = sIdx.indexOf(i); return k > 0 ? (elHeight(pat.all[i].ant) - elHeight(pat.all[sIdx[k - 1]].ant)) / lamT : null; }, sMid = sIdx.length ? (elHeight(pat.all[sIdx[0]].ant) + elHeight(pat.all[sIdx[sIdx.length - 1]].ant)) / 2 / lamT : null;
-    thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n hr'], [t('ctHL'), 'n', t('ttHL')], ...(stk ? [[t('ctSep'), 'n', t('ttSep')]] : []), [t('ctPk'), 'n', t('ttPk')], [t('ctLow'), 'n', t('ttLow')], ...(haveFom ? [[t('ctFom'), 'n', t('ttFom') + ' ' + t('fomTip')], [t('ctVs'), 'n', t('ttVs')], [t('ctFomF'), 'n', t('ttFomF') + ' ' + t('fomTip')], [t('ctEff'), 'n', t('effTip')], [t('ctWin'), 'n', t('ttWin')], [t('ctNear'), 'n', t('ttNear')]] : [])]); const tb = $('cmpTable').createTBody();
+    thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n hr'], [t('ctHL'), 'n', t('ttHL')], ...(stk ? [[t('ctSep'), 'n', t('ttSep')]] : []), [t('ctPk'), 'n', t('ttPk')], [t('ctLow'), 'n', t('ttLow')], ...(haveFom ? [[t('ctFom'), 'n', t('ttFom') + ' ' + t('fomTip')], ...(hfCol ? [[t('ctFomH'), 'n', t('ttFomH')]] : []), [t('ctVs'), 'n', t('ttVs')], [t('ctFomF'), 'n', t('ttFomF') + ' ' + t('fomTip')], [t('ctEff'), 'n', t('effTip')], [t('ctWin'), 'n', t('ttWin')], [t('ctNear'), 'n', t('ttNear')]] : [])]); const tb = $('cmpTable').createTBody();
     const hOf = A => (A.type === 'vg' ? '—' : fmt(isVE(A.type) ? Math.min(VE_MAX, A.h) : A.h, 1));
     rows.forEach((r, k) => { const tr = tb.insertRow(), A = r.q.ant, c0 = tdc(tr), sw = mk('i', 'sw'), col = r.stack ? 'var(--ink)' : ACOL[k], name = r.stack || (k + 1) + ' · ' + t('el_' + A.type);
       sw.style.background = col; c0.append(sw, name); if (r.stack) tr.className = 'first'; else if (A.hide) { tr.className = 'dim'; tr.title = t('stHide'); }
@@ -1644,7 +1650,7 @@ function renderPattern() {
       tdc(tr, r.stack ? stk.idx.map(i => hOf(pat.all[i].ant)).join(' / ') + ' m' : A.type === 'vg' ? '—' : hOf(A) + ' m', 'n');
       { const c = tdc(tr, r.stack ? (r.dash || sMid == null ? '—' : fmt(sMid, 2)) : fmt(elHeight(A) / lamT, 2), 'n'); if (r.stack) c.title = t('ttMid'); if (stk) { const sp = r.stack ? null : sepOf(k), c2 = tdc(tr, sp == null ? '—' : fmt(sp, 2), 'n'); if (sp != null && sp < 0.67 - 1e-9) { c2.style.color = 'var(--warn)'; c2.title = t('ttSepLow'); } } }
       tdc(tr, fmt(r.q.real[r.i], 1) + ' dBi · ' + fmt(PANG[r.i], 1) + '°', 'n' + (!haveFom && r.q.real[r.i] >= bestP - 1e-9 ? ' hl' : '')); tdc(tr, signed1(r.low) + ' dB', 'n');
-      if (haveFom) { const best = r.fom != null && r.fom >= bestF - 1e-9; tdc(tr, r.fom == null ? '—' : fmt(r.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, r.fom == null ? '—' : best ? '—' : signed1(r.fom - bestF) + ' dB', 'n'); tdc(tr, r.fomF == null ? '—' : fmt(r.fomF, 1) + ' dBi', 'n'); tdc(tr, r.fom == null || r.fomF == null ? '—' : signed1(r.fom - r.fomF) + ' dB', 'n'); tdc(tr, r.best == null ? '—' : fmt(r.best, 0) + ' %', 'n'); tdc(tr, r.near == null ? '—' : fmt(r.near, 0) + ' %', 'n'); }
+      if (haveFom) { const best = r.fom != null && r.fom >= bestF - 1e-9; tdc(tr, r.fom == null ? '—' : fmt(r.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); if (hfCol) tdc(tr, r.fomH == null ? '—' : fmt(r.fomH, 1) + ' dBi', 'n'); tdc(tr, r.fom == null ? '—' : best ? '—' : signed1(r.fom - bestF) + ' dB', 'n'); tdc(tr, r.fomF == null ? '—' : fmt(r.fomF, 1) + ' dBi', 'n'); tdc(tr, r.fom == null || r.fomF == null ? '—' : signed1(r.fom - r.fomF) + ' dB', 'n'); tdc(tr, r.best == null ? '—' : fmt(r.best, 0) + ' %', 'n'); tdc(tr, r.near == null ? '—' : fmt(r.near, 0) + ' %', 'n'); }
       const it = mk('span'), li = mk('i'); li.style.borderTopColor = col; if (r.stack) { li.style.borderTopWidth = '4px'; if (r.dash) li.style.borderTopStyle = 'dashed'; } else if (ADASH[k]) li.style.borderTopStyle = 'dashed'; it.append(li, r.stack ? name : (k + 1) + ' · ' + antLabel(A) + (A.tw ? ' · ' + twLab(A.tw) : '')); if (r.stack || !A.hide) $('lgAnts').append(it); });
   }
   svg.append(el('line', { x1: m.l, x2: PW - m.r, y1: PH - m.b, y2: PH - m.b, stroke: 'var(--muted)' }));
@@ -1703,7 +1709,7 @@ const vertT = ty => TA_ENGINE.ANTENNAS[ty].pol === 'v';
 // Destinations: each band can have its own (horizontal) antenna; a band with none set uses the antenna chosen above
 const HOR = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8'], typeOf = b => { const A = S.sweep.ants = S.sweep.ants || {}; if (!EL.includes(A[b])) A[b] = S.ant.type; return A[b]; }, veBase = () => Math.min(VE_MAX, S.ant.h);
 const bandOrder = () => Object.keys(BANDS).sort((a, b) => b - a);
-const hasData = (d, b) => !!(d.bands[b] && d.bands[b].slice(1, 36).some(v => v > 0));
+const hasData = (d, b) => !!(d.bands[b] && d.bands[b].slice(1).some(v => v > 0));
 // bands the loaded files have data for (all of 80-10 m while nothing is loaded)
 const bandsInFiles = () => (S.dests.length ? bandOrder().filter(b => S.dests.some(d => hasData(d, b))) : bandOrder().filter(b => b !== '160'));
 const destBands = () => { const have = bandsInFiles(), sel = S.sweep.bands.filter(b => have.includes(b)); return sel.length ? bandOrder().filter(b => sel.includes(b)) : have.includes(S.ant.band) ? [S.ant.band] : have.slice(0, 1); };
@@ -1817,6 +1823,10 @@ async function runDest() {
     const f = BANDS[band], tol = tolOf(band), type = typeOf(band), a = TA_ENGINE.ANTENNAS[type], pe = usePE({ type }), fixed = vertT(type), hs = fixed ? [isVE(type) ? veBase() : 0] : hsAll;
     const fomOf = (field, pct) => { const real = avg5(field, a.gain), v = GEO.figureOfMerit(x => real[x * 4 - 1], pct); return v == null ? -99 : v; };
     const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
+    // The figure the sweep ranks by, 1 to 90 degrees. Only worked out for the destinations with some of their time above 35 degrees:
+    // for the others it is the figure of 1 to 35 degrees, the same number. -99 stands for "no figure", as in fomOf.
+    const rays = (g, h, an) => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: an }).field;
+    const full = (c90, pct) => { const v = fomFull(c90, pct); return v == null ? -99 : v; }, rayAt90 = (g, h, pct) => (above35(pct) ? full(avg90(rays(g, h, G90), a.gain), pct) : rayAt(g, h, pct));
     // candidate places for this band: each one has its own terrain profile towards every destination
     const sel = twSel(band), cands = sel === 'best' ? bestPlaces(type).map(T => ({ id: T.id, name: twName(T), T })) : sel ? [{ id: sel, name: twName(towers().find(T => T.id === sel)), T: towers().find(T => T.id === sel) }] : [{ id: '', name: '' }], perCand = [];
     for (const cand of cands) {
@@ -1825,7 +1835,7 @@ async function runDest() {
     for (const [k, d] of S.dests.entries()) {
       if (!hasData(d, band)) { rows.push({ code: d.code, none: true }); continue; }
       if (!profs[k]) { rows.push({ code: d.code, err: true }); continue; }
-      const row = { code: d.code, az: d.az, fom: [] }; rows.push(row); todo.push({ row, d, k });
+      const row = { code: d.code, az: d.az, fom: [], fomH: [] }; rows.push(row); todo.push({ row, d, k });
     }
     if (pe) {
       // Full wave. The far field depends on the antenna height only through sin(p h) in the source, so it is a smooth
@@ -1833,29 +1843,32 @@ async function runDest() {
       // of the phasors, to a few thousandths of a dB. The runs are independent and go to the worker pool.
       const a0 = hs[0], a1 = hs[hs.length - 1], wL = 2 * Math.PI / lamOf(band) * Math.sin(35 * Math.PI / 180) * (a1 - a0) / 2, n = Math.ceil(wL + 2.5 * Math.cbrt(wL) + 3), interp = hs.length > n + 1;
       const nodes = interp ? Array.from({ length: n }, (_, j) => (a0 + a1) / 2 + (a1 - a0) / 2 * Math.cos((2 * j + 1) * Math.PI / (2 * n))) : hs, wts = nodes.map((_, j) => (j % 2 ? -1 : 1) * Math.sin((2 * j + 1) * Math.PI / (2 * n)));
-      const jobs = []; for (const q of todo) { q.raw = peProfile(profs[q.k].P); for (const h of nodes) jobs.push({ ...q.raw, h: centreAt(h, band, type), fMHz: f, angles: PGRID, pol: a.pol }); }
+      const jobs = []; for (const q of todo) { q.raw = peProfile(profs[q.k].P); for (const h of nodes) jobs.push({ ...q.raw, h: centreAt(h, band, type), fMHz: f, angles: G_PE, pol: a.pol }); }
       const res = await peBatch(jobs, type, done => { $('dStatus').textContent = t('dWorkN')(tag, done, jobs.length); }, () => id === destRun);
       if (id !== destRun || !res) return;
-      todo.forEach((q, qi) => {
-        const ph = res.slice(qi * nodes.length, (qi + 1) * nodes.length), pct = q.d.bands[band], na = PGRID.length, field = new Array(na);
+      for (const [qi, q] of todo.entries()) {
+        // the points up to 35.5 degrees are the ones of before (same heights, same interpolation); the ones up to 40 come with them, and
+        // above 35.5 the rays over the profile simplified to a sixteenth of a wavelength, height by height
+        const ph = res.slice(qi * nodes.length, (qi + 1) * nodes.length), pct = q.d.bands[band], na = G_PE.length, field = new Array(na), high = above35(pct), gh = high ? engineProfile(profs[q.k].P, profs[q.k].PB, lamOf(band) * JOIN.tolWl) : null;
+        if (high) { $('dStatus').textContent = t('dWorkB')(tag, q.d.code); await new Promise(r => setTimeout(r)); if (id !== destRun) return; }
         for (let i = 0; i < hs.length; i++) {
           if (!interp) { for (let x = 0; x < na; x++) field[x] = Math.hypot(ph[i].re[x], ph[i].im[x]); }
           else { const c = nodes.map((hn, j) => wts[j] / (hs[i] - hn || 1e-12)); let den = 0; for (const v of c) den += v;
             for (let x = 0; x < na; x++) { let re = 0, im = 0; for (let j = 0; j < c.length; j++) { re += c[j] * ph[j].re[x]; im += c[j] * ph[j].im[x]; } field[x] = Math.hypot(re, im) / Math.abs(den); } }
-          q.row.fom.push(fomOf(field, pct));
+          const hf = fomOf(field, pct); q.row.fomH.push(hf); q.row.fom.push(high ? full(avg90(join90(field, rays(gh, hs[i], G_HI)), a.gain), pct) : hf);
         }
-      });
+      }
     } else for (const q of todo) {
       $('dStatus').textContent = t('dWorkB')(tag, q.d.code);
       const g = engineProfile(profs[q.k].P, profs[q.k].PB, tol), pct = q.d.bands[band];
-      for (let i = 0; i < hs.length; i++) { q.row.fom.push(rayAt(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
+      for (let i = 0; i < hs.length; i++) { q.row.fomH.push(rayAt(g, hs[i], pct)); q.row.fom.push(rayAt90(g, hs[i], pct)); if (i % 3 === 2) { await new Promise(r => setTimeout(r)); if (id !== destRun) return; } }
     }
     perCand.push({ id: cand.id, name: cand.name, rows });
     }
     // for each destination, the place whose curve reaches highest
     const rows = S.dests.map((d, k) => { let best = null; for (const c of perCand) { const r = c.rows[k]; if (r.fom && (!best || Math.max(...r.fom) > Math.max(...best.fom))) best = { ...r, tw: c.name, twId: c.id }; } return best || perCand[0].rows[k]; });
     // recommended: the top of the first hump of the curve that comes within 0.5 dB of the best one (the absolute maximum is often a far hump, a few tenths higher)
-    rows.forEach((row, k) => { if (!row.fom) return; const b = GEO.bestHeight(row.fom), f = row.fom; let rec = f.findIndex(v => v >= f[b.ib] - 0.5); while (rec < f.length - 1 && f[rec + 1] > f[rec]) rec++; Object.assign(row, b, { rec, flat: rayAt(flatG, hs[rec], S.dests[k].bands[band]) }); });
+    rows.forEach((row, k) => { if (!row.fom) return; const b = GEO.bestHeight(row.fom), f = row.fom; let rec = f.findIndex(v => v >= f[b.ib] - 0.5); while (rec < f.length - 1 && f[rec + 1] > f[rec]) rec++; Object.assign(row, b, { rec, flat: rayAt90(flatG, hs[rec], S.dests[k].bands[band]) }); });
     out.push({ band, rows, type, fixed, base: hs[0], cands: perCand.length > 1 ? perCand.map(c => ({ id: c.id, name: c.name, foms: c.rows.map(r => r.fom || null) })) : null });
   }
   destRes = { key, hs: hsAll, bands: out, type: S.ant.type, nd: S.dests.length, secs: (Date.now() - t0) / 1000, profs: S.dests.map((d, k) => ({ code: d.code, P: profs[k] && profs[k].P })) }; destBusy = false; renderDest();
@@ -1901,7 +1914,7 @@ function renderDest(target) {
     if (anyAdd) { c0.append(mk('p', 'small muted', t('addedNote'))); const hi = S.dests.filter(d => addedShare(d) > ADDED_WARN); if (hi.length) { const p = mk('p', 'note', t('addedWarn')(hi.map(d => d.code.replace(/_/g, '-')).join(', '), fmt(ADDED_WARN * 100))); p.id = 'dAddWarn'; p.style.borderColor = 'var(--warn)'; c0.append(p); } }
   }
   { const vs = destBands().map(b => vertT(typeOf(b)));
-    if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dNote'))); if (vs.some(v => v)) c0.append(mk('p', 'note', t('dVert'))); if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dStack'))); }
+    if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dNote')), mk('p', 'note', t('dNear'))); if (vs.some(v => v)) c0.append(mk('p', 'note', t('dVert'))); if (vs.some(v => !v)) c0.append(mk('p', 'note', t('dStack'))); }
   if (!R || !S.dests.length) { popSync(); return; }
   const hs = R.hs, fxText = B => (isVE(B.type) ? t('dBase')(fmt(B.base, 1)) : t('dFixed')), hNow = S.ant.h, pre = (() => { const tt = S.dests.map(d => d.title || ''); if (tt.length < 2 || tt.some(x => !x)) return 0; let n = 0; while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; return tt[0].lastIndexOf(' ', n - 1) + 1; })(),
     name = code => { const d = S.dests.find(x => x.code === code), lb = destLabel(d); if (lb) return lb; const full = d ? d.title || code : code, cut = full.slice(pre).trim(); return cut ? cut[0].toUpperCase() + cut.slice(1) : full; };
@@ -1965,14 +1978,14 @@ function renderDest(target) {
       });
       cb.append(mk('p', 'small muted', t('mxNote')));
     } else {
-    const anyTw = B.rows.some(r => r.tw);
-    thead(tb, [[t('dcDest')], ...(anyTw ? [[t('scTw')]] : []), [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n', t('fomTip')], [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n', t('fomTip')], [t('cEff'), 'n', t('effTip')], ['']]); const body = tb.createTBody();
+    const anyTw = B.rows.some(r => r.tw), hfCol = B.rows.some(r => r.fom && r.fomH && fomDiff(r.fom[r.rec], r.fomH[r.rec]));
+    thead(tb, [[t('dcDest')], ...(anyTw ? [[t('scTw')]] : []), [t('dcAz'), 'n'], [t('dcBest'), 'n'], [t('dcFom'), 'n', t('fomTip')], ...(hfCol ? [[t('ctFomH'), 'n', t('ttFomH')]] : []), [t('dcRange'), 'n'], [t('dcNow')(fmt(hNow, 1)), 'n'], [t('dcFlat'), 'n', t('fomTip')], [t('cEff'), 'n', t('effTip')], ['']]); const body = tb.createTBody();
     for (const r of B.rows) {
       const tr = body.insertRow(), d = S.dests.find(x => x.code === r.code); destCell(tr, r.code, B.band);
-      if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = anyTw ? 9 : 8; continue; }
+      if (!r.fom) { tdc(tr, t(r.none ? 'dNone' : 'dErr'), 'muted').colSpan = (anyTw ? 9 : 8) + (hfCol ? 1 : 0); continue; }
       if (anyTw) tdc(tr, r.tw || '');
       const near = hs.reduce((q, h, i) => (Math.abs(h - hNow) < Math.abs(hs[q] - hNow) ? i : q), 0), inRange = hNow >= hs[0] - 0.01 && hNow <= hs[hs.length - 1] + 0.01;
-      tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? fxText(B) : hBest(r.rec), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.rec], 1) + ' dBi', 'n');
+      tdc(tr, r.az + '°', 'n'); tdc(tr, fixed ? fxText(B) : hBest(r.rec), fixed ? 'n' : 'n hl'); tdc(tr, fmt(r.fom[r.rec], 1) + ' dBi', 'n'); if (hfCol) tdc(tr, r.fomH && r.fomH[r.rec] > -99 ? fmt(r.fomH[r.rec], 1) + ' dBi' : '—', 'n');
       tdc(tr, fixed ? '—' : humpText(r.fom), 'small');
       tdc(tr, fixed || !inRange ? '—' : `${fmt(r.fom[near], 1)} dBi (${signed1(r.fom[near] - r.fom[r.rec])})`, 'n'); tdc(tr, fmt(r.flat, 1) + ' dBi', 'n'); tdc(tr, signed1(r.fom[r.rec] - r.flat) + ' dB', 'n');
       const bt = mk('button', 'btn x', t('dcSee')); bt.type = 'button';
@@ -1982,7 +1995,8 @@ function renderDest(target) {
         S.az = r.az; S.ant.band = B.band; if (r.twId != null) S.ant.tw = r.twId; S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (!fixed) S.ant.h = hs[r.rec]; syncInputs(); patControls(); showTab('terrain'); update(true); });
       tdc(tr).append(bt);
     }
-    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 6; }
+    if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 6 + (hfCol ? 1 : 0); }
+    if (B.rows.some(r => r.fom)) cb.append(mk('p', 'small muted', t(hfCol ? 'fomTwo' : 'fomSame')));
     }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
@@ -2079,7 +2093,7 @@ Object.assign(T.es, {
   g1: '1. Resumen', g2: '2. La estación', g3: '3. El terreno hacia cada destino', g4: '4. Banda por banda', g5: '5. Límites del cálculo',
   gMx: 'En cada casilla: la mejor opción instalada, su figura de mérito y el efecto del terreno. Color: cuánto se pierde contra la altura recomendada en ese mismo lugar (verde, menos de 1 dB; amarillo, de 1 a 3 dB; rojo, más de 3 dB).',
   gcOpt: 'Opción', gcFom: 'Figura de mérito', gcFlat: 'Fig. de mérito sobre plano', gcEff: 'Efecto del terreno', gcWin: 'Es la mejor', gcNear: 'A menos de 1 dB', gcRef: 'Altura recomendada',
-  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. Para archivarlos en una carpeta tuya, exportalos como página web; ese archivo se puede volver a cargar acá. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gLoadR: 'Cargar reporte desde archivo…', gLoaded: (ok, bad) => (ok ? `${ok} reporte${ok > 1 ? 's' : ''} cargado${ok > 1 ? 's' : ''}.` : '') + (bad ? ` ${bad} archivo${bad > 1 ? 's' : ''} no ${bad > 1 ? 'son' : 'es'} un reporte exportado desde la v0.57 o posterior.` : ''), gNoPick: 'Este navegador no deja elegir la carpeta desde el sitio: el archivo va a Descargas. Para elegirla, activá en el navegador la opción de preguntar siempre dónde guardar los archivos (en Firefox: Ajustes → General → Descargas).', gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
+  gPage: 'Exportar como página web', gPageMsg: 'Página guardada: un solo archivo .html con el reporte completo. "Ver en Terreno" queda como enlace a la herramienta.', gOldFom: v => `Reporte hecho con la ${v}: sus figuras de mérito, los porcentajes «es la mejor» y «a menos de 1 dB» y los agujeros cuentan solo de 1° a 35°, que es la figura de HFTA. Desde la v0.90 la herramienta suma de 1° a 90°; para verlo así hay que generar el reporte de nuevo.`, gSavedT: 'Reportes guardados', gNoSaved: 'Todavía no hay reportes. Cada reporte que generes queda guardado acá.', gSavedNote: 'Se guardan en este navegador (los últimos 20), con sus archivos de datos. Para archivarlos en una carpeta tuya, exportalos como página web; ese archivo se puede volver a cargar acá. "Ver en Terreno" abre el proyecto del reporte con ese caso.', gLoadR: 'Cargar reporte desde archivo…', gLoaded: (ok, bad) => (ok ? `${ok} reporte${ok > 1 ? 's' : ''} cargado${ok > 1 ? 's' : ''}.` : '') + (bad ? ` ${bad} archivo${bad > 1 ? 's' : ''} no ${bad > 1 ? 'son' : 'es'} un reporte exportado desde la v0.57 o posterior.` : ''), gNoPick: 'Este navegador no deja elegir la carpeta desde el sitio: el archivo va a Descargas. Para elegirla, activá en el navegador la opción de preguntar siempre dónde guardar los archivos (en Firefox: Ajustes → General → Descargas).', gcDate: 'Fecha', gOpenR: 'Abrir', gGone: '(proyecto borrado)', gNoProj: 'El proyecto de ese reporte ya no está en este navegador.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'en el piso', gRec: h => `${h} m (recomendada)`,
   gOne: (n, h, m, w, d) => `Una sola altura para todos los destinos, antena ${n}: ${h} m. Pierde en promedio ${m} dB contra la mejor altura de cada destino (peor caso ${w} dB, hacia ${d}).`, gOneNow: (h, m, w) => `A la altura instalada (${h} m) pierde en promedio ${m} dB (peor caso ${w} dB).`,
   gHoles: 'Agujeros', gNoHoles: 'Sin agujeros: en ningún ángulo que se necesite más del 5 % del tiempo lo instalado queda más de 3 dB debajo de lo que daría la mejor altura en esa torre.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° a ' + b + '°'} (${p} % del tiempo, hasta ${d} dB debajo de lo que daría la mejor altura para ese ángulo)`,
@@ -2109,7 +2123,7 @@ Object.assign(T.en, {
   g1: '1. Summary', g2: '2. The station', g3: '3. The terrain towards each destination', g4: '4. Band by band', g5: '5. Limits of the calculation',
   gMx: 'In each cell: the best installed option, its figure of merit and the terrain effect. Colour: how much is lost against the recommended height at that same place (green, under 1 dB; yellow, 1 to 3 dB; red, over 3 dB).',
   gcOpt: 'Option', gcFom: 'Figure of merit', gcFlat: 'Figure of merit, flat ground', gcEff: 'Terrain effect', gcWin: 'Is the best', gcNear: 'Within 1 dB', gcRef: 'Recommended height',
-  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. To file them in a folder of your own, export them as a web page; that file can be loaded back here. "View in Terrain" opens the project of the report on that case.', gLoadR: 'Load a report from a file…', gLoaded: (ok, bad) => (ok ? `${ok} report${ok > 1 ? 's' : ''} loaded.` : '') + (bad ? ` ${bad} file${bad > 1 ? 's are' : ' is'} not a report exported from v0.57 or later.` : ''), gNoPick: 'This browser does not let the site ask for a folder: the file goes to Downloads. To choose it, turn on the browser option to always ask where to save files (in Firefox: Settings → General → Downloads).', gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
+  gPage: 'Export as a web page', gPageMsg: 'Page saved: a single .html file with the whole report. "View in Terrain" becomes a link to the tool.', gOldFom: v => `Report made with ${v}: its figures of merit, the shares “is the best” and “within 1 dB” and the holes count from 1 to 35 degrees only, which is the figure of HFTA. Since v0.90 the tool sums from 1 to 90 degrees; to see it that way the report has to be generated again.`, gSavedT: 'Saved reports', gNoSaved: 'No reports yet. Every report you generate is kept here.', gSavedNote: 'They are kept in this browser (the last 20), with their data files. To file them in a folder of your own, export them as a web page; that file can be loaded back here. "View in Terrain" opens the project of the report on that case.', gLoadR: 'Load a report from a file…', gLoaded: (ok, bad) => (ok ? `${ok} report${ok > 1 ? 's' : ''} loaded.` : '') + (bad ? ` ${bad} file${bad > 1 ? 's are' : ' is'} not a report exported from v0.57 or later.` : ''), gNoPick: 'This browser does not let the site ask for a folder: the file goes to Downloads. To choose it, turn on the browser option to always ask where to save files (in Firefox: Settings → General → Downloads).', gcDate: 'Date', gOpenR: 'Open', gGone: '(project deleted)', gNoProj: 'The project of that report is no longer in this browser.',
   gStack: n => `Stack ${n}`, gBase: h => `base ${h} m`, gGnd: 'on the ground', gRec: h => `${h} m (recommended)`,
   gOne: (n, h, m, w, d) => `One height for every destination, antenna ${n}: ${h} m. It loses ${m} dB on average against the best height of each destination (worst case ${w} dB, towards ${d}).`, gOneNow: (h, m, w) => `At the installed height (${h} m) it loses ${m} dB on average (worst case ${w} dB).`,
   gHoles: 'Holes', gNoHoles: 'No holes: at no angle needed more than 5 % of the time is what is installed more than 3 dB under what the best height on that tower would give.', gHole: (a, b, p, d) => `${a === b ? a + '°' : a + '° to ' + b + '°'} (${p} % of the time, up to ${d} dB under what the best height would give at that angle)`,
@@ -2190,21 +2204,26 @@ async function runGuide() {
   const hs = sweepHeights(), profs = new Map(), placeOf = pid => (pid ? towers().find(T => T.id === pid) : null), pname = pid => (placeOf(pid) ? twName(placeOf(pid)) : t('twSite'));
   const prof = async (pid, d) => { const k = pid + '|' + d.code; if (!profs.has(k)) { const T = placeOf(pid); st(t('gProf')(pname(pid) + ' → ' + d.code, profs.size + 1)); let v = null; try { v = await (T ? fetchProfile(d.az, T.lat, T.lon) : fetchProfile(d.az)); } catch (e) {} profs.set(k, v); } return profs.get(k); };
   const runs = async (type, band, pf, heights, tag) => { const a = ANT[type];
-    if (usePE({ type })) { const raw = peProfile(pf.P), jobs = heights.map(h => ({ ...raw, h: centreAt(h, band, type), fMHz: BANDS[band], angles: PGRID, pol: a.pol }));
+    if (usePE({ type })) { const raw = peProfile(pf.P), jobs = heights.map(h => ({ ...raw, h: centreAt(h, band, type), fMHz: BANDS[band], angles: G_PE, pol: a.pol }));
       const res = await peBatch(jobs, type, n => st(t('gCalc')(tag, n, jobs.length)), () => id === gRunId); if (!res || id !== gRunId) return null;
       return res.map(r => { const n = r.re.length, field = new Array(n), phasor = new Array(n); for (let i = 0; i < n; i++) { field[i] = Math.hypot(r.re[i], r.im[i]); phasor[i] = [r.re[i], r.im[i]]; } return { field, phasor }; }); }
     const g = engineProfile(pf.P, pf.PB, tolOf(band)), out = [];
-    for (const [i, h] of heights.entries()) { const r = TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: BANDS[band], pol: a.pol, pattern: a.pattern, angles: PGRID }); out.push({ field: r.field, phasor: r.phasor }); st(t('gCalc')(tag, i + 1, heights.length)); await new Promise(r2 => setTimeout(r2)); if (id !== gRunId) return null; }
+    for (const [i, h] of heights.entries()) { const r = TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: BANDS[band], pol: a.pol, pattern: a.pattern, angles: G_PE }); out.push({ field: r.field, phasor: r.phasor }); st(t('gCalc')(tag, i + 1, heights.length)); await new Promise(r2 => setTimeout(r2)); if (id !== gRunId) return null; }
     return out; };
+  // The part above 35.5 degrees, for one height: rays over the profile. With the full wave, simplified to a sixteenth of a wavelength;
+  // with the ray method, the rays of that method all the way. Joined to the part below by join90, as in the Terrain tab.
+  const highOf = (type, band, pf) => { const a = ANT[type], g = engineProfile(pf.P, pf.PB, usePE({ type }) ? lamOf(band) * JOIN.tolWl : tolOf(band));
+    return h => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: BANDS[band], pol: a.pol, pattern: a.pattern, angles: G_HI }); };
   // every height of the sweep from a few runs (the far field is band-limited in the antenna height: see the Destinations tab)
   const sweep = async (type, band, pf, tag) => {
     const a0 = hs[0], a1 = hs[hs.length - 1], wL = 2 * Math.PI / lamOf(band) * Math.sin(35 * Math.PI / 180) * (a1 - a0) / 2, n = Math.ceil(wL + 2.5 * Math.cbrt(wL) + 3), interp = usePE({ type }) && hs.length > n + 1;
     const nodes = interp ? Array.from({ length: n }, (_, j) => (a0 + a1) / 2 + (a1 - a0) / 2 * Math.cos((2 * j + 1) * Math.PI / (2 * n))) : hs, wts = nodes.map((_, j) => (j % 2 ? -1 : 1) * Math.sin((2 * j + 1) * Math.PI / (2 * n)));
     const R = await runs(type, band, pf, nodes, tag); if (!R) return null;
-    return i => { if (!interp) return R[i]; const c = nodes.map((hn, j) => wts[j] / (hs[i] - hn || 1e-12)), na = PGRID.length, field = new Array(na), phasor = new Array(na); let den = 0; for (const v of c) den += v;
+    return i => { if (!interp) return R[i]; const c = nodes.map((hn, j) => wts[j] / (hs[i] - hn || 1e-12)), na = G_PE.length, field = new Array(na), phasor = new Array(na); let den = 0; for (const v of c) den += v;
       for (let x = 0; x < na; x++) { let re = 0, im = 0; for (let j = 0; j < c.length; j++) { re += c[j] * R[j].phasor[x][0]; im += c[j] * R[j].phasor[x][1]; } phasor[x] = [re / den, im / den]; field[x] = Math.hypot(re, im) / Math.abs(den); } return { field, phasor }; };
   };
-  const fomC = (curve, pct) => { const v = GEO.figureOfMerit(x => curve[x * 4 - 1], pct); return v == null ? -99 : v; };
+  // curves of 360 points (0.25 to 90 degrees). fomC: the figure the report ranks by (1 to 90 degrees); fomH: the one of HFTA (1 to 35)
+  const fomC = (curve, pct) => { const v = fomFull(curve, pct); return v == null ? -99 : v; }, fomH = (curve, pct) => { const v = fomHfta(curve, pct); return v == null ? -99 : v; };
   const recOf = f => { const mx = Math.max(...f); let i = f.findIndex(v => v >= mx - 0.5); while (i < f.length - 1 && f[i + 1] > f[i]) i++; return i; };
   const out = { bands: [], dests, hs, profs, pname, method: S.ant.method === 'ray' ? 'ray' : 'pe' };
   for (const band of bands) {
@@ -2215,27 +2234,30 @@ async function runGuide() {
         const tried = [];
         for (const pid of cands) { const pf = await prof(pid, d); if (id !== gRunId) return; if (!pf) continue;
           let cur = null, ref = null, undec = false;
+          const high = highOf(a.type, band, pf);
           if (!v) { const at = await sweep(a.type, band, pf, tag + (cands.length > 1 ? ' · ' + pname(pid) : '')); if (!at) return;
-            const ach = new Array(36).fill(-99), foms = hs.map((_, i) => { const c = avg5(at(i).field, A.gain); for (let q = 1; q <= 35; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach, foms };
+            const ach = new Array(FOM_TOP + 1).fill(-99), foms = hs.map((h, i) => { const c = avg90(join90(at(i).field, high(h).field), A.gain); for (let q = 1; q <= FOM_TOP; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach, foms };
             if (a.h == null) { cur = { ...at(rec), h: hs[rec] }; undec = true; } }
           if (!cur) { const h = v ? (isVE(a.type) ? Math.min(VE_MAX, a.h || 0) : 0) : a.h, R = await runs(a.type, band, pf, [h], tag); if (!R) return; cur = { ...R[0], h }; }
-          const fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: PGRID });
-          const real = avg5(cur.field, A.gain), flat = avg5(fl.field, A.gain);
-          tried.push({ n, ant: a, type: a.type, h: cur.h, pid, undec, real, flat, fom: fomC(real, pct), fomF: fomC(flat, pct), ref, ph: cur.phasor, phF: fl.phasor, amp: 10 ** (A.gain / 20) }); }
+          const hi = high(cur.h), fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: G90 });
+          const real = avg90(join90(cur.field, hi.field), A.gain), flat = avg90(fl.field, A.gain);
+          tried.push({ n, ant: a, type: a.type, h: cur.h, pid, undec, real, flat, fom: fomC(real, pct), fomH: fomH(real, pct), fomF: fomC(flat, pct), ref, ph: cur.phasor, phHi: hi.phasor, phF: fl.phasor, amp: 10 ** (A.gain / 20) }); }
         if (!tried.length) continue; tried.sort((x, y) => y.fom - x.fom); D.opts.push(tried[0]);
         if (tried.length > 1) D.places.push({ n, list: tried.map(o => ({ pid: o.pid, fom: o.fom, h: o.h })) }); }
       // stacks: phasors added with equal power in every antenna, as in the Terrain tab
       const singles = D.opts.slice(), grp = new Map(); for (const o of singles) { if (vertT(o.type) || o.undec || o.ant.tw === 'best') continue; if (!grp.has(o.pid)) grp.set(o.pid, []); grp.get(o.pid).push(o); }
       for (const L of grp.values()) { if (L.length < 2) continue; const sets = [L, ...gSubsets(L).filter(s => (I.combos || []).includes(s.map(o => o.ant.id).sort().join('+')))];
-        for (const s of sets) { const mix = key => avg5(PGRID.map((_, i) => { let re = 0, im = 0; for (const o of s) { re += o.amp * o[key][i][0]; im += o.amp * o[key][i][1]; } return Math.hypot(re, im) / Math.sqrt(s.length); }), 0), real = mix('ph'), flat = mix('phF');
-          D.opts.push({ stack: s.map(o => o.n), pid: s[0].pid, real, flat, fom: fomC(real, pct), fomF: fomC(flat, pct) }); } }
+        for (const s of sets) { const tot = (key, n) => Array.from({ length: n }, (_, i) => { let re = 0, im = 0; for (const o of s) { re += o.amp * o[key][i][0]; im += o.amp * o[key][i][1]; } return Math.hypot(re, im) / Math.sqrt(s.length); });
+          // within each method the phasors are added, then the two sums are joined
+          const real = avg90(join90(tot('ph', s[0].ph.length), tot('phHi', G_HI.length)), 0), flat = avg90(tot('phF', G90.length), 0);
+          D.opts.push({ stack: s.map(o => o.n), pid: s[0].pid, real, flat, fom: fomC(real, pct), fomH: fomH(real, pct), fomF: fomC(flat, pct) }); } }
       // shares of the time, envelope and holes
-      let tot = 0; for (let a = 1; a <= 35; a++) tot += pct[a] || 0;
-      const env = []; for (let a = 1; a <= 35; a++) env[a] = Math.max(...D.opts.map(o => o.real[a * 4 - 1]));
-      for (const o of D.opts) { let win = 0, near = 0; for (let a = 1; a <= 35; a++) { const g = o.real[a * 4 - 1]; if (g >= env[a] - 1e-9) win += pct[a] || 0; if (g >= env[a] - 1) near += pct[a] || 0; } o.win = tot ? 100 * win / tot : 0; o.near = tot ? 100 * near / tot : 0; }
+      let tot = 0; for (let a = 1; a <= FOM_TOP; a++) tot += pct[a] || 0;
+      const env = []; for (let a = 1; a <= FOM_TOP; a++) env[a] = Math.max(...D.opts.map(o => o.real[a * 4 - 1]));
+      for (const o of D.opts) { let win = 0, near = 0; for (let a = 1; a <= FOM_TOP; a++) { const g = o.real[a * 4 - 1]; if (g >= env[a] - 1e-9) win += pct[a] || 0; if (g >= env[a] - 1) near += pct[a] || 0; } o.win = tot ? 100 * win / tot : 0; o.near = tot ? 100 * near / tot : 0; }
       // holes: angles needed often where everything installed is well under what the best height on those towers would give at that angle
       const refs = D.opts.filter(o => o.ref && o.ref.ach), ach = refs.length ? env.map((_, a) => Math.max(...refs.map(o => o.ref.ach[a]))) : null; D.holes = []; D.hasAch = !!ach;
-      if (ach) for (let a = 1; a <= 35; a++) { const sh = tot ? 100 * (pct[a] || 0) / tot : 0, gap = ach[a] - env[a]; if (sh < 5 || gap <= 3) continue; const L = D.holes[D.holes.length - 1]; if (L && L.b === a - 1) { L.b = a; L.share += sh; L.below = Math.max(L.below, gap); } else D.holes.push({ a, b: a, share: sh, below: gap }); }
+      if (ach) for (let a = 1; a <= FOM_TOP; a++) { const sh = tot ? 100 * (pct[a] || 0) / tot : 0, gap = ach[a] - env[a]; if (sh < 5 || gap <= 3) continue; const L = D.holes[D.holes.length - 1]; if (L && L.b === a - 1) { L.b = a; L.share += sh; L.below = Math.max(L.below, gap); } else D.holes.push({ a, b: a, share: sh, below: gap }); }
       D.best = D.opts.slice().sort((x, y) => y.fom - x.fom)[0]; D.env = env;
     }
   }
@@ -2252,7 +2274,7 @@ async function runGuide() {
 const gLabel = (o, R) => (o.stack ? t('gStack')(o.stack.join(' + ')) : `${o.n} · ${t('el_' + o.type)} · ${gHtxt(o.type, o.h, o.undec)}`);
 const gShort = d => { const lb = destLabel(d); if (lb) return lb; const tt = S.dests.map(x => x.title || ''); let n = 0; if (tt.length > 1 && tt.every(Boolean)) { while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; n = tt[0].lastIndexOf(' ', n - 1) + 1; } const s = (d.title || d.code).slice(n).trim(); return s ? s[0].toUpperCase() + s.slice(1) : d.code; };
 function gChart(D, pct, R) {
-  const W = 700, H = 230, m = { l: 40, r: 40, t: 8, b: 26 }, top = Math.ceil((Math.max(...D.opts.map(o => Math.max(...o.real))) + 1) / 5) * 5, bot = top - 30, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img' });
+  const W = 700, H = 230, m = { l: 40, r: 40, t: 8, b: 26 }, top = Math.ceil((Math.max(...D.opts.map(o => Math.max(...o.real.slice(0, PANG.length)))) + 1) / 5) * 5, bot = top - 30, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img' });
   const X = a => m.l + (W - m.l - m.r) * a / 35, Y = g => m.t + (H - m.t - m.b) * (top - Math.max(bot, g)) / (top - bot); let tot = 0, mx = 0; for (let a = 1; a <= 35; a++) { tot += pct[a] || 0; mx = Math.max(mx, pct[a] || 0); }
   for (let g = bot; g <= top; g += 5) svg.append(el('line', { x1: m.l, x2: W - m.r, y1: Y(g), y2: Y(g), stroke: 'var(--soft)' }), el('text', { x: m.l - 6, y: Y(g) + 4, 'text-anchor': 'end', 'font-size': 11 }, String(g)));
   for (let a = 0; a <= 35; a += 5) svg.append(el('text', { x: X(a), y: H - 8, 'text-anchor': 'middle', 'font-size': 11 }, a + '°'));
@@ -2363,10 +2385,11 @@ function showGuide(R) {
         { const L = D.opts.filter(o => !o.stack).slice(0, 6); if (L.length) vb.dataset.v = views.push({ band: B.band, az: D.d.az, code: D.d.code, name: D.d.name, title: D.d.title, pct: D.d.bands[B.band], ants: L.map(o => ({ type: o.type, h: o.type === 'vg' ? null : o.h, tw: o.pid })) }) - 1; else vb.hidden = true; }
         hd.append(vb); blk.append(hd, gChart(D, pct, R));
         D.opts.forEach((o, i) => { const sp = mk('span'), sw = mk('i'); sw.style.borderTopColor = ACOL[i % ACOL.length]; if (o.stack) sw.style.borderTopStyle = 'dashed'; else if (i >= ACOL.length) sw.style.borderTopStyle = 'dotted'; sp.append(sw, gLabel(o, R) + (o.stack ? '' : ' · ' + R.pname(o.pid))); lg.append(sp); }); blk.append(lg);
-        thead(tb, [[t('gcOpt')], [t('gcFom'), 'n'], [t('gcFlat'), 'n'], [t('gcEff'), 'n'], [t('gcWin'), 'n'], [t('gcNear'), 'n'], [t('gcRef'), 'n']]); const body = tb.createTBody();
-        for (const o of D.opts) { const tr = body.insertRow(), best = o === D.best; tdc(tr, gLabel(o, R), best ? 'hl' : ''); tdc(tr, fmt(o.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); tdc(tr, fmt(o.fomF, 1) + ' dBi', 'n'); tdc(tr, signed1(o.fom - o.fomF) + ' dB', 'n'); tdc(tr, fmt(o.win, 0) + ' %', 'n'); tdc(tr, fmt(o.near, 0) + ' %', 'n');
+        const hfCol = D.opts.some(o => o.fomH != null && fomDiff(o.fom, o.fomH));
+        thead(tb, [[t('gcOpt')], [t('gcFom'), 'n'], ...(hfCol ? [[t('ctFomH'), 'n']] : []), [t('gcFlat'), 'n'], [t('gcEff'), 'n'], [t('gcWin'), 'n'], [t('gcNear'), 'n'], [t('gcRef'), 'n']]); const body = tb.createTBody();
+        for (const o of D.opts) { const tr = body.insertRow(), best = o === D.best; tdc(tr, gLabel(o, R), best ? 'hl' : ''); tdc(tr, fmt(o.fom, 1) + ' dBi', 'n' + (best ? ' hl' : '')); if (hfCol) tdc(tr, o.fomH > -99 ? fmt(o.fomH, 1) + ' dBi' : '—', 'n'); tdc(tr, fmt(o.fomF, 1) + ' dBi', 'n'); tdc(tr, signed1(o.fom - o.fomF) + ' dB', 'n'); tdc(tr, fmt(o.win, 0) + ' %', 'n'); tdc(tr, fmt(o.near, 0) + ' %', 'n');
           tdc(tr, o.ref && !o.undec ? `${fmt(o.ref.h, 1)} m (${signed1(o.ref.fom - o.fom)} dB)` : '—', 'n'); }
-        blk.append(wrap);
+        blk.append(wrap, mk('p', 'small muted', t(hfCol ? 'fomTwo' : 'fomSame')));
         if (D.hasAch) blk.append(mk('p', null, D.holes.length ? t('gHoles') + ': ' + D.holes.map(h => t('gHole')(h.a, h.b, fmt(h.share, 0), fmt(h.below, 1))).join('; ') + '.' : t('gNoHoles')));
         const up = D.opts.filter(o => o.ref && !o.undec && o.ref.fom - o.fom >= 0.5); if (D.opts.some(o => o.ref && !o.undec)) blk.append(mk('p', null, up.length ? t('gRefT') + up.map(o => t('gRefP')(o.n, fmt(o.ref.h, 1), fmt(o.ref.fom - o.fom, 1))).join('; ') + '.' : t('gRefOk')));
         for (const pl of D.places) blk.append(mk('p', null, t('gPlacesR') + `${pl.n}: ` + pl.list.map(x => `${R.pname(x.pid)} ${fmt(x.fom, 1)} dBi`).join(' · ') + '.'));
@@ -2417,8 +2440,10 @@ async function repImport(file) {
   if (!out.html) return false;
   await repTx('readwrite', st => st.put(out)); return true;
 }
+// Reports made before v0.90 hold figures of merit, shares of the time and holes counted from 1 to 35 degrees only.
+const repOld = rec => !(parseFloat(String(rec.version || '').replace(/^v/i, '')) >= 0.9), repOldNote = rec => { const p = mk('p', 'note repold', T[rec.lang === 'en' ? 'en' : 'es'].gOldFom(rec.version || '?')); p.style.borderColor = 'var(--warn)'; return p; };
 function repPage(rec) {
-  const tmp = mk('div'), base = location.protocol === 'file:' ? 'https://lu5dx.github.io/lu5dx-terrain-analyzer/' : location.href.split('#')[0], pr = DB.projects.find(p => p.id === rec.projectId); tmp.innerHTML = rec.html;
+  const tmp = mk('div'), base = location.protocol === 'file:' ? 'https://lu5dx.github.io/lu5dx-terrain-analyzer/' : location.href.split('#')[0], pr = DB.projects.find(p => p.id === rec.projectId); tmp.innerHTML = rec.html; if (repOld(rec) && !tmp.querySelector('.repold')) tmp.prepend(repOldNote(rec));
   for (const b of tmp.querySelectorAll('button[data-v]')) { const v = rec.views[+b.dataset.v], a = mk('a', 'btn x', b.textContent); a.style.marginLeft = '12px'; a.target = '_blank'; a.rel = 'noopener';
     const src = pr || (rec.pack ? GEO.unpackProject(rec.pack, TYPES, BANDS) : null);
     if (src && v) { const q = clone(src), mkA = x => ({ type: x.type, h: x.h == null ? q.site.ant.h : x.h, st: false, hide: false, ph: 0, tw: x.tw }); q.site.az = v.az; q.site.ant = { ...q.site.ant, ...mkA(v.ants[0]), band: v.band }; q.site.more = v.ants.slice(1).map(mkA); a.href = base + '#p=' + GEO.packProject(q) + '&v=' + encodeURIComponent(v.code); b.replaceWith(a); } else b.remove(); }
@@ -2440,7 +2465,7 @@ function openReport(rec) {
   btn(t('gData'), () => download(rec.slug + '-report.json', rec.json, 'application/json'));
   btn(t('gPrompt'), async () => { const txt = t('gPromptText'); try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = mk('textarea'); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); } msg.textContent = t('gCopied'); });
   btn(t('rClose'), close); bar.append(msg); box.append(bar);
-  const tmp = mk('div'); tmp.innerHTML = rec.html; box.append(...tmp.childNodes);
+  const tmp = mk('div'); tmp.innerHTML = rec.html; if (repOld(rec) && !tmp.querySelector('.repold')) tmp.prepend(repOldNote(rec)); box.append(...tmp.childNodes);
   for (const b of box.querySelectorAll('button[data-v]')) b.addEventListener('click', () => { const v = rec.views[+b.dataset.v]; if (!v) return; close(); if (!repView(rec, v)) say(t('gNoProj')); });
 }
 function repList() {
