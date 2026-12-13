@@ -438,6 +438,16 @@ cosine over 5 degrees moves the weight by 0.31 per degree at most, so the gap sh
 its steepest. From 30 to 42 degrees the rays alone are closer to the referee than the full wave alone on the gentle
 profiles (0.4 / 1.0 against 1.5 / 3.1) and about the same on PR1T (2.7 / 5.7 against 3.1 / 3.8).
 
+The tool has the passage from 35.5 to 40 degrees, not from 35: the page averages its curves over 1.25 degrees, so the point
+at 35 degrees takes values up to 35.5, and starting there leaves everything shown up to 35 degrees as it was. The whole
+pattern as the tool builds it (`engine.js`: `JOIN`, `joinField`), weighted rms against the referee, median / worst:
+
+| | 5 to 35 deg | 36 to 40 | 41 to 60 | 61 to 88 |
+|---|---|---|---|---|
+| El Junco and La Escondida (18 cases) | 0.4 / 0.6 | 0.7 / 1.2 | 0.3 / 0.8 | 0.3 / 0.7 |
+| simple shapes (21 cases) | 0.4 / 2.9 | 0.6 / 2.7 | 0.1 / 1.0 | 0.1 / 0.5 |
+| PR1T (12 cases) | 1.2 / 2.0 | 2.2 / 3.0 | 1.8 / 3.7 | 0.7 / 1.5 |
+
 Not measured: ground that rises steeply from the foot, on real profiles. The simple slopes of 6 to 20 degrees up give 0.8
 to 1.2 dB between 21 and 35 degrees; their effect on the figure of merit was not worked out.
 

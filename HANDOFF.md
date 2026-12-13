@@ -429,3 +429,17 @@ Full account in `validation/README.md`, last section; scripts and stored results
 - Carried to the figure of merit (`validation/README.md`, "What it does to the figure of merit"; a directive antenna at 0.5 to 2 wavelengths on 40, 20 and 10 m, real statistics of FF79 and EI59 as weights): engine against referee, median / largest difference: flat 0.0 / 0.1 dB, La Escondida 0.1 / 0.5, El Junco 0.2 / 1.3, PR1T 0.6 / 2.4 and 0.6 / 3.1. On PR1T the far destination moves too (up to 1.9 dB); at half a wavelength of height nothing passes 0.9 dB. The threshold of the warning and the destinations it applies to are decided from that table.
 - Possible improvement, not for v0.90: a join that depends on the ground. Between 21 and 35 degrees the rays with the fine tolerance are closer to the reference than the full wave where the ground at the foot is gentle (0.3 dB median against 0.8, 18 cases), and further where it is steep (3.1 against 1.6 on PR1T). v0.90 goes with the join fixed at 35 degrees.
 - Still thin: the steep real profiles are two bearings of one site. More steep sites, with their real ground behind, are to be added (Ushuaia among them).
+
+## v0.90 — angles above 35 degrees (branch `v090`, one commit per step; `main` is not published until the last one)
+
+Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stored (`tests/ui/baseline_v089.json`) and `tests/ui/test_below_35.py` holds every later step to them: patterns and figures of merit on four grounds (flat, La Escondida, El Junco, PR1T az 30; Yagi, stack in phase and 90 degrees apart, elevated vertical, dipole on 80 m, ray method), the height sweep of Destinations and the 3D lobe table. If that test fails, something below 35 degrees changed.
+
+### Step 1 — the pattern is worked out up to 90 degrees (nothing on screen yet)
+
+- `engine.js`: `JOIN = { from: 35.5, to: 40, tolWl: 1/16 }`, `joinWeight(a)` (share of the rays, raised cosine) and `joinField(a, low, high)` (powers mixed). The full wave is not changed. `engine.js?v=` and the worker URL are 0.90.
+- Page: `PANG90` (0.25 to 90 degrees), `G90` (the grid; `PGRID` is its beginning), `G_PE` (the points up to 40 degrees, what the full wave is asked for) and `G_HI` (from 35.5 on, what the rays are asked for). Asking the full wave for angles up to 40 leaves its answers up to 35.5 exactly as they were (tested in `tests/engine.test.js`, group 20), so the curves up to 35 degrees come from the same run.
+- `computePattern`: each antenna gets `real90`, `flat90` and `alt90` (360 points) beside `real`, `flat`, `alt` (140 points, untouched). With the full wave the points above 35.5 degrees come from `elevationPattern` over `engineProfile(P, PB, lambda / 16)`, whatever tolerance the user chose for the ray method; with the ray method, rays all the way with the user's tolerance. Stacks: the phasors are added within each method (`lo`, `hi`) and the two sums joined (`sum90`). `pat.real90`, `pat.flat90`, `pat.stack.real90`, `pat.stack.oop.real90`.
+- Nothing reads the `90` arrays yet: charts, tables, figure of merit, sweep, report and lobe come in the next steps.
+- Tests: `tests/engine.test.js` group 20; `tests/ui/test_high_angles.py`. The harness can lay a ground from a profile of `validation/` (`column_tile`, `profile_shape`) and read the pattern of the page (`watch=('pat',)`).
+- Against the referee: `validation/README.md`, "The join at 35 degrees".
+

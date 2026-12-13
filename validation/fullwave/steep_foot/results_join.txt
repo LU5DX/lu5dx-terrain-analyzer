@@ -28,3 +28,9 @@ hard cut at 35               0.6 / 2.1                       0.9 / 4.1          
 32 to 38                     0.6 / 2.1                       0.4 / 2.0             |           0.5 / 2.1                       0.4 / 2.0
 30 to 40                     0.5 / 2.0                       0.4 / 2.0             |           0.5 / 2.0                       0.4 / 2.0
 for reference, 30 to 42 degrees with one method alone:  full wave 1.4 / 4.7    rays 0.1 / 0.8
+
+== the join of the tool: 35.5 to 40 degrees
+                                           5-35        36-40        41-60        61-88
+PR1T, steep from the foot (12)        1.2 / 2.0    2.2 / 3.0    1.8 / 3.7    0.7 / 1.5
+El Junco and La Escondida (18)        0.4 / 0.6    0.7 / 1.2    0.3 / 0.8    0.3 / 0.7
+simple shapes (21)                    0.4 / 2.9    0.6 / 2.7    0.1 / 1.0    0.1 / 0.5

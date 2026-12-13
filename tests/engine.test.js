@@ -157,4 +157,21 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
     ok(`delta loop, base at ${hb} m on ${f} MHz: within 0.9 dB of NEC`, worst < 0.9, 'worst ' + worst.toFixed(2) + ' dB'); }
 }
 
+// 20. the whole pattern, 1 to 89 degrees: full wave up to JOIN.from, rays from JOIN.to, a gradual passage between them
+{ const J = E.JOIN, db = v => 20 * Math.log10(Math.max(v, 1e-9)), angles = []; for (let a = 1; a <= 89; a += 0.5) angles.push(a);
+  ok('the passage goes from 35.5 to 40 degrees: nothing of the rays up to 35.5, nothing of the full wave from 40', J.from === 35.5 && J.to === 40 && E.joinWeight(35) === 0 && E.joinWeight(35.5) === 0 && E.joinWeight(40) === 1 && E.joinWeight(60) === 1);
+  let mono = true, step = 0; for (let a = 35.5; a < 40; a += 0.25) { const d = E.joinWeight(a + 0.25) - E.joinWeight(a); if (d < 0) mono = false; step = Math.max(step, d); }
+  ok('the share of the rays only grows, 0.09 per quarter of a degree at most', mono && step < 0.09 && Math.abs(E.joinWeight(37.75) - 0.5) < 1e-12, 'largest step ' + step.toFixed(3));
+  ok('powers are mixed: equal fields stay equal, and half way two fields give their rms', E.joinField(37.75, 0.7, 0.7) === 0.7 && Math.abs(E.joinField(37.75, 1, 0) - Math.SQRT1_2) < 1e-12 && E.joinField(30, 0.3, 9) === 0.3 && E.joinField(50, 9, 0.3) === 0.3);
+  // flat ground: both methods are right there, so the joined curve is the two-ray answer all the way up
+  for (const [f, h, type] of [[14.15, 20, 'y3'], [28.4, 21, 'dip'], [7.1, 7, 've'], [3.65, 20, 'dip']]) { const A = E.ANTENNAS[type], base = { h, fMHz: f, pol: A.pol, pattern: A.pattern };
+    const lowA = angles.filter(a => a <= J.to), pe = E.pePattern({ ...base, xs: [0, 5000], zs: [0, 0], angles: lowA }).field, ray = E.elevationPattern({ ...base, xs: [-50000, 0, 200000], zs: [0, 0, 0], angles }).field;
+    const whole = angles.map((a, i) => E.joinField(a, i < pe.length ? pe[i] : ray[i], ray[i])), peak = Math.max(...ray);
+    const worst = Math.max(...angles.map((a, i) => (ray[i] > peak / 10 ? Math.abs(db(whole[i]) - db(ray[i])) : 0)));
+    ok(`whole pattern over flat ground = two rays within 0.2 dB, 1 to 89 degrees (${type}, ${f} MHz, ${h} m)`, worst < 0.2, 'worst ' + worst.toFixed(3) + ' dB'); }
+  // asking the full wave for angles up to 40 degrees leaves its answers up to 35.5 exactly as they were
+  { const b = { xs: [0, 300, 600, 900, 5000], zs: [0, 0, 40, 0, 0], h: 20, fMHz: 14.15, pol: 'h', pattern: E.ANTENNAS.y3.pattern }, a35 = angles.filter(a => a <= 35.5), a40 = angles.filter(a => a <= 40), p = E.pePattern({ ...b, angles: a35 }), q = E.pePattern({ ...b, angles: a40 });
+    ok('full wave: the angles up to 35.5 do not depend on asking up to 40', a35.every((_, i) => p.field[i] === q.field[i] && p.phasor[i][0] === q.phasor[i][0] && p.phasor[i][1] === q.phasor[i][1])); }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

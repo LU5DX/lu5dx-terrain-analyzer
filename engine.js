@@ -487,6 +487,14 @@ const TA_ENGINE = (() => {
     }
     return { angles: angles.slice(), field, phasor, info: { cells: N, steps: nx, window: Hc } };
   }
-  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  // Above 35 degrees. The full wave is trusted up to 35 degrees and carries nothing steeper than 42 to 50 (the filter of its
+  // source); above, the pattern comes from rays over the profile, simplified finely (a sixteenth of a wavelength). Between the
+  // two a gradual passage, so that the difference between the methods does not show as a step: the full wave alone up to
+  // JOIN.from, the rays alone from JOIN.to, and in between their powers mixed with a raised cosine. JOIN.from is 35.5 and not 35
+  // because the page averages its curves over 1.25 degrees: the point at 35 degrees takes values up to 35.5.
+  const JOIN = { from: 35.5, to: 40, tolWl: 1 / 16 };
+  const joinWeight = a => (a <= JOIN.from ? 0 : a >= JOIN.to ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * (a - JOIN.from) / (JOIN.to - JOIN.from)));      // share of the rays at elevation a (degrees)
+  const joinField = (a, low, high) => { const w = joinWeight(a); return w <= 0 ? low : w >= 1 ? high : Math.sqrt((1 - w) * low * low + w * high * high); };
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;

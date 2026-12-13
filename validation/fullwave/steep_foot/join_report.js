@@ -27,3 +27,9 @@ for (const [title, cs, rf, pick] of sets) {
   const only = k => { const e = use.map(([c, m]) => { let sw = 0, w = 0; for (let a = 30; a <= 42; a++) { const p = 10 ** (m[at(a)] / 10), d = db(c[k][at(a)]) - m[at(a)]; sw += p * d * d; w += p; } return Math.sqrt(sw / w); }); return `${f1(med(e))} / ${f1(Math.max(...e))}`; };
   console.log('for reference, 30 to 42 degrees with one method alone:  full wave ' + only('pe') + '    rays ' + only('ray16'));
 }
+
+// 3. the pattern as the tool has it since v0.90 (engine.js: JOIN, joinField): full wave up to 35.5 degrees, rays from 40, powers
+//    mixed between. Weighted rms against the referee, median / worst.
+{ const T = require('../../../engine.js'); console.log(`\n== the join of the tool: ${T.JOIN.from} to ${T.JOIN.to} degrees\n` + ''.padEnd(34) + ['5-35', '36-40', '41-60', '61-88'].map(b => b.padStart(13)).join(''));
+  for (const [title, cs, rf, pick] of sets) { const ang = cs[0].ang, use = cs.map((c, q) => [c, rf[q].mom]).filter(([c]) => pick(c));
+    console.log(`${title} (${use.length})`.padEnd(34) + [[5, 35], [36, 40], [41, 60], [61, 88]].map(([lo, hi]) => { const e = use.map(([c, m]) => { let sw = 0, w = 0; ang.forEach((a, i) => { if (a < lo || a > hi) return; const p = 10 ** (m[i] / 10), d = db(T.joinField(a, c.pe[i], c.ray16[i])) - m[i]; sw += p * d * d; w += p; }); return Math.sqrt(sw / w); }); return `${f1(med(e))} / ${f1(Math.max(...e))}`.padStart(13); }).join('')); } }

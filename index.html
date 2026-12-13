@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  LU5DX Terrain Analyzer, v0.89
+  LU5DX Terrain Analyzer, v0.90
   Copyright (C) 2026 LU5DX
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -569,7 +569,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.82"></script>
+<script src="engine.js?v=0.90"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -929,7 +929,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     seaNear: (d, az) => `Mar más cercano: ${d} m, al ${az}°.`, seaArcs: km => ` Mar a menos de ${km} km `, seaBetween: 'entre ', seaAnd: ' y ',
     seaNone: km => `No hay mar a menos de ${km} km de este punto.`, seaAll: 'en todas las direcciones',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m s.n.m. · ${dh} m respecto del sitio`,
-    foot: 'LU5DX Terrain Analyzer v0.89 · en desarrollo.',
+    foot: 'LU5DX Terrain Analyzer v0.90 · en desarrollo.',
     attrib: 'Elevación: Terrain Tiles (Mapzen / AWS Open Data), a partir de SRTM, GMTED, ETOPO1 y otras fuentes abiertas. Mapa: © colaboradores de OpenStreetMap; imágenes satelitales © Esri y sus proveedores.'
   },
   en: {
@@ -1018,7 +1018,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     seaNear: (d, az) => `Nearest sea: ${d} m, at ${az}°.`, seaArcs: km => ` Sea within ${km} km `, seaBetween: 'between ', seaAnd: ' and ',
     seaNone: km => `No sea within ${km} km of this point.`, seaAll: 'in all directions',
     roseHover: (az, d, h, dh) => `${az}° · ${d} km · ${h} m a.s.l. · ${dh} m relative to the site`,
-    foot: 'LU5DX Terrain Analyzer v0.89 · work in progress.',
+    foot: 'LU5DX Terrain Analyzer v0.90 · work in progress.',
     attrib: 'Elevation: Terrain Tiles (Mapzen / AWS Open Data), built from SRTM, GMTED, ETOPO1 and other open sources. Map: © OpenStreetMap contributors; satellite imagery © Esri and its providers.'
   }
 };
@@ -1342,6 +1342,13 @@ if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w =
 const EL = ['dip', 'dl', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'], PANG = (() => { const a = []; for (let v = 0.25; v <= 35.001; v += 0.25) a.push(v); return a; })();
 // the engine is run on two extra bins each side; the curve shown is the power average over 5 bins (1.25 degrees),
 // which is what the angle statistics can resolve and removes the needle-thin lobes of a perfectly coherent sum
+// The whole pattern, 0.25 to 90 degrees: G90 is the grid it is calculated on (PGRID is its beginning, so nothing changes up to
+// 35 degrees). The full wave is asked for the points up to JOIN.to (G_PE), the rays for the ones from JOIN.from on (G_HI); see engine.js.
+const PANG90 = (() => { const a = []; for (let i = 1; i <= 360; i++) a.push(i / 4); return a; })(), G90 = [0.01, 0.01, ...PANG90, 90, 90];
+const JOIN = typeof TA_ENGINE !== 'undefined' ? TA_ENGINE.JOIN : { from: 35.5, to: 40, tolWl: 1 / 16 }, HI0 = G90.findIndex(a => a >= JOIN.from), G_PE = G90.slice(0, G90.findIndex(a => a > JOIN.to)), G_HI = G90.slice(HI0);
+const avg90 = (fld, gain) => PANG90.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
+// one curve over G90 from the part of each method: low[k] for the points of G_PE, high[k - HI0] for the points of G_HI
+const join90 = (low, high) => G90.map((a, k) => (k < HI0 ? low[k] : k >= low.length ? high[k - HI0] : TA_ENGINE.joinField(a, low[k], high[k - HI0])));
 const PGRID = [0.01, 0.01, ...PANG, 35.25, 35.5], avg5 = (fld, gain) => PANG.map((_, i) => { let q = 0; for (let j = i; j < i + 5; j++) q += fld[j] * fld[j]; return 10 * Math.log10(Math.max(q / 5, 1e-10)) + gain; });
 let pat = null, patTimer = 0, patScale = null;
 const elFreq = () => BANDS[S.ant.band], elLam = () => 299.792458 / elFreq();
@@ -1425,7 +1432,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.82'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1441,14 +1448,14 @@ function computePattern() {
   $('patStatus').textContent = t(antList().some(usePE) ? 'peCalc' : 'patCalc');
   patTimer = setTimeout(async () => {
     try {
-      const g0 = engineProfile(), f = elFreq(), gs = new Map([['', g0]]), raws = new Map([['', peProfile()]]), pks = new Map([['', 's' + profSeq + curvKey()]]);
+      const g0 = engineProfile(), f = elFreq(), tolHi = 299.792458 / f * JOIN.tolWl, gs = new Map([['', g0]]), ghs = new Map([['', engineProfile(profile, profileBack, tolHi)]]), raws = new Map([['', peProfile()]]), pks = new Map([['', 's' + profSeq + curvKey()]]);
       // one terrain profile per tower in use; wait for the ones still on their way
       for (const A of antList()) { const T = twOf(A); if (!T || gs.has(T.id)) continue; const e = towerProfile(T);
         if (e.err) { $('patStatus').textContent = t('twErr'); return; } if (!e.data) { $('patStatus').textContent = t('twWait'); return; }
-        gs.set(T.id, engineProfile(e.data.P, e.data.PB)); raws.set(T.id, peProfile(e.data.P)); pks.set(T.id, e.k + curvKey()); }
+        gs.set(T.id, engineProfile(e.data.P, e.data.PB)); ghs.set(T.id, engineProfile(e.data.P, e.data.PB, tolHi)); raws.set(T.id, peProfile(e.data.P)); pks.set(T.id, e.k + curvKey()); }
       if (patMemo.size > 300) patMemo.clear();
-      const keyOf = (A, m) => [m, pks.get(twId(A)), A.type, elHeight(A), f, m === 'ray' ? elTol() : ''].join('|');
-      const peArgs = A => ({ ...raws.get(twId(A)), h: elHeight(A), fMHz: f, angles: PGRID, pol: TA_ENGINE.ANTENNAS[A.type].pol });
+      const keyOf = (A, m) => [m, pks.get(twId(A)), A.type, elHeight(A), f, m === 'ray' || m === 'ray90' ? elTol() : ''].join('|');
+      const peArgs = A => ({ ...raws.get(twId(A)), h: elHeight(A), fMHz: f, angles: G_PE, pol: TA_ENGINE.ANTENNAS[A.type].pol });
       // full-wave runs still missing: sent to the workers, all at once; the page keeps answering meanwhile
       { const need = new Map(); for (const A of antList()) if (usePE(A) && !patMemo.has(keyOf(A, 'pe'))) need.set(keyOf(A, 'pe'), A);
         if (need.size && patPool()) {
@@ -1463,16 +1470,25 @@ function computePattern() {
         const rays = () => memo(keyOf(A, 'ray'), () => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }));
         // full wave: the raw profile, perfect ground (and the flat reference over perfect ground too, to compare like with like)
         const r = pe ? memo(keyOf(A, 'pe'), () => TA_ENGINE.pePattern({ ...peArgs(A), pattern: a.pattern })) : rays(), fl = TA_ENGINE.elevationPattern(flatP);
-        return { ant: { ...A, tw: twId(A) }, pe, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), alt: pe && S.ant.method === 'both' ? avg5(rays().field, a.gain) : null, pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20) }; };
+        // up to 90 degrees. Full wave: its points up to JOIN.to, and above JOIN.from rays over the profile simplified to a sixteenth of
+        // a wavelength, whatever the tolerance chosen for the ray method. Ray method: rays all the way, with its own tolerance.
+        const gh = ghs.get(twId(A)), ray90 = (k, G, an) => memo(keyOf(A, k), () => TA_ENGINE.elevationPattern({ xs: G.xs, zs: G.zs, grounds: G.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: an }));
+        const lo = pe ? r : ray90('ray90', g, G90), hi = pe ? ray90('hi', gh, G_HI) : { field: lo.field.slice(HI0), phasor: lo.phasor.slice(HI0) }, fl90 = TA_ENGINE.elevationPattern({ ...flatP, angles: G90 });
+        return { ant: { ...A, tw: twId(A) }, pe, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), alt: pe && S.ant.method === 'both' ? avg5(rays().field, a.gain) : null, pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20),
+          real90: avg90(join90(lo.field, hi.field), a.gain), flat90: avg90(fl90.field, a.gain), alt90: pe && S.ant.method === 'both' ? avg90(ray90('ray90', g, G90).field, a.gain) : null, lo: lo.phasor, hi: hi.phasor, pf90: fl90.phasor }; };
       const all = antList().map(one), idx = stackIdx();
       // stack: phasors added with equal power in every antenna, then the same 1.25 degree average as the single curves
       const sum = (key, ph) => { const n = idx.length, rot = idx.map(q => { const a = ph ? -(all[q].ant.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; });
         return avg5(PGRID.map((_, i) => { let re = 0, im = 0; idx.forEach((q, j) => { const v = all[q][key][i], A = all[q].amp; re += A * (v[0] * rot[j][0] - v[1] * rot[j][1]); im += A * (v[0] * rot[j][1] + v[1] * rot[j][0]); }); return Math.hypot(re, im) / Math.sqrt(n); }), 0); };
       // the stack uses the phase of each row; with any phase other than 0, the same stack all in phase can be shown beside it
       const anyPh = idx.some(q => all[q].ant.ph > 0);
-      const stack = idx.length > 1 ? { idx, anyPh, real: sum('pr', true), flat: sum('pf', true), oop: S.oop && anyPh ? { real: sum('pr'), flat: sum('pf') } : null } : null;
+      // the same up to 90 degrees: the phasors are added within each method (full wave with full wave, rays with rays) and the two sums joined
+      const tot = (key, ph, n) => { const m = idx.length, rot = idx.map(q => { const a = ph ? -(all[q].ant.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; }), out = new Array(n);
+        for (let i = 0; i < n; i++) { let re = 0, im = 0; idx.forEach((q, j) => { const v = all[q][key][i], A = all[q].amp; re += A * (v[0] * rot[j][0] - v[1] * rot[j][1]); im += A * (v[0] * rot[j][1] + v[1] * rot[j][0]); }); out[i] = Math.hypot(re, im) / Math.sqrt(m); } return out; };
+      const sum90 = ph => avg90(join90(tot('lo', ph, all[idx[0]].lo.length), tot('hi', ph, G_HI.length)), 0), flat90 = ph => avg90(tot('pf90', ph, G90.length), 0);
+      const stack = idx.length > 1 ? { idx, anyPh, real: sum('pr', true), flat: sum('pf', true), real90: sum90(true), flat90: flat90(true), oop: S.oop && anyPh ? { real: sum('pr'), flat: sum('pf'), real90: sum90(false), flat90: flat90(false) } : null } : null;
       const g1 = gs.get(twId(S.ant)), mine = !twId(S.ant) && !all[0].pe;
-      pat = { real: all[0].real, flat: all[0].flat, all, stack, xs: mine ? g0.xs : [], zs: mine ? g0.zs : [], n: all[0].pe ? null : g1.xs.length - 2 - (profileBack.length ? 1 : 0) };
+      pat = { real: all[0].real, flat: all[0].flat, real90: all[0].real90, flat90: all[0].flat90, all, stack, xs: mine ? g0.xs : [], zs: mine ? g0.zs : [], n: all[0].pe ? null : g1.xs.length - 2 - (profileBack.length ? 1 : 0) };
     } catch (e) { if (run !== patRun) return; pat = null; $('patStatus').textContent = String(e.message || e); }
     render(); renderPattern();
   }, 30);
@@ -1763,7 +1779,7 @@ $('dOrg').addEventListener('change', () => offerDests($('dOrg').value));
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.82')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
