@@ -591,8 +591,8 @@ the full table is in `low_heights_results.txt`. Tool - NEC, gains in dBi, 80 m (
 - A 3-element Yagi of more gain (NBS, 9.7 dBi in free space) is 2.2 to 2.9 dB above the tool below 35 degrees and under it
   above 60: between designs the differences are larger than between heights.
 
-With a trial floor above 35 degrees (pattern^2 = cosPow^2 + z^2 sin^2((a - 35) / 55 x 90 deg), z = -5 dB for 2 elements and -8 dB
-for 3) the largest difference between 61 and 89 degrees comes down to 0.7 to 1.3 dB for both Yagis at the five heights.
+With the floor described below ("floor" in the results file) the largest difference between 61 and 89 degrees comes down to
+0.7 to 1.3 dB for both Yagis at the five heights.
 
 Figure of merit over 1-89 degrees with the weights of GF05 to CX (all of the time above 35 degrees) and to LU_COR (a quarter of
 it below 35), tool - NEC, 80 and 40 m together, smallest to largest over the five heights:
@@ -607,6 +607,30 @@ it below 35), tool - NEC, 80 and 40 m together, smallest to largest over the fiv
 The best of the five heights is the same with the three patterns in every case (0.25 wavelengths to CX, 0.35 to LU_COR). The
 step between heights is not: from 0.15 to 0.25 wavelengths the 2-element Yagi on 80 m gains 2.0 dB to CX by the tool and 0.9
 by NEC, with the floor or without it. Flat ground only; five heights; full-size elements.
+
+
+### The floor towards the zenith (v0.90)
+
+The rays above 35.5 degrees use `ANTENNAS[type].high`: pattern^2 + z^2 sin^2((a - 35.5) / 54.5 x 90 deg), z the level at the zenith
+in dB under straight ahead, from the NEC models with the gain the tool takes: -5, -8, -11, -13, -13 and -14 dB for 2, 3, 4, 5, 6
+and 8 elements, -12 dB for the 4 Square. Up to 35.5 degrees it is the pattern as it was, and the full wave keeps that one, so
+nothing changes below. `high_angles_results.txt` has a second line for each of these antennas. Largest difference tool - NEC,
+36 to 89 degrees, where NEC is not more than 20 dB under its peak:
+
+| antenna | before | with the floor |
+|---|---|---|
+| Yagi 2 el | -12.5 | +0.6 |
+| Yagi 3 el | -19.5 | -0.5 |
+| Yagi 4 el | -24.4 | -0.4 |
+| Yagi 5 el | -32.1 | +2.6 |
+| Yagi 6 el | -44.1 | +5.6 |
+| Yagi 8 el | -60.1 | +6.3 |
+| 4 Square, base at 0.05 wl | -27.0 | +1.5 |
+| 4 Square, base at 0.12 wl | -38.3 | -9.8 |
+
+The floor takes the zero at the zenith away. For 6 and 8 elements what is left between 35 and 65 degrees are side lobes, which
+move with the design. For the 4 Square one level does not fit the two heights of the base. Designs of more gain than the tool
+takes (the NBS ones) have less at the zenith, and there the floor is too high by up to 14 dB at angles where they are 20 dB down.
 
 ### A real flat place as a control
 

@@ -189,4 +189,19 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
     ok(`flat pampa, ${name}: full wave from 1 to 35 degrees = flat ground within 0.3 dB`, d2 < 0.3, 'largest ' + d2.toFixed(2) + ' dB'); }
 }
 
+// 22. the floor towards the zenith (ANTENNAS[type].high, used by the rays above JOIN.from) against NEC-2 models of Yagis with the
+// gain the tool takes (validation/nec/high_angles_nec.json, "m" designs, free space)
+{ const nec = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'validation', 'nec', 'high_angles_nec.json'), 'utf8')), RAD = Math.PI / 180, db = v => 20 * Math.log10(Math.max(v, 1e-9));
+  for (const [n, lim] of [[2, 1.0], [3, 1.0], [4, 1.0], [5, 3.0]]) { const A = E.ANTENNAS['y' + n], g = nec['y' + n + 'm'].fs; let w = 0, w0 = 0;
+    for (let a = 36; a <= 89; a++) { const ref = g[a] - g[0]; w = Math.max(w, Math.abs(db(A.high(a * RAD)) - ref)); w0 = Math.max(w0, Math.abs(db(A.pattern(a * RAD)) - ref)); }
+    ok(`${n}-element Yagi with the floor: within ${lim} dB of NEC from 36 to 89 degrees (without it: ${w0.toFixed(1)} dB)`, w < lim && w0 > 10, 'largest ' + w.toFixed(2) + ' dB'); }
+  for (const k of ['y6', 'y8', 'sq']) { const A = E.ANTENNAS[k]; ok(`${k}: no zero at the zenith, ${A.zenith} dB under straight ahead`, Math.abs(db(A.high(90 * RAD)) - A.zenith) < 0.01 && A.pattern(89.99 * RAD) < 1e-3); }
+  ok('up to JOIN.from the pattern with the floor is the pattern, up and down', E.FLOOR_FROM === E.JOIN.from && Object.keys(E.ANTENNAS).every(k => { const A = E.ANTENNAS[k]; for (let a = -35.5; a <= 35.5; a += 0.25) if (A.high(a * RAD) !== A.pattern(a * RAD)) return false; return true; }));
+  ok('antennas without a floor keep one pattern', ['dip', 'dl', 'vg', 've'].every(k => E.ANTENNAS[k].high === E.ANTENNAS[k].pattern));
+  ok('the floor starts from nothing: no step where it starts', ['y2', 'y8', 'sq'].every(k => Math.abs(db(E.ANTENNAS[k].high(35.75 * RAD)) - db(E.ANTENNAS[k].pattern(35.75 * RAD))) < 0.01));
+  // over flat ground both rays leave within 35.5 degrees of the horizon when the angle asked is within 35.5: same answer with either pattern
+  { const A = E.ANTENNAS.y2, an = []; for (let a = 0.25; a <= 35.5; a += 0.25) an.push(a); const b = { xs: [-50000, 0, 200000], zs: [0, 0, 0], h: 23, fMHz: 3.65, pol: 'h', angles: an }, p = E.elevationPattern({ ...b, pattern: A.pattern }).field, q = E.elevationPattern({ ...b, pattern: A.high }).field;
+    ok('flat ground up to 35.5 degrees: the same numbers with the floor', p.every((v, i) => v === q[i])); }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

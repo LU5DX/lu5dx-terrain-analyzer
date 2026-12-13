@@ -466,3 +466,23 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - For step 3: "Peak gain" and "Peak over flat ground" have to look for the maximum over the whole range (with CX and a Yagi at 23 m on 80 m they show the edge of the chart, 35 degrees).
 - `validation/nec/low_heights_models.py` and `low_heights_compare.js`: dipole and Yagis of 2 and 3 elements at 0.15 to 1 wavelength on 80 and 40 m, whole antenna in NEC over average ground against the tool (free-space pattern plus reflection). Dipole: same shape, gain off by -0.8 to +0.9 dB with height (feed resistance; it explains the difference to 0.1 dB). Yagis: -0.8 dB at 0.15 wavelengths, within 0.3 dB from 0.25 up, apart from the free-space gain of the design. Trial floor above 35 degrees brings 61-89 degrees within 1.3 dB at all five heights. Nothing of this is in the tool yet: floor, gain against height and any warning are waiting for a decision.
 
+### Step 2b — a floor towards the zenith for the Yagis and the 4 Square, and two notes
+
+- `engine.js`: `ANTENNAS[type].zenith` (dB under straight ahead: -5, -8, -11, -13, -13, -14 for the Yagis of 2, 3, 4, 5, 6 and 8 elements, -12 for the 4 Square) and `ANTENNAS[type].high`, the pattern with a floor added in power from `FLOOR_FROM` (35.5 degrees, `JOIN.from`) up to that level at the zenith. Antennas without `zenith` have `high === pattern`. Exported: `FLOOR_FROM`, `withFloor`.
+- `index.html`: the rays above `JOIN.from` and the flat-ground curves up to 90 degrees take `high` (Terrain, sweep, guided report). The full wave and everything up to 35.5 degrees keep `pattern`: with the ray method the low part and the high part are two runs joined by `join90`. `test_below_35.py` passes unchanged. `engine.js?v=0.90b`, `pe-worker.js?v=0.90b`.
+- Against NEC (`validation/nec/high_angles_results.txt`, second line of each antenna; `tests/engine.test.js` group 22): Yagis of 2 to 4 elements within 0.6 dB from 36 to 89 degrees, 5 elements 2.6 dB. 6 and 8 elements: no zero at the zenith any more, about 5 dB off between 35 and 65 degrees depending on the design. 4 Square: within 1.5 dB with the base at 0.05 wavelengths, 8 to 10 dB short above 65 degrees with the base at 0.12: one level does not fit both.
+- Notes on screen: `lowCmp` under the table of antennas (Terrain) when a horizontal antenna is under half a wavelength; `lowSweep` under the table of a band in the sweep when a recommended height is under half a wavelength; `patNoteY` in the note under the pattern when there is a Yagi. README, both languages.
+- `tests/ui/test_floor.py`.
+- The flat pampa case to CX (2-element Yagi, 80 m, sweep 3 to 40 m, page numbers): figure of merit at 23 m 6.3 -> 7.8 dBi; recommended height 23 -> 22 m; within 0.5 dB of the best 18-28 -> 17-27 m.
+
+## The version after v0.90: accuracy, with a new baseline
+
+Everything that changes values below 35 degrees goes together in one version, with `tests/ui/baseline_v089.json` saved again at the end and each change set against a referee first:
+
+1. The engine on ground that falls steeply from the foot of the antenna (source filter of 42 degrees and stepped ground; item 1 of the list of pending work). It changes the order of heights on those sites.
+2. Gain against height for horizontal antennas under half a wavelength. For a dipole the feed resistance explains it to 0.1 dB (`validation/README.md`, "The same antennas low over the ground"); the Yagis need their own table. Not measured over sloping ground.
+3. Elevated vertical with the base at a quarter of a wavelength: largest gain 2.5 dB under NEC.
+4. The floor in the pattern itself (form B), so that the full wave has it too: on sloping ground it moves values below 35 degrees.
+
+Apart, any time: the pattern of the 4 Square from the LU5DX Four Square Array Designer instead of the ideal array factor plus a floor.
+

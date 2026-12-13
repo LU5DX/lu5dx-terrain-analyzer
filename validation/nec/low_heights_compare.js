@@ -1,15 +1,15 @@
 // The dipole and the Yagis of 2 and 3 elements low over flat average ground: the tool beside a whole antenna in NEC-2.
 //      python low_heights_models.py && node low_heights_compare.js
-// Tool: the pattern of ANTENNAS[type] in free space and its gain, plus the reflection in flat ground (elevationPattern), as it
-// is today and with the trial floor above 35 degrees (pattern^2 = cosPow^2 + z^2 sin^2((a - 35) / 55 * 90 deg), z the level at the
-// zenith). NEC: the whole antenna over the Sommerfeld-Norton ground, eps 13, sigma 0.005 S/m. Whole degrees, 1 to 89, gains in dBi,
+// Tool: the pattern of ANTENNAS[type] in free space and its gain, plus the reflection in flat ground (elevationPattern), with
+// its pattern ("today": what it was before the floor, and what the full wave still uses) and with ANTENNAS[type].high, the
+// pattern with the floor that the rays use above 35.5 degrees ("floor"). NEC: the whole antenna over the Sommerfeld-Norton ground, eps 13, sigma 0.005 S/m. Whole degrees, 1 to 89, gains in dBi,
 // no average over 1.25 degrees. Differences are tool - NEC of the gains in dBi themselves, not of the shapes.
 // Figure of merit: 10 log10 of the sum of (share of the time x gain), in dBi, with the columns of two lu5dx-prn-generator files
 // (low_heights_weights.json: GF05 to CX and to LU_COR, 80 and 40 m), over 1-89 degrees.
 const fs = require('fs'), path = require('path'), T = require('../../engine.js'), rd = f => JSON.parse(fs.readFileSync(path.join(__dirname, f)));
 const nec = rd('low_heights_nec.json'), W = rd('low_heights_weights.json'), RAD = Math.PI / 180, db = v => 20 * Math.log10(Math.max(v, 1e-9)), f1 = v => (v >= 0 ? '+' : '') + v.toFixed(1);
-const ZEN = { y2: -5, y3: -8 }, HEIGHTS = ['0.15', '0.25', '0.35', '0.50', '1.00'], ang = []; for (let a = 1; a <= 89; a++) ang.push(a);
-const floored = type => { const p = T.ANTENNAS[type].pattern, z = 10 ** (ZEN[type] / 20); return a => { const d = Math.abs(a) / RAD; if (d <= 35) return p(a); const s = z * Math.sin((d - 35) / 55 * Math.PI / 2); return Math.sqrt(p(a) ** 2 + s * s); }; };
+const HEIGHTS = ['0.15', '0.25', '0.35', '0.50', '1.00'], ang = []; for (let a = 1; a <= 89; a++) ang.push(a);
+const floored = type => T.ANTENNAS[type].high, ZEN = { y2: 1, y3: 1 };
 const tool = (type, f, h, pattern) => { const A = T.ANTENNAS[type]; return T.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h, fMHz: f, pol: A.pol, pattern: pattern || A.pattern, angles: ang }).field.map(v => db(v) + A.gain); };
 const band = (t, n, lo, hi) => { const pk = Math.max(...n); let w = 0, s = 0, k = 0; for (let a = lo; a <= hi; a++) { if (n[a - 1] < pk - 20) continue; const d = t[a - 1] - n[a - 1]; s += d; k++; if (Math.abs(d) > Math.abs(w)) w = d; } return k ? `${f1(s / k).padStart(5)} /${f1(w).padStart(5)}` : '      -     '; };
 const fom = (g, pct) => { let s = 0; for (let a = 1; a <= 89; a++) s += (pct[a - 1] || 0) / 100 * 10 ** (g[a - 1] / 10); return s > 0 ? 10 * Math.log10(s) : null; };

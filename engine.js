@@ -294,6 +294,7 @@ const TA_ENGINE = (() => {
   // antenna models: polarisation, free-space gain (dBi) and pattern in the vertical plane.
   // Yagi figures are typical values (gain, and half-power width in the plane across the elements), not a specific design.
   const cosPow = hp => { const p = Math.log(Math.SQRT1_2) / Math.log(Math.cos(hp / 2 * RAD)); return a => (Math.abs(a) < Math.PI / 2 ? Math.cos(a) ** p : 0); };
+  const SQ_ZENITH = -12;
   const ANTENNAS = {
     dip: { pol: 'h', gain: 2.15, pattern: PATTERNS.iso },
     // Full-wave delta loop, apex up, fed at the centre of the base (or at the apex): horizontal polarisation, broadside to its
@@ -302,8 +303,9 @@ const TA_ENGINE = (() => {
     // The height the tool takes for it is that of the base; the callers add centre * wavelength.
     dl: { pol: 'h', gain: 2.93, centre: 0.081, pattern: a => Math.sqrt(0.585 + 0.415 * Math.cos(a) ** 2) },
     // free-space gains as in HFTA (ARRL Antenna Book), so that results can be compared with it
-    y2: { pol: 'h', gain: 5.5, pattern: cosPow(120) }, y3: { pol: 'h', gain: 7.0, pattern: cosPow(100) }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90) },
-    y5: { pol: 'h', gain: 9.5, pattern: cosPow(80) }, y6: { pol: 'h', gain: 11.0, pattern: cosPow(72) }, y8: { pol: 'h', gain: 12.0, pattern: cosPow(62) },
+    // zenith: what a Yagi of that gain radiates straight up, in dB under straight ahead (NEC-2, validation/nec). See `high` below.
+    y2: { pol: 'h', gain: 5.5, pattern: cosPow(120), zenith: -5 }, y3: { pol: 'h', gain: 7.0, pattern: cosPow(100), zenith: -8 }, y4: { pol: 'h', gain: 8.5, pattern: cosPow(90), zenith: -11 },
+    y5: { pol: 'h', gain: 9.5, pattern: cosPow(80), zenith: -13 }, y6: { pol: 'h', gain: 11.0, pattern: cosPow(72), zenith: -13 }, y8: { pol: 'h', gain: 12.0, pattern: cosPow(62), zenith: -14 },
     // quarter-wave vertical: the element and its image in the ground make one dipole, radiating into half the space
     vg: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical }, ve: { pol: 'v', gain: 2.15 - 3.01, pattern: PATTERNS.vertical },
     // 4 Square on elevated radials: four of those verticals on a quarter-wave square, firing along the diagonal with
@@ -311,8 +313,14 @@ const TA_ENGINE = (() => {
     // and the array factor is 2 (1 + sin(k d cos a)): real, so the array keeps one phase centre. Gain: 5.5 dB over one
     // vertical, a provisional figure (to be aligned with the LU5DX Four Square Array Designer). No mutual coupling.
     sq: { pol: 'v', gain: 2.15 - 3.01 + 5.55,   // 5.4 dB over one vertical at 20 degrees of elevation with ideal currents (LU5DX Four Square Array Designer); the array factor loses 0.15 dB from 0 to 20 degrees
-      pattern: (kd => a => Math.cos(a) * (1 + Math.sin(kd * Math.cos(a))) / (1 + Math.sin(kd)))(Math.PI / (2 * Math.SQRT2)) }
+      pattern: (kd => a => Math.cos(a) * (1 + Math.sin(kd * Math.cos(a))) / (1 + Math.sin(kd)))(Math.PI / (2 * Math.SQRT2)), zenith: SQ_ZENITH }
   };
+  // `high`: the pattern for the rays above JOIN.from. The cosine patterns of the Yagis and the pattern of the 4 Square go to zero
+  // at the zenith, and the antennas do not. Above FLOOR_FROM degrees (JOIN.from: where the rays start to count) a floor is added in power, growing from nothing to the
+  // `zenith` level straight up; up to FLOOR_FROM it is `pattern` itself. The full wave keeps `pattern`, so nothing changes
+  // below JOIN.from. Antennas without `zenith` have high === pattern.
+  const FLOOR_FROM = 35.5, withFloor = (pattern, zdb) => { const z = 10 ** (zdb / 20); return a => { const d = Math.min(90, Math.abs(a) / RAD); if (d <= FLOOR_FROM) return pattern(a); const s = z * Math.sin((d - FLOOR_FROM) / (90 - FLOOR_FROM) * Math.PI / 2); return Math.sqrt(pattern(a) ** 2 + s * s); }; };
+  for (const k in ANTENNAS) ANTENNAS[k].high = ANTENNAS[k].zenith == null ? ANTENNAS[k].pattern : withFloor(ANTENNAS[k].pattern, ANTENNAS[k].zenith);
 
   /* ---------- full-wave forward solution: split-step wide-angle parabolic equation ----------
      Horizontal polarisation over perfectly conducting terrain (the field is zero on the ground), terrain in front of the
@@ -495,6 +503,6 @@ const TA_ENGINE = (() => {
   const JOIN = { from: 35.5, to: 40, tolWl: 1 / 16 };
   const joinWeight = a => (a <= JOIN.from ? 0 : a >= JOIN.to ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * (a - JOIN.from) / (JOIN.to - JOIN.from)));      // share of the rays at elevation a (degrees)
   const joinField = (a, low, high) => { const w = joinWeight(a); return w <= 0 ? low : w >= 1 ? high : Math.sqrt((1 - w) * low * low + w * high * high); };
-  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, FLOOR_FROM, withFloor, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;

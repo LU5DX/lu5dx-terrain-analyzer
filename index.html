@@ -461,7 +461,7 @@ footer a { color: var(--accent); }
       <div class="tile"><span data-i="tVert"></span><b id="vVert">—</b><small data-i="tVertS"></small></div>
       <div class="tile"><span data-i="tFom" id="tFomLab"></span><b id="vFom">—</b><small id="vFomS"></small></div>
     </div>
-    <div class="scroll" id="cmpWrap" hidden><table id="cmpTable"></table><p class="small muted" id="cmpNote" data-i="cmpNote" hidden></p></div>
+    <div class="scroll" id="cmpWrap" hidden><table id="cmpTable"></table><p class="small muted" id="cmpNote" data-i="cmpNote" hidden></p><p class="small muted" id="cmpLow" hidden></p></div>
     <div class="sheet"><svg id="pchart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Elevation pattern"></svg></div>
     <div class="legend" id="lgAnts" hidden></div>
     <p class="small muted" id="lgAlt" data-i="lgAlt" hidden></p>
@@ -569,7 +569,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.90"></script>
+<script src="engine.js?v=0.90b"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -925,6 +925,8 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Fig. de mérito sobre plano', cEff: 'Efecto del terreno', fomTip: 'Ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo (1° a 90°, del .PRN). No es la ganancia en un ángulo.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'La misma figura sumando solo de 1° a 35°, que es como la calcula HFTA. Difiere de la principal cuando parte del tiempo los ángulos que hacen falta están por encima de 35°.', fomSame: 'La figura de mérito coincide con la de HFTA (1° a 35°): estas estadísticas no tienen nada por encima de 35°.', fomTwo: 'La figura de mérito suma de 1° a 90°. La columna «FOM 1–35°» es la misma cuenta hasta 35°, como la hace HFTA: con parte del tiempo por encima de 35°, las dos difieren y la herramienta ordena por la de rango completo.', effTip: 'Figura de mérito sobre el terreno real menos la misma sobre terreno plano.', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
     atDeg: a => `a ${a}°`, lgReal: 'Terreno real', lgFlat: 'Misma antena sobre terreno plano', lgVert: 'Quiebres que usa el cálculo (en el perfil)', patCalc: 'Calculando…',
     patHover: (a, g, f) => `${a}° · ${g} dBi sobre el terreno real · ${f} dBi sobre terreno plano`, patY: 'ganancia (dBi)', patX: 'ángulo de elevación (°)',
+    lowCmp: 'Hay antenas horizontales a menos de media onda de altura. Ahí la ganancia real cambia con la altura por la cercanía del suelo y este cálculo no lo incluye: la diferencia entre alturas puede errar cerca de 1 dB (hasta 1,7 dB con dipolos).', lowSweep: 'Hay alturas recomendadas por debajo de media onda. Ahí la ganancia real cambia con la altura por la cercanía del suelo y este cálculo no lo incluye: la diferencia entre alturas puede errar cerca de 1 dB (hasta 1,7 dB con dipolos).',
+    patNoteY: 'La "Yagi de N elementos" es una antena genérica de tamaño completo con esa ganancia, igual en todas las bandas; no es un diseño concreto. Por encima de 35° el diagrama de una Yagi depende del diseño: con 6 y 8 elementos puede diferir unos 5 dB entre 35° y 65°.',
     patNoteH: 'Rayo directo, reflexiones y difracción sobre el perfil de este azimut; la curva es el promedio sobre 1,25°. Contra una solución de onda completa el error es de 0,3 dB con uno o pocos quiebres marcados y de unos 2 dB en terreno muy quebrado. El resultado es muy sensible a la altura del terreno en los primeros cientos de metros, y los datos de elevación tienen varios metros de error.',
     patNoteV: 'Polarización vertical: el diagrama es el de la onda de espacio (no incluye la onda de superficie). Con el método de rayos sigue siendo experimental. Delta loop: de onda completa, vértice arriba, alimentada en el centro de la base (polarización horizontal), mirando de frente al azimut; la altura que se carga es la de la base, y el triángulo mide 0,30 longitudes de onda de alto (50 m en 160 m). Tomada de un modelo NEC: 2,9 dBi y centro de radiación a 0,27 de su altura; sobre suelo plano coincide con NEC dentro de 0,1 a 0,9 dB. El 4 Square (cuadrado de λ/4 de lado, disparo en diagonal) se supone apuntando justo al azimut, parado en un solo punto, con corrientes ideales: 5,4 dB sobre una vertical sola a 20° de elevación, el valor del LU5DX Four Square Array Designer (con un enfasador real, alrededor de 0,1 dB menos y peor frente/espalda).',
     tSea: 'Mar en este azimut', seaS: 'hasta el nivel del mar', seaFar: km => `sin mar hasta ${km} km`, seaLab: 'mar',
@@ -1014,6 +1016,8 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Figure of merit, flat ground', cEff: 'Terrain effect', fomTip: 'Gain weighted by the share of the time each angle is needed (1 to 90 degrees, from the .PRN). It is not the gain at one angle.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'The same figure summed from 1 to 35 degrees only, which is how HFTA works it out. It differs from the main one when part of the time the angles needed are above 35 degrees.', fomSame: 'The figure of merit is the same as the one of HFTA (1 to 35 degrees): these statistics have nothing above 35 degrees.', fomTwo: 'The figure of merit sums from 1 to 90 degrees. The column “FOM 1–35°” is the same sum up to 35 degrees, as HFTA does it: with part of the time above 35 degrees the two differ, and the tool ranks by the full-range one.', effTip: 'Figure of merit over the real terrain minus the same over flat ground.', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
     atDeg: a => `at ${a}°`, lgReal: 'Real terrain', lgFlat: 'Same antenna over flat ground', lgVert: 'Bends used by the calculation (on the profile)', patCalc: 'Calculating…',
     patHover: (a, g, f) => `${a}° · ${g} dBi over the real terrain · ${f} dBi over flat ground`, patY: 'gain (dBi)', patX: 'elevation angle (°)',
+    lowCmp: 'Some horizontal antennas are less than half a wavelength high. There the real gain changes with height because the ground is close, and this calculation leaves that out: the difference between heights can be off by about 1 dB (up to 1.7 dB with dipoles).', lowSweep: 'Some recommended heights are under half a wavelength. There the real gain changes with height because the ground is close, and this calculation leaves that out: the difference between heights can be off by about 1 dB (up to 1.7 dB with dipoles).',
+    patNoteY: 'The "N-element Yagi" is a generic full-size antenna with that gain, the same on every band; it is not one particular design. Above 35° the pattern of a Yagi depends on the design: with 6 and 8 elements it can differ by about 5 dB between 35° and 65°.',
     patNoteH: 'Direct ray, reflections and diffraction over the profile on this azimuth; the curve is the average over 1.25°. Against a full-wave solution the error is 0.3 dB with one or a few sharp bends and about 2 dB over very broken ground. The result is very sensitive to terrain height in the first few hundred metres, and elevation data is several metres off.',
     patNoteV: 'Vertical polarisation: the pattern is that of the space wave (the surface wave is not included). With the ray method it is still experimental. Delta loop: full wave, apex up, fed at the centre of the base (horizontal polarisation), facing the azimuth; the height entered is that of the base, and the triangle is 0.30 wavelengths tall (50 m on 160 m). Taken from a NEC model: 2.9 dBi and a radiating centre at 0.27 of its height; over flat ground it agrees with NEC within 0.1 to 0.9 dB. The 4 Square (λ/4 square, firing along the diagonal) is assumed to point exactly at the azimuth, standing on one point, with ideal currents: 5.4 dB over a single vertical at 20° of elevation, the figure of the LU5DX Four Square Array Designer (with a real phaser, about 0.1 dB less and a worse front-to-back).',
     tSea: 'Sea on this azimuth', seaS: 'to sea level', seaFar: km => `no sea within ${km} km`, seaLab: 'sea',
@@ -1438,7 +1442,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90b'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1460,7 +1464,7 @@ function computePattern() {
         if (e.err) { $('patStatus').textContent = t('twErr'); return; } if (!e.data) { $('patStatus').textContent = t('twWait'); return; }
         gs.set(T.id, engineProfile(e.data.P, e.data.PB)); ghs.set(T.id, engineProfile(e.data.P, e.data.PB, tolHi)); raws.set(T.id, peProfile(e.data.P)); pks.set(T.id, e.k + curvKey()); }
       if (patMemo.size > 300) patMemo.clear();
-      const keyOf = (A, m) => [m, pks.get(twId(A)), A.type, elHeight(A), f, m === 'ray' || m === 'ray90' ? elTol() : ''].join('|');
+      const keyOf = (A, m) => [m, pks.get(twId(A)), A.type, elHeight(A), f, m === 'ray' || m === 'ray90' || m === 'ray90hi' ? elTol() : ''].join('|');
       const peArgs = A => ({ ...raws.get(twId(A)), h: elHeight(A), fMHz: f, angles: G_PE, pol: TA_ENGINE.ANTENNAS[A.type].pol });
       // full-wave runs still missing: sent to the workers, all at once; the page keeps answering meanwhile
       { const need = new Map(); for (const A of antList()) if (usePE(A) && !patMemo.has(keyOf(A, 'pe'))) need.set(keyOf(A, 'pe'), A);
@@ -1478,10 +1482,13 @@ function computePattern() {
         const r = pe ? memo(keyOf(A, 'pe'), () => TA_ENGINE.pePattern({ ...peArgs(A), pattern: a.pattern })) : rays(), fl = TA_ENGINE.elevationPattern(flatP);
         // up to 90 degrees. Full wave: its points up to JOIN.to, and above JOIN.from rays over the profile simplified to a sixteenth of
         // a wavelength, whatever the tolerance chosen for the ray method. Ray method: rays all the way, with its own tolerance.
-        const gh = ghs.get(twId(A)), ray90 = (k, G, an) => memo(keyOf(A, k), () => TA_ENGINE.elevationPattern({ xs: G.xs, zs: G.zs, grounds: G.grounds, h, fMHz: f, pol: a.pol, pattern: a.pattern, angles: an }));
-        const lo = pe ? r : ray90('ray90', g, G90), hi = pe ? ray90('hi', gh, G_HI) : { field: lo.field.slice(HI0), phasor: lo.phasor.slice(HI0) }, fl90 = TA_ENGINE.elevationPattern({ ...flatP, angles: G90 });
+        // The rays above JOIN.from take a.high: the pattern with its floor towards the zenith, where the antenna has one. Up to 35 degrees
+        // a.high is a.pattern, and the part below JOIN.from always comes from a.pattern: nothing changes there.
+        const gh = ghs.get(twId(A)), ray90 = (k, G, an, pat) => memo(keyOf(A, k), () => TA_ENGINE.elevationPattern({ xs: G.xs, zs: G.zs, grounds: G.grounds, h, fMHz: f, pol: a.pol, pattern: pat || a.pattern, angles: an }));
+        const top = q => { const u = a.high === a.pattern ? q : ray90('ray90hi', g, G_HI, a.high); return u === q ? { field: q.field.slice(HI0), phasor: q.phasor.slice(HI0) } : u; };
+        const lo = pe ? r : ray90('ray90', g, G90), hi = pe ? ray90('hi', gh, G_HI, a.high) : top(lo), fl90 = TA_ENGINE.elevationPattern({ ...flatP, pattern: a.high, angles: G90 });
         return { ant: { ...A, tw: twId(A) }, pe, real: avg5(r.field, a.gain), flat: avg5(fl.field, a.gain), alt: pe && S.ant.method === 'both' ? avg5(rays().field, a.gain) : null, pr: r.phasor, pf: fl.phasor, amp: 10 ** (a.gain / 20),
-          real90: avg90(join90(lo.field, hi.field), a.gain), flat90: avg90(fl90.field, a.gain), alt90: pe && S.ant.method === 'both' ? avg90(ray90('ray90', g, G90).field, a.gain) : null, lo: lo.phasor, hi: hi.phasor, pf90: fl90.phasor }; };
+          real90: avg90(join90(lo.field, hi.field), a.gain), flat90: avg90(fl90.field, a.gain), alt90: pe && S.ant.method === 'both' ? (q => avg90(join90(q.field, top(q).field), a.gain))(ray90('ray90', g, G90)) : null, lo: lo.phasor, hi: hi.phasor, pf90: fl90.phasor }; };
       const all = antList().map(one), idx = stackIdx();
       // stack: phasors added with equal power in every antenna, then the same 1.25 degree average as the single curves
       const sum = (key, ph) => { const n = idx.length, rot = idx.map(q => { const a = ph ? -(all[q].ant.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; });
@@ -1505,7 +1512,7 @@ function patControls() {
   $('elTol').replaceChildren(new Option(t('tolAuto')(fmt(elTol0(), 1)), 0), ...[1, 2, 3, 5, 10, 20].map(v => new Option(v + ' m', v))); $('elTol').value = S.ant.tol;
   $('elH').max = isVE(S.ant.type) ? VE_MAX : H_MAX; $('elH').value = isVE(S.ant.type) ? Math.min(VE_MAX, S.ant.h) : S.ant.h; $('elH').disabled = S.ant.type === 'vg';
   $('elHLab').textContent = t(S.ant.type === 'vg' ? 'pHNone' : isVE(S.ant.type) || S.ant.type === 'dl' ? 'pHBase' : 'pH');
-  $('patNote').textContent = (antList().some(usePE) ? t('patNotePE') + ' ' : '') + (antList().some(A => TA_ENGINE.ANTENNAS[A.type].pol === 'v') ? t('patNoteV') : antList().every(usePE) ? '' : t('patNoteH'));
+  $('patNote').textContent = (antList().some(usePE) ? t('patNotePE') + ' ' : '') + (antList().some(A => /^y\d/.test(A.type)) ? t('patNoteY') + ' ' : '') + (antList().some(A => TA_ENGINE.ANTENNAS[A.type].pol === 'v') ? t('patNoteV') : antList().every(usePE) ? '' : t('patNoteH'));
   const twOpts = () => [new Option(t('twSite'), ''), ...towers().map(T => new Option(twName(T), T.id))];
   $('elTw').replaceChildren(...twOpts()); $('elTw').value = twId(S.ant);
   $('elMeth').replaceChildren(...['pe', 'ray', 'both'].map(m => new Option(t('m_' + m), m))); $('elMeth').value = S.ant.method || 'pe'; $('elTol').disabled = antList().every(usePE);   // the simplification only matters to the antennas that use rays
@@ -1639,7 +1646,7 @@ function renderPattern() {
         let won = false; for (const r of rows) { const v = r.q.real90[a * 4 - 1]; if (v >= top1 - 1) r.near += w; if (!won && v >= top1 - 1e-9) { r.best += w; won = true; } } }
       for (const r of rows) { r.best = tot ? 100 * r.best / tot : null; r.near = tot ? 100 * r.near / tot : null; } }
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real[r.i]));
-    const hfCol = haveFom && rows.some(r => fomDiff(r.fom, r.fomH)); $('cmpNote').hidden = !haveFom; $('cmpNote').textContent = t('cmpNote') + ' ' + t(hfCol ? 'fomTwo' : 'fomSame'); const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
+    const hfCol = haveFom && rows.some(r => fomDiff(r.fom, r.fomH)); $('cmpNote').hidden = !haveFom; $('cmpNote').textContent = t('cmpNote') + ' ' + t(hfCol ? 'fomTwo' : 'fomSame'); $('cmpLow').hidden = !pat.all.some(q => lowAnt(q.ant.type, S.ant.band, q.ant.h)); $('cmpLow').textContent = t('lowCmp'); const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
     // short headers, each explained on hover; heights also in wavelengths, and for a stack the spacing to the antenna below
     const lamT = elLam(), sIdx = stk ? stk.idx.slice().sort((a, b) => elHeight(pat.all[a].ant) - elHeight(pat.all[b].ant)) : [], sepOf = i => { const k = sIdx.indexOf(i); return k > 0 ? (elHeight(pat.all[i].ant) - elHeight(pat.all[sIdx[k - 1]].ant)) / lamT : null; }, sMid = sIdx.length ? (elHeight(pat.all[sIdx[0]].ant) + elHeight(pat.all[sIdx[sIdx.length - 1]].ant)) / 2 / lamT : null;
     thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n hr'], [t('ctHL'), 'n', t('ttHL')], ...(stk ? [[t('ctSep'), 'n', t('ttSep')]] : []), [t('ctPk'), 'n', t('ttPk')], [t('ctLow'), 'n', t('ttLow')], ...(haveFom ? [[t('ctFom'), 'n', t('ttFom') + ' ' + t('fomTip')], ...(hfCol ? [[t('ctFomH'), 'n', t('ttFomH')]] : []), [t('ctVs'), 'n', t('ttVs')], [t('ctFomF'), 'n', t('ttFomF') + ' ' + t('fomTip')], [t('ctEff'), 'n', t('effTip')], [t('ctWin'), 'n', t('ttWin')], [t('ctNear'), 'n', t('ttNear')]] : [])]); const tb = $('cmpTable').createTBody();
@@ -1716,6 +1723,8 @@ const destBands = () => { const have = bandsInFiles(), sel = S.sweep.bands.filte
 // where the antenna of each band stands: the site point, one tower, or every tower (to find the best one)
 const twSel = b => { const v = S.sweep.tw && S.sweep.tw[b]; return v === 'best' ? (towers().length ? 'best' : '') : v && towers().some(T => T.id === v) ? v : ''; };
 const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, curvKey(), destBands().map(typeOf), destBands().map(twSel), towers().map(T => [T.id, T.lat, T.lon]), S.ant.tol, S.ant.method === 'ray' ? 0 : 1, destBands().some(b => isVE(typeOf(b))) ? veBase() : 0, S.sweep.h0, S.sweep.h1, S.sweep.hs, destBands(), S.dests.map(d => [d.code, d.az])]);
+// A horizontal antenna under half a wavelength: its gain changes with height (coupling with the ground), which the patterns leave out
+const lowAnt = (type, band, h) => TA_ENGINE.ANTENNAS[type].pol === 'h' && h < 299.792458 / BANDS[band] / 2;
 const lamOf = b => 299.792458 / BANDS[b], tolOf = b => (S.ant.tol > 0 ? S.ant.tol : autoTol(lamOf(b)));
 // verticals are not swept: what matters for them is where they stand, not how high
 const sweepHeights = () => { const a = Math.min(S.sweep.h0, S.sweep.h1), b = Math.max(S.sweep.h0, S.sweep.h1), out = []; for (let h = a; h <= b + 1e-9 && out.length < 400; h += S.sweep.hs) out.push(Math.round(h * 10) / 10); return out; };
@@ -1785,7 +1794,7 @@ $('dOrg').addEventListener('change', () => offerDests($('dOrg').value));
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90b')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1825,8 +1834,9 @@ async function runDest() {
     const rayAt = (g, h, pct) => fomOf(TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: PGRID }).field, pct);
     // The figure the sweep ranks by, 1 to 90 degrees. Only worked out for the destinations with some of their time above 35 degrees:
     // for the others it is the figure of 1 to 35 degrees, the same number. -99 stands for "no figure", as in fomOf.
-    const rays = (g, h, an) => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: a.pattern, angles: an }).field;
-    const full = (c90, pct) => { const v = fomFull(c90, pct); return v == null ? -99 : v; }, rayAt90 = (g, h, pct) => (above35(pct) ? full(avg90(rays(g, h, G90), a.gain), pct) : rayAt(g, h, pct));
+    const rays = (g, h, an, pat) => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: f, pol: a.pol, pattern: pat || a.pattern, angles: an }).field;
+    const rays90 = (g, h) => { const q = rays(g, h, G90); return a.high === a.pattern ? q : join90(q, rays(g, h, G_HI, a.high)); };          // above JOIN.from, the pattern with its floor
+    const full = (c90, pct) => { const v = fomFull(c90, pct); return v == null ? -99 : v; }, rayAt90 = (g, h, pct) => (above35(pct) ? full(avg90(rays90(g, h), a.gain), pct) : rayAt(g, h, pct));
     // candidate places for this band: each one has its own terrain profile towards every destination
     const sel = twSel(band), cands = sel === 'best' ? bestPlaces(type).map(T => ({ id: T.id, name: twName(T), T })) : sel ? [{ id: sel, name: twName(towers().find(T => T.id === sel)), T: towers().find(T => T.id === sel) }] : [{ id: '', name: '' }], perCand = [];
     for (const cand of cands) {
@@ -1855,7 +1865,7 @@ async function runDest() {
           if (!interp) { for (let x = 0; x < na; x++) field[x] = Math.hypot(ph[i].re[x], ph[i].im[x]); }
           else { const c = nodes.map((hn, j) => wts[j] / (hs[i] - hn || 1e-12)); let den = 0; for (const v of c) den += v;
             for (let x = 0; x < na; x++) { let re = 0, im = 0; for (let j = 0; j < c.length; j++) { re += c[j] * ph[j].re[x]; im += c[j] * ph[j].im[x]; } field[x] = Math.hypot(re, im) / Math.abs(den); } }
-          const hf = fomOf(field, pct); q.row.fomH.push(hf); q.row.fom.push(high ? full(avg90(join90(field, rays(gh, hs[i], G_HI)), a.gain), pct) : hf);
+          const hf = fomOf(field, pct); q.row.fomH.push(hf); q.row.fom.push(high ? full(avg90(join90(field, rays(gh, hs[i], G_HI, a.high)), a.gain), pct) : hf);
         }
       }
     } else for (const q of todo) {
@@ -1997,6 +2007,7 @@ function renderDest(target) {
     }
     if (B.comp && !fixed) { const tr = body.insertRow(); tr.className = 'comp'; tdc(tr, t(B.comp.tw && B.cands ? 'dCompT' : 'dComp')); if (anyTw) tdc(tr, B.comp.tw || (B.rows.find(r => r.tw) || {}).tw || ''); tdc(tr, '—', 'n'); tdc(tr, hBest(B.comp.i), 'n hl'); tdc(tr, B.comp.tw && B.cands ? t('dSingleT')(B.comp.tw, fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code) : t(weighted ? 'dCompInfoW' : 'dCompInfo')(fmt(B.comp.mean, 1), fmt(B.comp.worst, 1), B.comp.code)).colSpan = 6 + (hfCol ? 1 : 0); }
     if (B.rows.some(r => r.fom)) cb.append(mk('p', 'small muted', t(hfCol ? 'fomTwo' : 'fomSame')));
+    if (!fixed && B.rows.some(r => r.fom && lowAnt(B.type || R.type, B.band, hs[r.rec]))) cb.append(mk('p', 'small muted lowh', t('lowSweep')));
     }
     if (!fixed && hs.length > 1 && B.rows.some(r => r.fom)) {
       const sh = mk('div', 'sheet'), svg = el('svg', { viewBox: '0 0 900 260', width: '100%', role: 'img', 'aria-label': t('hSweep') }), lg = mk('div', 'legend'); sh.append(svg); cb.append(sh, lg);
@@ -2213,7 +2224,7 @@ async function runGuide() {
   // The part above 35.5 degrees, for one height: rays over the profile. With the full wave, simplified to a sixteenth of a wavelength;
   // with the ray method, the rays of that method all the way. Joined to the part below by join90, as in the Terrain tab.
   const highOf = (type, band, pf) => { const a = ANT[type], g = engineProfile(pf.P, pf.PB, usePE({ type }) ? lamOf(band) * JOIN.tolWl : tolOf(band));
-    return h => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: BANDS[band], pol: a.pol, pattern: a.pattern, angles: G_HI }); };
+    return h => TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: centreAt(h, band, type), fMHz: BANDS[band], pol: a.pol, pattern: a.high, angles: G_HI }); };
   // every height of the sweep from a few runs (the far field is band-limited in the antenna height: see the Destinations tab)
   const sweep = async (type, band, pf, tag) => {
     const a0 = hs[0], a1 = hs[hs.length - 1], wL = 2 * Math.PI / lamOf(band) * Math.sin(35 * Math.PI / 180) * (a1 - a0) / 2, n = Math.ceil(wL + 2.5 * Math.cbrt(wL) + 3), interp = usePE({ type }) && hs.length > n + 1;
@@ -2239,7 +2250,7 @@ async function runGuide() {
             const ach = new Array(FOM_TOP + 1).fill(-99), foms = hs.map((h, i) => { const c = avg90(join90(at(i).field, high(h).field), A.gain); for (let q = 1; q <= FOM_TOP; q++) ach[q] = Math.max(ach[q], c[q * 4 - 1]); return fomC(c, pct); }), rec = recOf(foms); ref = { h: hs[rec], fom: foms[rec], ach, foms };
             if (a.h == null) { cur = { ...at(rec), h: hs[rec] }; undec = true; } }
           if (!cur) { const h = v ? (isVE(a.type) ? Math.min(VE_MAX, a.h || 0) : 0) : a.h, R = await runs(a.type, band, pf, [h], tag); if (!R) return; cur = { ...R[0], h }; }
-          const hi = high(cur.h), fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.pattern, angles: G90 });
+          const hi = high(cur.h), fl = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: centreAt(cur.h, band, a.type), fMHz: BANDS[band], pol: A.pol, pattern: A.high, angles: G90 });
           const real = avg90(join90(cur.field, hi.field), A.gain), flat = avg90(fl.field, A.gain);
           tried.push({ n, ant: a, type: a.type, h: cur.h, pid, undec, real, flat, fom: fomC(real, pct), fomH: fomH(real, pct), fomF: fomC(flat, pct), ref, ph: cur.phasor, phHi: hi.phasor, phF: fl.phasor, amp: 10 ** (A.gain / 20) }); }
         if (!tried.length) continue; tried.sort((x, y) => y.fom - x.fom); D.opts.push(tried[0]);

@@ -79,7 +79,8 @@ El detalle, los casos y los scripts para repetirlo están en [`validation/`](val
 - El suelo se elige por lugar (siete tipos o ε y σ a mano) y vale para toda la tierra del perfil; el mar se detecta solo. No se puede cambiar por tramo.
 - Los stacks no incluyen el acoplamiento entre antenas.
 - Datos de elevación de unos 30 m: dos torres a menos de 30 m entre sí son indistinguibles.
-- Las ganancias de las Yagis son valores típicos (los de HFTA), no un diseño concreto. La del 4 Square es provisoria.
+- La "Yagi de N elementos" es una antena genérica de tamaño completo con esa ganancia (las de HFTA), igual en todas las bandas; no es un diseño concreto. Por encima de 35° el diagrama de una Yagi depende del diseño: con 6 y 8 elementos puede diferir unos 5 dB entre 35° y 65°. La ganancia del 4 Square es provisoria.
+- Con antenas horizontales a menos de media onda de altura, la ganancia real cambia con la altura por la cercanía del suelo y el cálculo no lo incluye: la diferencia entre alturas puede errar cerca de 1 dB (hasta 1,7 dB con dipolos).
 - Sin validar: horizontales por encima de 15 m, verticales por encima de 20 m.
 - Una antena a una sola altura es un compromiso. Nada supera tener antenas a distintas alturas.
 
@@ -175,7 +176,8 @@ Details, cases and the scripts to repeat it are in [`validation/`](validation/RE
 - The ground is chosen per site (seven kinds, or ε and σ by hand) and applies to all the land of the profile; the sea is found on its own. It cannot be set per stretch.
 - Stacks do not include the coupling between antennas.
 - Elevation data of about 30 m: two towers less than 30 m apart cannot be told apart.
-- Yagi gains are typical values (those of HFTA), not a specific design. The 4 Square gain is provisional.
+- The "N-element Yagi" is a generic full-size antenna with that gain (those of HFTA), the same on every band; it is not one particular design. Above 35° the pattern of a Yagi depends on the design: with 6 and 8 elements it can differ by about 5 dB between 35° and 65°. The 4 Square gain is provisional.
+- With horizontal antennas less than half a wavelength high, the real gain changes with height because the ground is close, and the calculation leaves that out: the difference between heights can be off by about 1 dB (up to 1.7 dB with dipoles).
 - Not validated: horizontal antennas above 15 m, verticals above 20 m.
 - One antenna at one height is a compromise. Nothing beats antennas at several heights.
 
