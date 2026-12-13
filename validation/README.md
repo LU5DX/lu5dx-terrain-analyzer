@@ -409,6 +409,38 @@ best; where the ground falls steeply from the foot nothing measured here gets un
 Not covered: the join between the two methods near 35 degrees; stacks; 160 m; verticals beyond these cases. The steep real
 profiles are two bearings of one site, sampled every 30 m, without its real ground behind.
 
+### The join at 35 degrees
+
+    node high_cases.js && node synthetic_high_cases.js && node join_report.js        # results_join.txt
+
+How far apart the full wave and the rays (tolerance wl/16) are, in dB, where the referee is within 20 dB of its peak:
+
+| | at 33 deg, median / largest | at 35 deg | at 37 deg | at 40 deg |
+|---|---|---|---|---|
+| El Junco and La Escondida (18 cases) | 0.8 / 3.1 | 1.0 / 1.9 | 0.9 / 2.6 | 2.2 / 5.8 |
+| simple shapes (21 cases) | 0.5 / 3.6 | 0.7 / 4.1 | 1.1 / 4.9 | 2.0 / 5.8 |
+| PR1T (12 cases) | 1.8 / 8.6 | 2.9 / 7.8 | 3.6 / 7.0 | 1.8 / 9.2 |
+
+A hard cut would put that gap in the pattern as a step. Ways of passing from one to the other (weight of the rays as a
+raised cosine between two angles), weighted rms against the referee from 30 to 42 degrees, median / worst:
+
+| passage | El Junco and La Escondida | simple shapes | PR1T |
+|---|---|---|---|
+| hard cut at 35 | 0.6 / 1.0 | 0.6 / 2.1 | 2.2 / 3.9 |
+| 33 to 37 | 0.6 / 0.9 | 0.6 / 2.1 | 2.1 / 3.6 |
+| 35 to 40 | 0.7 / 1.0 | 0.6 / 2.4 | 2.0 / 3.9 |
+| 32 to 38 | 0.5 / 0.9 | 0.6 / 2.1 | 2.1 / 3.6 |
+| 30 to 40 | 0.5 / 0.8 | 0.5 / 2.0 | 2.0 / 3.5 |
+
+They are all within a few tenths of each other, and mixing in power or in dB gives the same. The tool uses 35 to 40: the
+full wave alone up to 35 degrees, so nothing published for 1 to 35 degrees changes, and the rays alone from 40. A raised
+cosine over 5 degrees moves the weight by 0.31 per degree at most, so the gap shows as a third of itself per degree at
+its steepest. From 30 to 42 degrees the rays alone are closer to the referee than the full wave alone on the gentle
+profiles (0.4 / 1.0 against 1.5 / 3.1) and about the same on PR1T (2.7 / 5.7 against 3.1 / 3.8).
+
+Not measured: ground that rises steeply from the foot, on real profiles. The simple slopes of 6 to 20 degrees up give 0.8
+to 1.2 dB between 21 and 35 degrees; their effect on the figure of merit was not worked out.
+
 ### What it does to the figure of merit
 
     node fom_cases.js && node fom_report.js        # python fom_referee.py makes ref_fom.json again (about 20 minutes, 4 GB)
