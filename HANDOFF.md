@@ -475,6 +475,18 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - `tests/ui/test_floor.py`.
 - The flat pampa case to CX (2-element Yagi, 80 m, sweep 3 to 40 m, page numbers): figure of merit at 23 m 6.3 -> 7.8 dBi; recommended height 23 -> 22 m; within 0.5 dB of the best 18-28 -> 17-27 m.
 
+### Step 3 — charts, tables and exports up to 90 degrees
+
+- View of the Terrain chart: `autoTop(pct)` gives 35, or 90 when the statistics have time above 35 degrees; `VIEW` holds a choice made by hand with the selector `#patTop`, which lasts until the statistics or the band change (`viewKey`). Not saved in the project. With 35 the chart is drawn from the 140 points as before; with 90 from the 360 of `real90` / `flat90` / `alt90` / `stack.real90`.
+- Where the two methods meet: `#pjoin`, a faint band from `JOIN.from` to `JOIN.to`, only at 90 and only with some antenna on the full wave; `#lgMeth` under the legend names the methods (`methPE`, `methRay`, `methMix`).
+- "Peak gain", "Peak over flat ground" and the peak column of the table of antennas look over `real90` / `flat90` whatever the view. The reading under the chart follows the pointer up to the top of the view.
+- Case export: `result` now has 360 angles (0.25 to 90 degrees).
+- Guided report: `gChart` goes to 35 or 90 by `autoTop` of that destination and band, with the band of the passage (`rect.gjoin`) and the line of the methods (`p.gmeth`); line `lowRep` under a table with horizontal antennas under half a wavelength. Data file: `gainDbi` and `gainFlatGroundDbi` have 90 values, `percentOfTimeByAngle1to35` is now `percentOfTimeByAngle1to90`. Text for an AI: lists by angle have 35 values, or 90 on the bands where some destination has time above 35 degrees.
+- Note under the pattern with a 4 Square: approximate above 65 degrees (`patNoteSq`).
+- Times, same machine, median of 7 heights, La Escondida profile: pattern of one antenna v0.89 -> v0.90: 232 -> 255 ms (3-element Yagi, 20 m), 66 -> 69 ms (80 m), 435 -> 476 ms (10 m). Drawing the chart: 0.8 ms at 35 degrees, 1.2 ms at 90. Guided report, 2 antennas, 3 far destinations, 20 m: 13.5 -> 14.8 s.
+- `tests/ui/test_view90.py`.
+- Still to 35 degrees: the 3D lobe and its unrolled view (step 4).
+
 ## The version after v0.90: accuracy, with a new baseline
 
 Everything that changes values below 35 degrees goes together in one version, with `tests/ui/baseline_v089.json` saved again at the end and each change set against a referee first:

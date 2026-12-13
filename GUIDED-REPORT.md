@@ -97,9 +97,9 @@ Contenido del JSON:
 
 - Herramienta, versión, método, fecha.
 - Sitio, lugares e inventario.
-- Por destino: nombre, azimut, peso, y por banda los porcentajes de cada ángulo de 1° a 35°.
+- Por destino: nombre, azimut, peso, y por banda los porcentajes de cada ángulo de 1° a 90°.
 - Por lugar y destino: datos del perfil (suelo, pendientes, horizonte, mar) y el perfil reducido a unos 60 puntos.
-- Por banda, destino y opción: ganancia de 1° a 35° en pasos de 1°, la misma sobre terreno plano, figura de mérito,
+- Por banda, destino y opción: ganancia de 1° a 90° en pasos de 1°, la misma sobre terreno plano, figura de mérito,
   efecto del terreno, porcentajes, agujeros, altura recomendada.
 - Los límites de la herramienta, en texto.
 
