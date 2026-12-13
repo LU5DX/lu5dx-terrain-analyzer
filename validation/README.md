@@ -409,6 +409,47 @@ best; where the ground falls steeply from the foot nothing measured here gets un
 Not covered: the join between the two methods near 35 degrees; stacks; 160 m; verticals beyond these cases. The steep real
 profiles are two bearings of one site, sampled every 30 m, without its real ground behind.
 
+### What it does to the figure of merit
+
+    node fom_cases.js && node fom_report.js        # python fom_referee.py makes ref_fom.json again (about 20 minutes, 4 GB)
+
+What the user reads is the figure of merit, so the error was carried to it. A directive antenna (the three sources with no
+back lobe, the same on both sides) at 0.5, 1, 1.5 and 2 wavelengths on 40, 20 and 10 m, over five grounds, 60 patterns. The
+figure of merit is worked out with the pattern of the engine and with the pattern of the referee, and the table gives the
+difference. Weights: real files of lu5dx-prn-generator (`fom_weights.json`), from square FF79 (La Escondida) to a far
+destination (Z14, all of it under 20 degrees), a middle one (ZP, Paraguay, 900 km: a third to a half of it between 21
+and 35 degrees) and a near one (LU-NEA, 650 km: 59 to 100 percent of it above 35 degrees). The same three are applied to
+every ground, only as weights, so that the grounds can be compared; PR1T has no coordinates and flat ground no place. El
+Junco also has three of its own square (EI59: Z16, US-FL, Z07).
+
+The engine runs over the same stretch of profile as the referee: flat 3 km; La Escondida 14 km (all of it) on the three
+bands; El Junco 22.5 km (all of it) on 40 and 20 m and 12 km on 10 m; PR1T 4.41 km (all of it). The referee is
+`mom_many.py`, the equation of `mom_v.py` factorised once per ground and band; it gives the same numbers as `mom_v.py`
+(`python mom_many.py`). Its figure of merit moves 0.1 dB at most when its level run-out is made 4 to 12 times longer.
+
+Difference in the figure of merit, engine minus referee, absolute value, median / largest, FF79 weights:
+
+| ground | slope at the foot | 1 to 35 deg (the published figure) | above 1 dB | 1 to 90 deg, preliminary | above 1 dB |
+|---|---|---|---|---|---|
+| flat | 0 | 0.0 / 0.1 | 0 of 32 | 0.0 / 0.1 | 0 of 36 |
+| La Escondida az 40 | 2 deg down, broken ground further out | 0.1 / 0.5 | 0 of 32 | 0.1 / 0.5 | 0 of 36 |
+| El Junco az 24 | 5 to 6 deg down | 0.2 / 1.3 | 1 of 32 | 0.2 / 0.8 | 0 of 36 |
+| PR1T az 270 | 14 to 20 deg down | 0.6 / 2.4 | 6 of 32 | 0.4 / 1.4 | 3 of 36 |
+| PR1T az 30 | 21 deg down | 0.6 / 3.1 | 6 of 32 | 0.4 / 1.9 | 2 of 36 |
+
+"1 to 90, preliminary" is the engine up to 35 degrees and rays with a tolerance of a sixteenth of a wavelength from 36 to
+89, with a hard cut at 35 degrees (not the gradual join the tool will have), against the referee from 1 to 89. The near
+destination has no figure from 1 to 35 degrees on 10 m: none of its time is there.
+
+On PR1T, by height: 0.5 wavelengths 0.2 / 0.9 dB, 1 wavelength 0.6 / 1.6, 1.5 wavelengths 0.6 / 3.1, 2 wavelengths
+0.8 / 1.8. By destination: far 0.6 / 1.9, middle 0.6 / 3.1, near 0.4 / 1.6. With El Junco's own destinations the largest
+difference is 1.0 dB (Z16, 20 m, 2 wavelengths).
+
+Reading: the broken ground far from La Escondida costs nothing that shows in the figure of merit (0.5 dB at most); what
+moves it is the slope under the antenna. At 5 to 6 degrees it stays within 0.6 dB with three exceptions of 1.0 to 1.3 dB;
+at 14 to 21 degrees one figure in five is off by more than 1 dB, and not only towards near destinations: the far one
+moves up to 1.9 dB. Antennas at half a wavelength stay within 0.9 dB on every ground. `results_fom.txt` has the 216 lines.
+
 ### Where the two PR1T profiles come from
 
 `profiles/PR1T-torre1-30.00.PRO` and `profiles/PR1T-torre1-270.00.PRO` are two of the 80 test profiles of OpenHFTA
