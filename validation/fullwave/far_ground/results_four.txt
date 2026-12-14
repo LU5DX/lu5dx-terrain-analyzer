@@ -1,0 +1,46 @@
+Ushuaia az 29, 5-element Yagi 20 m up, 14.15 MHz (near limit 200 m; forward points kept: 145, 30, 3)
+  the exported case reproduces below 35 deg within 0.007 dB
+  referee itself: largest tooth of its 1.25 deg average 0.71 dB
+  whole profile (before)   error rms 0.36 largest 2.44 dB | tooth 1.37 (Yagi curve) 0.88 (plain source) | peak 16.4 dBi at 21.25 deg | highest above 36: 9.7 dBi at 55.50 deg, where the plain source is +0.3 dB from the referee
+  near fine, far d/200     error rms 0.36 largest 2.47 dB | tooth 1.45 (Yagi curve) 0.89 (plain source) | peak 16.4 dBi at 21.25 deg | highest above 36: 9.1 dBi at 53.25 deg, where the plain source is -0.0 dB from the referee
+  cut at the near limit    error rms 0.42 largest 3.12 dB | tooth 0.84 (Yagi curve) 0.50 (plain source) | peak 16.4 dBi at 21.25 deg | highest above 36: 8.8 dBi at 49.50 deg, where the plain source is +0.7 dB from the referee
+
+LP1H az 270, 5-element Yagi 45 m up, 14.15 MHz (near limit 360 m; forward points kept: 137, 26, 5)
+  the exported case reproduces below 35 deg within 0.005 dB
+  referee itself: largest tooth of its 1.25 deg average 0.12 dB
+  whole profile (before)   error rms 1.49 largest 4.26 dB | tooth 0.33 (Yagi curve) 0.30 (plain source) | peak 15.4 dBi at 11.00 deg | highest above 36: 11.8 dBi at 40.75 deg, where the plain source is +0.6 dB from the referee
+  near fine, far d/200     error rms 1.49 largest 4.49 dB | tooth 0.18 (Yagi curve) 0.29 (plain source) | peak 15.4 dBi at 11.00 deg | highest above 36: 11.3 dBi at 41.25 deg, where the plain source is +0.3 dB from the referee
+  cut at the near limit    error rms 1.49 largest 4.62 dB | tooth 0.15 (Yagi curve) 0.30 (plain source) | peak 15.4 dBi at 11.00 deg | highest above 36: 11.0 dBi at 41.00 deg, where the plain source is +0.0 dB from the referee
+
+LP1H az 270, 5-element Yagi 20 m up, 14.15 MHz (near limit 200 m; forward points kept: 137, 26, 3)
+  referee itself: largest tooth of its 1.25 deg average 0.09 dB
+  whole profile (before)   error rms 0.93 largest 4.10 dB | tooth 0.69 (Yagi curve) 0.66 (plain source) | peak 13.5 dBi at 16.00 deg | highest above 36: 9.1 dBi at 50.75 deg, where the plain source is +1.1 dB from the referee
+  near fine, far d/200     error rms 0.92 largest 3.52 dB | tooth 0.26 (Yagi curve) 0.22 (plain source) | peak 13.5 dBi at 16.00 deg | highest above 36: 9.1 dBi at 51.00 deg, where the plain source is +1.0 dB from the referee
+  cut at the near limit    error rms 0.92 largest 3.22 dB | tooth 0.12 (Yagi curve) 0.15 (plain source) | peak 13.5 dBi at 16.00 deg | highest above 36: 9.1 dBi at 50.50 deg, where the plain source is +1.2 dB from the referee
+
+LP1H az 290, 5-element Yagi 45 m up, 14.15 MHz (near limit 390 m; forward points kept: 124, 21, 6)
+  the exported case reproduces below 35 deg within 0.005 dB
+  referee itself: largest tooth of its 1.25 deg average 0.11 dB
+  whole profile (before)   error rms 3.01 largest 9.84 dB | tooth 2.12 (Yagi curve) 1.78 (plain source) | peak 20.3 dBi at 45.00 deg | highest above 36: 20.3 dBi at 45.00 deg, where the plain source is +9.1 dB from the referee
+  near fine, far d/200     error rms 1.44 largest 5.43 dB | tooth 0.28 (Yagi curve) 0.28 (plain source) | peak 15.4 dBi at 8.75 deg | highest above 36: 11.4 dBi at 40.50 deg, where the plain source is +0.2 dB from the referee
+  cut at the near limit    error rms 1.44 largest 5.36 dB | tooth 0.15 (Yagi curve) 0.28 (plain source) | peak 15.4 dBi at 8.75 deg | highest above 36: 11.3 dBi at 41.25 deg, where the plain source is +0.0 dB from the referee
+
+LP1H az 290, 5-element Yagi 20 m up, 14.15 MHz (near limit 200 m; forward points kept: 124, 20, 4)
+  referee itself: largest tooth of its 1.25 deg average 0.09 dB
+  whole profile (before)   error rms 1.17 largest 8.11 dB | tooth 2.36 (Yagi curve) 1.93 (plain source) | peak 13.6 dBi at 19.25 deg | highest above 36: 13.5 dBi at 45.75 deg, where the plain source is +5.2 dB from the referee
+  near fine, far d/200     error rms 0.90 largest 3.41 dB | tooth 0.10 (Yagi curve) 0.08 (plain source) | peak 13.6 dBi at 19.25 deg | highest above 36: 9.1 dBi at 51.25 deg, where the plain source is +0.8 dB from the referee
+  cut at the near limit    error rms 0.90 largest 3.26 dB | tooth 0.04 (Yagi curve) 0.09 (plain source) | peak 13.6 dBi at 19.25 deg | highest above 36: 9.0 dBi at 51.00 deg, where the plain source is +0.8 dB from the referee
+
+LP1H az 330, 5-element Yagi 45 m up, 14.15 MHz (near limit 690 m; forward points kept: 122, 25, 11)
+  the exported case reproduces below 35 deg within 0.005 dB
+  referee itself: largest tooth of its 1.25 deg average 0.07 dB
+  whole profile (before)   error rms 0.31 largest 0.92 dB | tooth 0.45 (Yagi curve) 0.22 (plain source) | peak 16.7 dBi at 6.50 deg | highest above 36: 11.5 dBi at 36.00 deg, where the plain source is -0.7 dB from the referee
+  near fine, far d/200     error rms 0.31 largest 0.88 dB | tooth 0.32 (Yagi curve) 0.24 (plain source) | peak 16.7 dBi at 6.50 deg | highest above 36: 11.5 dBi at 36.00 deg, where the plain source is -0.7 dB from the referee
+  cut at the near limit    error rms 0.30 largest 0.77 dB | tooth 0.11 (Yagi curve) 0.10 (plain source) | peak 16.7 dBi at 6.50 deg | highest above 36: 11.5 dBi at 36.00 deg, where the plain source is -0.7 dB from the referee
+
+LP1H az 330, 5-element Yagi 20 m up, 14.15 MHz (near limit 330 m; forward points kept: 122, 25, 7)
+  referee itself: largest tooth of its 1.25 deg average 0.05 dB
+  whole profile (before)   error rms 0.15 largest 0.52 dB | tooth 0.40 (Yagi curve) 0.21 (plain source) | peak 14.6 dBi at 15.50 deg | highest above 36: 8.9 dBi at 50.00 deg, where the plain source is +0.2 dB from the referee
+  near fine, far d/200     error rms 0.15 largest 0.54 dB | tooth 0.18 (Yagi curve) 0.07 (plain source) | peak 14.6 dBi at 15.50 deg | highest above 36: 8.8 dBi at 49.75 deg, where the plain source is +0.2 dB from the referee
+  cut at the near limit    error rms 0.14 largest 0.56 dB | tooth 0.05 (Yagi curve) 0.05 (plain source) | peak 14.6 dBi at 15.50 deg | highest above 36: 8.8 dBi at 50.25 deg, where the plain source is +0.1 dB from the referee
+

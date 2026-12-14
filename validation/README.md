@@ -702,6 +702,67 @@ move with the design. For the 4 Square one level does not fit the two heights of
 takes (the NBS ones) have less at the zenith, and there the floor is too high by up to 14 dB at angles where they are 20 dB down.
 
 
+
+### Far ground and the rays above 35 degrees (v0.90)
+
+LP1H, azimuth 300: the profile climbs from 4 km on to 1200 m, with stretches of up to 30 degrees facing the antenna. Above 35.5
+degrees, where the rays take over, the curve came out with teeth of 0.5 to 1 dB every fraction of a degree, and the 3D lobe with
+needles of several dB on single bearings. `fullwave/far_ground/` has the cases, the referee and the reports
+(`lp1h_az300_three_curves.png`, `hillside_in_front.png`, `results_scan.txt`).
+
+What it is. The ray method lets every straight stretch of the profile reflect like a mirror, whatever its size. A stretch of 30
+to 60 m several kilometres away sends a level ray up at twice its slope, with a path so long that the phase turns once every
+0.15 degrees. The teeth grow with the length of profile used (largest step between points 0.25 degrees apart, rays not
+averaged, 36 to 48 degrees): 0.04 dB with the first kilometre, 0.41 with 3 km, 1.37 with 5 km, 4.33 with the 10 km. The referee
+over the same 10 km has a ripple of 0.15 dB around its own average (0.6 at most), and averaged over 1.25 degrees it is the
+referee over the first 3 km to 0.03 dB: the rays overstate those reflections about twenty times. **A stretch reflects like a
+mirror only if it is large beside its Fresnel zone**, and at 4 to 10 km on 20 m that zone is 290 to 460 m.
+
+The same stretch of thought has a second half. A hillside 150 m high rising in front of the antenna at 300, 600 or 1000 m, with
+slopes of 20, 30 and 45 degrees (one plane 160 to 440 m long, with a zone of 80 to 145 m): the referee is 0.7 to 2.5 dB rms
+from flat ground (up to 9 dB), and the rays over the whole profile follow it to 0.06 dB. That reflection is real, and so are
+the ripples it leaves on the curve. Cutting the far ground away loses it.
+
+What v0.90 does (`engine.js`, `highTol`): for the rays above 35.5 degrees the near ground keeps the fine tolerance (a
+sixteenth of a wavelength), and beyond it the tolerance is a two-hundredth of the distance. Near is the ground as far as it
+lies 5 degrees below the antenna, 200 m at least (a ray that ends above 35.5 degrees after reflecting on gentle ground left
+the antenna 15 degrees or more downwards). Small far stretches merge into large ones; a large hillside stays where it is.
+
+Page-like curves (rays, 1.25 degree average) against the referee over the whole profile averaged over 1.25 degrees, 36 to 89.5
+degrees, weighted rms in dB, median / worst:
+
+| ground of the rays | hillside in front, 20 m (18) | hillside in front, 80 m (18) | real profiles (21) | LP1H az 300 | its largest tooth |
+|---|---|---|---|---|---|
+| whole profile, fine (before) | 0.06 / 0.14 | 0.11 / 0.40 | 0.51 / 2.18 | 1.21 / 1.54 | 2.67 dB |
+| cut where it is less than 5 degrees below the antenna | 0.83 / 2.55 | 0.82 / 3.66 | | | |
+| cut at 1 km | | | 0.47 / 1.98 | 0.55 / 0.71 | 0.18 |
+| far tolerance distance / 50 | 0.19 / 1.07 | 0.12 / 0.40 | 0.51 / 1.98 | 0.70 / 0.78 | 0.16 |
+| distance / 100 | 0.17 / 0.97 | 0.11 / 0.40 | 0.51 / 1.95 | 0.70 / 0.78 | 0.17 |
+| distance / 150 | 0.14 / 0.79 | 0.11 / 0.40 | 0.51 / 1.95 | 0.70 / 0.78 | 0.21 |
+| **distance / 200** | 0.09 / 0.34 | 0.11 / 0.40 | 0.51 / 1.95 | 0.70 / 0.78 | 0.26 |
+| distance / 300 | 0.07 / 0.26 | 0.11 / 0.40 | 0.51 / 1.93 | 0.78 / 0.85 | 0.72 |
+| distance / 400 | 0.06 / 0.14 | 0.11 / 0.40 | 0.51 / 1.90 | 0.78 / 0.84 | 0.67 |
+
+The two-hundredth is empirical. It is where the two demands meet: coarser, and a hillside in front loses up to 1 dB (a
+tolerance of 5 m drops the point where the slope meets the plateau, the plane tilts by a degree and its reflection points
+elsewhere); finer, and the teeth of LP1H come back. Also tried, and worse: cutting the far ground (first row of the cuts);
+fixed far tolerances of 10, 20 and 40 m, one and two wavelengths, and an eighth and a quarter of the Fresnel zone (0.19 to 0.29
+median on the hillside, up to 2.1); smoothing the heights over the Fresnel zone before the rays (0.40 to 0.48 on the hillside,
+and PR1T goes from 0.78 to 0.97 and more); merging far stretches shorter than a fraction of their zone (the same as a hundredth
+of the distance, or worse). A wider average in angle does not do it either: the teeth are 3 dB of noise sampled every 0.25
+degrees, and windows of 3 to 5 degrees spoil the real lobes of PR1T. PR1T, steep everywhere, is the same with any of the rows.
+
+- The step between neighbouring points in the passage (35.5 to 42 degrees) on 80 m at LP1H goes from 0.6 to 3.4 dB to 0.06 to
+  0.5 (what is left at 60 and 75 m is the side of a real null). The figure of merit to a near destination moves by 0.2 dB at
+  most: the teeth averaged out; single values did not (5.8 to 2.5 dBi at 38 degrees for a Yagi at 60 m).
+- With vertical polarisation the same far mirrors weigh three to six times less: the ray meets the tilted stretch 10 to 30
+  degrees from grazing, near the pseudo-Brewster angle, where the ground reflects 0.15 to 0.38 of a vertical wave against 0.79
+  to 0.92 of a horizontal one. That is why the 4 Square came out smooth in the same charts.
+- The ray method chosen for the whole range is as it was below 35.5 degrees, with the same defect at every angle (23 to 25 dBi
+  at 4 to 6 degrees with a tolerance of 1 m at LP1H; smooth with 20 m). Pending, with the proper cure: that each stretch
+  reflects in proportion to how much of its Fresnel zone it covers, in the ray engine, instead of simplifying the profile.
+- One real profile with a hillside in front is still to be run (Ushuaia).
+
 ### The 3D lobe against a whole antenna in NEC (v0.90)
 
 The lobe is one calculation per bearing in the vertical plane, with a shape in azimuth laid over it. With the lobe going up to

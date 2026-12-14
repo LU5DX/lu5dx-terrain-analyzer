@@ -282,11 +282,12 @@ const TA_ENGINE = (() => {
   // Douglas-Peucker: indices of the points to keep so that no dropped point is further than tol from the simplified line.
   // DEM noise and rounding create bends that are not there; the ray method is at its best with few, real bends.
   function simplify(xs, zs, tol) {
-    const n = xs.length, keep = new Uint8Array(n), stack = [[0, n - 1]]; if (!n) return []; keep[0] = keep[n - 1] = 1;
+    const n = xs.length, keep = new Uint8Array(n), stack = [[0, n - 1]], tolAt = typeof tol === 'function' ? tol : null; if (!n) return []; keep[0] = keep[n - 1] = 1;
     while (stack.length) {
       const [a, b] = stack.pop(); if (b - a < 2) continue;
       const dx = xs[b] - xs[a], dz = zs[b] - zs[a], L = Math.hypot(dx, dz) || 1; let m = -1, md = tol;
-      for (let i = a + 1; i < b; i++) { const d = Math.abs((xs[i] - xs[a]) * dz - (zs[i] - zs[a]) * dx) / L; if (d > md) { md = d; m = i; } }
+      if (tolAt) { md = 1; for (let i = a + 1; i < b; i++) { const d = Math.abs((xs[i] - xs[a]) * dz - (zs[i] - zs[a]) * dx) / L / tolAt(Math.abs(xs[i])); if (d > md) { md = d; m = i; } } }   // tolerance by distance
+      else for (let i = a + 1; i < b; i++) { const d = Math.abs((xs[i] - xs[a]) * dz - (zs[i] - zs[a]) * dx) / L; if (d > md) { md = d; m = i; } }
       if (m >= 0) { keep[m] = 1; stack.push([a, m], [m, b]); }
     }
     const out = []; for (let i = 0; i < n; i++) if (keep[i]) out.push(i); return out;
@@ -501,8 +502,20 @@ const TA_ENGINE = (() => {
   // JOIN.from, the rays alone from JOIN.to, and in between their powers mixed with a raised cosine. JOIN.from is 35.5 and not 35
   // because the page averages its curves over 1.25 degrees: the point at 35 degrees takes values up to 35.5.
   const JOIN = { from: 35.5, to: 40, tolWl: 1 / 16 };
+  // The ground for the rays above JOIN.from. The ray method lets every straight stretch of the profile reflect like a mirror, whatever
+  // its size. That is right for a stretch that is large beside its Fresnel zone (a hillside a few hundred metres long, less than a
+  // kilometre away) and wrong for one that is small beside it (30 to 60 m of a mountain several kilometres away, where the zone is
+  // some 300 to 450 m on 20 m): its reflection comes out some twenty times too strong, with a phase that turns once every fraction of a
+  // degree, and the curve gets teeth of several dB. So the near ground keeps the fine tolerance (JOIN.tolWl) and beyond it the
+  // tolerance grows with the distance, distance / HIGH.far: small far stretches merge into large ones and a large hillside stays.
+  // Near is the ground down to HIGH.below degrees below the antenna, HIGH.near metres at least: a ray that ends above JOIN.from after
+  // reflecting on gentle ground left the antenna 15 degrees or more downwards. The two-hundredth is empirical (validation/README.md,
+  // "Far ground and the rays above 35 degrees"). xs: distances from the antenna, the antenna first; zs: heights; h: antenna above zs[0].
+  const HIGH = { below: 5, near: 200, far: 200 };
+  const nearLimit = (xs, zs, h) => { let L = 0; for (let i = 1; i < xs.length; i++) { const d = Math.abs(xs[i] - xs[0]); if (d > 0 && Math.atan2(zs[0] + h - zs[i], d) / RAD >= HIGH.below) L = d; } return Math.max(HIGH.near, L); };
+  const highTol = (xs, zs, h, lam) => { const L = nearLimit(xs, zs, h), fine = lam * JOIN.tolWl; return d => (d <= L ? fine : Math.max(fine, d / HIGH.far)); };
   const joinWeight = a => (a <= JOIN.from ? 0 : a >= JOIN.to ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * (a - JOIN.from) / (JOIN.to - JOIN.from)));      // share of the rays at elevation a (degrees)
   const joinField = (a, low, high) => { const w = joinWeight(a); return w <= 0 ? low : w >= 1 ? high : Math.sqrt((1 - w) * low * low + w * high * high); };
-  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, FLOOR_FROM, withFloor, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, HIGH, nearLimit, highTol, FLOOR_FROM, withFloor, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;

@@ -1,0 +1,35 @@
+hillside in front, 20 m (18 cases): against the referee averaged over 1.25 deg, 36-89.5 deg
+  whole profile     rms median 0.06 worst 0.14 | largest median 0.32 worst 2.11 | points median 0
+  cut (5 deg rule)  rms median 0.83 worst 2.55 | largest median 4.28 worst 9.08 | points median 0
+  flat ground       rms median 0.83 worst 2.55 | largest median 4.28 worst 9.08 | points median 0
+  far d/50          rms median 0.19 worst 1.07 | largest median 1.36 worst 5.01 | points median 8
+  far d/100         rms median 0.17 worst 0.97 | largest median 1.34 worst 3.75 | points median 8
+  far d/150         rms median 0.14 worst 0.79 | largest median 1.22 worst 2.36 | points median 8
+  far d/200         rms median 0.09 worst 0.34 | largest median 0.60 worst 2.11 | points median 8
+  far d/300         rms median 0.07 worst 0.26 | largest median 0.48 worst 2.11 | points median 8
+  far d/400         rms median 0.06 worst 0.14 | largest median 0.32 worst 2.11 | points median 9
+  far d/600         rms median 0.06 worst 0.14 | largest median 0.32 worst 2.11 | points median 8
+  far d/1000        rms median 0.06 worst 0.14 | largest median 0.32 worst 2.11 | points median 8
+hillside in front, 80 m (18 cases): against the referee averaged over 1.25 deg, 36-89.5 deg
+  whole profile     rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 0
+  cut (5 deg rule)  rms median 0.82 worst 3.66 | largest median 1.61 worst 9.18 | points median 0
+  flat ground       rms median 0.82 worst 3.66 | largest median 1.61 worst 9.18 | points median 0
+  far d/50          rms median 0.12 worst 0.40 | largest median 0.34 worst 2.22 | points median 8
+  far d/100         rms median 0.11 worst 0.40 | largest median 0.34 worst 1.78 | points median 8
+  far d/150         rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+  far d/200         rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+  far d/300         rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+  far d/400         rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+  far d/600         rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+  far d/1000        rms median 0.11 worst 0.40 | largest median 0.28 worst 1.78 | points median 7
+real profiles, whole length (21 cases): against the referee averaged over 1.25 deg, 36-89.5 deg
+  whole profile     rms median 0.51 worst 2.18 | largest median 2.28 worst 8.26 | points median 0 | PR1T rms 0.78 / 2.18 | LP1H az 300: rms 1.21 / 1.54, largest tooth 2.67 dB
+  cut at 1 km       rms median 0.47 worst 1.98 | largest median 2.20 worst 6.76 | points median 0 | PR1T rms 0.69 / 1.98 | LP1H az 300: rms 0.55 / 0.71, largest tooth 0.18 dB
+  far d/50          rms median 0.51 worst 1.98 | largest median 2.22 worst 6.73 | points median 31 | PR1T rms 0.69 / 1.98 | LP1H az 300: rms 0.70 / 0.78, largest tooth 0.16 dB
+  far d/100         rms median 0.51 worst 1.95 | largest median 2.27 worst 6.73 | points median 35 | PR1T rms 0.70 / 1.95 | LP1H az 300: rms 0.70 / 0.78, largest tooth 0.17 dB
+  far d/150         rms median 0.51 worst 1.95 | largest median 2.27 worst 6.73 | points median 35 | PR1T rms 0.71 / 1.95 | LP1H az 300: rms 0.70 / 0.78, largest tooth 0.21 dB
+  far d/200         rms median 0.51 worst 1.95 | largest median 2.44 worst 6.73 | points median 35 | PR1T rms 0.71 / 1.95 | LP1H az 300: rms 0.70 / 0.78, largest tooth 0.26 dB
+  far d/300         rms median 0.51 worst 1.93 | largest median 2.49 worst 6.73 | points median 44 | PR1T rms 0.70 / 1.93 | LP1H az 300: rms 0.78 / 0.85, largest tooth 0.72 dB
+  far d/400         rms median 0.51 worst 1.90 | largest median 2.44 worst 6.73 | points median 45 | PR1T rms 0.71 / 1.90 | LP1H az 300: rms 0.78 / 0.84, largest tooth 0.67 dB
+  far d/600         rms median 0.51 worst 1.94 | largest median 2.59 worst 6.73 | points median 48 | PR1T rms 0.73 / 1.94 | LP1H az 300: rms 0.79 / 0.85, largest tooth 1.00 dB
+  far d/1000        rms median 0.51 worst 1.98 | largest median 2.54 worst 6.74 | points median 56 | PR1T rms 0.74 / 1.98 | LP1H az 300: rms 0.80 / 0.93, largest tooth 1.46 dB

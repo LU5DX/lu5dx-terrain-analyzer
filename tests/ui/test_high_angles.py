@@ -52,4 +52,11 @@ with sync_playwright() as pw:
             r = pg.evaluate(PASSAGE)
             T.ok('%s, %s on %s m: the passage adds no step of its own' % (ground, kind, band), r['over'] <= 1e-9, 'largest change per quarter of a degree %.2f dB; the two methods are up to %.1f dB apart there' % (r['step'], r['gap']))
         errs += errors; br.close(); srv.shutdown()
+    # far ground: mountains from 4 km on must not put teeth on the curve above 35.5 degrees (the rays keep the far ground coarse)
+    br, pg, errors, srv = open_app(pw, expose=('S',), watch=('pat',), terrain=column_tile(shape('lp1h300'), LAT, LON)); set_site(pg); pg.fill('#dist', '10'); pg.dispatch_event('#dist', 'change'); pg.wait_for_timeout(1800)
+    for kind, band, h in (('y5', '20', '45'), ('y2', '80', '16')):
+        set_antenna(pg, kind, band, h); settle(pg)
+        t = pg.evaluate("(() => { const v = pat.real90, pk = Math.max(...v.slice(144)); let m = 0, w = 0; for (let i = 144; i < 358; i++) { const d = Math.abs(v[i] - (v[i - 1] + v[i + 1]) / 2); if (v[i] > pk - 12) m = Math.max(m, d); w = Math.max(w, d); } return [m, w]; })()")
+        T.ok('mountains from 4 km on, %s on %s m at %s m: no teeth above 36 degrees (under 0.3 dB between neighbouring points, within 12 dB of the largest gain up there)' % (kind, band, h), t[0] < 0.3, 'largest %.2f dB; %.2f with the bottoms of the nulls' % (t[0], t[1]))
+    errs += errors; br.close(); srv.shutdown()
     T.done(errs)

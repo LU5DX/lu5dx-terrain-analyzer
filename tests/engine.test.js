@@ -204,4 +204,27 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
     ok('flat ground up to 35.5 degrees: the same numbers with the floor', p.every((v, i) => v === q[i])); }
 }
 
+// 23. the ground of the rays above JOIN.from (highTol): fine near the antenna, coarser with the distance beyond. Two things at once:
+// a hillside rising in front, large beside its Fresnel zone, has to stay (against the method of moments, ref_hill.json), and the
+// small far stretches of a mountain have to stop acting as mirrors (LP1H, azimuth 300: mountains from 4 km on)
+{ const fs = require('fs'), path = require('path'), V = path.join(__dirname, '..', 'validation'), db = v => 20 * Math.log10(Math.max(v, 1e-9)), ang = []; for (let a = 0.25; a <= 90.001; a += 0.25) ang.push(+a.toFixed(2));
+  const avg = v => v.map((_, i) => { let s = 0, n = 0; for (let k = i - 2; k <= i + 2; k++) if (k >= 0 && k < v.length) { s += v[k] * v[k]; n++; } return Math.sqrt(s / n); });
+  // the profile as the page builds it: each side simplified on its own, distances from the antenna
+  const ground = (F, B, tolOf) => { const side = (pts, sign) => { const X = pts.map(q => Math.abs(q[0])), Z = pts.map(q => q[1]); return E.simplify(X, Z, tolOf(X, Z)).map(i => [sign * X[i], Z[i]]); };
+    const f = side(F, 1), b = B.length ? side([F[0], ...B], -1).slice(1).reverse() : [], all = b.concat(f); return { xs: [all[0][0] - 50000, ...all.map(q => q[0]), all[all.length - 1][0] + 200000], zs: [all[0][1], ...all.map(q => q[1]), all[all.length - 1][1]] }; };
+  const curve = (F, B, f, h, tolOf) => { const g = ground(F, B, tolOf); return { n: g.xs.length, v: avg(E.elevationPattern({ ...g, h, fMHz: f, pol: 'h', pattern: E.ANTENNAS.dip.pattern, angles: ang }).field).map(db) }; };
+  const fine = lam => () => lam * E.JOIN.tolWl, high = (h, lam) => (X, Z) => E.highTol(X, Z, h, lam);
+  ok('highTol: the fine tolerance up to the near limit, a two-hundredth of the distance beyond, never finer than the fine one', (() => { const X = [], Z = []; for (let x = 0; x <= 6000; x += 30) { X.push(x); Z.push(0); } const t = E.highTol(X, Z, 45, 21.2), fine = 21.2 / 16;
+    return E.nearLimit(X, Z, 45) === 510 && E.nearLimit(X, Z, 5) === 200 && t(150) === fine && t(510) === fine && Math.abs(t(600) - 3) < 1e-9 && Math.abs(t(5000) - 25) < 1e-9 && E.highTol(X, Z, 5, 21.2)(220) === fine; })());
+  ok('simplify with a number is what it was, and with a constant function gives the same points', (() => { const X = [], Z = []; for (let i = 0; i < 300; i++) { X.push(i * 30); Z.push(40 * Math.sin(i / 7) + 15 * Math.sin(i / 2.3)); } const a = E.simplify(X, Z, 3), b = E.simplify(X, Z, () => 3); return a.length === b.length && a.every((v, i) => v === b[i]) && a.length < 300; })());
+  for (const c of JSON.parse(fs.readFileSync(path.join(V, 'fullwave', 'far_ground', 'ref_hill.json'), 'utf8'))) { const lam = 299.792458 / c.f, i0 = c.X.findIndex(x => x >= 0), F = c.X.slice(i0).map((x, i) => [x, c.Z[i0 + i]]), B = c.X.slice(0, i0).map((x, i) => [x, c.Z[i]]).reverse();
+    const err = v => { let sw = 0, w = 0; c.ang.forEach((a, k) => { const d = v[Math.round(a * 4) - 1] - c.ref[k], p = 10 ** (c.ref[k] / 10); sw += p * d * d; w += p; }); return Math.sqrt(sw / w); };
+    const now = err(curve(F, B, c.f, c.h, high(c.h, lam)).v), flat = err(curve([[0, 0], [1000, 0]], [], c.f, c.h, fine(lam)).v);
+    ok(`${c.name}, ${c.f} MHz at ${c.h} m: the hillside stays (within 0.6 dB rms of the referee; without it, ${flat.toFixed(1)} dB)`, now < 0.6 && flat > 2.5 * now, 'rms ' + now.toFixed(2) + ' dB'); }
+  { const c = JSON.parse(fs.readFileSync(path.join(V, 'cases', 'lp1h-la-escondida-az300-caso.json'), 'utf8')).profile, F = c.forward, B = c.back.slice().sort((p, q) => q[0] - p[0]);
+    for (const [f, h] of [[14.15, 45], [14.15, 16], [3.65, 16]]) { const lam = 299.792458 / f, teeth = v => { let m = 0; for (let i = 144; i < 358; i++) m = Math.max(m, Math.abs(v[i] - (v[i - 1] + v[i + 1]) / 2)); return m; };
+      const a = curve(F, B, f, h, fine(lam)), b = curve(F, B, f, h, high(h, lam));
+      ok(`LP1H az 300, ${f} MHz at ${h} m: teeth of the curve above 36 degrees under 0.3 dB (fine tolerance all the way: ${teeth(a.v).toFixed(1)} dB, ${a.n} points; now ${b.n})`, teeth(b.v) < 0.3 && teeth(a.v) > 3 * teeth(b.v) && b.n < a.n, 'largest ' + teeth(b.v).toFixed(2) + ' dB'); } }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

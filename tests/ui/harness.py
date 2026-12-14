@@ -148,14 +148,14 @@ SITE = (-37.3217, -59.09)          # where set_site() leaves the antenna: latitu
 
 
 def profile_shape(name):
-    """Height (m) against distance (m) of a ground of validation/: 'flat', 'escondida', 'junco' or 'pr1t30'. For column_tile."""
+    """Height (m) against distance (m) of a ground of validation/: 'flat', 'escondida', 'junco', 'lp1h300' (mountains from 4 km on) or 'pr1t30'. For column_tile."""
     import json
     if name == 'flat': return lambda d: 50.0
     if name == 'pr1t30':
         rows = [l.split() for l in open(os.path.join(ROOT, 'validation', 'profiles', 'PR1T-torre1-30.00.PRO')).read().splitlines()[1:] if len(l.split()) == 2]
         pts = [(float(a), float(b)) for a, b in rows]
     else:
-        f = {'escondida': 'lp1h-la-escondida-az40-80m-caso.json', 'junco': 'hd8r-el-junco-az24-20m-caso.json'}[name]
+        f = {'escondida': 'lp1h-la-escondida-az40-80m-caso.json', 'junco': 'hd8r-el-junco-az24-20m-caso.json', 'lp1h300': 'lp1h-la-escondida-az300-caso.json'}[name]
         pts = [(q[0], q[1]) for q in json.load(open(os.path.join(ROOT, 'validation', 'cases', f)))['profile']['forward']]
     def at(d):
         if d <= pts[0][0]: return pts[0][1]
