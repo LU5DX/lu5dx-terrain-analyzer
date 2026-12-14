@@ -541,7 +541,7 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - Why, what was tried and what is left: `validation/README.md`, "Small steep far stretches" and "Known limits of the rays above 35.5 degrees in v0.90". Scripts and referee runs in `validation/fullwave/steep_small`.
 - Tests: group 24 of `tests/engine.test.js` (the rule on made-up profiles, and LP1H az 305 against the referee).
 - The elevation tiles are not reachable from every place where the tests run. A set of real tiles (a JSON of `z/x/y` to PNG in base64, downloaded from the browser console) fed to `open_app(terrain=...)` lets the page run headless over the real terrain; that is how the 72 bearings of LP1H were recomputed.
-- Seen on the way, not changed: the key of the stored lobe (`lobeKeyOf`) does not carry the length of the back terrain, so a lobe computed with another `S.back` is shown as if it were current.
+- The key of the stored lobe (`lobeKeyOf`) carries the length of the ground behind the antenna (`S.back`) as well; before, a lobe computed with another length was shown as if it were current. Test in `tests/ui/test_lobe90.py`.
 - After v0.90: on opening, ask whether there is a newer `index.html` and say so (a browser can go on showing a cached page). A checkbox in the 3D lobe to see it over flat ground.
 
 ## The version after v0.90: accuracy, with a new baseline

@@ -1,5 +1,6 @@
 """3D lobe up to 90 degrees: every bearing has its 90 elevations over its own terrain, the peak is looked for over all of them,
 and the unrolled lobe goes to 35 degrees by default and to 90 with the selector."""
+import json
 from playwright.sync_api import sync_playwright
 from harness import open_app, set_site, set_antenna, tab, column_tile, profile_shape, SITE, Checks
 
@@ -45,4 +46,14 @@ with sync_playwright() as pw:
     tab(pg, 'terrain', 500); pg.set_input_files('#aoaFile', [{'name': 'XX00-NEAR.PRN', 'mimeType': 'text/plain', 'buffer': ('\r\n'.join(out) + '\r\n').encode()}]); pg.wait_for_timeout(1500)
     tab(pg, 'v3', 1500); pg.click('#v3LobeBtn'); pg.wait_for_timeout(1500)
     T.ok('...and on its own with statistics above 35 degrees (lobe taken from the store, not calculated again)', pg.input_value('#v3Top') == '90' and 'rojo' in pg.inner_text('#v3LobeInfo'), pg.input_value('#v3Top'))
+    # the stored lobe depends on the length of the ground behind the antenna too: another length is another lobe
+    done = "() => !!(LOBE.data && LOBE.data.done) && !!LOBE.key"
+    def with_back(v):
+        pg.click('#v3LobeBtn'); pg.wait_for_timeout(300); tab(pg, 'terrain', 500); pg.select_option('#back', v); pg.wait_for_timeout(1500); tab(pg, 'v3', 1500); pg.click('#v3LobeBtn')
+        for _ in range(600):
+            pg.wait_for_timeout(200)
+            if pg.evaluate(done): break
+        return pg.evaluate("() => LOBE.key")
+    k0 = pg.evaluate("() => LOBE.key"); k1 = with_back('1000'); k2 = with_back('250')
+    T.ok('the key of the stored lobe carries the length of the ground behind: 1 km behind is another lobe, back to 250 m is the first one again', k1 != k0 and k2 == k0 and 1000 in json.loads(k1) and 250 in json.loads(k0), [k0[-40:], k1[-40:]])
     T.done(errors); br.close(); srv.shutdown()

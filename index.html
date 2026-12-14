@@ -3049,7 +3049,7 @@ $('v3C').addEventListener('pointermove', v3Hover); $('v3C').addEventListener('po
 // up to JOIN.from and rays from JOIN.to, joined as in the Terrain tab. Size in dB: 30 dB from the maximum to the centre.
 const LOBE = { on: false, i: 0, mode: 'aim', size: 1, key: '', run: 0, data: null, bufs: null, label: null, mem: new Map() };
 // Finished lobes are kept in the browser (IndexedDB 'ta-lobes', the last 40), keyed by everything the result depends on: place,
-// antennas, heights, band, profile length, curvature and ground. LOBE_REV goes up when the calculation itself changes.
+// antennas, heights, band, profile length (forward and behind), curvature and ground. LOBE_REV goes up when the calculation itself changes.
 const LOBE_REV = 6;   // v0.90: every bearing up to 90 degrees over its own terrain (before: full wave to 35 and flat ground above), and the bearings with a steep foot
 const lobeTx = (mode, fn) => new Promise((ok, no) => { let q; try { q = indexedDB.open('ta-lobes', 1); } catch (e) { no(e); return; } q.onupgradeneeded = () => q.result.createObjectStore('lobes', { keyPath: 'k' }); q.onerror = () => no(q.error);
   q.onsuccess = () => { const tx = q.result.transaction('lobes', mode), r = fn(tx.objectStore('lobes')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }; });
@@ -3076,7 +3076,7 @@ function lobeControls() {
 const lobeSet = id => { const L = antList(); if (id === 'st') { const ix = stackIdx(); return ix.length > 1 ? ix.map(q => L[q]) : null; } return L[+id] ? [L[+id]] : null; };
 const lobeIds = () => [...antList().map((_, i) => String(i)), ...(stackIdx().length > 1 ? ['st'] : [])];
 const lobePlace = ants => { const T = twOf(ants[0]); return T ? [T.lat, T.lon] : [S.lat, S.lon]; };
-const lobeKeyOf = ants => { const [lat, lon] = lobePlace(ants); return JSON.stringify([LOBE_REV, lat, lon, ants.map(A => [A.type, elHeight(A), A.ph || 0]), S.ant.band, S.dist, curvKey()]); };
+const lobeKeyOf = ants => { const [lat, lon] = lobePlace(ants); return JSON.stringify([LOBE_REV, lat, lon, ants.map(A => [A.type, elHeight(A), A.ph || 0]), S.ant.band, S.dist, S.back, curvKey()]); };
 function lobeMix(ants) { const n = ants.length, rot = ants.map(A => { const a = n > 1 ? -(A.ph || 0) * Math.PI / 180 : 0; return [Math.cos(a), Math.sin(a)]; }), amp = ants.map(A => 10 ** (TA_ENGINE.ANTENNAS[A.type].gain / 20));
   return list => list[0].re.map((_, i) => { let re = 0, im = 0; list.forEach((v, q) => { re += amp[q] * (v.re[i] * rot[q][0] - v.im[i] * rot[q][1]); im += amp[q] * (v.re[i] * rot[q][1] + v.im[i] * rot[q][0]); }); return 20 * Math.log10(Math.max(Math.hypot(re, im) / Math.sqrt(n), 1e-6)); }); }
 function lobeNew(ants) { const [lat, lon] = lobePlace(ants); return { az: [], G: [], steep: [], type: ants[0].type, lat, lon, top: Math.max(...ants.map(A => elHeight(A))), done: false }; }
