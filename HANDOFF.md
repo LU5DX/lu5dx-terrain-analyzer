@@ -542,6 +542,7 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - Tests: group 24 of `tests/engine.test.js` (the rule on made-up profiles, and LP1H az 305 against the referee).
 - The elevation tiles are not reachable from every place where the tests run. A set of real tiles (a JSON of `z/x/y` to PNG in base64, downloaded from the browser console) fed to `open_app(terrain=...)` lets the page run headless over the real terrain; that is how the 72 bearings of LP1H were recomputed.
 - The key of the stored lobe (`lobeKeyOf`) carries the length of the ground behind the antenna (`S.back`) as well; before, a lobe computed with another length was shown as if it were current. Test in `tests/ui/test_lobe90.py`.
+- The steep-foot warning (`steepW`, both languages, Terrain and 3D lobe) also says what shows at such a site: a step between 35.5 and 40 degrees and jumps between bearings in the 3D lobe. D4C is the case (`validation/README.md`, known limits): there the rays are right within 0.3 dB from 34 to 42 degrees and the full wave is 4 to 8 dB off. For the accuracy version: on bearings with a steep foot, try letting the rays start lower down. The figure of "up to 3 dB" between 21 and 35 degrees in that warning is exceeded at D4C (3.4 to 6.5 dB, from 27.5 degrees on); the text was not changed yet.
 - After v0.90: on opening, ask whether there is a newer `index.html` and say so (a browser can go on showing a cached page). A checkbox in the 3D lobe to see it over flat ground.
 
 ## The version after v0.90: accuracy, with a new baseline

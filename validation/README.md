@@ -847,6 +847,34 @@ with `cases_hill.json`, `cases_bands.json`, `cases_wall.json`); `ref_305.json` t
   the point at 2973 m the tooth falls from 0.54 to 0.08 dB. The wall covers about half of its Fresnel zone, so the
   reflection is real; the referee shows it as a ripple of +/- 1.5 dB every 0.6 degrees, and sampling that every 0.25
   degrees leaves teeth. Accepted as an exception.
+- **D4C (16.871 N, 24.933 W): a summit, with the ground falling steeply from the foot on every bearing.** It is the
+  steep-foot case all around: the 3D lobe marks 67 to 72 of its 72 bearings with the steep-foot warning, depending on the
+  antenna. Two things show on the page there that can be taken for real and are not reliable:
+  - The 3D lobe has a jagged crown above 35 degrees, neighbouring bearings jumping against each other: with a dipole for
+    80 m 160 m up, 331 points more than 3 dB away from the mean of their two neighbours, on 50 of the 72 bearings, the
+    largest +18.6 dB. The rule for small steep far stretches is not for this and does not change it. There are jumps
+    below 35.5 degrees too (up to 17.5 dB), where the calculation is the full wave: it is the steep foot, the known
+    limit of the full wave, not the rays alone.
+  - On the Terrain tab, with the view from 0 to 90 degrees, the curve has a step inside the band where one method hands
+    over to the other (35.5 to 40 degrees). Azimuth 44, profile of 10 km: on 160 m a 2-element Yagi 10 m up goes from
+    -5.4 dBi at 35.5 degrees to +0.9 dBi at 40 (over flat ground, -1.1 and -0.5); on 80 m the same Yagi at 20, 40, 60, 80
+    and 100 m changes by +3.2, -1.7, +1.9, +4.7 and -7.8 dB across the band, and the order of the five heights by gain
+    turns over (100, 40, 20, 80, 60 m at 35.5 degrees; 20, 80, 40, 60, 100 m at 40). The band only joins what each
+    method gives, and here they do not agree: from 34 to 42 degrees, source without directivity, the full wave gives
+    -10.4 to -8.9 dB over free space and the rays -4.1 to -2.9 (160 m, 10 m up); 0.4 to -1.1 against 3.8 to 4.2 (80 m,
+    20 m up); 2.2 to -0.6 against 1.0 to -8.5 (80 m, 100 m up). The method of moments on that profile gives -3.8 to -3.0,
+    3.9 to 4.3 and 1.0 to -8.3: in these three it is the rays that are right, within 0.3 dB, and the full wave that is
+    4 to 8 dB off, at the top of its range. The steep-foot warning shows on the Terrain tab in all of them.
+    Lower down, in the range of the full wave, on those same three cases against the method of moments (averaged over
+    1.25 degrees like the page): from 21 to 35.5 degrees the full wave is off by 3.8 dB rms and 6.5 dB at most (160 m,
+    10 m up), 3.2 and 4.5 dB (80 m, 20 m up), 2.2 and 3.4 dB (80 m, 100 m up), and in all three it passes 3 dB from
+    27.5 to 27.75 degrees on; from 2 to 21 degrees, 1.3, 0.6 and 2.5 dB rms. The full wave marches over the forward
+    ground only and the referee has the 250 m behind the antenna as well, which on a summit also fall away; how much
+    of the difference is that was not separated.
+  Not cured in v0.90. Every bearing with a jump carries the warning, in the lobe as well, and since this version the
+  warning says what can be seen at such a site: a step between 35.5 and 40 degrees and jumps between neighbouring
+  bearings (case: `cases/d4c-az44-160m-caso.json`). For the accuracy version: on bearings with a steep foot, try
+  letting the rays start lower down.
 - **PR1T.** A deep valley takes the near limit 1230 to 1500 m away and the near ground keeps stretches of 30 to 90 m
   where the Fresnel zone is 160 to 225 m wide: 0.5 to 2 dB rms with any ground tried. It is also the site with the steep
   foot.
