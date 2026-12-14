@@ -763,6 +763,94 @@ degrees, and windows of 3 to 5 degrees spoil the real lobes of PR1T. PR1T, steep
   reflects in proportion to how much of its Fresnel zone it covers, in the ray engine, instead of simplifying the profile.
 - One real profile with a hillside in front is still to be run (Ushuaia).
 
+### Small steep far stretches: false peaks of the rays (v0.90)
+
+LP1H at azimuth 305, 5-element Yagi 20 m up on 20 m: the page gave 17.7 dBi at 40.25 degrees. With a source without
+directivity the rays gave +11.7 dB over free space at 40.5 degrees; the method of moments gives -4.3 dB and physical optics,
+independent of both, -4.1 dB. In the 3D lobe it was one bearing sticking out 15 dB above its two neighbours.
+
+The diffraction coefficients are not at fault: the transition function agrees with the Fresnel integrals to 4e-6, the wedge
+coefficient with an independent transcription of Kouyoumjian and Pathak to 6e-4 over 456 combinations, and the field is
+continuous across shadow and reflection boundaries. It is a limit of the ray method:
+
+- The stretch from 9039 to 9309 m (270 m long, up 106 m) stands 250 to 350 m above the antenna, is seen from it at about 2
+  degrees of elevation, and by its slope sends towards 40 degrees whatever reaches it.
+- At 2 degrees of elevation the total field of the rays over the near ground is small (0.18 of free space), but it is the
+  difference of large families: single diffraction adds up to 3.6 and double diffraction to 3.1, with opposite sign.
+- The far stretch intercepts only part of those rays. The cancellation breaks and the remainder is what the stretch
+  "reflects": 4.5 times the field of the antenna, where physical optics allows 0.16 at most.
+- The stretch is a fraction of its Fresnel zone (about 100 m as the antenna sees it, against a radius of 437 m). Deciding
+  ray by ray whether it is hit has no physical meaning at that scale.
+
+What does not work, against the referee on 69 cases (13 real, 36 synthetic hillsides, 8 of LP1H on 80 and 10 m, 12 large
+far walls): switching diffraction off (worse in 8 real cases and in all 36 hillsides), dropping families of rays, merging
+far stretches one by one by a Fresnel threshold (worse in all hillsides and walls), cutting the ground by distance (a wall
+400 m high 2 to 3 km away changes the averaged curve by up to 2.9 dB, and the rays get it right). The rays are right with
+large mirrors and wrong with small ones.
+
+What v0.90 does (`engine.js`, `steepSmall`): beyond the near limit, every run of consecutive stretches whose mirror
+reflection leaves above 30 degrees is measured as the antenna sees it. A run narrower than 0.35 Fresnel radii (the square
+root of wavelength times distance) is taken out of the ground of the rays: its inner points and the end whose removal moves
+the profile least. The run is judged as a whole; stretch by stretch, the corner of a hillside counts as small, taking it
+out tilts the hillside and four hillsides get up to 0.9 dB worse.
+
+| | Before | With the rule (0.30 to 0.40) |
+|---|---|---|
+| Real (13): rms median / largest error / tooth excess | 0.71 / 13.09 / +2.05 dB | 0.62 / 5.43 / +0.51 dB |
+| LP1H az 305, 20 m up: highest above 36 degrees | 17.7 dBi | 9.3 dBi |
+| LP1H az 305, 45 m up: highest above 36 degrees | 16.1 dBi | 11.7 dBi |
+| LP1H az 295, 20 m up: tooth excess | +0.80 dB | +0.10 dB |
+| Hillsides (36), 80 and 10 m (8), far walls (12) | 0.13 / 1.08 / 0.10 dB | none changes |
+| Cases more than 0.1 dB rms worse | | 0 of 69 |
+
+The threshold was chosen on those cases, and its window is not wide: 0.25 leaves the teeth of azimuth 295, and from 0.50 on
+seven hillsides on 80 m get worse (they are real mirrors, 0.48 Fresnel radii wide). So it was then tried, at 0.30, 0.35 and
+0.40, on cases that had no part in choosing it, with the criterion fixed beforehand (no case more than 0.1 dB rms worse,
+the flat control at 0.0 +/- 0.1 dB): PR1T (6 cases, largest change +0.03 dB), El Junco az 24 and 355, La Escondida az 40,
+the pampa and LP1H az 300 (15 cases, none changes), the hillsides of `far_ground` (36, none changes), the pampa on 80 m to
+CX (terrain effect +0.02 dB before and after). It does no harm there; it hardly fires there either, so those cases say
+nothing about other false peaks.
+
+The 72 bearings of the 3D lobe of LP1H, on the real terrain, 5-element Yagi on 20 m (a point against the mean of its two
+neighbouring bearings, above 35.5 degrees, where the lobe is within 10 dB of its maximum):
+
+| | Largest jump before | After | Points over 3 dB before / after |
+|---|---|---|---|
+| 20 m up | +15.3 dB (az 305, 40 degrees) | +1.5 dB (az 265, 45 degrees) | 5 / 0 |
+| 45 m up | +4.1 dB (az 305, 40 degrees) | -1.6 dB (az 230, 36 degrees) | 1 / 0 |
+
+The rule changes 11 of the 72 bearings at 20 m (85, 215, 220, 230, 260, 275, 280, 285, 295, 305, 315) and 10 at 45 m;
+nothing changes below 35.5 degrees. On four of them besides 295 and 305 (220, 260, 280, 285, antenna 20 m up) the referee
+was run: from 41 degrees up the error is the same before and after (0.63, 0.22, 0.89 and 0.88 dB rms).
+
+What is left: the largest error of the real cases, 5.43 dB, is the ground under the antenna at LP1H az 290 (next section of
+limits), which this rule does not touch; the tooth excess of +0.51 dB is Ushuaia, whose ripple the referee confirms.
+
+To reproduce: `node evals3.js cases_real.json out.json && python report.py out.json` in `fullwave/steep_small` (and the same
+with `cases_hill.json`, `cases_bands.json`, `cases_wall.json`); `ref_305.json` there is what `tests/engine.test.js` uses.
+
+### Known limits of the rays above 35.5 degrees in v0.90
+
+- **The ground under the antenna.** The near ground is simplified to a sixteenth of a wavelength. Where the ground rises
+  convex from the foot (LP1H az 270 and 290: the points at 30 and 60 m are dropped, and the straight line from 0 to 90 m
+  runs 1.0 to 1.1 m under them) the ground where the rays reflect is left 0.7 m low, which at 60 degrees is 22 degrees of
+  phase: the lobes move by 1.2 to 3 degrees, 1.4 to 1.5 dB rms against the referee with the antenna 45 m up, and the
+  figure of merit to nearby destinations is off by up to 2.0 dB (LU-CUY at az 270, 45 m up; CE2 and CE3 with the antenna
+  at 20 m, 1.1 to 1.3 dB). It is a height error, not a slope error (the same ground lowered 0.7 m gives the whole shift;
+  tilted, a fifth of it), and the foot itself is never moved. A sixty-fourth of a wavelength under the antenna cures LP1H
+  on 80, 20 and 10 m (0.14 to 0.26 dB rms) and breaks the flat control: on the pampa on 80 m it keeps two stretches of 90
+  m, about a wavelength long, under a Fresnel zone of 288 m, and the terrain effect to CX goes from +0.02 to +0.21 dB
+  where the referee gives -0.01. A least-squares fit of that ground cures half of it and makes other cases worse. Left
+  for the accuracy version; physical optics over the unsimplified profile is the lead (0.36 dB at LP1H az 270, 45 m up).
+- **Ushuaia az 29.** The teeth of the curve exceed those of the averaged referee by 0.38 dB (source without directivity)
+  and no tolerance removes them. They come from the wall from 2402 to 2973 m (571 m long, up 348 m, 31 degrees): without
+  the point at 2973 m the tooth falls from 0.54 to 0.08 dB. The wall covers about half of its Fresnel zone, so the
+  reflection is real; the referee shows it as a ripple of +/- 1.5 dB every 0.6 degrees, and sampling that every 0.25
+  degrees leaves teeth. Accepted as an exception.
+- **PR1T.** A deep valley takes the near limit 1230 to 1500 m away and the near ground keeps stretches of 30 to 90 m
+  where the Fresnel zone is 160 to 225 m wide: 0.5 to 2 dB rms with any ground tried. It is also the site with the steep
+  foot.
+
 ### The 3D lobe against a whole antenna in NEC (v0.90)
 
 The lobe is one calculation per bearing in the vertical plane, with a shape in azimuth laid over it. With the lobe going up to

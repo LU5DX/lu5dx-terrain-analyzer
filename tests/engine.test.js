@@ -227,4 +227,22 @@ for (const pol of ['h', 'v']) { const h = 20, g = E.GROUND.land, pat = pol === '
       ok(`LP1H az 300, ${f} MHz at ${h} m: teeth of the curve above 36 degrees under 0.3 dB (fine tolerance all the way: ${teeth(a.v).toFixed(1)} dB, ${a.n} points; now ${b.n})`, teeth(b.v) < 0.3 && teeth(a.v) > 3 * teeth(b.v) && b.n < a.n, 'largest ' + teeth(b.v).toFixed(2) + ' dB'); } }
 }
 
+// 24. small steep far stretches (steepSmall): a run of stretches that faces the antenna and throws its reflection above 30 degrees,
+// narrower than 0.35 Fresnel radii as the antenna sees it, is taken out of the ground of the rays; a large hillside stays
+{ const fs = require('fs'), path = require('path'), V = path.join(__dirname, '..', 'validation'), db = v => 20 * Math.log10(Math.max(v, 1e-9)), ang = []; for (let a = 0.25; a <= 90.001; a += 0.25) ang.push(+a.toFixed(2));
+  const avg = v => v.map((_, i) => { let s = 0, n = 0; for (let k = i - 2; k <= i + 2; k++) if (k >= 0 && k < v.length) { s += v[k] * v[k]; n++; } return Math.sqrt(s / n); }), lam = 299.792458 / 14.15;
+  const all = n => Array.from({ length: n }, (_, i) => i);
+  ok('a 270 m stretch rising 21 degrees, 9 km away, is taken out; the same stretch 1500 m long stays', (() => { const mk = len => { const X = [0, 300, 9000, 9000 + len, 12000], Z = [0, 0, 250, 250 + len * Math.tan(21 * Math.PI / 180), 250 + len * Math.tan(21 * Math.PI / 180)]; return [X, Z]; };
+    const [X1, Z1] = mk(270), [X2, Z2] = mk(1500), a = E.steepSmall(X1, Z1, all(5), 20, lam), b = E.steepSmall(X2, Z2, all(5), 20, lam); return a.length === 4 && a[0] === 0 && a[a.length - 1] === 4 && b.length === 5; })());
+  ok('nothing within the near limit is touched, and a stretch that slopes away from the antenna is not a mirror', (() => { const X = [0, 60, 120, 150, 9000, 9270, 12000], Z = [0, 0, 25, 25, 250, 150, 150], k = E.steepSmall(X, Z, all(7), 45, lam); return k.length === 7; })());
+  ok('a run is judged as a whole: a hillside made of three stretches, small one by one, stays', (() => { const X = [0, 300, 2000, 2150, 2300, 2450, 6000], Z = [0, 0, 0, 80, 170, 250, 250], k = E.steepSmall(X, Z, all(7), 20, lam); return k.length === 7; })());
+  ok('highKeep is simplify with highTol and then steepSmall', (() => { const X = [], Z = []; for (let i = 0; i < 334; i++) { X.push(i * 30); Z.push(20 * Math.sin(i / 9) + (i > 300 && i < 310 ? (i - 300) * 11 : i >= 310 ? 99 : 0)); } const a = E.highKeep(X, Z, 20, lam), b = E.steepSmall(X, Z, E.simplify(X, Z, E.highTol(X, Z, 20, lam)), 20, lam); return a.join() === b.join(); })());
+  // LP1H az 305: the stretch from 9039 to 9309 m (270 m, up 106 m) made a peak of 17.7 dBi at 40 degrees where the referee has a null
+  for (const c of JSON.parse(fs.readFileSync(path.join(V, 'fullwave', 'steep_small', 'ref_305.json'), 'utf8'))) { const p = JSON.parse(fs.readFileSync(path.join(V, 'cases', c.file), 'utf8')).profile, R = 6371000 * 4 / 3, low = q => [Math.abs(q[0]), q[1] - q[0] * q[0] / (2 * R)], F = p.forward.map(low), B = [F[0], ...p.back.slice().sort((a, b) => b[0] - a[0]).map(low)], l = 299.792458 / c.f;
+    const run = keepOf => { const side = (pts, sign) => { const X = pts.map(q => q[0]), Z = pts.map(q => q[1]); return keepOf(X, Z).map(i => [sign * X[i], Z[i]]); }, g = side(B, -1).slice(1).reverse().concat(side(F, 1));
+      const v = avg(E.elevationPattern({ xs: [g[0][0] - 50000, ...g.map(q => q[0]), g[g.length - 1][0] + 200000], zs: [g[0][1], ...g.map(q => q[1]), g[g.length - 1][1]], h: c.h, fMHz: c.f, pol: 'h', pattern: E.ANTENNAS.dip.pattern, angles: ang }).field).map(db); let m = 0; c.ang.forEach((a, k) => { m = Math.max(m, Math.abs(v[Math.round(a * 4) - 1] - c.ref[k])); }); return m; };
+    const now = run((X, Z) => E.highKeep(X, Z, c.h, l)), before = run((X, Z) => E.simplify(X, Z, E.highTol(X, Z, c.h, l)));
+    ok(`${c.name}, ${c.f} MHz at ${c.h} m: from 41 to 89.5 degrees never more than 2.5 dB from the referee (with the stretch in: ${before.toFixed(1)} dB)`, now < 2.5 && before > now + 1, 'largest ' + now.toFixed(2) + ' dB'); }
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);

@@ -575,7 +575,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.90c"></script>
+<script src="engine.js?v=0.90d"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -1435,12 +1435,12 @@ function peProfile(P = profile) {
 const usePE = A => S.ant.method !== 'ray' && !!TA_ENGINE.pePattern;
 const PEC = { eps: 1, sigma: 1e7 };
 // tol: metres, or { h, lam } for the ground of the rays above JOIN.from: fine near the antenna (which stands h above the foot) and
-// coarser with the distance beyond (TA_ENGINE.highTol)
+// coarser with the distance beyond, without the small steep far stretches that cannot act as mirrors (TA_ENGINE.highKeep)
 function engineProfile(P = profile, PB = profileBack, tol = elTol()) {
   const xs = [], zs = [], sea = [];
   const side = (pts, sign) => {            // pts ordered away from the antenna, antenna point first
     const ks = GEO.firstSea(pts.map(q => q.h)), land = ks < 0 ? pts : pts.slice(0, ks + 1), X = land.map(q => Math.abs(q.d)), Z = land.map((q, i) => (ks >= 0 && i === ks ? 0 : q.h) - drop(q.d));
-    const out = TA_ENGINE.simplify(X, Z, typeof tol === 'object' ? TA_ENGINE.highTol(X, Z, tol.h, tol.lam) : tol).map(i => ({ x: sign * X[i], z: Z[i], sea: ks >= 0 && i === ks }));
+    const out = (typeof tol === 'object' ? TA_ENGINE.highKeep(X, Z, tol.h, tol.lam) : TA_ENGINE.simplify(X, Z, tol)).map(i => ({ x: sign * X[i], z: Z[i], sea: ks >= 0 && i === ks }));
     if (ks >= 0 && ks < pts.length - 1) out.push({ x: sign * Math.abs(pts[pts.length - 1].d), z: -drop(pts[pts.length - 1].d), sea: true });
     return out;
   };
@@ -1460,7 +1460,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90c'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90d'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1847,7 +1847,7 @@ $('dOrg').addEventListener('change', () => offerDests($('dOrg').value));
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90c')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90d')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -3050,7 +3050,7 @@ $('v3C').addEventListener('pointermove', v3Hover); $('v3C').addEventListener('po
 const LOBE = { on: false, i: 0, mode: 'aim', size: 1, key: '', run: 0, data: null, bufs: null, label: null, mem: new Map() };
 // Finished lobes are kept in the browser (IndexedDB 'ta-lobes', the last 40), keyed by everything the result depends on: place,
 // antennas, heights, band, profile length, curvature and ground. LOBE_REV goes up when the calculation itself changes.
-const LOBE_REV = 5;   // v0.90: every bearing up to 90 degrees over its own terrain (before: full wave to 35 and flat ground above), and the bearings with a steep foot
+const LOBE_REV = 6;   // v0.90: every bearing up to 90 degrees over its own terrain (before: full wave to 35 and flat ground above), and the bearings with a steep foot
 const lobeTx = (mode, fn) => new Promise((ok, no) => { let q; try { q = indexedDB.open('ta-lobes', 1); } catch (e) { no(e); return; } q.onupgradeneeded = () => q.result.createObjectStore('lobes', { keyPath: 'k' }); q.onerror = () => no(q.error);
   q.onsuccess = () => { const tx = q.result.transaction('lobes', mode), r = fn(tx.objectStore('lobes')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }; });
 const lobeGet = key => lobeTx('readonly', st => st.get(key)).then(v => (v && v.d && Array.isArray(v.d.az) && Array.isArray(v.d.G) && (v.d.az.length === 72 || v.d.az.length === 36) && v.d.G.length === v.d.az.length && v.d.G[0].length === LOBE_N ? { ...v.d, done: v.d.az.length === 72 } : null)).catch(() => null);

@@ -535,6 +535,15 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - The notes do not promise smooth curves above 35 degrees: with a large hillside nearby the ripples are real.
 - Idea for after this, not written: beside the averaged curve, a band in the colour of the curve between the smallest and the largest value not averaged within the window, to show where the result changes between neighbouring angles.
 
+### Small steep far stretches out of the ground of the rays
+
+- `engine.js`: `steepSmall(xs, zs, keep, h, lam)` and `highKeep(xs, zs, h, lam)` (simplify with `highTol`, then `steepSmall`); `HIGH.out = 30`, `HIGH.small = 0.35`. `engineProfile` of `index.html` uses `highKeep` for the ground of the rays above 35.5 degrees. `LOBE_REV = 6`, `?v=0.90d`.
+- Why, what was tried and what is left: `validation/README.md`, "Small steep far stretches" and "Known limits of the rays above 35.5 degrees in v0.90". Scripts and referee runs in `validation/fullwave/steep_small`.
+- Tests: group 24 of `tests/engine.test.js` (the rule on made-up profiles, and LP1H az 305 against the referee).
+- The elevation tiles are not reachable from every place where the tests run. A set of real tiles (a JSON of `z/x/y` to PNG in base64, downloaded from the browser console) fed to `open_app(terrain=...)` lets the page run headless over the real terrain; that is how the 72 bearings of LP1H were recomputed.
+- Seen on the way, not changed: the key of the stored lobe (`lobeKeyOf`) does not carry the length of the back terrain, so a lobe computed with another `S.back` is shown as if it were current.
+- After v0.90: on opening, ask whether there is a newer `index.html` and say so (a browser can go on showing a cached page). A checkbox in the 3D lobe to see it over flat ground.
+
 ## The version after v0.90: accuracy, with a new baseline
 
 Everything that changes values below 35 degrees goes together in one version, with `tests/ui/baseline_v089.json` saved again at the end and each change set against a referee first:

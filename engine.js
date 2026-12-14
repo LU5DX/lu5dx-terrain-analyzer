@@ -514,8 +514,35 @@ const TA_ENGINE = (() => {
   const HIGH = { below: 5, near: 200, far: 200 };
   const nearLimit = (xs, zs, h) => { let L = 0; for (let i = 1; i < xs.length; i++) { const d = Math.abs(xs[i] - xs[0]); if (d > 0 && Math.atan2(zs[0] + h - zs[i], d) / RAD >= HIGH.below) L = d; } return Math.max(HIGH.near, L); };
   const highTol = (xs, zs, h, lam) => { const L = nearLimit(xs, zs, h), fine = lam * JOIN.tolWl; return d => (d <= L ? fine : Math.max(fine, d / HIGH.far)); };
+  // A far stretch that faces the antenna steeply throws its reflection high up, and the ray method gives it the whole field that the
+  // near ground sends its way: a small total made of large families of rays that cancel. A stretch that is small beside its Fresnel
+  // zone intercepts only part of them, the cancellation breaks and a false peak of many dB comes out (LP1H az 305: 17.7 dBi at 40
+  // degrees where the method of moments gives a null). So, beyond the near limit, every run of consecutive stretches whose mirror
+  // reflection leaves above HIGH.out degrees is measured as the antenna sees it, and a run narrower than HIGH.small Fresnel radii
+  // (sqrt(wavelength x distance)) is taken out whole: its inner points and the end whose removal moves the profile least. A large
+  // hillside is a wide run and stays. The run as a whole, not stretch by stretch: the corner of a hillside is a small stretch too.
+  // 0.35 sits in the middle of the range that works (0.30 to 0.40) on the 69 cases of validation/fullwave/steep_small.
+  // keep: indices from simplify, xs[0] the antenna. Returns the indices that stay.
+  HIGH.out = 30; HIGH.small = 0.35;
+  function steepSmall(xs, zs, keep, h, lam) {
+    const L = nearLimit(xs, zs, h), sz = zs[0] + h, c = HIGH.small, min = HIGH.out * RAD; let k = keep.slice();
+    const steep = (a, b) => { if (Math.abs(xs[a] - xs[0]) < L) return false; const o = 2 * Math.atan2(zs[b] - zs[a], xs[b] - xs[a]) - Math.atan2((zs[a] + zs[b]) / 2 - sz, (xs[a] + xs[b]) / 2 - xs[0]); return o >= min && o < Math.PI; };
+    for (let guard = 0; guard < 10000; guard++) {
+      let hit = null;
+      for (let i = 0; i < k.length - 1 && !hit; i++) { if (!steep(k[i], k[i + 1])) continue; let j = i + 1; while (j < k.length - 1 && steep(k[j], k[j + 1])) j++;
+        const a = k[i], b = k[j], dx = (xs[a] + xs[b]) / 2 - xs[0], dz = (zs[a] + zs[b]) / 2 - sz, d = Math.hypot(dx, dz), w = Math.abs((xs[b] - xs[a]) * dz - (zs[b] - zs[a]) * dx) / d;
+        if (w < c * Math.sqrt(lam * d)) hit = [i, j]; else i = j - 1; }
+      if (!hit) break;
+      const [i, j] = hit, inner = new Set(k.slice(i + 1, j)); k = k.filter(p => !inner.has(p)); const cand = [];
+      for (const q of [i, i + 1]) { if (q <= 0 || q >= k.length - 1) continue; const a = k[q - 1], b = k[q + 1], m = k[q]; cand.push([Math.abs((xs[m] - xs[a]) * (zs[b] - zs[a]) - (zs[m] - zs[a]) * (xs[b] - xs[a])) / Math.hypot(xs[b] - xs[a], zs[b] - zs[a]), q]); }
+      if (!cand.length) break; cand.sort((p, q) => p[0] - q[0]); k.splice(cand[0][1], 1);
+    }
+    return k;
+  }
+  // the points of one side of the profile that the rays above JOIN.from use (xs: distances from the antenna, the antenna first)
+  const highKeep = (xs, zs, h, lam) => steepSmall(xs, zs, simplify(xs, zs, highTol(xs, zs, h, lam)), h, lam);
   const joinWeight = a => (a <= JOIN.from ? 0 : a >= JOIN.to ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * (a - JOIN.from) / (JOIN.to - JOIN.from)));      // share of the rays at elevation a (degrees)
   const joinField = (a, low, high) => { const w = joinWeight(a); return w <= 0 ? low : w >= 1 ? high : Math.sqrt((1 - w) * low * low + w * high * high); };
-  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, HIGH, nearLimit, highTol, FLOOR_FROM, withFloor, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
+  return { simplify, ANTENNAS, fresnel, transitionF, utdD, elevationPattern, pePattern, groundAt, GROUND, PATTERNS, JOIN, joinWeight, joinField, HIGH, nearLimit, highTol, steepSmall, highKeep, FLOOR_FROM, withFloor, _c: { cadd, csub, cmul, cdiv, cabs, csqrt, cexp } };
 })();
 if (typeof module !== 'undefined') module.exports = TA_ENGINE;
