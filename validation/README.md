@@ -659,7 +659,22 @@ over the 72 cases with a slope, against "more than 1 dB between 21 and 35 degree
 | Fresnel zone at 21 degrees, far edge | 50 | 0 | 26 |
 
 One slope (15 degrees), synthetic ground, level stretches a factor of two apart: 4 x height and 3 x height + 1 wavelength
-cannot be told apart with them. The threshold of 10 degrees was not measured again.
+cannot be told apart with them. The tool measures the fall over 3 x height + 1 wavelength (30 m at least), for each antenna
+and band.
+
+The threshold, with other slopes from the foot (`slope_cases.js`, `results_slope.txt`; dipole 1 and 2 wavelengths up on 20 m
+and a quarter of a wavelength on 80 m). Weighted rms between 21 and 35 degrees, and the largest difference in the figure of
+merit over 1-35 degrees with the three sets of weights:
+
+| slope from the foot | 20 m, 1 wl | 20 m, 2 wl | 80 m, 0.25 wl |
+|---|---|---|---|
+| 5 degrees | 0.9 / 0.5 | 1.2 / 0.6 | 0.3 / 0.4 |
+| 8 degrees | 1.5 / 0.6 | 1.7 / 1.0 | 1.6 / 0.7 |
+| 12 degrees | 2.7 / 3.1 | 2.9 / 1.4 | 2.8 / 1.9 |
+| 15 degrees | 3.0 / 2.3 | 4.6 / 2.9 | 3.0 / 1.9 |
+
+The figure of merit stays within 1 dB up to 8 degrees and is 1.4 to 3.1 dB off at 12: the 10 degrees of the warning, which
+speaks of the figure of merit, hold. The pattern between 21 and 35 degrees is already 1.5 to 1.7 dB off at 8 degrees.
 
 ### The floor towards the zenith (v0.90)
 
