@@ -307,7 +307,7 @@ Decisión de fondo (2026-12-08): el proyecto queda abierto, sin versión comerci
    - Destinos: campo propio para la base de la vertical (hoy la toma de la antena 1 de Terreno).
    - Destinos: el barrido tarda 28 % más que en la v0.89 con cinco bandas (rayos por encima de 35,5° para los destinos con tiempo ahí arriba). Se puede bajar: calcular esos rayos solo en los ángulos que el destino pesa, o interpolar en altura como la onda completa. Sin medir.
    - Planificación: si el sitio se mueve lejos y el proyecto tiene torres, las torres quedan donde estaban, sin aviso, y los cálculos usan su perfil (un proyecto de El Junco llevado a GF05 dio −2,6 dB de efecto del terreno en la pampa). Hace falta un aviso, o preguntar si las torres se mueven con el sitio.
-   - Rayos por encima de 35°: la tolerancia de un dieciseisavo de onda sigue las ondulaciones de 1 a 2 m de los datos de elevación; en terreno llano real una vertical en 40 m se aparta hasta 1,3 dB del método de momentos (0,8 dB con un octavo). Evaluar un piso para la tolerancia atado a la exactitud vertical de los datos.
+   - Rayos por encima de 35°: la tolerancia de un dieciseisavo de onda sigue las ondulaciones de 1 a 2 m de los datos de elevación; en terreno llano real una vertical en 40 m se aparta hasta 1,3 dB del método de momentos (0,8 dB con un octavo). Evaluar un piso para la tolerancia atado a la exactitud vertical de los datos. Lo mismo se ve en el lóbulo 3D: en la pampa llana el resumen dice "Diferencia por el terreno: 0,5 dB" en 80 m y 0,7 dB en 20 m, que es ruido de los datos de elevación y no terreno; el resumen debería decirlo, o no dar la diferencia por debajo de cierto valor.
 6. **Agua y terreno bajo.** Lagos por encima del nivel del mar no se detectan; el terreno a 1,5 m o menos se toma como mar, también en medio del perfil; el método de rayos todavía corta en la primera costa. Suelo por tramos y agua dulce como tipo de suelo no están.
 7. **Estadísticas de ángulos propias (.PRN).** Proyecto aparte, en otro chat y otro repositorio; ver `PRN-GENERATOR-HANDOFF.md`. Cuando exista la base, la herramienta la carga sola por locator y hay que ampliar el tope de destinos y la tabla `REGION`.
 8. **Documentación en MkDocs** (sección 9 de este archivo), en otro chat.
@@ -489,12 +489,24 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 
 ### Step 4 — 3D lobe up to 90 degrees
 
-- `LOBE_REV = 2`. Each bearing holds 90 gains (`LOBE_ALL`, whole degrees 1 to 90): full wave at `LOBE_PE` (1 to 39), rays over the profile simplified to a sixteenth of a wavelength at `LOBE_HI` (36 to 90) with `ANTENNAS[type].high`, joined by `lobeJoin` (stacks: phasors added within each method first). `D.flat` and `LOBE_A` / `LOBE_B` are gone; lobes stored with revision 1 are not read (the key starts with the revision, and `lobeGet` asks for rows of 90).
+- `LOBE_REV = 2` (3 after step 5). Each bearing holds 90 gains (`LOBE_ALL`, whole degrees 1 to 90): full wave at `LOBE_PE` (1 to 39), rays over the profile simplified to a sixteenth of a wavelength at `LOBE_HI` (36 to 90) with `ANTENNAS[type].high`, joined by `lobeJoin` (stacks: phasors added within each method first). `D.flat` and `LOBE_A` / `LOBE_B` are gone; lobes stored with revision 1 are not read (the key starts with the revision, and `lobeGet` asks for rows of 90).
 - The mesh has a ring per degree up to 90, without the paler tone. Table by bearing, summary and label: peak over the 90 elevations; the "≥ 35°" mark is gone.
 - Unrolled lobe: `lobeTop()` gives 35, or 90 when the statistics of the Terrain tab or a destination loaded has time above 35 degrees on the band; `#v3Top` chooses by hand until the band or the destinations change (`LOBE_VIEW`). A peak above the view is a small arrow at the top edge.
 - Each bearing is a calculation in two dimensions on its own: at the zenith the bearings do not give the same number (said in the note of the lobe).
 - Times, lobe of 72 bearings, first pass / whole, v0.89 -> v0.90: 3-element Yagi on 20 m 7.9 / 14.9 -> 7.8 / 15.1 s; 2-element Yagi on 80 m 1.5 / 2.4 -> 1.4 / 2.2 s; 3-element Yagi on 10 m 15.2 / 29.2 -> 15.0 / 29.4 s. One run each: the differences are inside what two runs of the same version differ by.
 - `tests/ui/test_lobe90.py`.
+
+### Step 5 — the warning for ground that falls steeply from the foot
+
+- `footFall(P)`: degrees down from the foot to the point 100 m ahead (interpolated in the profile); `steepFoot(P)` when it is `STEEP_DEG` (10) or more over `STEEP_M` (100). Provisional threshold. Rising ground gives a negative number and no warning.
+- Text `steepW`: the ground falls 10 degrees or more on average over the first 100 m; there the figure of merit can be off by 1 to 3 dB and the comparison between heights is affected too. Class `steepw`.
+- Where: Terrain (`#patSteep`, over the note of the pattern; the profile of the site and that of each tower with an antenna, named), the sweep (under the table of each band, naming the destinations: every destination with a steep profile, far ones too; rows carry `steep`), the guided report (in the block of each destination, naming the places) and the 3D lobe (`#v3Steep`, naming the bearings as ranges; `D.steep` is kept with the lobe, hence `LOBE_REV = 3`).
+- `tests/ui/test_steep.py`: flat, La Escondida (1.6 degrees), rising 17 degrees, falling 9 and 11 degrees, PR1T.
+
+### After step 5, still v0.90
+
+- 3D labels. With more than `V3_LABELS` (8) destinations only the one nearest to the azimuth chosen keeps its label; the others show it, with the line widened and darker, while the pointer is on the line (`v3Hover`, `V3.hov`, `V3.scr`). Labels of masts give way to one another when their boxes would overlap; the one under the pointer always shows. `tests/ui/test_3d_labels.py`. The harness `watch` now takes any top-level `let NAME = ...`.
+- Line `v3Lobes` under the summary of the table by bearing when the highest antenna of the lobe is more than a wavelength up, and a sentence in the note of the lobe: several lobes of similar gain, the peak may not be the lowest, compare heights with the figure of merit. Checked lobe by lobe in `validation/fullwave/lobes_high_antenna.js` (5-element Yagi on 20 m, La Escondida, azimuth 40): over flat ground the first three lobes are 15.2 / 14.5 / 13.3 dBi at 60 m; over the terrain 12.2 / 17.2 / 8.9, so the peak moves from 5 to 12.75 degrees.
 
 ## The version after v0.90: accuracy, with a new baseline
 

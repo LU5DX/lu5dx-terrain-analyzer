@@ -44,7 +44,7 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
 
     expose: names of top-level constants of the page script to publish on window,
     so a test can read them with page.evaluate (for example expose=('V3', 'LOBE')).
-    watch: names of top-level variables declared as "let NAME = null" whose current value a test
+    watch: names of top-level variables declared as "let NAME = ..." (first of its line) whose current value a test
     needs to read (for example watch=('pat',)); each one is published on window under the same name.
     terrain: a function (z, x, y) -> PNG bytes of a Terrarium tile, to give a test its own ground;
     without it every tile is the synthetic one.
@@ -75,8 +75,8 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
                 assert ('const %s = ' % name) in s, 'no top-level const ' + name
                 s = s.replace('const %s = ' % name, 'const %s = window.%s = ' % (name, name), 1)
             for name in watch:
-                assert ('let %s = null' % name) in s, 'no top-level "let %s = null"' % name
-                s = s.replace('let %s = null' % name, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = null" % (name, name, name), 1)
+                assert ('let %s = ' % name) in s, 'no top-level "let %s = "' % name
+                s = s.replace('let %s = ' % name, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = " % (name, name, name), 1)
             r.fulfill(body=s, content_type='text/html')
         elif u.startswith(base): r.continue_()
         else: r.abort()

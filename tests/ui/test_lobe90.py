@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     set_antenna(pg, 'y2', '80', '12'); tab(pg, 'v3', 2500)
     T.ok('lobe of a 2-element Yagi on 80 m at 12 m, flat ground', lobe(pg))
     d = pg.evaluate("({ n: LOBE.data.az.length, len: LOBE.data.G.map(g => g.length), fin: LOBE.data.G.every(g => g.every(Number.isFinite)), flat: 'flat' in LOBE.data, rev: LOBE_REV, key: LOBE.key })")
-    T.ok('72 bearings with 90 elevations each, all numbers; revision 2 in the key of the store', d['n'] == 72 and set(d['len']) == {90} and d['fin'] and not d['flat'] and d['rev'] == 2 and d['key'].startswith('[2,'), [d['n'], d['rev']])
+    T.ok('72 bearings with 90 elevations each, all numbers; revision 3 in the key of the store', d['n'] == 72 and set(d['len']) == {90} and d['fin'] and not d['flat'] and d['rev'] == 3 and d['key'].startswith('[3,'), [d['n'], d['rev']])
     off = pg.evaluate("""(() => { const A = TA_ENGINE.ANTENNAS.y2, an = []; for (let a = 1; a <= 89; a++) an.push(a);
       const f = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: 12, fMHz: 3.65, pol: 'h', pattern: A.high, angles: an }).field.map(v => 20 * Math.log10(v) + A.gain), pk = Math.max(...f);
       let w = 0; for (const g of LOBE.data.G) f.forEach((v, i) => { if (v > pk - 20) w = Math.max(w, Math.abs(g[i] - v)); }); return w; })()""")
