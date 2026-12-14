@@ -27,9 +27,9 @@ for (const S of sum) { const z35 = zone(S.h, S.lam, 35), z21 = zone(S.h, S.lam, 
   console.log(`${S.band} m ${S.src === 'arr' ? 'array' : 'dipole'} ${S.hw} wl (${S.h} m)`.padEnd(30) + need(S, r => r.e2).padStart(7) + need(S, r => r.e1).padStart(7) + (S.band === '160' ? '-' : need(S, r => Math.max(...r.fd.filter(v => v !== null).map(Math.abs)))).padStart(7)
     + '   | ' + `${Math.round(S.h / Math.tan(35 * RAD))} / ${Math.round(S.h / Math.tan(21 * RAD))}`.padEnd(23) + String(Math.round(z35[1])).padEnd(24) + `${Math.round(z21[0])}, ${Math.round(z21[1])}`.padEnd(25) + String(Math.round(S.h / Math.tan(35 * RAD) + S.lam)).padEnd(16) + Math.round(3 * S.h)); }
 // Candidates for the distance over which the fall is measured. The warning goes off when the ground is STEEP degrees or more below
-// the foot, on average, at that distance: with these grounds, when (D - lead) tan 15 / D >= tan 10. Counted against the cases where
+// the foot, on average, at that distance (8 degrees, as in the tool): with these grounds, when (D - lead) tan 15 / D >= tan 8. Counted against the cases where
 // the engine is more than 1 dB off (weighted rms between 21 and 35 degrees, or the figure of merit with any of the weights).
-const T10 = Math.tan(10 * RAD), T15 = Math.tan(15 * RAD), warn = (D, lead) => (D - lead) * T15 / D >= T10;
+const STEEP = 8, TS = Math.tan(STEEP * RAD), T15 = Math.tan(15 * RAD), warn = (D, lead) => (D - lead) * T15 / D >= TS;
 const CAND = [['100 m, fixed', S => 100], ['2 x height', S => 2 * S.h], ['3 x height', S => 3 * S.h], ['4 x height', S => 4 * S.h], ['5 x height', S => 5 * S.h], ['3 wavelengths', S => 3 * S.lam], ['5 wavelengths', S => 5 * S.lam],
   ['Fresnel at 35 deg, far edge', S => zone(S.h, S.lam, 35)[1]], ['half of that', S => zone(S.h, S.lam, 35)[1] / 2], ['Fresnel at 21 deg, far edge', S => zone(S.h, S.lam, 21)[1]], ['a quarter of that', S => zone(S.h, S.lam, 21)[1] / 4], ['specular at 21 deg', S => S.h / Math.tan(21 * RAD)], ['3 x height + 1 wavelength', S => 3 * S.h + S.lam]];
 const bad = r => Math.max(r.e2, ...r.fd.filter(v => v !== null).map(Math.abs)), bad2 = r => r.e2;

@@ -140,14 +140,14 @@ Candidates: of the 72 cases with a slope, how many are warned; cases over 1 dB n
 distance of the measure        warned   21-35 only: missed (worst)  false   21-35 or FoM: missed (worst)  false
 100 m, fixed                       24          7 (2.6)            7                 9 (2.6)            5
 2 x height                         22          8 (1.6)            6                10 (1.6)            4
-3 x height                         22          8 (1.6)            6                10 (1.6)            4
+3 x height                         32          4 (1.2)           12                 6 (1.2)           10
 4 x height                         32          4 (1.2)           12                 6 (1.2)           10
-5 x height                         32          4 (1.2)           12                 6 (1.2)           10
-3 wavelengths                      22         12 (3.8)           10                14 (3.8)            8
-5 wavelengths                      34          4 (2.6)           14                 6 (2.6)           12
-Fresnel at 35 deg, far edge        36          4 (1.2)           16                 6 (1.2)           14
-half of that                       24          8 (2.6)            8                10 (2.6)            6
-Fresnel at 21 deg, far edge        50          0 (0.0)           26                 2 (1.2)           24
-a quarter of that                  26          8 (2.6)           10                10 (2.6)            8
-specular at 21 deg                 22          8 (1.6)            6                10 (1.6)            4
-3 x height + 1 wavelength          30          4 (1.2)           10                 6 (1.2)            8
+5 x height                         40          2 (1.2)           18                 4 (1.2)           16
+3 wavelengths                      34          4 (2.6)           14                 6 (2.6)           12
+5 wavelengths                      42          0 (0.0)           18                 2 (1.2)           16
+Fresnel at 35 deg, far edge        42          0 (0.0)           18                 2 (1.2)           16
+half of that                       30          4 (1.2)           10                 6 (1.2)            8
+Fresnel at 21 deg, far edge        56          0 (0.0)           32                 2 (1.2)           30
+a quarter of that                  32          4 (1.2)           12                 6 (1.2)           10
+specular at 21 deg                 32          4 (1.2)           12                 6 (1.2)           10
+3 x height + 1 wavelength          36          4 (1.2)           16                 6 (1.2)           14

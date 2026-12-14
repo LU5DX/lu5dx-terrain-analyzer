@@ -1,7 +1,8 @@
-"""The warning for ground that falls steeply from the foot of the antenna (10 degrees or more on average over the first 100 m):
-in the Terrain tab, under the height sweep, in the 3D lobe and in the guided report. Falling ground only."""
+"""The warning for ground that falls steeply close to the foot of the antenna (8 degrees or more on average over three antenna
+heights plus one wavelength, antenna by antenna): in the Terrain tab, under the height sweep, in the 3D lobe and in the guided
+report. Falling ground only."""
 from playwright.sync_api import sync_playwright
-from harness import open_app, set_site, set_antenna, tab, wait_text, wait_empty, column_tile, profile_shape, SITE, Checks
+from harness import open_app, set_site, set_antenna, add_antennas, tab, wait_text, wait_empty, column_tile, profile_shape, SITE, Checks
 
 BANDS = ['80m', '40m', '30m', '20m', '17m', '15m', '12m', '10m']
 
@@ -14,16 +15,32 @@ def prn(code, spec, rows=35):
 
 FAR = prn('FAR', {3: 30, 5: 40, 8: 30}); MID = prn('MID', {10: 50, 14: 50})
 settle = lambda pg: (pg.wait_for_timeout(400), wait_empty(pg, '#patStatus', 900), pg.wait_for_timeout(300))
-WORDS = ['10° o más', 'primeros 100 m', 'entre 1 y 3 dB', 'comparación entre alturas']
+WORDS = ['Cerca del pie', '8° o más', 'el cálculo pierde exactitud', 'el diagrama entre 21° y 35° y la figura de mérito pueden errar hasta 3 dB', 'comparación entre alturas', 'eso se calcula bien']
 
 with sync_playwright() as pw:
     T = Checks()
     for name, shape, want in (('flat ground', profile_shape('flat'), False), ('gentle real ground (La Escondida)', profile_shape('escondida'), False),
-                              ('ground that rises 17 degrees from the foot', lambda d: 50.0 + max(0.0, d) * 0.3, False), ('ground that falls 9 degrees', lambda d: 900.0 - min(max(0.0, d), 3000) * 0.158, False),
-                              ('ground that falls 11 degrees', lambda d: 900.0 - min(max(0.0, d), 3000) * 0.194, True)):
-        br, pg, errors, srv = open_app(pw, expose=('S', 'footFall'), watch=('profile',), terrain=column_tile(shape, *SITE)); set_site(pg); set_antenna(pg, 'y3', '20', '20'); settle(pg)
-        fall = pg.evaluate("footFall(profile)"); T.ok('%s: %s (%.1f degrees down)' % (name, 'warning in the Terrain tab' if want else 'no warning', fall), pg.is_visible('#patSteep') == want, fall); br.close(); srv.shutdown()
+                              ('ground that rises 17 degrees from the foot', lambda d: 50.0 + max(0.0, d) * 0.3, False), ('ground that falls 7 degrees', lambda d: 900.0 - min(max(0.0, d), 3000) * 0.123, False),
+                              ('ground that falls 9 degrees', lambda d: 900.0 - min(max(0.0, d), 3000) * 0.158, True)):
+        br, pg, errors, srv = open_app(pw, expose=('S', 'footFall', 'steepDist'), watch=('profile',), terrain=column_tile(shape, *SITE)); set_site(pg); set_antenna(pg, 'y3', '20', '20'); settle(pg)
+        fall = pg.evaluate("footFall(profile, steepDist(20, 14.15))"); T.ok('%s: %s (%.1f degrees down)' % (name, 'warning in the Terrain tab' if want else 'no warning', fall), pg.is_visible('#patSteep') == want, fall); br.close(); srv.shutdown()
 
+    # the warning follows the profile: site and azimuth moved without touching the antenna, both ways
+    br, pg, errors, srv = open_app(pw, expose=('S',), terrain=column_tile(lambda d: 900.0 - min(max(0.0, d), 3000) * 0.27, *SITE)); set_site(pg, az='270'); set_antenna(pg, 'y3', '20', '20'); settle(pg)
+    T.ok('looking west over level ground: no warning', not pg.is_visible('#patSteep'))
+    turn = lambda az: (pg.fill('#az', az), pg.dispatch_event('#az', 'change'), pg.wait_for_timeout(1500), settle(pg))
+    turn('90'); T.ok('azimuth turned to the slope, antenna untouched: the warning appears', pg.is_visible('#patSteep'))
+    turn('270'); T.ok('turned back: it goes', not pg.is_visible('#patSteep'))
+    turn('90'); pg.fill('#lon', '-59.0300'); pg.dispatch_event('#lon', 'change'); pg.wait_for_timeout(1800); settle(pg)
+    T.ok('site moved to the level ground under the slope, same azimuth: no warning', not pg.is_visible('#patSteep'))
+    pg.fill('#lon', '-59.0900'); pg.dispatch_event('#lon', 'change'); pg.wait_for_timeout(1800); settle(pg)
+    T.ok('site moved back onto the slope: the warning again', pg.is_visible('#patSteep')); br.close(); srv.shutdown()
+    # the distance follows the antenna: 60 m of level ground and then 15 degrees down is far enough for a Yagi at 20 m (81 m) and not for one at 60 m (201 m)
+    br, pg, errors, srv = open_app(pw, expose=('S', 'steepDist'), terrain=column_tile(lambda d: 900.0 - min(max(0.0, d - 60), 3000) * 0.268, *SITE)); set_site(pg); set_antenna(pg, 'y3', '20', '20'); settle(pg)
+    T.ok('distances: 81 m for 20 m up on 20 m, 201 m for 60 m, 151 m for 23 m on 80 m, 30 m at least', [round(x) for x in pg.evaluate("[steepDist(20, 14.15), steepDist(60, 14.15), steepDist(23, 3.65), steepDist(0, 28.4)]")] == [81, 201, 151, 30])
+    T.ok('60 m of level ground before the slope, antenna at 20 m: no warning', not pg.is_visible('#patSteep'))
+    add_antennas(pg, ['60']); settle(pg); w = pg.inner_text('#patSteep')
+    T.ok('...a second antenna at 60 m: the warning, for that antenna only', pg.is_visible('#patSteep') and 'para 2 · ' in w and '1 · ' not in w, w[:120]); br.close(); srv.shutdown()
     br, pg, errors, srv = open_app(pw, expose=('S', 'LOBE'), terrain=column_tile(profile_shape('pr1t30'), *SITE)); set_site(pg); set_antenna(pg, 'y3', '20', '20'); settle(pg)
     w = pg.inner_text('#patSteep'); T.ok('PR1T: the warning in the Terrain tab says the four things', pg.is_visible('#patSteep') and all(x in w for x in WORDS), w)
     tab(pg, 'dest', 800); pg.set_input_files('#dFileIn', [FAR, MID]); pg.wait_for_timeout(800)

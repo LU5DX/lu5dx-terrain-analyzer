@@ -511,6 +511,21 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - 3D labels. With more than `V3_LABELS` (8) destinations only the one nearest to the azimuth chosen keeps its label; the others show it, with the line widened and darker, while the pointer is on the line (`v3Hover`, `V3.hov`, `V3.scr`). Labels of masts give way to one another when their boxes would overlap; the one under the pointer always shows. `tests/ui/test_3d_labels.py`. The harness `watch` now takes any top-level `let NAME = ...`.
 - Line `v3Lobes` under the summary of the table by bearing when the highest antenna of the lobe is more than a wavelength up, and a sentence in the note of the lobe: several lobes of similar gain, the peak may not be the lowest, compare heights with the figure of merit. Checked lobe by lobe in `validation/fullwave/lobes_high_antenna.js` (5-element Yagi on 20 m, La Escondida, azimuth 40): over flat ground the first three lobes are 15.2 / 14.5 / 13.3 dBi at 60 m; over the terrain 12.2 / 17.2 / 8.9, so the peak moves from 5 to 12.75 degrees.
 
+### Step 5, second version — where the fall is measured, the threshold and the text
+
+- `steepDist(h, fMHz)` = 3 x height of the antenna + 1 wavelength, 30 m at least; `footFall(P, D)`; `steepFoot(P, h, fMHz)`. `STEEP_DEG = 8` (at 8 degrees the figure of merit is within 1 dB but the pattern between 21 and 35 degrees is 1.5 to 1.7 dB off). Measured in `validation/fullwave/steep_foot/lead_cases.js` and `slope_cases.js`; tables in `validation/README.md`.
+- Evaluated antenna by antenna and band by band: Terrain names the antennas (`steepAnt`), the sweep looks at every height swept, the report at each option of each destination, the lobe at each of its antennas on every bearing (`LOBE_REV = 4`).
+- The text says that the calculation loses accuracy close to a fall like that (pattern between 21 and 35 degrees and figure of merit, up to 3 dB, and the comparison between heights), and that it is not about the effect of the terrain: a hillside further away is calculated well.
+- The warning of the Terrain tab is worked out in `renderSteep()`, called from `renderPattern`, so it follows every new profile (site, azimuth, distance) and not only the antenna controls. The sweep, the report and the lobe take it from the profiles of their own run.
+
+### 3D lobe: the drawing up to the zenith
+
+- `lobeAz(type, off, el)`: the shape in azimuth at an elevation. Horizontal antennas by direction (beamwidth on the lean towards the ends of the elements, front-to-back on how far the direction points backwards); verticals and the 4 Square, the horizon cut times the cosine of the elevation. In `lobeBuild` only.
+- Also in `lobeBuild` only: above `JOIN.from` each bearing is averaged with its two neighbours (1-2-1 in power), and from `LOBE_ZEN` (60 degrees) the bearings go to their mean, one value at the zenith. `LOBE.mesh` holds what is drawn. `D.G`, the table by bearing and the unrolled lobe are left as calculated; nothing is smoothed below 35 degrees.
+- Against NEC spheres over flat ground: `validation/nec/lobe3d_*` and the section "The 3D lobe against a whole antenna in NEC" of `validation/README.md`.
+- Pending: above 35 degrees the high lobes of the Yagis are drawn wider and stronger than in NEC (3.3 to 3.5 dB rms between 36 and 65 degrees). Make the beamwidth of the "by direction" shape change with the elevation, with the three NEC cases as reference. The note of the lobe says it meanwhile.
+- The selector of the view of the unrolled lobe sits inside the chart, between the curve of the peaks and the unrolled lobe (`#v3TopRow`; over the grid with "See all charts at once"), labelled as the view of that chart.
+
 ## The version after v0.90: accuracy, with a new baseline
 
 Everything that changes values below 35 degrees goes together in one version, with `tests/ui/baseline_v089.json` saved again at the end and each change set against a referee first:

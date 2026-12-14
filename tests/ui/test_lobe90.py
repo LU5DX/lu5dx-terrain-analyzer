@@ -18,15 +18,20 @@ with sync_playwright() as pw:
     set_antenna(pg, 'y2', '80', '12'); tab(pg, 'v3', 2500)
     T.ok('lobe of a 2-element Yagi on 80 m at 12 m, flat ground', lobe(pg))
     d = pg.evaluate("({ n: LOBE.data.az.length, len: LOBE.data.G.map(g => g.length), fin: LOBE.data.G.every(g => g.every(Number.isFinite)), flat: 'flat' in LOBE.data, rev: LOBE_REV, key: LOBE.key })")
-    T.ok('72 bearings with 90 elevations each, all numbers; revision 3 in the key of the store', d['n'] == 72 and set(d['len']) == {90} and d['fin'] and not d['flat'] and d['rev'] == 3 and d['key'].startswith('[3,'), [d['n'], d['rev']])
+    T.ok('72 bearings with 90 elevations each, all numbers; revision 4 in the key of the store', d['n'] == 72 and set(d['len']) == {90} and d['fin'] and not d['flat'] and d['rev'] == 4 and d['key'].startswith('[4,'), [d['n'], d['rev']])
     off = pg.evaluate("""(() => { const A = TA_ENGINE.ANTENNAS.y2, an = []; for (let a = 1; a <= 89; a++) an.push(a);
       const f = TA_ENGINE.elevationPattern({ xs: [-50000, 0, 200000], zs: [0, 0, 0], h: 12, fMHz: 3.65, pol: 'h', pattern: A.high, angles: an }).field.map(v => 20 * Math.log10(v) + A.gain), pk = Math.max(...f);
       let w = 0; for (const g of LOBE.data.G) f.forEach((v, i) => { if (v > pk - 20) w = Math.max(w, Math.abs(g[i] - v)); }); return w; })()""")
     T.ok('flat ground: every bearing is the flat-ground pattern from 1 to 89 degrees, within 0.3 dB (floor included)', off < 0.3, round(off, 3))
     s = pg.inner_text('#v3TabSum'); ang = pg.eval_on_selector_all('#v3TabBody tbody tr', "a => a.map(r => r.cells[2].textContent)")
     T.ok('the peak of each bearing is looked for up to 90 degrees: here it is above 35, and no "≥" mark is left', all(float(x.replace('°', '').replace(',', '.')) > 35 for x in ang) and '≥' not in s + ''.join(ang), [s[:80], ang[0]])
+    # the drawing: one value at the zenith, the shape in azimuth fading towards it, and the numbers of the table left alone
+    m = pg.evaluate("(() => { const M = LOBE.mesh, col = j => M.map(g => g[j]), sp = j => Math.max(...col(j)) - Math.min(...col(j)); return { zen: sp(89), low: sp(9), mid: sp(59), raw: Math.max(...LOBE.data.G.map(g => g[89])) - Math.min(...LOBE.data.G.map(g => g[89])), same: LOBE.data.G.every(g => g.length === 90) }; })()")
+    T.ok('3D mesh: every bearing gives the same gain straight up (under 0.05 dB), and the front-to-back of the horizon is still there low down', m['zen'] < 0.05 and m['low'] > 10 and m['low'] > m['mid'] > m['zen'], m)
     pg.locator('#v3Lay input[value=stack]').check(force=True); pg.wait_for_timeout(500)
     T.ok('unrolled lobe: up to 35 degrees by default', pg.input_value('#v3Top') == '35')
+    box = pg.evaluate("(() => { const r = document.querySelector('#v3TopRow'), c = document.querySelector('#v3Chart').getBoundingClientRect(), b = r.getBoundingClientRect(); return [b.top - c.top, c.bottom - b.bottom, r.textContent]; })()")
+    T.ok('the selector sits inside the chart, between the curve of the peaks and the unrolled lobe, and says what it is for', 100 < box[0] < 140 and box[1] > 100 and 'Vista del lóbulo desenrollado' in box[2], box)
     pg.locator('#v3Chart').scroll_into_view_if_needed(); cb = pg.locator('#v3Chart').bounding_box(); x = cb['x'] + 50 + (cb['width'] - 116) * 0.25
     read = lambda y: (pg.mouse.move(x, cb['y'] + y), pg.wait_for_timeout(150), pg.inner_text('#v3ChartRead'))[2]
     el = lambda txt: float(txt.split(' · a ')[1].split('°')[0].replace(',', '.'))

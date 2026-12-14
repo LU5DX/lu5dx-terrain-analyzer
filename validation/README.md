@@ -644,23 +644,25 @@ degrees, whose specular point is beyond the 6 km of ground the referee was given
 - The first Fresnel zone does not order these results: with the far edge of the zone at 35 degrees as the distance, 16 cases
   are warned that are under 1 dB; with a fraction of it, cases of 2.6 dB are missed.
 
-Distances tried for the measure of the fall (warning when the ground is 10 degrees or more below the foot at that distance),
-over the 72 cases with a slope, against "more than 1 dB between 21 and 35 degrees":
+Distances tried for the measure of the fall (warning when the ground is 8 degrees or more below the foot at that distance,
+the threshold of the tool; see below), over the 72 cases with a slope, against "more than 1 dB between 21 and 35 degrees":
 
 | distance | warned | over 1 dB and not warned (largest) | warned and under 1 dB |
 |---|---|---|---|
 | 100 m, fixed | 24 | 7 (2.6 dB) | 7 |
-| 3 x height | 22 | 8 (1.6) | 6 |
+| 2 x height | 22 | 8 (1.6) | 6 |
+| 3 x height | 32 | 4 (1.2) | 12 |
 | 4 x height | 32 | 4 (1.2) | 12 |
-| 3 x height + 1 wavelength | 30 | 4 (1.2) | 10 |
-| 5 wavelengths | 34 | 4 (2.6) | 14 |
-| Fresnel zone at 35 degrees, far edge | 36 | 4 (1.2) | 16 |
-| half of it | 24 | 8 (2.6) | 8 |
-| Fresnel zone at 21 degrees, far edge | 50 | 0 | 26 |
+| 3 x height + 1 wavelength | 36 | 4 (1.2) | 16 |
+| 5 wavelengths | 42 | 0 | 18 |
+| Fresnel zone at 35 degrees, far edge | 42 | 0 | 18 |
+| half of it | 30 | 4 (1.2) | 10 |
+| Fresnel zone at 21 degrees, far edge | 56 | 0 | 32 |
 
-One slope (15 degrees), synthetic ground, level stretches a factor of two apart: 4 x height and 3 x height + 1 wavelength
-cannot be told apart with them. The tool measures the fall over 3 x height + 1 wavelength (30 m at least), for each antenna
-and band.
+One slope (15 degrees), synthetic ground, level stretches a factor of two apart: the distances that follow the height cannot
+be told apart with them. The tool measures the fall over 3 x height + 1 wavelength (30 m at least), for each antenna and band.
+Of its 16 warnings under 1 dB, 10 are antennas half a wavelength up, which this slope does not trouble, and 2 are cases of
+1.0 dB. The four it misses are of 1.1 to 1.2 dB, on 80 and 160 m with the slope starting 100 to 200 m away.
 
 The threshold, with other slopes from the foot (`slope_cases.js`, `results_slope.txt`; dipole 1 and 2 wavelengths up on 20 m
 and a quarter of a wavelength on 80 m). Weighted rms between 21 and 35 degrees, and the largest difference in the figure of
@@ -673,8 +675,8 @@ merit over 1-35 degrees with the three sets of weights:
 | 12 degrees | 2.7 / 3.1 | 2.9 / 1.4 | 2.8 / 1.9 |
 | 15 degrees | 3.0 / 2.3 | 4.6 / 2.9 | 3.0 / 1.9 |
 
-The figure of merit stays within 1 dB up to 8 degrees and is 1.4 to 3.1 dB off at 12: the 10 degrees of the warning, which
-speaks of the figure of merit, hold. The pattern between 21 and 35 degrees is already 1.5 to 1.7 dB off at 8 degrees.
+The figure of merit stays within 1 dB up to 8 degrees and is 1.4 to 3.1 dB off at 12. The pattern between 21 and 35 degrees
+is already 1.5 to 1.7 dB off at 8 degrees, and the pattern is what is looked at: the warning shows from 8 degrees.
 
 ### The floor towards the zenith (v0.90)
 
@@ -698,6 +700,36 @@ nothing changes below. `high_angles_results.txt` has a second line for each of t
 The floor takes the zero at the zenith away. For 6 and 8 elements what is left between 35 and 65 degrees are side lobes, which
 move with the design. For the 4 Square one level does not fit the two heights of the base. Designs of more gain than the tool
 takes (the NBS ones) have less at the zenith, and there the floor is too high by up to 14 dB at angles where they are 20 dB down.
+
+
+### The 3D lobe against a whole antenna in NEC (v0.90)
+
+The lobe is one calculation per bearing in the vertical plane, with a shape in azimuth laid over it. With the lobe going up to
+90 degrees that shape has to fade towards the zenith, where every bearing is the same direction. `lobe3d_models.py` makes the
+whole sphere in NEC-2 over flat average ground (5-element Yagi at 0.75 and 2.12 wavelengths on 20 m, 4 Square on 80 m);
+`lobe3d_grab.py` takes from the page the values it draws for the same antennas over flat ground; `lobe3d_compare.py` sets
+them side by side (`lobe3d_results.txt`, `lobe3d_*.png`). Difference from NEC, each relative to its own peak, rms / largest
+in dB where NEC is within 20 dB of its peak:
+
+| antenna | elevation | shape of the horizon at every elevation (before) | as drawn in v0.90 |
+|---|---|---|---|
+| Yagi 5 el, 0.75 wl | 36-65 | 9.9 / 18.1 | 3.3 / 6.5 |
+| | 66-89 | 17.1 / 23.5 | 1.9 / 4.9 |
+| Yagi 5 el, 2.12 wl | 36-65 | 8.8 / 17.6 | 3.5 / 7.2 |
+| | 66-89 | 19.3 / 24.0 | 0.7 / 1.5 |
+| 4 Square | 36-65 | 3.0 / 12.1 | 1.3 / 4.3 |
+| | 66-89 | 10.8 / 20.7 | 0.8 / 1.7 |
+
+At 89 degrees the bearings differ by 0.1 dB (Yagis) and 0.4 dB (4 Square); in NEC, 0.1 to 0.5; before, 23 to 24.
+
+- Horizontal antennas: the beamwidth acts on how far the direction leans towards the ends of the elements, the front-to-back
+  on how far it points backwards. Verticals and the 4 Square: the cut at the horizon times the cosine of the elevation.
+- Below 35 degrees the Yagis are 5 to 6 dB rms from this NEC model, before and now: the catalogue shape in azimuth has about
+  24 dB of front-to-back and the model 10. That is the design, not the fading.
+- Above 35 degrees the high lobes of the Yagis come out wider and stronger than in NEC, most of all at 2.12 wavelengths, where
+  in NEC they shrink as they go up. Pending: a beamwidth that changes with the elevation, with these three cases as reference.
+- Only in the drawing: the table by bearing, the unrolled lobe, the figure of merit and the sweeps do not use the shape in
+  azimuth.
 
 ### A real flat place as a control
 
