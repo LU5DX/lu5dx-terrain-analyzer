@@ -609,6 +609,58 @@ step between heights is not: from 0.15 to 0.25 wavelengths the 2-element Yagi on
 by NEC, with the floor or without it. Flat ground only; five heights; full-size elements.
 
 
+
+### How far from the foot the slope has to start (v0.90)
+
+The warning for steep ground first measured the fall over a fixed 100 m, a figure taken from one test: a dipole at 20 m on
+14.15 MHz with 100 m of level ground before the slope. `steep_foot/lead_cases.js` asks the same of other heights and bands:
+level ground for 25, 50, 100, 200 and 400 m and then 15 degrees down for 1000 m, with the antenna 0.5, 1, 2 and 4 wavelengths
+up on 20 m (dipole and the array that stands for a Yagi) and 0.25 and 0.5 on 80 and 160 m (dipole). 84 cases against the
+method of moments; `results_lead.txt`. Engine, weighted rms between 21 and 35 degrees, dB:
+
+| antenna | from the foot | 25 m | 50 m | 100 m | 200 m | 400 m |
+|---|---|---|---|---|---|---|
+| 20 m, 0.5 wl (10.6 m) | 0.6 | 0.6 | 0.5 | 0.2 | 0.0 | 0.0 |
+| 20 m, 1 wl (21.2 m) | 3.0 | 1.6 | 1.1 | 0.6 | 0.2 | 0.1 |
+| 20 m, 2 wl (42.4 m) | 4.6 | 1.6 | 0.9 | 0.4 | 0.1 | 0.1 |
+| 20 m, 4 wl (84.7 m) | 4.4 | 3.8 | 2.6 | 0.3 | 0.2 | 0.1 |
+| 80 m, 0.25 wl (20.5 m) | 3.0 | 1.4 | 1.0 | 1.1 | 0.8 | 0.3 |
+| 80 m, 0.5 wl (41.1 m) | 0.7 | 0.6 | 0.4 | 0.6 | 0.5 | 0.2 |
+| 160 m, 0.25 wl (40.5 m) | 3.0 | 2.4 | 1.4 | 1.0 | 1.2 | 0.8 |
+| 160 m, 0.5 wl (81 m) | 0.9 | 1.2 | 0.7 | 0.5 | 0.6 | 0.5 |
+
+The array gives the same as the dipole within 0.5 dB. Between 5 and 20 degrees the largest figure is 2.0 dB. Figure of merit
+over 1-35 degrees (FF79 to Z14, LU-NEA and ZP; 20 and 80 m): within 1 dB wherever the pattern is, with one exception that is
+the referee's: at 4 wavelengths the far destination differs by 1.2 dB with 400 m of level ground, from angles of 1 to 4
+degrees, whose specular point is beyond the 6 km of ground the referee was given.
+
+- What troubles the engine is the ground close to the foot, not the ground where the wave reflects for these angles. With
+  the antenna at 84.7 m the specular points of 21 to 35 degrees are 121 to 221 m away, on the slope, and 100 m of level
+  ground are enough (0.3 dB). On a slope the wave that ends at 21 to 35 degrees leaves the antenna 30 degrees steeper, and it
+  is those steep rays, which land within one or two heights of the foot, that the source of the engine does not carry.
+- The level stretch needed grows with the height (25 to 50 m at one and two wavelengths on 20 m, 50 to 100 m at four) and,
+  for the long waves, a tail of about 1 dB lasts further (200 m on 80 m, 400 m on 160 m, at a quarter of a wavelength).
+- Antennas half a wavelength up are within 1 dB even with the slope from the foot, on the three bands.
+- The first Fresnel zone does not order these results: with the far edge of the zone at 35 degrees as the distance, 16 cases
+  are warned that are under 1 dB; with a fraction of it, cases of 2.6 dB are missed.
+
+Distances tried for the measure of the fall (warning when the ground is 10 degrees or more below the foot at that distance),
+over the 72 cases with a slope, against "more than 1 dB between 21 and 35 degrees":
+
+| distance | warned | over 1 dB and not warned (largest) | warned and under 1 dB |
+|---|---|---|---|
+| 100 m, fixed | 24 | 7 (2.6 dB) | 7 |
+| 3 x height | 22 | 8 (1.6) | 6 |
+| 4 x height | 32 | 4 (1.2) | 12 |
+| 3 x height + 1 wavelength | 30 | 4 (1.2) | 10 |
+| 5 wavelengths | 34 | 4 (2.6) | 14 |
+| Fresnel zone at 35 degrees, far edge | 36 | 4 (1.2) | 16 |
+| half of it | 24 | 8 (2.6) | 8 |
+| Fresnel zone at 21 degrees, far edge | 50 | 0 | 26 |
+
+One slope (15 degrees), synthetic ground, level stretches a factor of two apart: 4 x height and 3 x height + 1 wavelength
+cannot be told apart with them. The threshold of 10 degrees was not measured again.
+
 ### The floor towards the zenith (v0.90)
 
 The rays above 35.5 degrees use `ANTENNAS[type].high`: pattern^2 + z^2 sin^2((a - 35.5) / 54.5 x 90 deg), z the level at the zenith
