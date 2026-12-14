@@ -15,7 +15,7 @@ def prn(code, spec, rows=35):
 
 FAR = prn('FAR', {3: 30, 5: 40, 8: 30}); MID = prn('MID', {10: 50, 14: 50})
 settle = lambda pg: (pg.wait_for_timeout(400), wait_empty(pg, '#patStatus', 900), pg.wait_for_timeout(300))
-WORDS = ['Cerca del pie', '8° o más', 'el cálculo pierde exactitud', 'el diagrama entre 21° y 35° y la figura de mérito pueden errar hasta 3 dB', 'comparación entre alturas', 'eso se calcula bien']
+WORDS = ['Cerca del pie', '8° o más', 'el cálculo pierde exactitud', 'el diagrama y la figura de mérito pueden errar varios dB, sobre todo por encima de 20°', 'comparación entre alturas', 'eso se calcula bien']
 
 with sync_playwright() as pw:
     T = Checks()

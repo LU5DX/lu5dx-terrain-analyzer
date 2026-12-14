@@ -6,9 +6,11 @@ give the numbers of v0.89, kept in baseline_v089.json.
 
 Four grounds, each laid east of the site from a profile of validation/ (flat, La Escondida, El Junco, PR1T az 30), and on
 each one a Yagi, a stack of two in phase and 90 degrees apart, an elevated vertical, a dipole on 80 m and the Yagi with
-the ray method. The patterns are compared number by number (1e-9 dB); the sweep and the lobe table as the text shown.
+the ray method. The patterns are compared number by number (1e-9 dB) and the sweep as the text shown. The lobe table is
+compared with a tolerance: the lobe is averaged over 1.25 degrees since v0.90, like the Terrain curves, and v0.89 took one
+sample per degree (that the lobe is the Terrain curve is the business of test_lobe_terrain.py).
 """
-import json, os, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright
 from harness import open_app, set_site, set_antenna, add_antennas, tab, wait_text, wait_empty, column_tile, profile_shape as shape, SITE, Checks, HERE
 
@@ -69,6 +71,12 @@ with sync_playwright() as pw:
     T.ok('same cases as the baseline', sorted(got) == sorted(base), sorted(set(got) ^ set(base)))
     for name in sorted(base):
         b, g = base[name], got.get(name)
+        if isinstance(b, list) and name.endswith('3D lobe table'):
+            # the lobe is the 1.25 degree average since v0.90 (the Terrain curve at whole degrees; v0.89 took one sample per degree),
+            # so its table is no longer the text of v0.89: every bearing within 0.3 dB and 2 degrees of it, and the same rows
+            nums = lambda t: [float(x.replace(',', '.')) for x in re.findall(r'-?\d+(?:,\d+)?', t)]
+            rows = [(nums(x), nums(y)) for x, y in zip(b[:-1], (g or [])[:-1])]; bad = [(x, y) for (x, y), (p, q) in zip(zip(b, g or []), rows) if len(p) != 3 or len(q) != 3 or p[0] != q[0] or abs(p[1] - q[1]) > 0.3 or abs(p[2] - q[2]) > 2]
+            T.ok(name + ': the bearings of v0.89, each peak within 0.3 dB and 2 degrees (the lobe is averaged over 1.25 degrees now)', len(g or []) == len(b) and not bad, bad[:4] or 'largest change %.1f dB, %g degrees' % (max(abs(p[1] - q[1]) for p, q in rows), max(abs(p[2] - q[2]) for p, q in rows))); continue
         if isinstance(b, list): T.ok(name + ': the same text', g == b, '' if g == b else [(x, y) for x, y in zip(b, g or []) if x != y][:4]); continue
         worst, where = 0.0, ''
         for k, v in b.items():

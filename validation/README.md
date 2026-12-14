@@ -829,6 +829,49 @@ limits), which this rule does not touch; the tooth excess of +0.51 dB is Ushuaia
 To reproduce: `node evals3.js cases_real.json out.json && python report.py out.json` in `fullwave/steep_small` (and the same
 with `cases_hill.json`, `cases_bands.json`, `cases_wall.json`); `ref_305.json` there is what `tests/engine.test.js` uses.
 
+### The 3D lobe averaged over 1.25 degrees, like the Terrain curves (v0.90)
+
+Up to here the lobe took one sample per whole degree and the Terrain curves the average of five samples a quarter of a
+degree apart. With the antenna several wavelengths up there is a lobe every few degrees, and a single sample falls on a
+crest or on a null from one bearing to the next. El Junco (0.88579 S, 89.47852 W), 5-element Yagi on 15 m 100 m up
+(7 wavelengths), profile of 10 km: bearing 65 stood 5.4 dB above its two neighbours at 36 degrees (9.5 dBi), and over
+flat ground that curve is 12.3 dBi at 32 degrees, 4.8 at 35 and 10.3 at 36.
+
+Now every bearing of the lobe is worked out exactly as a Terrain curve (same angles, same joining, same average) and the
+lobe keeps the value at every whole degree. `tests/ui/test_lobe_terrain.py`: on the bearing the antenna points at, the 90
+values of the lobe are those of the Terrain curve to 0.0000 dB.
+
+The 72 bearings of El Junco, a point against the mean of its two neighbouring bearings, where the lobe is within 10 dB of
+its maximum:
+
+| | One sample per degree | 1.25 degree average |
+|---|---|---|
+| Bearing 65 at 36 degrees: gain / jump | 9.5 dBi / +5.4 dB | 8.6 dBi / +3.1 dB |
+| Points over 3 dB | 181, on 54 bearings | 62, on 27 bearings |
+| The same at any level | 589 | 135 |
+| Largest jump below 35.5 degrees | +19.7 dB (az 250, 23 degrees) | +6.7 dB (az 205, 17 degrees) |
+| Maximum of the lobe | 19.7 dBi | 18.4 dBi |
+
+The average takes out two thirds of the jumps, not all of them. Of those left, about half are on the bearings with a
+steep foot or next to them (the page marks nine, 60 to 100 degrees). The rest, 28 points on bearings between 170 and 320
+degrees, were not looked into: they may be real differences of the ground from one bearing to the next.
+
+One jump is new with the average: bearing 125 at 42 degrees, 9.7 dBi against 3.0 and 2.1 on its neighbours (+7.1 dB),
+which the whole-degree samples happened to miss. It is not one stretch of ground (taking out any single point of the
+profile leaves it as it is). On that bearing the ground falls all the way to the sea, the near limit is the whole profile
+(10 km) and the ground of the rays keeps 101 points; without directivity the rays fill the null that the method of
+moments has there (referee, averaged: -5.1 dB at 42 degrees; rays -0.1 to -1.1) and without diffraction the null is back
+(-7.0). The same limit as PR1T below: a long near ground made of small stretches.
+
+LP1H (Yagi on 20 m, 20 m up), already with the rule for small steep far stretches: no point over 3 dB before or after;
+largest jump +1.5 to +1.4 dB above 35.5 degrees and +3.0 to +2.4 below.
+
+Cost, whole lobe on the page, two runs each on a machine with two cores: LP1H 51 and 52 s before, 59 and 64 s after; El
+Junco 86 and 98 s before, 112 and 118 s after (about +20 % and +25 %). Per bearing, engine alone: +27 % and +64 %; two
+thirds of it is the full wave, which is asked for 163 angles where it was asked for 39. The lobe is kept in the browser,
+so it is paid once. The table of the lobe below 35 degrees moves a little with it (La Escondida, the case of
+`test_below_35.py`: 0.1 dB and 1 degree at most), which is why that test compares that table with a tolerance now.
+
 ### Known limits of the rays above 35.5 degrees in v0.90
 
 - **The ground under the antenna.** The near ground is simplified to a sixteenth of a wavelength. Where the ground rises

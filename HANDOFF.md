@@ -542,8 +542,15 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - Tests: group 24 of `tests/engine.test.js` (the rule on made-up profiles, and LP1H az 305 against the referee).
 - The elevation tiles are not reachable from every place where the tests run. A set of real tiles (a JSON of `z/x/y` to PNG in base64, downloaded from the browser console) fed to `open_app(terrain=...)` lets the page run headless over the real terrain; that is how the 72 bearings of LP1H were recomputed.
 - The key of the stored lobe (`lobeKeyOf`) carries the length of the ground behind the antenna (`S.back`) as well; before, a lobe computed with another length was shown as if it were current. Test in `tests/ui/test_lobe90.py`.
-- The steep-foot warning (`steepW`, both languages, Terrain and 3D lobe) also says what shows at such a site: a step between 35.5 and 40 degrees and jumps between bearings in the 3D lobe. D4C is the case (`validation/README.md`, known limits): there the rays are right within 0.3 dB from 34 to 42 degrees and the full wave is 4 to 8 dB off. For the accuracy version: on bearings with a steep foot, try letting the rays start lower down. The figure of "up to 3 dB" between 21 and 35 degrees in that warning is exceeded at D4C (3.4 to 6.5 dB, from 27.5 degrees on); the text was not changed yet.
+- The steep-foot warning (`steepW`, both languages, Terrain and 3D lobe) also says what shows at such a site: a step between 35.5 and 40 degrees and jumps between bearings in the 3D lobe. D4C is the case (`validation/README.md`, known limits): there the rays are right within 0.3 dB from 34 to 42 degrees and the full wave is 4 to 8 dB off. For the accuracy version: on bearings with a steep foot, try letting the rays start lower down. The warning gives no figure for the error ("several dB, above 20 degrees most of all"): the measured ones (the slopes, PR1T, D4C: 3.4 to 6.5 dB from 27.5 degrees on) stay in `validation/README.md`.
 - After v0.90: on opening, ask whether there is a newer `index.html` and say so (a browser can go on showing a cached page). A checkbox in the 3D lobe to see it over flat ground.
+
+### 3D lobe averaged over 1.25 degrees
+
+- `index.html`: `lobeRow(lo, hi)` = `avg90(join90(lo, hi), 0)` at whole degrees; `lobeFill` asks the full wave for `G_PE` and the rays for `G_HI`, the angles of the Terrain tab; `lobeMix` returns the field, not dB. `LOBE_PE`, `LOBE_HI` and `lobeJoin` are gone. `LOBE_REV = 7`. The note of the lobe says that each value is the 1.25 degree average.
+- `tests/ui/test_lobe_terrain.py`: the lobe on the bearing of the path is the Terrain curve. `test_below_35.py` compares the lobe table of v0.89 with a tolerance (0.3 dB, 2 degrees), no longer as text: the lobe changed below 35 degrees too, on purpose.
+- Numbers (El Junco, LP1H, cost): `validation/README.md`, "The 3D lobe averaged over 1.25 degrees".
+- For the accuracy version: the output angles of the full wave are most of the extra cost (some 4.5 ms each against 850 ms of marching, estimated from two timings at El Junco); making them cheap touches the engine below 35 degrees.
 
 ## The version after v0.90: accuracy, with a new baseline
 
