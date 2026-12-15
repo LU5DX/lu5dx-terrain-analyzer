@@ -978,6 +978,41 @@ so it is paid once. The table of the lobe below 35 degrees moves a little with i
     27.5 to 27.75 degrees on; from 2 to 21 degrees, 1.3, 0.6 and 2.5 dB rms. The full wave marches over the forward
     ground only and the referee has the 250 m behind the antenna as well, which on a summit also fall away; how much
     of the difference is that was not separated.
+  - On 10 m (16.87104 N, 24.93329 W; 5-element Yagi 20 m up, profile of 14 km with 1 km behind, rocky ground) the 3D lobe
+    has blades above 36 degrees and jagged edges below. 59 of the 72 bearings carry the steep-foot warning (all but 315
+    to 15). The bearings themselves, as the table and the unrolled chart have them, within 20 dB of the maximum: above
+    36 degrees, 1.82 dB rms away from the mean of their two neighbours, 717 of 3073 points more than 1.5 dB away and 307
+    more than 3 dB (LP1H on 20 m: 0.41 dB, 43 of 2781 and 1); up to 35 degrees, 1.18 dB, 424 of 2517 and 70.
+    The drawing smooths between bearings above 35.5 degrees, which spreads a peak over three bearings: against the
+    bearings 10 degrees away, aimed at 191 it is 0.76 dB rms with 26 points over 3 dB, the largest +9.2 dB on bearing 185
+    at 71 degrees (a blade 2.8 dB under the maximum of the lobe); aimed at 5, 0.62 dB and 7 points (the same blade, seen
+    through the back of the antenna); aimed at 321, 0.58 dB and 14 points. Up to 35 degrees, against the bearings next
+    to each one: aimed at 191, 1.30 dB rms and 25 points over 3 dB, between bearings 140 and 260, all with the warning and
+    several within 5 dB of the maximum (the jagged edge of the main lobe); aimed at 321, 1.15 dB and 27 points (bearings
+    255 to 310 with the warning, 0 and 5 without); aimed at 5, 0.67 dB and 3 points (bearings 0, 5 and 10, no warning, 16
+    to 18 dB under the maximum).
+    The peaks above 36 degrees have more than one cause. Against the method of moments, source without directivity,
+    averaged over 1.25 degrees (`fullwave/steep_small/cases_d4c.json`, `ref_d4c.json`, `d4c.js`, `results_d4c.txt`):
+    - Bearing 185 at 71 degrees (15.3 dBi in the lobe; its neighbours 1.8 and 4.7): the face of a hill 5.6 to 6.0 km away
+      that goes from 226 to 600 m in 390 m (38 and 53 degrees of slope). With the ground cut before 5850 m the curve is
+      smooth, about 1 dBi at 70 degrees. It is diffraction (7.3 dBi without it, 10.0 without the double one). The rule
+      for small steep stretches does not take it, and should not: seen from the antenna the face is 395 m against a
+      threshold of 87 m (1.6 Fresnel radii; the stretch of LP1H 305 was 0.24). The referee gives 2.3 dB over free space
+      at 71 degrees and the rays 7.8, 5.5 dB too much. With the Yagi the peak is higher because the main beam points at
+      the face; how much of that is real was not measured (the referee has no directive source).
+    - Bearing 170: the same hill, 6.0 to 6.7 km away; 9.2 dB too much at 47.25 degrees, 5.2 at 51.
+    - Bearing 80 at 43 degrees (16.2 dBi; neighbours 1.7 and 1.8): a rise of 22 m between 1829 and 1919 m. The referee
+      has a null there: 15.0 dB too much at 43.25 degrees, 2.92 dB rms from 40 to 88. The rule does not look at it
+      because on this bearing the near limit takes in all the land (2878 m, then the sea).
+    - Bearing 260: 10.2 dB too much at 48.5 degrees, 1.86 dB rms from 40 to 88.
+    Taking the rule from 200 m on, in place of beyond the near limit, cures bearing 80 (0.21 dB rms) and the peak of
+    bearing 260 (0.91 dB rms from 40 to 88), leaves 170 and 185 as they are, and on bearing 260 makes a new error: 6.0 dB
+    too much at 36.25 degrees (2.90 dB rms from 36 to 40, against 1.57), from taking out the rise of 59 m between 6475
+    and 6625 m, which there is near ground that counts. On the page the passage from one method to the other would
+    cover most of it (about 11.7 dBi in place of 10.3 at 36.5 degrees). Not adopted.
+    Towards 298 the land reaches the bay at 8.0 km, all of it near ground, and the rays keep 162 of its 269 points; the
+    curve of that bearing, already averaged, has teeth of up to 1.2 dB above 40 degrees: the limit of PR1T and of El
+    Junco az 125, a long near ground of small stretches.
   Not cured in v0.90. Every bearing with a jump carries the warning, in the lobe as well, and since this version the
   warning says what can be seen at such a site: a step between 35.5 and 40 degrees and jumps between neighbouring
   bearings (case: `cases/d4c-az44-160m-caso.json`). For the accuracy version: on bearings with a steep foot, try

@@ -559,6 +559,8 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - For the accuracy version: check against reference models the level across the boom (`zenith`) of the 4 and 6-element Yagis (-11 and -13 dB in the page, -13.6 and -16.2 in the designs of `az_cuts.py`), the front of the 6 and 8-element Yagis at 40 and 60 degrees (2.2 to 3.2 dB off), and the gains of the 2 and 3-element Yagis. The vertically polarised part of the lobe is flat ground: the full wave does not take a source with an odd pattern (-4.9 dB at 5 degrees, +6.1 at 30 on flat ground when tried), the rays do.
 - For the accuracy version: the output angles of the full wave are most of the extra cost (some 4.5 ms each against 850 ms of marching, estimated from two timings at El Junco); making them cheap touches the engine below 35 degrees.
 
+- D4C on 10 m (5-element Yagi 20 m up, 14 km, rocky ground): blades in the 3D lobe above 36 degrees. Four bearings with their referee in `validation/fullwave/steep_small/cases_d4c.json` (`d4c.js`, `results_d4c.txt`): a large steep far face (185 and 170, rays 5 to 9 dB too much; not small against its Fresnel zone, so the rule for small steep stretches rightly leaves it) and small rises inside the near limit (80, 260; 10 to 15 dB too much). The rule taken from 200 m on cures 80 and breaks 260 between 36 and 40 degrees: measured, not adopted. A summit was missing among the cases with a referee; any change to the rays has to pass these four as well.
+
 For the accuracy version, to be measured before adopting any of them:
 
 1. Continuous terrain in the full wave. The ground is a staircase of steps of an eighth of
