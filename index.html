@@ -2740,7 +2740,7 @@ function drawMiniOn(cvId, lblId, size) {
   $(lblId).textContent = S.az + '°';
 }
 // the small azimuth wheel: under the elevation pattern and in a corner of the 3D view. Drag on it or use - and +.
-const azSet = v => { S.az = ((Math.round(v) % 360) + 360) % 360; syncInputs(); update(false); if (!$('tab3d').hidden) v3Show(); };
+const azSet = v => { S.az = ((Math.round(v) % 360) + 360) % 360; syncInputs(); update(false); };
 for (const [cvId, dn, up] of [['mini', 'azDn', 'azUp'], ['mini3', 'azDn3', 'azUp3']]) { let drag = false; const cv = $(cvId), aim = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left - r.width / 2, y = ev.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < 4) return; azSet(Math.atan2(x, -y) * 180 / Math.PI); };
   cv.addEventListener('pointerdown', ev => { drag = true; cv.setPointerCapture(ev.pointerId); aim(ev); }); cv.addEventListener('pointermove', ev => { if (drag) aim(ev); });
   for (const e of ['pointerup', 'pointercancel']) cv.addEventListener(e, () => { drag = false; });
@@ -3491,6 +3491,7 @@ $('btnReset').addEventListener('click', () => {
 let timer = 0;
 function update(recentre) {
   drawMap(recentre); drawRose(); showHere(); if (PL) PL.site.setLatLng([S.lat, S.lon]); clearTimeout(timer);
+  if (!$('tab3d').hidden) v3Show();   // the 3D view follows the site, the azimuth and the project while it is the tab in view
   timer = setTimeout(() => {
     compute();
     const key = [S.lat, S.lon, roseKm()].join(); if (key !== roseKey) { roseKey = key; computeRose(); }

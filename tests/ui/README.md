@@ -35,6 +35,7 @@ From `tests/ui`:
     python test_lobe_resume.py
     python test_steep.py
     python test_3d_labels.py
+    python test_3d_project.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -53,6 +54,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | `test_lobe_resume.py` | A lobe left half way: the first pass is kept while it is refined; another height takes the old lobe away from the 3D view, the table and the chart; back to the first height its lobe is there at once and the refining goes on to 72 bearings with no first pass again; a lobe that cannot be kept, or a store that cannot be read, leaves a line under the 3D view. |
 | `test_steep.py` | The warning for ground that falls 8 degrees or more close to the foot (over three antenna heights plus one wavelength, antenna by antenna): Terrain tab, height sweep, guided report and 3D lobe; none on flat, gentle or rising ground. |
 | `test_3d_labels.py` | Labels of the 3D view: with more than 8 destinations only the nearest to the azimuth chosen keeps its label and the others show under the pointer; labels of masts that overlap. |
+| `test_3d_project.py` | The 3D tab follows the site while it is in view: another project chosen, or a place typed in the search box of the header, brings the terrain and the lobe of that site without leaving the tab; a change of azimuth still only turns the lobe. | about 40 s |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |
 | `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |
