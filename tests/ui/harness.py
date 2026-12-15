@@ -96,7 +96,12 @@ def set_site(pg, lon='-59.0900', az='90'):
 
 
 def set_antenna(pg, kind='y3', band='20', height='20'):
-    pg.select_option('#elType', kind); pg.select_option('#elBand', band); pg.fill('#elH', height); pg.dispatch_event('#elH', 'change'); pg.wait_for_timeout(1200)
+    set_band(pg, band, 0); pg.select_option('#elType', kind); pg.fill('#elH', height); pg.dispatch_event('#elH', 'change'); pg.wait_for_timeout(1200)
+
+
+def set_band(pg, band, wait=1200, where='elBands'):
+    """Chooses the band with its button: where='elBands' in the Terrain tab, 'v3Bands' in the 3D tab."""
+    pg.locator('#%s input[value="%s"]' % (where, band)).check(force=True); pg.wait_for_timeout(wait)
 
 
 def add_antennas(pg, heights):
