@@ -559,6 +559,30 @@ Before anything was touched, the numbers of v0.89 from 1 to 35 degrees were stor
 - For the accuracy version: check against reference models the level across the boom (`zenith`) of the 4 and 6-element Yagis (-11 and -13 dB in the page, -13.6 and -16.2 in the designs of `az_cuts.py`), the front of the 6 and 8-element Yagis at 40 and 60 degrees (2.2 to 3.2 dB off), and the gains of the 2 and 3-element Yagis. The vertically polarised part of the lobe is flat ground: the full wave does not take a source with an odd pattern (-4.9 dB at 5 degrees, +6.1 at 30 on flat ground when tried), the rays do.
 - For the accuracy version: the output angles of the full wave are most of the extra cost (some 4.5 ms each against 850 ms of marching, estimated from two timings at El Junco); making them cheap touches the engine below 35 degrees.
 
+For the accuracy version, to be measured before adopting any of them:
+
+1. Continuous terrain in the full wave. The ground is a staircase of steps of an eighth of
+   a wavelength, and where it falls the cells that come into view start at zero. That is a
+   standard way and it is known to lose accuracy on steep falling ground, which is the
+   steep-foot limit (D4C: 3.4 to 6.5 dB between 21 and 35.5 degrees). To try: a
+   terrain-following change of coordinates instead of steps, against the slope cases and
+   D4C with the referee. Hypothesis, not measured: how much of the steep-foot error comes
+   from the steps and how much from the source filter at 42 degrees.
+
+2. The terrain is two-dimensional: each bearing treats what is ahead as a wall with no end
+   to the sides. An isolated hill or a knife ridge comes out stronger than it is. To try:
+   averaging the terrain across the first Fresnel zone at each distance. It may help most
+   at summit sites, where the results are worst today.
+
+3. Antenna patterns imported from NEC (amplitude and phase against elevation), besides the
+   built-in ones. The built-in shape smooths the high lobes of the long Yagis: 2 to 3 dB
+   at 60 degrees for 6 and 8 elements against the NEC designs.
+
+4. A local survey of high resolution for the first hundreds of metres around the tower.
+   The elevation data have a point every 30 m and errors of metres, and 0.7 m under the
+   antenna already moves the lobes (LP1H az 270 and 290).
+
+
 ## The version after v0.90: accuracy, with a new baseline
 
 Everything that changes values below 35 degrees goes together in one version, with `tests/ui/baseline_v089.json` saved again at the end and each change set against a referee first:
