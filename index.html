@@ -230,6 +230,12 @@ tr.comp td { border-top: 2px solid var(--ink); }
 #helpDlg::backdrop { background: rgba(0, 0, 0, .55); }
 #helpDlg .hqhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 8px; } #helpDlg h2 { margin: 0; font-size: 18px; }
 #helpB { padding: 0 18px 16px; overflow: auto; } #helpB p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.dlg { width: min(560px, 92vw); max-height: 86vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
+.dlg::backdrop { background: rgba(0, 0, 0, .55); }
+.dlgin { display: grid; gap: 12px; padding: 18px; } .dlgin h2 { margin: 0; font-size: 18px; } .dlgin p { margin: 0; } .dlgin label { display: grid; gap: 5px; font-size: 13.5px; } .dlgin input[type=text] { width: 100%; font: 15px var(--body); padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+.dlgfoot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; margin-top: 4px; } .dlgfoot .sp { margin-right: auto; } .dlg .btn:disabled { opacity: .45; cursor: default; }
+#askB { display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
+.fstate { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); } .fstate.warn { color: var(--warn); } .fstate.ok::before { content: '✓'; color: var(--ok); }
 .gndc { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .aoabar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; } .aoabar.off { border-color: var(--warn); } .aoabar b { font-weight: 600; }
 .stbox .btn:disabled, .bandrow .btn:disabled { opacity: .45; cursor: default; }
@@ -358,10 +364,11 @@ footer a { color: var(--accent); }
   <button class="btn" id="pDel" type="button"></button>
   <span class="vsep"></span>
   <button class="btn" id="pLink" type="button" data-i="pLink"></button>
-  <button class="btn" id="pExp" type="button" data-i="pExp"></button>
+  <button class="btn" id="pExp" type="button"></button>
+  <button class="btn" id="pImp" type="button"></button>
   <button class="btn" id="pExpAll" type="button" data-i="pExpAll"></button>
-  <button class="btn" id="pImp" type="button" data-i="pImp"></button>
   <input type="file" id="pFile" accept=".json,application/json" hidden>
+  <span class="small fstate" id="pFileState" role="status"></span>
   <span class="small muted" id="pMsg" role="status"></span>
 </div>
 
@@ -535,6 +542,15 @@ footer a { color: var(--accent); }
 </div>
 
 <dialog id="dPickDlg" aria-label="Destinations"></dialog>
+<dialog id="newDlg" class="dlg"><div class="dlgin">
+  <h2 data-i="nwT"></h2>
+  <label><span data-i="nwName"></span><input type="text" id="nwName" maxlength="80" autocomplete="off"></label>
+  <label><span data-i="nwPlace"></span><input type="text" id="nwPlace" autocomplete="off" spellcheck="false"></label>
+  <p class="small muted" id="nwHere"></p>
+  <p class="small muted" id="nwNote"></p>
+  <div class="dlgfoot"><button type="button" class="btn x" id="nwSkip"></button><span class="sp"></span><button type="button" class="btn" id="nwCancel" data-i="stCancel"></button><button type="button" class="btn" id="nwSave"></button></div>
+</div></dialog>
+<dialog id="askDlg" class="dlg"><div class="dlgin"><h2 id="askT"></h2><div id="askB"></div><div class="dlgfoot" id="askF"></div></div></dialog>
 <dialog id="helpDlg"><div class="hqhead"><h2 id="helpT"></h2><button class="btn x" id="helpX" type="button" aria-label="Close">×</button></div><div id="helpB"></div></dialog>
 
 <div class="layout" id="tabPlan" hidden>
@@ -903,7 +919,7 @@ const T = {
     rsZoom: 'Radio', rzInfo: (r, same) => `${r} km${same ? ' (= trayecto)' : ''}`, rzPath: '= trayecto', rsRange: 'Escala', rsAuto: 'Automática', rsPal: 'Colores', pal_div: 'Azul / naranja', pal_spec: 'Espectro por escalones', reset: 'Restablecer parámetros', resetHint: 'Vuelve azimut, distancia y antena a los valores iniciales. No mueve el punto ni borra los archivos .PRN.',
     roseTip: 'Clic en una dirección para ver su perfil. La línea punteada marca la costa: donde la elevación llega al nivel del mar, con un error típico de ±30 m. Lagos y ríos no cuentan.', west: 'O',
     pProject: 'Proyecto', pName: 'Nombre del proyecto', pNew: 'Nuevo', pDup: 'Duplicar', pDel: 'Borrar', pDelSure: '¿Borrar? Tocá de nuevo', pLink: 'Copiar enlace', pExp: 'Exportar', pExpAll: 'Exportar todos', pImp: 'Importar',
-    defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: 'Se guarda solo en este navegador.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
+    defName: n => `Proyecto ${n}`, copyOf: n => `${n} (copia)`, mAuto: '', pSaveAs: 'Guardar como…', pOpen: 'Abrir archivo…', fsOk: n => `Archivo al día: ${n}`, fsBusy: n => `Guardando en ${n}…`, fsAsk: n => `Archivo desconectado: ${n}. Los cambios no se están guardando en él.`, fsErr: n => `No pude escribir en ${n}.`, fsRe: 'Reconectar', fsNone: 'Sin archivo: guardado solo en este navegador.', fsNever: 'Guardado en este navegador. Sin exportar a un archivo.', fsExp: h => `Exportado a las ${h}, sin cambios desde entonces.`, fsChanged: h => `Cambios sin exportar desde la exportación de las ${h}.`, fsLinked: n => `El proyecto queda guardado en ${n}; cada cambio se escribe solo.`, nwT: 'Proyecto nuevo', nwName: 'Nombre', nwPlace: 'Lugar: locator o coordenadas', nwPlaceHint: 'Por ejemplo FF34qk, o -35.577, -72.617.', nwSaveBtn: 'Guardar…', nwMake: 'Crear', nwSkip: 'Seguir sin archivo', nwNoteFs: 'Al guardar elegís la carpeta y el nombre del archivo. De ahí en más, cada cambio se escribe solo en ese archivo.', nwNoteNo: 'Este navegador no puede escribir en un archivo de tu disco: el proyecto se guarda en el navegador y se exporta a mano. Chrome y Edge sí pueden.', imT: 'Este proyecto ya está en el navegador', imSame: n => `«${n}» es el mismo proyecto que el del archivo, con otro contenido.`, imFileNew: (f, h) => `El del archivo es más nuevo (${f}) que el de este navegador (${h}).`, imHereNew: (f, h) => `El de este navegador es más nuevo (${h}) que el del archivo (${f}).`, imUseFile: 'Usar el del archivo', imBoth: 'Conservar los dos', imKeepHere: 'Quedarme con el de este navegador', syT: 'El archivo cambió fuera de este navegador', syKeepNote: 'Si te quedás con el de este navegador, el archivo se reescribe con él.', mLink: 'Enlace copiado al portapapeles.', mLinkManual: 'No pude copiarlo: copiá el enlace desde la barra de direcciones.',
     mImp: n => (n === 1 ? '1 proyecto importado.' : `${n} proyectos importados.`), mImpBad: 'Ese archivo no tiene proyectos de Terrain Analyzer.', mShared: 'Proyecto recibido por enlace.', mExp: n => (n === 1 ? 'Proyecto exportado.' : `${n} proyectos exportados.`),
     tabDest: 'Destinos', dgAnt: 'Antena', dgH: 'Alturas a probar', dFrom: 'Desde (m)', dTo: 'Hasta (m)', dStep: 'Paso (m)', dgFiles: 'Estadísticas .PRN', dFiles: 'Elegir archivos', dFolder: 'Elegir carpeta', dOrigin: 'Origen', dPick: 'Elegir destinos…', dOfPool: n => `Hay ${n} archivos de ese origen cargados.`,
 pkTitle: (o, n) => `Destinos desde ${o}: ${n} archivos`, pkIntro: n => `Tildá los destinos que querés analizar, hasta ${n}. Cada uno se calcula sobre el perfil de su propio azimut. La lista se puede cambiar después con “Elegir destinos…”.`, pkSearch: 'Buscar por código o nombre',
@@ -999,7 +1015,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     rsZoom: 'Radius', rzInfo: (r, same) => `${r} km${same ? ' (= path)' : ''}`, rzPath: '= path', rsRange: 'Scale', rsAuto: 'Automatic', rsPal: 'Colours', pal_div: 'Blue / orange', pal_spec: 'Stepped spectrum', reset: 'Reset parameters', resetHint: 'Puts azimuth, distance and antenna back to their initial values. It does not move the point or remove the .PRN files.',
     roseTip: 'Click a direction to see its profile. The dashed line marks the coast: where elevation reaches sea level, typically within ±30 m. Lakes and rivers do not count.', west: 'W',
     pProject: 'Project', pName: 'Project name', pNew: 'New', pDup: 'Duplicate', pDel: 'Delete', pDelSure: 'Delete? Press again', pLink: 'Copy link', pExp: 'Export', pExpAll: 'Export all', pImp: 'Import',
-    defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: 'Saved automatically in this browser.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
+    defName: n => `Project ${n}`, copyOf: n => `${n} (copy)`, mAuto: '', pSaveAs: 'Save as…', pOpen: 'Open file…', fsOk: n => `File up to date: ${n}`, fsBusy: n => `Saving to ${n}…`, fsAsk: n => `File disconnected: ${n}. Changes are not being saved to it.`, fsErr: n => `Could not write to ${n}.`, fsRe: 'Reconnect', fsNone: 'No file: saved in this browser only.', fsNever: 'Saved in this browser. Not exported to a file.', fsExp: h => `Exported at ${h}, no changes since.`, fsChanged: h => `Changes not exported since the export of ${h}.`, fsLinked: n => `The project is now kept in ${n}; every change is written by itself.`, nwT: 'New project', nwName: 'Name', nwPlace: 'Place: locator or coordinates', nwPlaceHint: 'For example FF34qk, or -35.577, -72.617.', nwSaveBtn: 'Save…', nwMake: 'Create', nwSkip: 'Go on without a file', nwNoteFs: 'When saving you choose the folder and the file name. From then on, every change is written to that file by itself.', nwNoteNo: 'This browser cannot write to a file on your disk: the project is kept in the browser and exported by hand. Chrome and Edge can.', imT: 'This project is already in the browser', imSame: n => `“${n}” is the same project as the one in the file, with other content.`, imFileNew: (f, h) => `The one in the file is newer (${f}) than the one in this browser (${h}).`, imHereNew: (f, h) => `The one in this browser is newer (${h}) than the one in the file (${f}).`, imUseFile: 'Use the one in the file', imBoth: 'Keep both', imKeepHere: 'Keep the one in this browser', syT: 'The file changed outside this browser', syKeepNote: 'If you keep the one in this browser, the file is rewritten with it.', mLink: 'Link copied to the clipboard.', mLinkManual: 'Could not copy it: copy the link from the address bar.',
     mImp: n => (n === 1 ? '1 project imported.' : `${n} projects imported.`), mImpBad: 'That file has no Terrain Analyzer projects.', mShared: 'Project received by link.', mExp: n => (n === 1 ? 'Project exported.' : `${n} projects exported.`),
     tabDest: 'Destinations', dgAnt: 'Antenna', dgH: 'Heights to try', dFrom: 'From (m)', dTo: 'To (m)', dStep: 'Step (m)', dgFiles: '.PRN statistics', dFiles: 'Choose files', dFolder: 'Choose folder', dOrigin: 'Origin', dPick: 'Choose destinations…', dOfPool: n => `${n} files from that origin are loaded.`,
 pkTitle: (o, n) => `Destinations from ${o}: ${n} files`, pkIntro: n => `Tick the destinations to analyse, up to ${n}. Each one is worked out over the profile of its own azimuth. The list can be changed later with “Choose destinations…”.`, pkSearch: 'Search by code or name',
@@ -3522,19 +3538,20 @@ const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).s
 const clone = o => JSON.parse(JSON.stringify(o));
 const curProj = () => DB.projects.find(p => p.id === DB.current);
 const content = p => JSON.stringify([p.name, p.site, p.lot, p.cliff, p.ants]);
+const same = (a, b) => { const n = p => { const q = GEO.sanitizeProject(clone(p), TYPES, BANDS); return q ? content(q) : ''; }; return n(a) === n(b); };      // two copies of a project hold the same, however each was written
 let msgTimer = 0;
 function say(text) { $('pMsg').textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('pMsg').textContent = t('mAuto'); }, 5000); }
 function storeDB() { try { localStorage.setItem('ta-projects', JSON.stringify({ v: 1, current: DB.current, projects: DB.projects })); } catch (e) {} }
 function saveProject() {
   const p = curProj(); if (!p) return;
   const next = { site: siteNow(), lot: clone(plan.lot), cliff: clone(plan.cliff), ants: clone(plan.ants) };
-  if (JSON.stringify([p.site, p.lot, p.cliff, p.ants]) !== JSON.stringify([next.site, next.lot, next.cliff, next.ants])) { Object.assign(p, next); p.updated = Date.now(); }
-  storeDB();
+  if (JSON.stringify([p.site, p.lot, p.cliff, p.ants]) !== JSON.stringify([next.site, next.lot, next.cliff, next.ants])) { Object.assign(p, next); p.updated = Date.now(); fileSoon(p.id); }
+  storeDB(); fileShow();
 }
 // a project with nothing in it: only the place on the map and the calculation method in use are kept from what is open
-const blankProject = () => { const p = GEO.sanitizeProject({ name: '', site: { lat: S.lat, lon: S.lon, ant: { method: S.ant.method } } }, TYPES, BANDS); p.updated = Date.now(); return p; };
-function addProject(p, makeCurrent) {
-  p.id = newId(); if (!p.name) p.name = t('defName')(DB.projects.length + 1);
+const blankProject = (lat, lon) => { const p = GEO.sanitizeProject({ name: '', site: { lat: lat == null ? S.lat : lat, lon: lon == null ? S.lon : lon, ant: { method: S.ant.method } } }, TYPES, BANDS); p.updated = Date.now(); return p; };
+function addProject(p, makeCurrent, keepId) {
+  p.id = keepId && p.id && !DB.projects.some(x => x.id === p.id) ? p.id : newId(); if (!p.name) p.name = t('defName')(DB.projects.length + 1);
   const names = new Set(DB.projects.map(x => x.name)); if (names.has(p.name)) { let k = 2; while (names.has(`${p.name} (${k})`)) k++; p.name = `${p.name} (${k})`; }
   DB.projects.push(p); if (makeCurrent) DB.current = p.id;
   return p;
@@ -3554,41 +3571,147 @@ function renderProj() {
   const p = curProj(); if (document.activeElement !== $('projName')) $('projName').value = p ? p.name : '';
   $('projName').setAttribute('aria-label', t('pName')); $('pDel').textContent = t('pDel'); $('pDel').classList.remove('on');
   if (!$('pMsg').textContent) $('pMsg').textContent = t('mAuto');
+  fileShow();
 }
 function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-function exportProjects(list) {
-  saveProject();
-  const body = { app: 'lu5dx-terrain-analyzer', format: 1, exported: new Date().toISOString(), projects: list.map(p => ({ name: p.name, site: p.site, lot: p.lot, cliff: p.cliff, ants: p.ants, updated: p.updated })) };
-  const slug = list.length === 1 ? list[0].name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proyecto' : 'proyectos';
-  download(`terrain-analyzer-${slug}.json`, JSON.stringify(body, null, 1)); say(t('mExp')(list.length));
+/* ---------- a project and its file ----------
+   The identity of a project (its id) and the time of its last change travel in the file, so opening a file again never makes a second
+   copy by itself. Where the browser can write to a file of the disk (Chrome, Edge: File System Access API), "Save as" and "Open file"
+   tie the project to that file and every change is written to it; the tie (the handle) is kept in this browser, not in the file.
+   Elsewhere the project lives in the browser and is exported by hand; the line of the project bar says where things stand. */
+const FS_OK = typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+const FILES = { h: {}, st: {}, tm: {} };       // by project id: the handle of its file, its state ('ok', 'ask', 'err') and the timer of the next write
+let FAT = {}; try { FAT = JSON.parse(localStorage.getItem('ta-file-times')) || {}; } catch (e) {}      // by project id: { file, exp } = the "updated" last written to its file, and the time of the last export by hand
+const fatSet = (id, k, v) => { (FAT[id] = FAT[id] || {})[k] = v; try { localStorage.setItem('ta-file-times', JSON.stringify(FAT)); } catch (e) {} };
+const projOut = p => ({ id: p.id, name: p.name, site: p.site, lot: p.lot, cliff: p.cliff, ants: p.ants, updated: p.updated });
+const fileBody = list => JSON.stringify({ app: 'lu5dx-terrain-analyzer', format: 1, exported: new Date().toISOString(), projects: list.map(projOut) }, null, 1);
+const fileName = p => `${p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proyecto'}-${GEO.toLocator(p.site.lat, p.site.lon, 6)}.json`;
+const JSON_TYPES = [{ description: 'JSON', accept: { 'application/json': ['.json'] } }];
+const stamp = ms => new Date(ms || 0).toLocaleString([], { dateStyle: 'short', timeStyle: 'medium' }), clock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const fileStore = (mode, fn) => new Promise(ok => { let q; try { q = indexedDB.open('ta-files', 1); } catch (e) { ok(null); return; } q.onupgradeneeded = () => q.result.createObjectStore('h');
+  q.onerror = () => ok(null); q.onsuccess = () => { const db = q.result; try { const tx = db.transaction('h', mode), r = fn(tx.objectStore('h')); tx.oncomplete = () => { db.close(); ok(r); }; tx.onerror = tx.onabort = () => { db.close(); ok(null); }; } catch (e) { db.close(); ok(null); } }; });
+async function fileLink(id, h) { FILES.h[id] = h; FILES.st[id] = 'ok'; await fileStore('readwrite', st => st.put(h, id)); }
+function fileUnlink(id) { delete FILES.h[id]; delete FILES.st[id]; clearTimeout(FILES.tm[id]); fileStore('readwrite', st => st.delete(id)); }
+async function fileWrite(id) {
+  const p = DB.projects.find(x => x.id === id), h = FILES.h[id]; if (!p || !h) return;
+  try {
+    if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted') { FILES.st[id] = 'ask'; fileShow(); return; }
+    const at = p.updated, w = await h.createWritable(); await w.write(fileBody([p])); await w.close(); FILES.st[id] = 'ok'; fatSet(id, 'file', at);
+  } catch (e) { FILES.st[id] = 'err'; }
+  fileShow();
 }
-function importText(text) {
-  let list = [];
-  try { const j = JSON.parse(text); list = (Array.isArray(j) ? j : j && Array.isArray(j.projects) ? j.projects : []).map(p => GEO.sanitizeProject(p, TYPES, BANDS)).filter(Boolean); } catch (e) {}
-  if (!list.length) { say(t('mImpBad')); return; }
-  saveProject();
-  // a project identical to one already here is not added twice
-  const got = list.map(p => DB.projects.find(x => content(x) === content(p)) || addProject(p, false));
-  openProject(got[0].id); say(t('mImp')(list.length));
+function fileSoon(id) { if (!FILES.h[id]) return; clearTimeout(FILES.tm[id]); FILES.tm[id] = setTimeout(() => fileWrite(id), 400); }
+// the line of the project bar: where the project in view is kept, and whether its file has the last change
+function fileShow() {
+  const el = $('pFileState'), p = curProj(); if (!el || !p) return;
+  $('pExp').textContent = t(FS_OK ? 'pSaveAs' : 'pExp'); $('pImp').textContent = t(FS_OK ? 'pOpen' : 'pImp');
+  const h = FILES.h[p.id], st = FILES.st[p.id], at = FAT[p.id] || {}; let cls = '', text, again = false;
+  if (h) { if (st === 'ask' || st === 'err') { cls = 'warn'; text = t(st === 'ask' ? 'fsAsk' : 'fsErr')(h.name); again = true; } else if (at.file >= p.updated) { cls = 'ok'; text = t('fsOk')(h.name); } else text = t('fsBusy')(h.name); }
+  else if (FS_OK) text = t('fsNone');
+  else if (!at.exp) text = t('fsNever');
+  else if (at.exp >= p.updated) { cls = 'ok'; text = t('fsExp')(clock(at.exp)); }
+  else { cls = 'warn'; text = t('fsChanged')(clock(at.exp)); }
+  el.className = 'small fstate' + (cls ? ' ' + cls : ''); el.dataset.state = h ? (st === 'ask' || st === 'err' ? st : at.file >= p.updated ? 'ok' : 'busy') : FS_OK ? 'none' : !at.exp ? 'never' : at.exp >= p.updated ? 'exported' : 'changed';
+  const key = p.id + '|' + text + '|' + again + '|' + lang; if (el.dataset.key === key) return; el.dataset.key = key;      // not rebuilt when nothing changed: a click on "Reconnect" would be lost if the button were replaced under the pointer
+  el.replaceChildren(mk('span', null, text)); if (again) { const b = mk('button', 'btn x', t('fsRe')); b.type = 'button'; b.id = 'pFileRe'; b.addEventListener('click', () => fileReconnect(p.id)); el.append(b); }
 }
+// a question with a few answers, in a box; the last answer is the one Escape gives
+function ask(title, lines, opts) {
+  return new Promise(ok => { const d = $('askDlg'), done = v => { if (d.open) d.close(); ok(v); }; $('askT').textContent = title; $('askB').replaceChildren(...lines.filter(Boolean).map(x => mk('p', null, x)));
+    $('askF').replaceChildren(...opts.map(([k, text, main]) => { const b = mk('button', 'btn' + (main ? ' on' : ''), text); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', () => done(k)); return b; }));
+    d.oncancel = e => { e.preventDefault(); done(opts[opts.length - 1][0]); }; d.showModal(); });
+}
+const takeFrom = (p, f) => { Object.assign(p, { name: f.name || p.name, site: f.site, lot: f.lot, cliff: f.cliff, ants: f.ants, updated: f.updated || Date.now() }); };
+const parseProjects = text => { try { const j = JSON.parse(text); return (Array.isArray(j) ? j : j && Array.isArray(j.projects) ? j.projects : []).map(q => GEO.sanitizeProject(q, TYPES, BANDS)).filter(Boolean); } catch (e) { return []; } };
+// The file and the browser put in step when the file is reached again (a new visit, "Reconnect"): if the file is newer and different, it was
+// changed from somewhere else and the user says which one stays; otherwise the file takes what the browser has.
+async function fileSync(id) {
+  const p = DB.projects.find(x => x.id === id), h = FILES.h[id]; if (!p || !h) return;
+  let f = null; try { const L = parseProjects(await (await h.getFile()).text()); f = L.find(x => x.id === id) || (L.length === 1 ? L[0] : null); } catch (e) {}
+  if (f && same(f, p)) { fatSet(id, 'file', p.updated); FILES.st[id] = 'ok'; fileShow(); return; }
+  if (f && (f.updated || 0) > (p.updated || 0)) {
+    const a = await ask(t('syT'), [t('imFileNew')(stamp(f.updated), stamp(p.updated)), t('syKeepNote')], [['file', t('imUseFile'), true], ['here', t('imKeepHere')]]);
+    if (a === 'file') { takeFrom(p, f); storeDB(); fatSet(id, 'file', p.updated); FILES.st[id] = 'ok'; if (DB.current === id) openProject(id); else renderProj(); return; }
+  }
+  await fileWrite(id);
+}
+async function fileReconnect(id) {
+  const h = FILES.h[id]; if (!h) return;
+  try { if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') { FILES.st[id] = 'ok'; await fileSync(id); } } catch (e) { FILES.st[id] = 'err'; }
+  fileShow();
+}
+// at the start: the ties kept in this browser; a file that can be reached without asking is put in step at once
+async function fileInit() {
+  fileShow(); if (!FS_OK) return;
+  const got = await new Promise(ok => { let q; try { q = indexedDB.open('ta-files', 1); } catch (e) { ok([]); return; } q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onerror = () => ok([]);
+    q.onsuccess = () => { const db = q.result, out = []; try { const c = db.transaction('h').objectStore('h').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out.push([cur.key, cur.value]); cur.continue(); } else { db.close(); ok(out); } }; c.onerror = () => { db.close(); ok(out); }; } catch (e) { db.close(); ok(out); } }; });
+  for (const [id, h] of got) { if (!DB.projects.some(p => p.id === id) || !h || typeof h.queryPermission !== 'function') continue; FILES.h[id] = h;
+    try { FILES.st[id] = (await h.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'ok' : 'ask'; } catch (e) { FILES.st[id] = 'ask'; } }
+  fileShow(); if (FILES.st[DB.current] === 'ok') await fileSync(DB.current);
+}
+// "Save as" (or "Export" where the browser cannot write to a file): the project in view
+async function fileSaveAs() {
+  saveProject(); const p = curProj(); if (!p) return;
+  if (!FS_OK) { download(fileName(p), fileBody([p])); fatSet(p.id, 'exp', Math.max(Date.now(), p.updated || 0)); fileShow(); say(t('mExp')(1)); return; }
+  let h; try { h = await window.showSaveFilePicker({ suggestedName: fileName(p), types: JSON_TYPES }); } catch (e) { return; }
+  await fileLink(p.id, h); await fileWrite(p.id); if (FILES.st[p.id] === 'ok') say(t('fsLinked')(h.name));
+}
+function exportAll() { saveProject(); download('terrain-analyzer-proyectos.json', fileBody(DB.projects)); say(t('mExp')(DB.projects.length)); }
+// Projects read from a file. One that is already here (same id) with other content is never doubled or replaced without asking.
+async function importText(text, h) {
+  const list = parseProjects(text); if (!list.length) { say(t('mImpBad')); return; }
+  saveProject(); const got = [];
+  for (const f of list) {
+    const mine = f.id && DB.projects.find(x => x.id === f.id);
+    if (mine && same(mine, f)) { got.push(mine); continue; }
+    if (mine) { const newer = (f.updated || 0) > (mine.updated || 0), a = await ask(t('imT'), [t('imSame')(mine.name), t(newer ? 'imFileNew' : 'imHereNew')(stamp(f.updated), stamp(mine.updated))], [['file', t('imUseFile'), newer], ['both', t('imBoth')], ['no', t('stCancel')]]);
+      if (a === 'file') { takeFrom(mine, f); got.push(mine); } else if (a === 'both') got.push(addProject(f, false)); continue; }
+    got.push(DB.projects.find(x => same(x, f)) || addProject(f, false, true));      // a project identical to one already here is not added twice
+  }
+  if (!got.length) return; storeDB();
+  if (h && list.length === 1) { await fileLink(got[0].id, h); fatSet(got[0].id, 'file', got[0].updated); }
+  openProject(got[0].id); say(t('mImp')(got.length));
+}
+async function fileOpen() {
+  if (!FS_OK) { $('pFile').click(); return; }
+  let h; try { [h] = await window.showOpenFilePicker({ types: JSON_TYPES, multiple: false }); } catch (e) { return; }
+  let text = ''; try { text = await (await h.getFile()).text(); } catch (e) {}
+  await importText(text, h);
+}
+/* ---------- a new project: its name and its place, and where it is kept ---------- */
+const newPlace = () => GEO.parsePlace($('nwPlace').value);
+function newCheck() { const q = newPlace(), ok = !!q && !!$('nwName').value.trim(), typed = $('nwPlace').value.trim(); $('nwHere').textContent = q ? place(q.lat, q.lon) : typed ? t('qBad') : t('nwPlaceHint'); $('nwPlace').classList.toggle('bad', !!typed && !q);
+  $('nwSave').disabled = $('nwSkip').disabled = !ok; $('nwSave').classList.toggle('on', ok); }
+function newOpen() { saveProject(); $('nwName').value = ''; $('nwPlace').value = ''; $('nwSave').textContent = t(FS_OK ? 'nwSaveBtn' : 'nwMake'); $('nwSkip').textContent = t('nwSkip'); $('nwSkip').hidden = !FS_OK; $('nwNote').textContent = t(FS_OK ? 'nwNoteFs' : 'nwNoteNo'); newCheck(); $('newDlg').showModal(); $('nwName').focus(); }
+async function newMake(withFile) {
+  const q = newPlace(), name = $('nwName').value.trim().slice(0, 80); if (!q || !name) return;
+  const p = blankProject(q.lat, q.lon); p.name = name; let h = null;
+  if (withFile && FS_OK) { try { h = await window.showSaveFilePicker({ suggestedName: fileName(p), types: JSON_TYPES }); } catch (e) { return; } }      // the system dialog cancelled: nothing is created, the box stays
+  addProject(p, true); if (h) await fileLink(p.id, h); $('newDlg').close();
+  openProject(p.id); showTab('terrain');
+  if (h) { await fileWrite(p.id); if (FILES.st[p.id] === 'ok') say(t('fsLinked')(h.name)); }
+}
+$('nwName').addEventListener('input', newCheck); $('nwPlace').addEventListener('input', newCheck);
+$('nwSave').addEventListener('click', () => newMake(true)); $('nwSkip').addEventListener('click', () => newMake(false)); $('nwCancel').addEventListener('click', () => $('newDlg').close());
+$('newDlg').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('nwSave').disabled) { e.preventDefault(); newMake(true); } });
 $('proj').addEventListener('change', () => { saveProject(); openProject($('proj').value); });
-$('projName').addEventListener('input', () => { const p = curProj(), v = $('projName').value.trim().slice(0, 80); if (p && v) { p.name = v; p.updated = Date.now(); storeDB(); const o = $('proj').selectedOptions[0]; if (o) o.textContent = v; } });
+$('projName').addEventListener('input', () => { const p = curProj(), v = $('projName').value.trim().slice(0, 80); if (p && v) { p.name = v; p.updated = Date.now(); storeDB(); fileSoon(p.id); fileShow(); const o = $('proj').selectedOptions[0]; if (o) o.textContent = v; } });
 $('projName').addEventListener('blur', renderProj);
-$('pNew').addEventListener('click', () => { saveProject(); openProject(addProject(blankProject(), true).id); });
+$('pNew').addEventListener('click', newOpen);
 $('pDup').addEventListener('click', () => { saveProject(); const c = clone(curProj()); c.name = t('copyOf')(c.name); c.updated = Date.now(); openProject(addProject(c, true).id); });
 $('pDel').addEventListener('click', () => {
   const b = $('pDel');
   if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = t('pDelSure'); setTimeout(() => { b.classList.remove('on'); b.textContent = t('pDel'); }, 4000); return; }
-  DB.projects = DB.projects.filter(p => p.id !== DB.current);
+  fileUnlink(DB.current); DB.projects = DB.projects.filter(p => p.id !== DB.current);      // the file itself stays on the disk
   if (!DB.projects.length) addProject(blankProject(), true);
   openProject(DB.projects[0].id);
 });
-$('pExp').addEventListener('click', () => exportProjects([curProj()]));
-$('pExpAll').addEventListener('click', () => exportProjects(DB.projects));
-$('pImp').addEventListener('click', () => $('pFile').click());
+$('pExp').addEventListener('click', fileSaveAs);
+$('pExpAll').addEventListener('click', exportAll);
+$('pImp').addEventListener('click', fileOpen);
 $('pFile').addEventListener('change', async () => { const f = $('pFile').files[0]; if (f) importText(await f.text()); $('pFile').value = ''; });
 $('pLink').addEventListener('click', async () => {
   saveProject();
@@ -3666,6 +3789,7 @@ $('azR').addEventListener('input', () => { S.az = +$('azR').value; $('az').value
 
 syncInputs(); applyLang(); update(true);
 if (sharedIn) say(t('mShared'));
+fileInit();
 })();
 </script>
 </body>

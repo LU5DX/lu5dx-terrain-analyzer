@@ -2,7 +2,7 @@
 The same when the last project is deleted."""
 import json
 from playwright.sync_api import sync_playwright
-from harness import open_app, set_site, set_antenna, add_antennas, tab, Checks
+from harness import open_app, set_site, set_antenna, add_antennas, new_project, tab, Checks
 
 BANDS = ['80m', '40m', '30m', '20m', '17m', '15m', '12m', '10m']
 
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     full = now(pg); first = pg.eval_on_selector('#proj', 'e => e.value')
     T.ok('the first project has antennas, destinations, a tower, rays and an inventory', not empty(full) and full['more'] == 1 and full['dests'] == 2 and full['plan'] == 1 and full['rays'] == 1 and full['inv'] == 2, full)
 
-    pg.click('#pNew'); pg.wait_for_timeout(1500); s = now(pg)
+    new_project(pg, 'Nuevo de prueba', '%.6f, %.6f' % (full['lat'], full['lon']), 1500); s = now(pg)
     T.ok('new project: empty', empty(s), s)
     T.ok('new project: same place on the map', s['lat'] == full['lat'] and s['lon'] == full['lon'], [s['lat'], s['lon']])
     T.ok('it is another project, and it is the one chosen', pg.eval_on_selector('#proj', 'e => e.value') != first and pg.locator('#proj option').count() == 2)

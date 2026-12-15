@@ -2,7 +2,7 @@
 The terrain, the masts and the lobe have to follow, without leaving the tab and coming back."""
 import json
 from playwright.sync_api import sync_playwright
-from harness import open_app, set_site, set_antenna, tab, Checks
+from harness import open_app, set_site, set_antenna, new_project, tab, Checks
 
 A, B, C = '-59.0900', '-59.1000', '-59.0800'      # three places on the synthetic tile, with different ground
 
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     T = Checks()
     br, pg, errors, srv = open_app(pw, expose=('S', 'V3', 'LOBE'))
     set_site(pg, A); set_antenna(pg, 'y3', '20', '20')
-    pg.click('#pNew'); pg.wait_for_timeout(800); set_site(pg, B)
+    new_project(pg, 'Segundo', '-37.3217, ' + B); set_site(pg, B)
     ids = pg.eval_on_selector_all('#proj option', 'a => a.map(o => o.value)')
     T.ok('two projects', len(ids) == 2, ids)
 

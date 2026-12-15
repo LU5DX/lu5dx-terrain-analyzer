@@ -2,7 +2,7 @@
 show the site when its tab opens, not the whole world. The site point can be locked: no click, drag, typed coordinate or
 search moves it; the lock is saved with the project."""
 from playwright.sync_api import sync_playwright
-from harness import open_app, set_site, set_antenna, tab, Checks
+from harness import open_app, set_site, set_antenna, new_project, tab, Checks
 
 scale = lambda pg, m: pg.inner_text('#%s .leaflet-control-scale-line' % m).strip()
 metres = lambda txt: float(txt.split()[0]) * (1000 if txt.endswith('km') else 1)
@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     T = Checks()
     br, pg, errors, srv = open_app(pw, expose=('S',), watch=('map',))
     set_site(pg, '-59.0900'); set_antenna(pg, 'y3', '20', '20'); tab(pg, 'plan', 1200); tab(pg, 'terrain', 800)
-    pg.click('#pNew'); pg.wait_for_timeout(800); set_site(pg, '-59.1000'); tab(pg, 'plan', 800); tab(pg, 'terrain', 800)
+    new_project(pg, 'Segundo', '-37.3217, -59.1000'); set_site(pg, '-59.1000'); tab(pg, 'plan', 800); tab(pg, 'terrain', 800)
     ids = pg.eval_on_selector_all('#proj option', 'a => a.map(o => o.value)')
     T.ok('with its tab in view each map is close in on the site', metres(scale(pg, 'map')) <= 5000 and metres(scale(pg, 'pmap')) <= 100, [scale(pg, 'map'), scale(pg, 'pmap')])
 

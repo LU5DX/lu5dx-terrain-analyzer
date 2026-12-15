@@ -39,7 +39,25 @@ def serve():
     return srv, 'http://127.0.0.1:%d' % srv.server_address[1]
 
 
-def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None):
+PICKERS_OFF = "delete window.showSaveFilePicker; delete window.showOpenFilePicker;"
+# The file dialogs of the system cannot be driven from a test. These stand in for them and hand out real file handles of the private
+# file system of the page (OPFS), which can be written, read back and kept in IndexedDB like those of the disk:
+#   window.__pickName  name of the file "Save as" gives (default: the name the page suggests); window.__pickCancel = true cancels the dialog
+#   window.__openName  name of the file "Open file" gives; window.__suggested: the names the page suggested, in order
+#   window.__perm      what queryPermission answers ('granted' by default; 'prompt' is a file that needs "Reconnect"); requestPermission grants it
+PICKERS_OPFS = """
+window.__suggested = [];
+const __abort = () => { const e = new Error('The user aborted a request.'); e.name = 'AbortError'; return e; };
+window.showSaveFilePicker = async o => { window.__suggested.push(o && o.suggestedName); if (window.__pickCancel) throw __abort(); return (await navigator.storage.getDirectory()).getFileHandle(window.__pickName || o.suggestedName, { create: true }); };
+window.showOpenFilePicker = async () => { if (window.__pickCancel) throw __abort(); return [await (await navigator.storage.getDirectory()).getFileHandle(window.__openName)]; };
+FileSystemFileHandle.prototype.queryPermission = async function () { return localStorage.getItem('__perm') || 'granted'; };
+FileSystemFileHandle.prototype.requestPermission = async function () { localStorage.removeItem('__perm'); return 'granted'; };
+window.__read = async n => (await (await (await navigator.storage.getDirectory()).getFileHandle(n)).getFile()).text();
+window.__write = async (n, txt) => { const w = await (await (await navigator.storage.getDirectory()).getFileHandle(n, { create: true })).createWritable(); await w.write(txt); await w.close(); };
+"""
+
+
+def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None, files=False):
     """Opens the tool. Returns (browser, page, errors, server).
 
     expose: names of top-level constants of the page script to publish on window,
@@ -48,12 +66,15 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
     needs to read (for example watch=('pat',)); each one is published on window under the same name.
     terrain: a function (z, x, y) -> PNG bytes of a Terrarium tile, to give a test its own ground;
     without it every tile is the synthetic one.
+    files: True gives the page stand-ins for the file dialogs of the system (see PICKERS_OPFS); by default the page has none,
+    like a browser that cannot write to a file of the disk, and "Export" is a download.
     Only the copy served to the test is changed.
     """
     if not os.path.isfile(os.path.join(LEAFLET, 'leaflet.js')):
         raise SystemExit('Leaflet not found in %s: run "npm install" in tests/ui first.' % LEAFLET)
     tile = synthetic_tile(); srv, base = serve()
     br = pw.chromium.launch(); pg = br.new_page(viewport={'width': width, 'height': height}, color_scheme=scheme)
+    pg.add_init_script(PICKERS_OPFS if files else PICKERS_OFF)
     errors = []
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errors.append('PAGEERR ' + str(e)))
@@ -97,6 +118,12 @@ def set_site(pg, lon='-59.0900', az='90'):
 
 def set_antenna(pg, kind='y3', band='20', height='20'):
     set_band(pg, band, 0); pg.select_option('#elType', kind); pg.fill('#elH', height); pg.dispatch_event('#elH', 'change'); pg.wait_for_timeout(1200)
+
+
+def new_project(pg, name, place, wait=1200, button='#nwSave'):
+    """A new project through its box: name, place (locator or coordinates), and the button that creates it
+    ('#nwSave': with its file where the page has file dialogs, plain otherwise; '#nwSkip': without a file)."""
+    pg.click('#pNew'); pg.fill('#nwName', name); pg.fill('#nwPlace', place); pg.click(button); pg.wait_for_timeout(wait)
 
 
 def set_band(pg, band, wait=1200, where='elBands'):
