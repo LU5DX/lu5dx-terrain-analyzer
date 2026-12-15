@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.69, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.90, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -26,12 +26,17 @@ elevación de tus antenas y lo compara con los ángulos que la propagación real
 - Diagrama de elevación de hasta 6 antenas en la misma banda: dipolo, Yagis de 2 a 8 elementos, verticales con radiales
   en el piso o elevados y 4 Square. Cada una con su altura y su torre.
 - Stacks: antenas en fase o con la fase que elijas por antena.
-- Carga de archivos `.PRN` de N6BV (estadística de ángulos de llegada, los mismos que usa HFTA) y figura de mérito:
-  la ganancia ponderada por el tiempo en que se necesita cada ángulo.
+- Los diagramas y los gráficos llegan a 90° de elevación; la vista se elige de 0° a 35° o de 0° a 90°.
+- Carga de archivos `.PRN` de estadística de ángulos de llegada: los de N6BV (1° a 35°, los mismos que usa HFTA) y los
+  de 90 filas del [lu5dx-prn-generator](https://github.com/LU5DX/lu5dx-prn-generator). Figura de mérito: la ganancia ponderada por el tiempo en que se necesita
+  cada ángulo, sobre todo el rango; cuando difiere, se muestra al lado la misma cuenta de 1° a 35°.
+- Franja de variación alrededor de cada curva: cuánto cambia el cálculo entre ángulos vecinos, dentro de los 1,25° que
+  promedia cada punto.
 
 **Destinos**
 
 - Varios `.PRN` a la vez (un destino por archivo), varias bandas, con la antena y el lugar de cada banda.
+- Reconoce los 146 destinos de los archivos del lu5dx-prn-generator y ubica cada uno con su azimut; hasta 24 por proyecto.
 - Barrido de alturas: altura recomendada por destino, las lomas de la curva y una altura única de compromiso, con un peso
   por destino.
 - "Determinar el mejor lugar": compara las torres (o los lugares de las verticales) para cada destino.
@@ -41,6 +46,13 @@ elevación de tus antenas y lo compara con los ángulos que la propagación real
 
 - Dibujo del lote, torres y antenas sobre el mapa. Cada torre o antena queda como lugar elegible en las otras pestañas,
   con su propio perfil de terreno.
+
+**3D**
+
+- El terreno en 3D alrededor del sitio, con los trayectos hacia los destinos.
+- Lóbulo 3D de una antena o de un stack sobre el terreno real: 72 rumbos, de 1° a 90° de elevación, con la antena
+  apuntada a un azimut o girándola a cada rumbo. Tabla de la ganancia máxima por rumbo, el lóbulo desenrollado y
+  comparación entre antenas.
 
 **Reporte guiado**
 
@@ -79,11 +91,14 @@ El detalle, los casos y los scripts para repetirlo están en [`validation/`](val
 - El suelo se elige por lugar (siete tipos o ε y σ a mano) y vale para toda la tierra del perfil; el mar se detecta solo. No se puede cambiar por tramo.
 - Los stacks no incluyen el acoplamiento entre antenas.
 - Datos de elevación de unos 30 m: dos torres a menos de 30 m entre sí son indistinguibles.
-- La "Yagi de N elementos" es una antena genérica de tamaño completo con esa ganancia (las de HFTA), igual en todas las bandas; no es un diseño concreto. Por encima de 35° el diagrama de una Yagi depende del diseño: con 6 y 8 elementos puede diferir unos 5 dB entre 35° y 65°. La ganancia del 4 Square es provisoria.
+- La "Yagi de N elementos" es una antena genérica de tamaño completo con esa ganancia (las de HFTA), igual en todas las bandas; no es un diseño concreto. Por encima de 35° el diagrama de una Yagi depende del diseño: contra un modelo NEC de la misma ganancia, entre 35° y 65° difiere hasta 0,5 dB con 2, 3 y 4 elementos, 2,4 dB con 5, 5,6 dB con 6 y 6,3 dB con 8. Contra un diseño de más ganancia que la genérica la diferencia es mayor: de 8,6 a 13 dB entre 3 y 8 elementos (con 2 elementos, 0,4 dB). La ganancia del 4 Square es provisoria.
 - Por encima de 35,5° el cálculo es con rayos. El terreno cercano (hasta donde queda 5° por debajo de la antena, 200 m como mínimo) se toma con todo el detalle; más lejos se simplifica con una tolerancia de una ducentésima de la distancia. El motivo: un tramo de terreno refleja como un espejo solo si es grande frente a su zona de Fresnel. Una ladera de cientos de metros a menos de un kilómetro lo es, y sus reflejos (y las ondulaciones que dejan en la curva) son reales; los tramos de 30 a 60 m de una montaña a varios kilómetros no lo son, y tratados como espejos llenaban la curva de dientes de varios dB. La ducentésima es empírica: es la que mejor conserva una ladera enfrente y a la vez saca los dientes, entre las que se probaron (cortar el terreno, tolerancias fijas, fracciones de la distancia y de la zona de Fresnel, suavizar el perfil); está medida en `validation/README.md`.
 - Más allá de la zona cercana, un tramo empinado que mira hacia la antena y es chico frente a su zona de Fresnel (menos de 0,35 radios de Fresnel visto desde la antena) se saca del terreno de los rayos: no puede hacer de espejo, y el método de rayos le atribuía reflejos falsos de muchos dB. Una ladera grande queda como está.
 - Con antenas horizontales a menos de media onda de altura, la ganancia real cambia con la altura por la cercanía del suelo y el cálculo no lo incluye: la diferencia entre alturas puede errar cerca de 1 dB (hasta 1,7 dB con dipolos).
-- Sin validar: horizontales por encima de 15 m, verticales por encima de 20 m.
+- Pie en pendiente: donde el terreno cae 8° o más cerca del pie de la antena, el cálculo pierde exactitud. El diagrama y la figura de mérito pueden errar varios dB, sobre todo por encima de 20°, y la comparación entre alturas también. La herramienta lo avisa en Terreno y en el lóbulo 3D.
+- Desde una cumbre con montañas alrededor, el lóbulo por encima de 36° puede mostrar picos falsos de varios dB. Aparecen con una cara empinada grande a varios kilómetros o con una subida chica dentro del terreno cercano: ahí el método de rayos da entre 5 y 15 dB de más contra el método de momentos (D4C, en 10 m). Está medido en [`validation/README.md`](validation/README.md), "Known limits of the rays above 35.5 degrees".
+- Fuera del rumbo de la antena, el lóbulo 3D de un dipolo o de una Yagi usa la forma de una antena de elementos de media onda, con la parte de polarización vertical sobre suelo plano y una relación frente/espalda nominal. Las verticales, el 4 Square y la delta loop usan otra forma: su corte en el horizonte, que se apaga hacia el cenit.
+- Sin casos de validación: la onda completa con antenas horizontales en 12 y 10 m, y con verticales en las bandas por encima de 20 m. En 10 m hay casos contra el método de momentos solo para los rayos por encima de 36° (D4C).
 - Una antena a una sola altura es un compromiso. Nada supera tener antenas a distintas alturas.
 
 ### Uso local
@@ -96,7 +111,9 @@ python -m http.server 8000
 
 y abrir `http://localhost:8000`. Abriendo `index.html` con doble clic también funciona, más lento.
 
-Pruebas del motor: `node tests/engine.test.js`.
+Pruebas del motor: `node tests/engine.test.js`. Pruebas de la interfaz, sin red: las 17 de `tests/ui/` (cómo correrlas, en
+[`tests/ui/README.md`](tests/ui/README.md)); una de ellas compara diagramas, figuras de mérito y barrido de alturas por
+debajo de 35° contra los números de la v0.89.
 
 ### Archivos
 
@@ -105,9 +122,8 @@ Pruebas del motor: `node tests/engine.test.js`.
 | `index.html` | La interfaz completa |
 | `engine.js` | Motor de cálculo (rayos y onda completa), sin dependencias |
 | `pe-worker.js` | Cálculo en paralelo |
-| `tests/` | Pruebas del motor |
+| `tests/` | Pruebas del motor y de la interfaz |
 | `validation/` | Comparaciones contra método de momentos y openhfta, casos reales |
-| `HANDOFF.md` | Estado del proyecto, decisiones y hoja de ruta |
 
 ---
 
@@ -125,12 +141,17 @@ pattern of your antennas, and compares it with the angles propagation actually n
 - Elevation pattern of up to 6 antennas on the same band: dipole, 2 to 8 element Yagis, verticals with ground or elevated
   radials, and a 4 Square. Each with its own height and tower.
 - Stacks: antennas in phase, or with a phase of your choice per antenna.
-- Loads N6BV `.PRN` files (arrival-angle statistics, the same ones HFTA uses) and gives the figure of merit: the gain
-  weighted by the share of the time each angle is needed.
+- Patterns and charts go up to 90° of elevation; the view is 0° to 35° or 0° to 90°.
+- Loads `.PRN` files of arrival-angle statistics: those of N6BV (1° to 35°, the same ones HFTA uses) and the 90-row ones
+  of [lu5dx-prn-generator](https://github.com/LU5DX/lu5dx-prn-generator). Figure of merit: the gain weighted by the share of the time each angle is needed, over
+  the whole range; when it differs, the same figure from 1° to 35° is shown beside it.
+- A band of variation around each curve: how much the calculation changes between neighbouring angles, within the 1.25°
+  each point averages.
 
 **Destinations**
 
 - Several `.PRN` files at once (one destination per file), several bands, with the antenna and the place of each band.
+- Knows the 146 destinations of the lu5dx-prn-generator files and places each one with its azimuth; up to 24 per project.
 - Height sweep: recommended height per destination, the humps of the curve and a single compromise height, with a weight
   per destination.
 - "Find the best place": compares the towers (or the places of the verticals) for each destination.
@@ -140,6 +161,13 @@ pattern of your antennas, and compares it with the angles propagation actually n
 
 - Draw the lot, towers and antennas on the map. Each tower or antenna becomes a selectable place in the other tabs, with
   its own terrain profile.
+
+**3D**
+
+- The terrain in 3D around the site, with the paths towards the destinations.
+- 3D lobe of an antenna or a stack over the real terrain: 72 bearings, 1° to 90° of elevation, with the antenna aimed at
+  one azimuth or turned to each bearing. Table of the peak gain per bearing, the unrolled lobe and a comparison between
+  antennas.
 
 **Guided report**
 
@@ -178,11 +206,14 @@ Details, cases and the scripts to repeat it are in [`validation/`](validation/RE
 - The ground is chosen per site (seven kinds, or ε and σ by hand) and applies to all the land of the profile; the sea is found on its own. It cannot be set per stretch.
 - Stacks do not include the coupling between antennas.
 - Elevation data of about 30 m: two towers less than 30 m apart cannot be told apart.
-- The "N-element Yagi" is a generic full-size antenna with that gain (those of HFTA), the same on every band; it is not one particular design. Above 35° the pattern of a Yagi depends on the design: with 6 and 8 elements it can differ by about 5 dB between 35° and 65°. The 4 Square gain is provisional.
+- The "N-element Yagi" is a generic full-size antenna with that gain (those of HFTA), the same on every band; it is not one particular design. Above 35° the pattern of a Yagi depends on the design: against a NEC model of the same gain, between 35° and 65° it differs by up to 0.5 dB with 2, 3 and 4 elements, 2.4 dB with 5, 5.6 dB with 6 and 6.3 dB with 8. Against a design with more gain than the generic one the difference is larger: 8.6 to 13 dB from 3 to 8 elements (0.4 dB with 2 elements). The 4 Square gain is provisional.
 - Above 35.5° the calculation is done with rays. The near ground (as far as it lies 5° below the antenna, 200 m at least) is taken in full detail; further away it is simplified with a tolerance of a two-hundredth of the distance. The reason: a stretch of ground reflects like a mirror only if it is large beside its Fresnel zone. A hillside hundreds of metres long less than a kilometre away is, and its reflections (and the ripples they leave on the curve) are real; the 30 to 60 m stretches of a mountain several kilometres away are not, and treated as mirrors they filled the curve with teeth of several dB. The two-hundredth is empirical: of the rules tried (cutting the ground, fixed tolerances, fractions of the distance and of the Fresnel zone, smoothing the profile) it is the one that best keeps a hillside in front while taking the teeth out; it is measured in `validation/README.md`.
 - Beyond the near zone, a steep stretch that faces the antenna and is small beside its Fresnel zone (less than 0.35 Fresnel radii as the antenna sees it) is taken out of the ground of the rays: it cannot act as a mirror, and the ray method gave it false reflections of many dB. A large hillside stays as it is.
 - With horizontal antennas less than half a wavelength high, the real gain changes with height because the ground is close, and the calculation leaves that out: the difference between heights can be off by about 1 dB (up to 1.7 dB with dipoles).
-- Not validated: horizontal antennas above 15 m, verticals above 20 m.
+- Steep foot: where the ground falls 8° or more close to the foot of the antenna, the calculation loses accuracy. The pattern and the figure of merit can be off by several dB, above 20° most of all, and so can the comparison between heights. The tool says so in Terrain and in the 3D lobe.
+- From a summit with mountains around, the lobe above 36° can show false peaks of several dB. They come from a large steep face several kilometres away, or from a small rise inside the near ground: there the ray method gives 5 to 15 dB too much against the method of moments (D4C, on 10 m). It is measured in [`validation/README.md`](validation/README.md), "Known limits of the rays above 35.5 degrees".
+- Off the bearing of the antenna, the 3D lobe of a dipole or a Yagi uses the shape of an antenna of half-wave elements, with the vertically polarised part over flat ground and a nominal front-to-back ratio. Verticals, the 4 Square and the delta loop use another shape: their cut at the horizon, fading towards the zenith.
+- No validation cases: the full wave with horizontal antennas on 12 and 10 m, and with verticals on the bands above 20 m. On 10 m there are cases against the method of moments only for the rays above 36° (D4C).
 - One antenna at one height is a compromise. Nothing beats antennas at several heights.
 
 ### Running it locally
@@ -195,7 +226,9 @@ python -m http.server 8000
 
 and open `http://localhost:8000`. Opening `index.html` with a double click also works, more slowly.
 
-Engine tests: `node tests/engine.test.js`.
+Engine tests: `node tests/engine.test.js`. Interface tests, offline: the 17 of `tests/ui/` (how to run them, in
+[`tests/ui/README.md`](tests/ui/README.md)); one of them compares patterns, figures of merit and the height sweep below
+35° with the numbers of v0.89.
 
 ### Files
 
@@ -204,9 +237,8 @@ Engine tests: `node tests/engine.test.js`.
 | `index.html` | The whole interface |
 | `engine.js` | Calculation engine (rays and full wave), no dependencies |
 | `pe-worker.js` | Parallel calculation |
-| `tests/` | Engine tests |
+| `tests/` | Engine and interface tests |
 | `validation/` | Comparisons against method of moments and openhfta, real cases |
-| `HANDOFF.md` | Project state, decisions and roadmap |
 
 ---
 

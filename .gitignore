@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 Thumbs.db
+# working notes, kept out of the repository
+HANDOFF.md
+PRN-GENERATOR-HANDOFF.md
+GUIDED-REPORT.md
