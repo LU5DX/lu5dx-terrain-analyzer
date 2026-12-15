@@ -3386,6 +3386,8 @@ function saveProject() {
   if (JSON.stringify([p.site, p.lot, p.cliff, p.ants]) !== JSON.stringify([next.site, next.lot, next.cliff, next.ants])) { Object.assign(p, next); p.updated = Date.now(); }
   storeDB();
 }
+// a project with nothing in it: only the place on the map and the calculation method in use are kept from what is open
+const blankProject = () => { const p = GEO.sanitizeProject({ name: '', site: { lat: S.lat, lon: S.lon, ant: { method: S.ant.method } } }, TYPES, BANDS); p.updated = Date.now(); return p; };
 function addProject(p, makeCurrent) {
   p.id = newId(); if (!p.name) p.name = t('defName')(DB.projects.length + 1);
   const names = new Set(DB.projects.map(x => x.name)); if (names.has(p.name)) { let k = 2; while (names.has(`${p.name} (${k})`)) k++; p.name = `${p.name} (${k})`; }
@@ -3430,13 +3432,13 @@ function importText(text) {
 $('proj').addEventListener('change', () => { saveProject(); openProject($('proj').value); });
 $('projName').addEventListener('input', () => { const p = curProj(), v = $('projName').value.trim().slice(0, 80); if (p && v) { p.name = v; p.updated = Date.now(); storeDB(); const o = $('proj').selectedOptions[0]; if (o) o.textContent = v; } });
 $('projName').addEventListener('blur', renderProj);
-$('pNew').addEventListener('click', () => { saveProject(); const p = addProject({ name: '', site: siteNow(), lot: [], cliff: [], ants: [], updated: Date.now() }, true); openProject(p.id); });
+$('pNew').addEventListener('click', () => { saveProject(); openProject(addProject(blankProject(), true).id); });
 $('pDup').addEventListener('click', () => { saveProject(); const c = clone(curProj()); c.name = t('copyOf')(c.name); c.updated = Date.now(); openProject(addProject(c, true).id); });
 $('pDel').addEventListener('click', () => {
   const b = $('pDel');
   if (!b.classList.contains('on')) { b.classList.add('on'); b.textContent = t('pDelSure'); setTimeout(() => { b.classList.remove('on'); b.textContent = t('pDel'); }, 4000); return; }
   DB.projects = DB.projects.filter(p => p.id !== DB.current);
-  if (!DB.projects.length) addProject({ name: '', site: siteNow(), lot: [], cliff: [], ants: [], updated: Date.now() }, true);
+  if (!DB.projects.length) addProject(blankProject(), true);
   openProject(DB.projects[0].id);
 });
 $('pExp').addEventListener('click', () => exportProjects([curProj()]));
