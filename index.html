@@ -359,6 +359,7 @@ footer a { color: var(--accent); }
     <div class="row"><label for="lat" data-i="lat"></label><input type="number" id="lat" min="-85" max="85" step="0.0001"></div>
     <div class="row"><label for="lon" data-i="lon"></label><input type="number" id="lon" min="-180" max="180" step="0.0001"></div>
     <p class="hint" data-i="siteHint"></p>
+    <label class="inline"><input type="checkbox" id="siteLock"> <span data-i="siteLock"></span></label>
   </fieldset>
   <fieldset>
     <legend data-i="gPath"></legend>
@@ -778,7 +779,7 @@ const GEO = (() => {
     const st = p.site && typeof p.site === 'object' ? p.site : {};
     return {
       id: typeof p.id === 'string' ? p.id.slice(0, 40) : '', name: (typeof p.name === 'string' ? p.name : '').trim().slice(0, 80),
-      site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
+      site: { lat: num(st.lat, -85, 85, 0), lon: num(st.lon, -180, 180, 0), lock: !!st.lock, az: Math.round(num(st.az, 0, 359, 0)), dist: num(st.dist, 0.5, 50, 5), back: [0, 250, 500, 1000, -1].includes(st.back) ? st.back : 250, aoa: sanitizeAoa(st.aoa),
         dests: (Array.isArray(st.dests) ? st.dests : []).slice(0, DEST_MAX).map(d => { const a = d && sanitizeAoa(d); return a && { code: destCode(d.code), name: a.name, title: a.title, bands: a.bands, ...(a.modes ? { modes: a.modes } : {}), ...(a.added ? { added: a.added } : {}), az: Math.round(num(d.az, 0, 359, 0)), edited: !!d.edited, w: Math.round(num(d.w, 0, 10, 1)) }; }).filter(Boolean),
         sweep: (w => ({ h0: num(w.h0, 1, 300, 3), h1: num(w.h1, 1, 300, 40), hs: num(w.hs, 0.5, 10, 1), bands: (Array.isArray(w.bands) ? w.bands : []).map(String).filter(b => Object.prototype.hasOwnProperty.call(bands, b)).slice(0, 12),
           ants: Object.fromEntries(Object.entries(w.ants && typeof w.ants === 'object' ? w.ants : {}).filter(([b, ty]) => Object.prototype.hasOwnProperty.call(bands, b) && ['dip', 'dl', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8', 'vg', 've', 'sq'].includes(ty))),
@@ -868,7 +869,7 @@ const $ = id => document.getElementById(id);
 const T = {
   es: {
     sub: 'Efecto del terreno real sobre antenas de HF.',
-    gSite: 'Emplazamiento', lat: 'Latitud (°)', lon: 'Longitud (°)', siteHint: 'Hacé clic en el mapa o escribí las coordenadas.',
+    gSite: 'Emplazamiento', lat: 'Latitud (°)', lon: 'Longitud (°)', siteHint: 'Hacé clic en el mapa o escribí las coordenadas.', siteLock: 'Bloquear el punto del sitio', siteLocked: 'El punto del sitio está bloqueado: destildá «Bloquear el punto del sitio» en la pestaña Terreno para moverlo.',
     gPath: 'Trayecto', az: 'Azimut (°)', dist: 'Distancia (km)', back: 'Hacia atrás', backNone: 'Nada', backSame: 'Igual que adelante', pathHint: 'Azimut geográfico, 0° = norte. Muestreo cada 30 m. Las casillas del perfil miden solo hacia adelante.',
     hMap: 'Mapa', mapTip: 'Clic para mover la antena', hProfile: 'Perfil de elevación',
     tSite: 'Altura del sitio', tSiteS: 'sobre el nivel del mar', tMax: 'Máxima', tMin: 'Mínima', tEnd: 'Al final',
@@ -913,8 +914,8 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     gLot: 'Lote', drawLot: 'Dibujar lote', finish: 'Terminar', clear: 'Borrar', lotNone: 'Sin lote. Tocá "Dibujar lote" y marcá las esquinas en el mapa.',
     lotInfo: (a, p) => `Superficie ${a} m² · perímetro ${p} m. Las esquinas se pueden arrastrar.`,
     gCliff: 'Borde del barranco', drawCliff: 'Dibujar borde', cliffHint: 'Opcional. Marcá la línea donde el terreno cae hacia el mar.',
-    gAnt: 'Antenas', add: 'Agregar', antHint: 'Cada antena aparece en el centro del lote (o del mapa, si todavía no hay lote); arrastrala a su lugar. El botón ⌖ de la tabla la trae al centro del mapa.', bring: 'Traer al centro del mapa', remove: 'Quitar',
-    hPlan: 'Lote, torres y lugares', hAnts: 'Torres y lugares en el mapa', tipLot: 'Clic para agregar esquinas; un clic sobre un lado agrega una esquina en ese lado', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
+    gAnt: 'Torres, mástiles y verticales', add: 'Agregar', antHint: 'Acá va lo que tiene su propio lugar en el suelo. Las Yagis y los dipolos van en la tabla «Antenas de la estación», sobre una torre. Cada cosa que agregás aparece en el centro del lote (o del mapa, si todavía no hay lote); arrastrala a su lugar. El botón ⌖ de la tabla la trae al centro del mapa.', bring: 'Traer al centro del mapa', remove: 'Quitar',
+    hPlan: 'Lote, torres y lugares', hAnts: 'Torres, mástiles y verticales en el mapa', tipLot: 'Clic para agregar esquinas; un clic sobre un lado agrega una esquina en ese lado', tipCliff: 'Clic para agregar puntos del borde', tipIdle: 'Arrastrá antenas y esquinas',
     ty_vg: 'Vertical, radiales en el piso', ty_ve: 'Vertical, radiales elevados', ty_sq: '4 Square', ty_vda: 'VDA (dipolos verticales)',
     cAnt: 'Antena', cBand: 'Banda', cRot: 'Rumbo (°)', cSize: 'Huella', cFit: 'En el lote', cCliff: 'Al barranco', fitYes: 'entra', fitNo: 'no entra', fitNa: 'sin lote', noAnts: 'Todavía no hay antenas.',
     siteTip: 'Emplazamiento (el punto del tab Terreno). Se puede arrastrar.',
@@ -964,7 +965,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
   },
   en: {
     sub: 'Effect of real terrain on HF antennas.',
-    gSite: 'Site', lat: 'Latitude (°)', lon: 'Longitude (°)', siteHint: 'Click the map or type the coordinates.',
+    gSite: 'Site', lat: 'Latitude (°)', lon: 'Longitude (°)', siteHint: 'Click the map or type the coordinates.', siteLock: 'Lock the site point', siteLocked: 'The site point is locked: untick «Lock the site point» in the Terrain tab to move it.',
     gPath: 'Path', az: 'Azimuth (°)', dist: 'Distance (km)', back: 'Behind', backNone: 'None', backSame: 'Same as ahead', pathHint: 'True azimuth, 0° = north. Sampled every 30 m. The profile tiles measure the forward path only.',
     hMap: 'Map', mapTip: 'Click to move the antenna', hProfile: 'Elevation profile',
     tSite: 'Site elevation', tSiteS: 'above sea level', tMax: 'Highest', tMin: 'Lowest', tEnd: 'At the end',
@@ -1009,8 +1010,8 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     gLot: 'Lot', drawLot: 'Draw lot', finish: 'Finish', clear: 'Clear', lotNone: 'No lot yet. Press "Draw lot" and mark its corners on the map.',
     lotInfo: (a, p) => `Area ${a} m² · perimeter ${p} m. Corners can be dragged.`,
     gCliff: 'Cliff edge', drawCliff: 'Draw edge', cliffHint: 'Optional. Mark the line where the ground drops towards the sea.',
-    gAnt: 'Antennas', add: 'Add', antHint: 'Each antenna appears at the centre of the lot (or of the map, if there is no lot yet); drag it into place. The ⌖ button in the table brings it to the map centre.', bring: 'Bring to map centre', remove: 'Remove',
-    hPlan: 'Lot, towers and places', hAnts: 'Towers and places on the map', tipLot: 'Click to add corners; a click on a side adds a corner on that side', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
+    gAnt: 'Towers, masts and verticals', add: 'Add', antHint: 'What has its own place on the ground goes here. Yagis and dipoles go in the table «Antennas of the station», on a tower. Each thing added appears at the centre of the lot (or of the map, if there is no lot yet); drag it into place. The ⌖ button in the table brings it to the map centre.', bring: 'Bring to map centre', remove: 'Remove',
+    hPlan: 'Lot, towers and places', hAnts: 'Towers, masts and verticals on the map', tipLot: 'Click to add corners; a click on a side adds a corner on that side', tipCliff: 'Click to add edge points', tipIdle: 'Drag antennas and corners',
     ty_vg: 'Vertical, ground radials', ty_ve: 'Vertical, elevated radials', ty_sq: '4 Square', ty_vda: 'VDA (vertical dipoles)',
     cAnt: 'Antenna', cBand: 'Band', cRot: 'Heading (°)', cSize: 'Footprint', cFit: 'In the lot', cCliff: 'To the cliff', fitYes: 'fits', fitNo: 'does not fit', fitNa: 'no lot', noAnts: 'No antennas yet.',
     siteTip: 'Site (the point from the Terrain tab). It can be dragged.',
@@ -1082,7 +1083,7 @@ const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const tdc = (tr, text, cls) => { const td = mk('td', cls, text); tr.append(td); return td; };
 const thead = (tb, cols) => { const hr = tb.createTHead().insertRow(); cols.forEach(([txt, c, tip]) => { const th = mk('th', c, txt); if (tip) th.title = tip; hr.append(th); }); };
 const S = { lat: -37.3217, lon: -59.1332, az: 0, dist: 5, back: 250, ant: { type: 'dip', band: '20', h: 15, tol: 0, st: false, hide: false, ph: 0, tw: '' }, more: [], oop: false, aoa: null, dests: [], sweep: { h0: 3, h1: 40, hs: 1, bands: [], ants: {}, tw: {} } };
-const siteNow = () => ({ lat: S.lat, lon: S.lon, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, sets: JSON.parse(JSON.stringify(setsNow())), flat: !!S.flat, gnd: { ...gndNow() }, rays: (S.rays || []).map(r => ({ ...r })), inv: clone(inv()), aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) }, tw: { ...(S.sweep.tw || {}) } } });
+const siteNow = () => ({ lat: S.lat, lon: S.lon, lock: !!S.lock, az: S.az, dist: S.dist, back: S.back, ant: { ...S.ant }, more: S.more.map(a => ({ ...a })), oop: S.oop, sets: JSON.parse(JSON.stringify(setsNow())), flat: !!S.flat, gnd: { ...gndNow() }, rays: (S.rays || []).map(r => ({ ...r })), inv: clone(inv()), aoa: S.aoa, dests: S.dests, sweep: { ...S.sweep, bands: [...S.sweep.bands], ants: { ...(S.sweep.ants || {}) }, tw: { ...(S.sweep.tw || {}) } } });
 const backDist = () => (S.back < 0 ? S.dist * 1000 : S.back);
 let profile = null, profileBack = [], sources = [], runId = 0;
 
@@ -2830,15 +2831,17 @@ if (window.L) {
   marker = L.circleMarker([S.lat, S.lon], { radius: 7, color: '#cf4a12', fillColor: '#cf4a12', fillOpacity: 1 }).addTo(map);
   probe = L.circleMarker([S.lat, S.lon], { radius: 5, color: '#0a6a94', fillColor: '#fff', opacity: 0, fillOpacity: 0, interactive: false }).addTo(map);
   if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
-  map.on('click', e => { S.lat = e.latlng.lat; S.lon = ((e.latlng.lng + 540) % 360) - 180; syncInputs(); update(); });
+  map.on('click', e => { if (S.lock) { say(t('siteLocked')); return; } S.lat = e.latlng.lat; S.lon = ((e.latlng.lng + 540) % 360) - 180; syncInputs(); update(); });
 }
 function drawMap(recentre) {
   if (!map) return;
   const pts = []; for (let i = 0; i <= 32; i++) pts.push(GEO.dest(S.lat, S.lon, S.az, S.dist * 1000 * i / 32));
   marker.setLatLng([S.lat, S.lon]); ray.setLatLngs(pts);
   const bd = backDist(); rayBack.setLatLngs(bd > 0 ? [[S.lat, S.lon], GEO.dest(S.lat, S.lon, (S.az + 180) % 360, bd)] : []);
-  if (recentre) map.fitBounds(ray.getBounds().pad(0.25));
+  if (recentre) { if ($('tabTerrain').hidden) mapLate = true; else map.fitBounds(ray.getBounds().pad(0.25)); }   // a hidden map has no size: Leaflet would fit the whole world
 }
+let mapLate = false, pmapLate = false;
+function planFit() { if (!pmap) return; if (planView) pmap.setView(planView.c, planView.z); else if (plan.lot.length > 2) pmap.fitBounds(L.polygon(plan.lot).getBounds().pad(0.6)); else pmap.setView([S.lat, S.lon], 17); }
 
 /* ---------- base maps ---------- */
 function baseLayers(m, satellite) {
@@ -2900,6 +2903,7 @@ function initPlanMap() {
   baseLayers(pmap, true); L.control.scale({ imperial: false }).addTo(pmap);
   PL = { lot: L.polygon([], { color: '#cf4a12', weight: 2.5, fillOpacity: .06, interactive: false }).addTo(pmap), cliff: L.polyline([], { color: '#13212c', weight: 3, dashArray: '6 5', interactive: false }).addTo(pmap), shapes: L.layerGroup().addTo(pmap), marks: L.layerGroup().addTo(pmap) };
   PL.site = L.marker([S.lat, S.lon], { draggable: true, zIndexOffset: -200, icon: L.divIcon({ className: 'sitem', iconSize: [0, 0], html: '<span></span>' }) }).addTo(pmap).bindTooltip(t('siteTip'));
+  if (S.lock) PL.site.dragging.disable();
   PL.site.on('dragend', e => { const q = e.target.getLatLng(); S.lat = q.lat; S.lon = ((q.lng + 540) % 360) - 180; syncInputs(); update(false); });
   pmap.on('click', e => {
     if (!pmode) return;
@@ -2935,7 +2939,7 @@ function renderPlanTable() {
   if (plan.lot.length > 2) { const xy = lotXY(plan.lot[0][0], plan.lot[0][1]); $('lotInfo').textContent = t('lotInfo')(fmt(GEO.polyArea(xy)), fmt(GEO.pathLength(xy, true))); }
   else $('lotInfo').textContent = t('lotNone');
   const keepT = $('antType').value, keepB = $('antBand').value;
-  $('antType').replaceChildren(...TYPES.map(k => new Option(t('ty_' + k), k)));
+  $('antType').replaceChildren(...['tw', ...TYPES.filter(k => k !== 'tw')].map(k => new Option(t('ty_' + k), k)));   // the tower first: it is the usual thing to place
   $('antBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b)));
   if (keepT) $('antType').value = keepT; if (keepB) $('antBand').value = keepB;
   const tb = $('antTable'); tb.replaceChildren();
@@ -2983,7 +2987,7 @@ $('bAdd').addEventListener('click', () => {
 function showTab(v) {
   document.querySelectorAll('input[name=tab]').forEach(r => { r.checked = r.value === v; });
   $('tabTerrain').hidden = v !== 'terrain'; $('tabDest').hidden = v !== 'dest'; $('tabPlan').hidden = v !== 'plan'; $('tabGuide').hidden = v !== 'guide'; $('tab3d').hidden = v !== 'v3';
-  if (v === 'plan') { initPlanMap(); if (pmap) pmap.invalidateSize(); renderStation(); } else if (v === 'terrain') { if (map) map.invalidateSize(); patControls(); computePattern(); render(); } else if (v === 'guide') renderGuide(); else if (v === 'v3') v3Show(); else renderDest();
+  if (v === 'plan') { initPlanMap(); if (pmap) { pmap.invalidateSize(); if (pmapLate) { pmapLate = false; planFit(); } } renderStation(); } else if (v === 'terrain') { if (map) { map.invalidateSize(); if (mapLate) { mapLate = false; map.fitBounds(ray.getBounds().pad(0.25)); } } patControls(); computePattern(); render(); } else if (v === 'guide') renderGuide(); else if (v === 'v3') v3Show(); else renderDest();
 }
 document.querySelectorAll('input[name=tab]').forEach(r => r.addEventListener('change', () => { if (r.checked) showTab(r.value); }));
 
@@ -3462,7 +3466,7 @@ function openProject(id, initial) {
   pmode = null; planView = null; storeDB();
   if (initial) return;
   $('pmap').classList.remove('drawing');
-  if (pmap) { if (plan.lot.length > 2) pmap.fitBounds(L.polygon(plan.lot).getBounds().pad(0.6)); else pmap.setView([S.lat, S.lon], 17); }
+  if (pmap) { if ($('tabPlan').hidden) pmapLate = true; else planFit(); }
   syncInputs(); update(true); drawShapes(); drawMarkers(); renderPlan(); renderProj();
 }
 function renderProj() {
@@ -3536,14 +3540,16 @@ $('search').addEventListener('submit', ev => {
   ev.preventDefault();
   const p = GEO.parsePlace($('q').value);
   if (!p) { $('q').classList.add('bad'); $('q').title = t('qBad'); $('here').textContent = t('qBad'); return; }
+  if (S.lock) { say(t('siteLocked')); return; }
   S.lat = p.lat; S.lon = p.lon; syncInputs(); update(true); $('q').value = '';
   planView = { c: [p.lat, p.lon], z: { 2: 5, 4: 9, 6: 13, 8: 16 }[p.len] || 17 };
-  if (pmap) pmap.setView(planView.c, planView.z);
+  if (pmap) { if ($('tabPlan').hidden) pmapLate = true; else planFit(); }
 });
 $('q').addEventListener('input', () => { $('q').classList.remove('bad'); $('q').title = ''; showHere(); });
 
 /* ---------- inputs ---------- */
 function syncInputs() {
+  $('siteLock').checked = !!S.lock; $('lat').disabled = $('lon').disabled = !!S.lock; if (PL && PL.site.dragging) PL.site.dragging[S.lock ? 'disable' : 'enable']();
   $('lat').value = S.lat.toFixed(5); $('lon').value = S.lon.toFixed(5);
   $('az').value = S.az; $('azR').value = S.az; $('dist').value = S.dist; $('back').value = S.back;
 }
@@ -3570,6 +3576,7 @@ function readInputs(recentre) {
   if (isFinite(dist)) S.dist = Math.min(50, Math.max(0.5, dist));
   $('azR').value = S.az; update(recentre);
 }
+$('siteLock').addEventListener('change', () => { S.lock = $('siteLock').checked; syncInputs(); saveProject(); });
 for (const id of ['lat', 'lon', 'dist']) $(id).addEventListener('change', () => { readInputs(true); syncInputs(); });
 $('back').addEventListener('change', () => { S.back = +$('back').value; update(false); });
 $('az').addEventListener('input', () => readInputs(false));
