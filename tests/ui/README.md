@@ -41,6 +41,7 @@ From `tests/ui`:
     python test_station.py
     python test_maps_lock.py
     python test_dest_station.py
+    python test_terrain_help.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -65,6 +66,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | `test_station.py` | The Station tab (first tab) and its table of antennas; a vertical or a 4 Square put on the map is added to it; "Bring from the Station" and "Take to the Station" in the Terrain tab, the line that says whether the band is the same as the Station and the mark on the band button; a band never opened starts from the Station; the guided report shows a summary and sends to the Station; Destinations starts a band from the Station; 60 antennas are kept. | about 40 s |
 | `test_maps_lock.py` | A map whose view is set while its tab is hidden (another project chosen, or a place searched, from the 3D tab) shows the site when its tab opens, not the whole world; the lock of the site point: no click on the map, drag in the Station map, typed coordinate or search moves it, the rest still changes, and it is saved with the project. | about 40 s |
 | `test_dest_station.py` | Destinations and the Station: the antennas of the Station first in the list of each band; one of them as the starting point (its type and place, the column and the mark of what is installed, the gain against it); a free exploration with any other antenna; "Take to the Station" asks whether an antenna already there is changed, and which, or a new one added, shows the whole change, guesses nothing without a starting point, and can be cancelled; the best place moves the antenna to the tower recommended. | about 50 s |
+| `test_terrain_help.py` | Terrain tab: the line that names the destination whose statistics are in view and the azimuth towards it; a file loaded there points the path at its destination; the line says when the path has moved away and points back; "view" from Destinations uses the azimuth of its row; the long explanations of the ground, the curvature and the stacks open in a box from a question mark; the ground is chosen in the side panel. | about 30 s |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |
 | `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |

@@ -223,6 +223,15 @@ tr.comp td { border-top: 2px solid var(--ink); }
 #dPickDlg .pkgrid label { display: flex; gap: 7px; align-items: baseline; font-size: 13.5px; } #dPickDlg .pkgrid label[hidden] { display: none; }
 #dPickDlg .pkfoot { display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 10px 18px 14px; border-top: 1px solid var(--soft); } #dPickDlg .pkfoot span { margin-right: auto; }
 #dPickDlg .btn:disabled { opacity: .45; cursor: default; }
+/* a question mark that opens the long explanation in a box, instead of leaving it on the page */
+.hq { width: 20px; height: 20px; padding: 0; margin-left: 6px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); font: 600 12px/1 inherit; cursor: pointer; vertical-align: middle; flex: none; }
+.hq:hover, .hq:focus-visible { color: var(--ink); border-color: var(--accent); }
+#helpDlg { width: min(640px, 92vw); max-height: 84vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
+#helpDlg::backdrop { background: rgba(0, 0, 0, .55); }
+#helpDlg .hqhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 8px; } #helpDlg h2 { margin: 0; font-size: 18px; }
+#helpB { padding: 0 18px 16px; overflow: auto; } #helpB p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.gndc { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.aoabar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; } .aoabar.off { border-color: var(--warn); } .aoabar b { font-weight: 600; }
 .stbox .btn:disabled, .bandrow .btn:disabled { opacity: .45; cursor: default; }
 td.addw { color: var(--warn); font-weight: 600; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 12.5px var(--body); cursor: pointer; text-decoration: underline; }
@@ -373,6 +382,11 @@ footer a { color: var(--accent); }
     <div class="row"><label for="back" data-i="back"></label><select id="back"></select></div>
     <p class="hint" data-i="pathHint"></p>
   </fieldset>
+  <fieldset>
+    <legend><span data-i="gSoil"></span> <button class="hq" type="button" data-help="gnd">?</button></legend>
+    <div class="row full"><select id="elGnd"></select></div>
+    <div id="gndCustom" class="gndc" hidden><label class="inline">ε <input type="number" id="elEps" min="1" max="100" step="0.5" style="width:5em"></label> <label class="inline">σ (mS/m) <input type="number" id="elSig" min="0.1" max="10000" step="0.1" style="width:6em"></label></div>
+  </fieldset>
   <div class="stack">
     <div class="btnrow"><button class="btn" id="btnReset" type="button" data-i="reset"></button></div>
     <p class="hint" data-i="resetHint"></p>
@@ -438,6 +452,7 @@ footer a { color: var(--accent); }
   <section class="card">
     <div class="head"><h2 data-i="hPat"></h2><span class="small muted" id="patStatus" role="status"></span></div>
     <div class="twpick bandrow"><span class="small muted" data-i="pBandSet"></span><span class="seg bands" id="elBands" role="radiogroup"></span><button class="btn x" id="setBring" type="button" data-i="setBring"></button><button class="btn x" id="setTake" type="button"></button><span class="small muted" id="setState" role="status"></span></div>
+    <p class="note aoabar" id="aoaBar" hidden></p>
     <div class="pattop">
     <div class="antrows">
     <div class="ctl arow">
@@ -455,12 +470,10 @@ footer a { color: var(--accent); }
       <input type="file" id="aoaFile" multiple accept=".prn,.PRN,.txt,text/plain" hidden>
     </div>
     <div id="elMore"></div>
-    <div class="btnrow"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><span class="small muted" data-i="elAddHint"></span></div>
+    <div class="btnrow"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><span class="small muted" data-i="elAddHint"></span><button class="hq" type="button" data-help="stack">?</button></div>
     <label class="inline"><input type="checkbox" id="elOop"><span data-i="pOop"></span></label>
-    <label class="inline" style="display:flex;margin-top:6px"><input type="checkbox" id="elCurv"><span data-i="pCurv"></span></label>
-    <div class="twpick" style="margin-top:8px"><label class="inline"><span data-i="pGnd"></span> <select id="elGnd"></select></label><span id="gndCustom" hidden><label class="inline">ε <input type="number" id="elEps" min="1" max="100" step="0.5" style="width:5em"></label> <label class="inline">σ (mS/m) <input type="number" id="elSig" min="0.1" max="10000" step="0.1" style="width:6em"></label></span></div>
-    <p class="small muted" data-i="pGndNote"></p>
-    <p class="small muted" id="gndPB"></p>
+    <label class="inline" style="display:flex;margin-top:6px"><input type="checkbox" id="elCurv"><span data-i="pCurv"></span><button class="hq" type="button" data-help="curv">?</button></label>
+    <p id="gndPB" hidden></p>
     <p class="small muted" id="stInfo"></p>
     <p class="small" id="stWarn" style="color:var(--warn)" hidden></p>
     <p class="small" id="backWarn" style="color:var(--warn)" hidden></p>
@@ -522,6 +535,7 @@ footer a { color: var(--accent); }
 </div>
 
 <dialog id="dPickDlg" aria-label="Destinations"></dialog>
+<dialog id="helpDlg"><div class="hqhead"><h2 id="helpT"></h2><button class="btn x" id="helpX" type="button" aria-label="Close">×</button></div><div id="helpB"></div></dialog>
 
 <div class="layout" id="tabPlan" hidden>
 <aside class="params" aria-label="Station">
@@ -946,7 +960,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre de la pestaña Estación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', pGnd: 'Suelo del lugar:', gnd_city: 'Urbano o industrial', gnd_sand: 'Arenoso, seco', gnd_rock: 'Rocoso, serrano', gnd_avg: 'Promedio (pastoril, arcilla)', gnd_marsh: 'Húmedo, bajo, arbolado', gnd_farm: 'Agrícola, lomas bajas', gnd_rich: 'Agrícola muy fértil', gnd_custom: 'Personalizado',
     pGndNote: 'Vale para toda la tierra del perfil; el mar se detecta solo. Para antenas horizontales casi no cambia los ángulos útiles (décimas de dB; cambia la profundidad de los nulos). Para verticales y 4 Square pesa mucho: unos 9 dB a 5° entre el suelo más pobre y el agrícola muy fértil. No hay un mapa mundial de estas constantes para HF: el atlas de la UIT (P.832) y el mapa M3 de la FCC son de onda media y sirven solo de orientación. Si no sabés, dejá "Promedio".',
-    pCurv: 'Tener en cuenta la curvatura de la Tierra (radio efectivo 4/3): a 14 km el suelo queda 12 m más abajo, a 50 km 147 m. Vale para este diagrama y para Destinos; el gráfico del perfil muestra las alturas sobre el nivel del mar.', stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
+    pCurv: 'Curvatura de la Tierra', pCurvHelp: 'Tiene en cuenta la curvatura de la Tierra (radio efectivo 4/3): a 14 km el suelo queda 12 m más abajo, a 50 km 147 m. Vale para este diagrama y para Destinos; el gráfico del perfil muestra las alturas sobre el nivel del mar.', gSoil: 'Suelo del lugar', hqMore: 'Más información', hqStack: 'Stacks y torres', aoaTo: 'Destino en evaluación:', aoaAz: a => `azimut al destino ${a}°`, aoaOn: 'el trayecto apunta ahí', aoaOff: a => `el trayecto está en ${a}°`, aoaPoint: 'Apuntar al destino', aoaNoAz: 'sin azimut conocido para este archivo', aoaNoBandS: b => `sin datos en ${b} m`, stIn: 'en fase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'oculta en el gráfico',
     stName: l => `Stack ${l}`, stNeed: 'Tildá «Stack» en dos o más antenas horizontales para ver el stack: alimentadas en fase, con la potencia repartida en partes iguales y sin acoplamiento entre ellas.', stHave: l => `Stack de las antenas ${l}: potencia repartida en partes iguales, sin acoplamiento entre ellas. El trazo blanco grueso usa la fase de cada fila (retraso en grados; 0 en todas = en fase). Las antenas del stack quedan en trazo fino.`,
     elAdd: '+ Agregar antena', elAddHint: 'Hasta 6, para comparar tipos y alturas en la misma banda y con el mismo .PRN.', elDel: 'Quitar', ctHL: 'Alt. λ', ttHL: 'Altura del centro de radiación en longitudes de onda.', ttMid: 'Centro del stack (a mitad de camino entre la antena más baja y la más alta), en longitudes de onda.', ctSep: 'Sep. λ', ttSep: 'Separación con la antena de abajo en el stack, en longitudes de onda. Por debajo de 0,67 el cálculo, que no incluye el acoplamiento, muestra más ganancia que la real.', ttSepLow: 'Menos de 0,67 longitudes de onda: la ganancia del stack sale sobrestimada.', ctPk: 'G máx.', ttPk: 'Ganancia máxima sobre el terreno real y ángulo de elevación donde ocurre.', ctLow: '2°–12°', ttLow: 'Promedio de 2° a 12° de elevación respecto del mismo caso sobre terreno plano.', ctFom: 'FOM', ttFom: 'Figura de mérito (FOM).', ctVs: 'vs mejor', ttVs: 'Diferencia de figura de mérito con la mejor opción de la tabla.', ctFomF: 'FOM plano', ttFomF: 'Figura de mérito de la misma antena sobre terreno plano.', ctEff: 'Terreno', ctWin: 'Mejor', ttWin: 'Porcentaje del tiempo (según el .PRN) en que esta opción da más ganancia que todas las demás de la tabla.', ctNear: '≤ 1 dB', ttNear: 'Porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.',
     cAnt: 'Antena', cH: 'Altura', cPk: 'Ganancia máx.', cAt: 'En', cLow: '2° a 12° vs plano', cFom: 'Figura de mérito', cFomF: 'Fig. de mérito sobre plano', cEff: 'Efecto del terreno', fomTip: 'Ganancia ponderada por el porcentaje del tiempo en que se necesita cada ángulo (1° a 90°, del .PRN). No es la ganancia en un ángulo.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'La misma figura sumando solo de 1° a 35°, que es como la calcula HFTA. Difiere de la principal cuando parte del tiempo los ángulos que hacen falta están por encima de 35°.', fomSame: 'La figura de mérito coincide con la de HFTA (1° a 35°): estas estadísticas no tienen nada por encima de 35°.', fomTwo: 'La figura de mérito suma de 1° a 90°. La columna «FOM 1–35°» es la misma cuenta hasta 35°, como la hace HFTA: con parte del tiempo por encima de 35°, las dos difieren y la herramienta ordena por la de rango completo.', effTip: 'Figura de mérito sobre el terreno real menos la misma sobre terreno plano.', cVsBest: 'vs la mejor', cWin: 'Es la mejor', cNear: 'A menos de 1 dB', cmpNote: '«Es la mejor»: porcentaje del tiempo (según el .PRN) en que esa opción da más ganancia que todas las demás de la tabla. «A menos de 1 dB»: porcentaje del tiempo en que es la mejor o queda a menos de 1 dB de la mejor.', lgFlat1: 'Antena 1 sobre terreno plano', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'en el suelo', hBaseOf: h => `base a ${h} m`,
@@ -1042,7 +1056,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Station tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', pGnd: 'Ground at the site:', gnd_city: 'Urban or industrial', gnd_sand: 'Sandy, dry', gnd_rock: 'Rocky, hilly', gnd_avg: 'Average (pastoral, clay)', gnd_marsh: 'Wet, low, wooded', gnd_farm: 'Farmland, low hills', gnd_rich: 'Very rich farmland', gnd_custom: 'Custom',
     pGndNote: 'It applies to all the land of the profile; the sea is found on its own. For horizontal antennas it hardly changes the useful angles (tenths of a dB; it changes how deep the nulls are). For verticals and the 4 Square it matters a lot: about 9 dB at 5° between the poorest ground and very rich farmland. There is no world map of these constants for HF: the ITU atlas (P.832) and the FCC M3 map are for medium wave and are only a guide. If in doubt, leave "Average".',
-    pCurv: 'Take the curvature of the Earth into account (4/3 effective radius): at 14 km the ground lies 12 m lower, at 50 km 147 m. It applies to this pattern and to Destinations; the profile chart shows heights above sea level.', stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
+    pCurv: 'Curvature of the Earth', pCurvHelp: 'It takes the curvature of the Earth into account (4/3 effective radius): at 14 km the ground lies 12 m lower, at 50 km 147 m. It applies to this pattern and to Destinations; the profile chart shows heights above sea level.', gSoil: 'Ground at the site', hqMore: 'More information', hqStack: 'Stacks and towers', aoaTo: 'Destination being evaluated:', aoaAz: a => `azimuth to it ${a}°`, aoaOn: 'the path points there', aoaOff: a => `the path is at ${a}°`, aoaPoint: 'Point at the destination', aoaNoAz: 'no known azimuth for this file', aoaNoBandS: b => `no data on ${b} m`, stIn: 'in phase', stPh: (l, ph) => `Stack ${l} (${ph})`, stHide: 'hidden on the chart',
     stName: l => `Stack ${l}`, stNeed: 'Tick “Stack” on two or more horizontal antennas to see the stack: fed in phase, with the power split equally and no coupling between them.', stHave: l => `Stack of antennas ${l}: power split equally, no coupling between them. The thick white line uses the phase of each row (lag in degrees; 0 on all of them = in phase). The antennas of the stack are drawn thin.`,
     elAdd: '+ Add antenna', elAddHint: 'Up to 6, to compare types and heights on the same band and with the same .PRN.', elDel: 'Remove', ctHL: 'Hgt λ', ttHL: 'Height of the radiating centre in wavelengths.', ttMid: 'Middle of the stack (half way between the lowest and the highest antenna), in wavelengths.', ctSep: 'Sep. λ', ttSep: 'Spacing to the antenna below in the stack, in wavelengths. Under 0.67 the calculation, which leaves out the coupling, shows more gain than there really is.', ttSepLow: 'Less than 0.67 wavelengths: the gain of the stack is overstated.', ctPk: 'Peak', ttPk: 'Peak gain over the real terrain and the elevation angle where it happens.', ctLow: '2°–12°', ttLow: 'Average from 2° to 12° of elevation against the same case over flat ground.', ctFom: 'FOM', ttFom: 'Figure of merit (FOM).', ctVs: 'vs best', ttVs: 'Difference in figure of merit with the best option of the table.', ctFomF: 'FOM flat', ttFomF: 'Figure of merit of the same antenna over flat ground.', ctEff: 'Terrain', ctWin: 'Best', ttWin: 'Share of the time (from the .PRN) in which this option gives more gain than every other one in the table.', ctNear: '≤ 1 dB', ttNear: 'Share of the time in which it is the best or within 1 dB of the best.',
     cAnt: 'Antenna', cH: 'Height', cPk: 'Peak gain', cAt: 'At', cLow: '2° to 12° vs flat', cFom: 'Figure of merit', cFomF: 'Figure of merit, flat ground', cEff: 'Terrain effect', fomTip: 'Gain weighted by the share of the time each angle is needed (1 to 90 degrees, from the .PRN). It is not the gain at one angle.', fomHfta: v => `1–35° (HFTA): ${v}`, ctFomH: 'FOM 1–35°', ttFomH: 'The same figure summed from 1 to 35 degrees only, which is how HFTA works it out. It differs from the main one when part of the time the angles needed are above 35 degrees.', fomSame: 'The figure of merit is the same as the one of HFTA (1 to 35 degrees): these statistics have nothing above 35 degrees.', fomTwo: 'The figure of merit sums from 1 to 90 degrees. The column “FOM 1–35°” is the same sum up to 35 degrees, as HFTA does it: with part of the time above 35 degrees the two differ, and the tool ranks by the full-range one.', effTip: 'Figure of merit over the real terrain minus the same over flat ground.', cVsBest: 'vs the best', cWin: 'Is the best', cNear: 'Within 1 dB', cmpNote: '“Is the best”: share of the time (from the .PRN) in which that option has more gain than every other one in the table. “Within 1 dB”: share of the time in which it is the best or within 1 dB of the best.', lgFlat1: 'Antenna 1 over flat ground', patHoverN: (a, list) => `${a}° · ${list} dBi`, hGnd: 'on the ground', hBaseOf: h => `base at ${h} m`,
@@ -1072,6 +1086,7 @@ function applyLang() {
   if (window.sideLabels) window.sideLabels();
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('.hq').forEach(b => { b.setAttribute('aria-label', t('hqMore')); b.title = t('hqMore'); });
   $('tFomLab').title = t('fomTip');
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
   roseControls(); render(); drawRose(); renderPlan(); popSync(); patControls(); renderPattern(); renderDest(); if (!$('tabGuide').hidden) renderGuide(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
@@ -1588,6 +1603,24 @@ function computePattern() {
     render(); renderPattern();
   }, 30);
 }
+// The destination whose statistics are in view in the Terrain tab and the azimuth towards it: the one of the Destinations tab when the
+// file is one of its destinations (it may have been typed there), else the reference point of the code in the name of the file.
+function aoaDest() {
+  if (!S.aoa) return null; const d = S.dests.find(x => x.name === S.aoa.name), stem = String(S.aoa.name || '').replace(/\.prn$/i, ''), cut = stem.lastIndexOf('-'), code = d ? d.code : GEO.destCode(cut > 0 ? stem.slice(cut + 1) : stem), q = !d && destPoint(code);
+  return { code, az: d ? d.az : q ? Math.round(GEO.bearing(S.lat, S.lon, q[0], q[1])) % 360 : null, label: destLabel({ title: S.aoa.title }) || S.aoa.title || S.aoa.name };
+}
+function aoaBar() {
+  const bar = $('aoaBar'), D = aoaDest(); bar.hidden = !D; if (!D) return;
+  const on = D.az != null && D.az === S.az, bits = [mk('span', null, t('aoaTo')), mk('b', null, D.label), mk('span', null, '· ' + (D.az == null ? t('aoaNoAz') : t('aoaAz')(D.az) + ' · ' + (on ? t('aoaOn') : t('aoaOff')(S.az))))];
+  if (!S.aoa.bands[S.ant.band]) bits.push(mk('span', null, '· ' + t('aoaNoBandS')(S.ant.band)));
+  if (D.az != null && !on) { const b = mk('button', 'btn x', t('aoaPoint')); b.type = 'button'; b.id = 'aoaPoint'; b.addEventListener('click', () => azSet(D.az)); bits.push(b); }
+  bar.classList.toggle('off', D.az != null && !on); bar.replaceChildren(...bits);
+}
+// the long explanations, in a box
+const HELP = { gnd: () => [t('gSoil'), [t('pGndNote'), $('gndPB').textContent]], curv: () => [t('pCurv'), [t('pCurvHelp')]], stack: () => [t('hqStack'), [t('stNeed'), t('twNote'), t('elAddHint')]] };
+function helpOpen(key) { const h = HELP[key] && HELP[key](); if (!h) return; $('helpT').textContent = h[0]; $('helpB').replaceChildren(...h[1].filter(Boolean).map(x => mk('p', null, x))); const d = $('helpDlg'); d.dataset.key = key; if (!d.open) d.showModal(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-help]'); if (b) { e.preventDefault(); helpOpen(b.dataset.help); } });
+$('helpX').addEventListener('click', () => $('helpDlg').close()); $('helpDlg').addEventListener('click', e => { if (e.target === $('helpDlg')) $('helpDlg').close(); });
 function patControls() {
   $('elType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('elType').value = S.ant.type;
   $('elBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('elBand').value = S.ant.band; bandButtons();
@@ -1602,7 +1635,7 @@ function patControls() {
   $('elSt').checked = !!S.ant.st && canStack(S.ant); $('elSt').disabled = !canStack(S.ant); $('elShow').checked = !S.ant.hide; $('elPh').value = S.ant.ph || 0; $('elPh').disabled = !(S.ant.st && canStack(S.ant)); $('elOop').checked = !!S.oop; gndControls(); $('elCurv').checked = !S.flat; $('elOop').disabled = !stackIdx().some(i => antList()[i].ph > 0);
   // the stack in wavelengths: spacing between neighbours and height of its middle (half way between the lowest and the highest)
   { const ix = stackIdx(), L = antList(), lam = elLam(), hs = ix.map(i => elHeight(L[i])).sort((a, b) => a - b), gaps = hs.slice(1).map((h, k) => h - hs[k]), mid = hs.length ? (hs[0] + hs[hs.length - 1]) / 2 : 0;
-    $('stInfo').textContent = (ix.length > 1 ? t('stHave')(ix.map(i => i + 1).join(' + ')) + ' ' + t('stGeo')(gaps.map(g => `${fmt(g / lam, 2)} λ (${fmt(g, 1)} m)`).join(' · '), fmt(mid, 1), fmt(mid / lam, 2), S.ant.band) : t('stNeed')) + (towers().length ? ' ' + t('twNote') : ''); }
+    $('stInfo').textContent = (ix.length > 1 ? t('stHave')(ix.map(i => i + 1).join(' + ')) + ' ' + t('stGeo')(gaps.map(g => `${fmt(g / lam, 2)} λ (${fmt(g, 1)} m)`).join(' · '), fmt(mid, 1), fmt(mid / lam, 2), S.ant.band) : ''); }
   // pseudo-Brewster angle of the ground in use, on this band: where the reflection of a vertically polarised wave is weakest and turns over
   { const f = elFreq(), pb = g => { let best = 0, m = Infinity; for (let a = 0.1; a < 89; a += 0.1) { const r = TA_ENGINE.fresnel('v', a * Math.PI / 180, g.eps, g.sigma, f), v = Math.hypot(r[0], r[1]); if (v < m) { m = v; best = a; } } return best; };
     $('gndPB').textContent = t('gndPB')(S.ant.band, fmt(pb(TA_ENGINE.GROUND.land), 1), fmt(pb(TA_ENGINE.GROUND.sea), 1)); }
@@ -1629,6 +1662,7 @@ function patControls() {
   }));
   $('elAdd').hidden = S.more.length >= 5;
   $('aoaClr').hidden = !S.aoa;
+  aoaBar();
   $('aoaInfo').textContent = S.aoa ? t('aoaHave')(S.aoa.name, S.aoa.title) + (S.aoa.bands[S.ant.band] ? '' : t('aoaNoBand')(S.ant.band)) : '';
   if (!S.aoa) { const a = document.createElement('a'); a.href = 'https://github.com/LU5DX/lu5dx-prn-generator'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'lu5dx-prn-generator'; $('aoaInfo').append(t('aoaNone')[0], a, t('aoaNone')[1]); }   // the files of the generator, with a link to it
 }
@@ -1659,10 +1693,10 @@ $('aoaFile').addEventListener('change', async () => {
   if (fl.length > 1) { const read = await loadPRNs(fl); if (!S.dests.length) { $('aoaInfo').textContent = read === false ? t('aoaBad') : ''; return; }
     for (const d of S.dests) { const q = !d.edited && destPoint(d.code); if (q) d.az = Math.round(GEO.bearing(S.lat, S.lon, q[0], q[1])) % 360; }
     const off = d => Math.abs(((d.az - S.az) % 360 + 540) % 360 - 180), d = S.dests.slice().sort((a, b) => off(a) - off(b))[0];
-    S.aoa = { name: d.name, title: d.title, bands: d.bands }; patControls(); renderPattern(); saveProject(); $('aoaInfo').textContent = t('aoaMany')(S.dests.length, d.code, fmt(d.az)); return; }
+    S.aoa = { name: d.name, title: d.title, bands: d.bands }; if (d.az !== S.az) azSet(d.az); patControls(); renderPattern(); saveProject(); $('aoaInfo').textContent = t('aoaMany')(S.dests.length, d.code, fmt(d.az)); return; }
   const r = GEO.parsePRN(await f.text());
   if (!r) { $('aoaInfo').textContent = t('aoaBad'); return; }
-  S.aoa = GEO.sanitizeAoa({ name: f.name, title: r.title, bands: r.bands }); patControls(); renderPattern(); saveProject();
+  S.aoa = GEO.sanitizeAoa({ name: f.name, title: r.title, bands: r.bands }); { const D = aoaDest(); if (D && D.az != null && D.az !== S.az) { azSet(D.az); patControls(); saveProject(); return; } } patControls(); renderPattern(); saveProject();
 });
 $('aoaClr').addEventListener('click', () => { S.aoa = null; patControls(); renderPattern(); saveProject(); });
 // a new antenna starts as a copy of the last one, 5 m higher: the usual question is "and what if it were higher?"
@@ -3607,6 +3641,7 @@ let timer = 0;
 function update(recentre) {
   drawMap(recentre); drawRose(); showHere(); if (PL) PL.site.setLatLng([S.lat, S.lon]); clearTimeout(timer);
   if (!$('tab3d').hidden) v3Show();   // the 3D view follows the site, the azimuth and the project while it is the tab in view
+  aoaBar();                            // and the line of the destination says whether the path still points at it
   timer = setTimeout(() => {
     compute();
     const key = [S.lat, S.lon, roseKm()].join(); if (key !== roseKey) { roseKey = key; computeRose(); }
