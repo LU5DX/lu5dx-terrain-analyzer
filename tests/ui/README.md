@@ -30,6 +30,7 @@ From `tests/ui`:
     python test_lobe90.py
     python test_lobe_terrain.py
     python test_lobe_sides.py
+    python test_spread.py
     python test_steep.py
     python test_3d_labels.py
 
@@ -45,6 +46,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | `test_lobe90.py` | 3D lobe up to 90 degrees: 90 elevations on every bearing, flat ground gives the flat-ground pattern, peaks over the whole range, the unrolled lobe to 35 degrees by default and to 90 with the selector or with statistics above 35 degrees. |
 | `test_lobe_terrain.py` | The 3D lobe and the Terrain tab are the same calculation: on the bearing the antenna points at, the 90 values of the lobe are those of the Terrain curve at whole degrees, 1.25 degree average included. |
 | `test_lobe_sides.py` | The 3D lobe off the bearing of the antenna, over flat ground, against the cuts of whole antennas in NEC-2 (`validation/nec/az_cuts_nec.json`): front, side and back of a 2, a 4, a 5 and a 6-element Yagi, a stack of two and a dipole; one value straight up; no shape in azimuth when the antenna is turned to each bearing. |
+| `test_spread.py` | The band of the Terrain chart (variation between neighbouring angles): it is the lowest and the highest of the five samples behind each point and holds the curve; one band per curve with one or two antennas in view, with more only that of the curve nearest to the pointer; the box switches it off and the curves do not change. |
 | `test_steep.py` | The warning for ground that falls 8 degrees or more close to the foot (over three antenna heights plus one wavelength, antenna by antenna): Terrain tab, height sweep, guided report and 3D lobe; none on flat, gentle or rising ground. |
 | `test_3d_labels.py` | Labels of the 3D view: with more than 8 destinations only the nearest to the azimuth chosen keeps its label and the others show under the pointer; labels of masts that overlap. |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |

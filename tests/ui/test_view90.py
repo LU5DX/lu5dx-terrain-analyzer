@@ -19,7 +19,7 @@ NEAR = prn('XX00', 'NEAR', {50: 30, 60: 40, 70: 30})
 MID = prn('XX00', 'MID', {10: 20, 20: 20, 30: 20, 45: 20, 60: 20})
 settle = lambda pg: (pg.wait_for_timeout(400), wait_empty(pg, '#patStatus', 900), pg.wait_for_timeout(300))
 ticks = lambda pg: pg.evaluate("[...document.querySelectorAll('#pchart text')].map(e => e.textContent).filter(x => /^\\d+$/.test(x)).map(Number)")
-npts = lambda pg: pg.evaluate("Math.max(...[...document.querySelectorAll('#pchart path')].map(p => p.getAttribute('d').split('L').length))")
+npts = lambda pg: pg.evaluate("Math.max(...[...document.querySelectorAll('#pchart path:not(.pband)')].map(p => p.getAttribute('d').split('L').length))")
 
 with sync_playwright() as pw:
     T = Checks()
