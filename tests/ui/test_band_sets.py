@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     pg.evaluate("S.inv = { bands: ['40'], combos: [], ants: [{ id: 'a1', band: '40', type: 'y3', tw: 't1', h: 28 }, { id: 'a2', band: '40', type: 'dip', tw: '', h: null }, { id: 'a3', band: '40', type: 'y2', tw: 'best', h: 30 }, { id: 'a4', band: '15', type: 'y4', tw: '', h: 18 }] }")
     set_band(pg, '40', 1500); a = ants(pg)
     T.ok('first time on 40 m: the antennas of the inventory on 40 m', a == ['40', [['y3', 28, 't1', False, 0, False], ['dip', 20, '', False, 0, False]], False], a)
-    T.ok('a line says where they came from', 'inventario' in pg.inner_text('#pMsg'), pg.inner_text('#pMsg'))
+    T.ok('a line says where they came from', 'Estación' in pg.inner_text('#pMsg'), pg.inner_text('#pMsg'))
 
     # the 3D tab: band shown, and changed from there
     tab(pg, 'v3', 2500)

@@ -38,6 +38,7 @@ From `tests/ui`:
     python test_3d_project.py
     python test_new_project.py
     python test_band_sets.py
+    python test_station.py
 
 Each prints one line per check and ends with `all passed` (exit code 0) or the number of checks
 that failed (exit code 1). The last check of every test is that the browser console had no errors.
@@ -59,6 +60,7 @@ that failed (exit code 1). The last check of every test is that the browser cons
 | `test_3d_project.py` | The 3D tab follows the site while it is in view: another project chosen, or a place typed in the search box of the header, brings the terrain and the lobe of that site without leaving the tab; a change of azimuth still only turns the lobe. | about 40 s |
 | `test_new_project.py` | "New" starts an empty project (only the place on the map is kept): no antennas, destinations, towers, rays or inventory of the project that was open, on screen and in the exported file; the project that was open is left as it was; deleting the last project leaves an empty one. | about 20 s |
 | `test_band_sets.py` | One set of antennas per band: the band buttons of the Terrain tab and of the 3D tab bring back the antennas, places, heights, shown or not, stack and phase of each band; a band never opened starts from the inventory on that band, or keeps the antennas in view; the sets are in the exported file and survive a reload; a project of v0.89 opens as it was. | about 60 s |
+| `test_station.py` | The Station tab (first tab) and its table of antennas; a vertical or a 4 Square put on the map is added to it; "Bring from the Station" and "Take to the Station" in the Terrain tab, the line that says whether the band is the same as the Station and the mark on the band button; a band never opened starts from the Station; the guided report shows a summary and sends to the Station; Destinations starts a band from the Station; 60 antennas are kept. | about 40 s |
 | `test_high_angles.py` | The pattern worked out up to 90 degrees: the first 140 points are the curve of before, flat ground gives the flat-ground curve all the way, the passage from 35.5 to 40 degrees adds no step | about 60 s |
 | `test_below_35.py` | Patterns, figures of merit, the height sweep and the 3D lobe table from 1 to 35 degrees against the numbers of v0.89 (`baseline_v089.json`), on four grounds laid from profiles of `validation/` | about 90 s |
 | `test_destinations.py` | Destination codes and azimuths, choosing destinations from a folder, the 80 m "added" share | about 15 s |
