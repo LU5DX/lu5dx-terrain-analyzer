@@ -565,6 +565,7 @@ footer a { color: var(--accent); }
   <div id="v3Div" role="separator" aria-orientation="vertical"></div>
   <div id="v3Tab" hidden><div id="v3TabTop"><h3 data-i="v3ChT"></h3><div class="twpick" id="v3Cmp" hidden><span class="small muted" data-i="v3CmpT"></span> <span id="v3CmpList"></span> <button type="button" class="btn x" id="v3CmpAll" aria-pressed="false" data-i="v3CmpAll"></button> <span class="small muted" id="v3CmpInfo" role="status"></span></div><div id="v3ChartBox"><canvas id="v3Chart" role="img"></canvas><div class="viewrow" id="v3TopRow"><label><span data-i="v3Top"></span><select id="v3Top"></select></label></div></div><p class="small read" id="v3ChartRead">&nbsp;</p><div id="v3Grid" hidden></div></div><div id="v3TabList"><p class="small muted" data-i="v3ChNote"></p><h3 data-i="v3TabT"></h3><p class="small" id="v3TabSum"></p><p class="steepw" id="v3Steep" hidden></p><p class="small muted" id="v3Lobes" hidden></p><div class="lobetab" id="v3TabBody"></div><p class="small muted" data-i="v3TabNote"></p></div></div>
   </div>
+  <p class="steepw" id="v3Store" role="status" hidden></p>
   <p class="small muted" id="v3LobeNote" data-i="v3LobeNote" hidden></p>
   <p class="small muted" data-i="v3Note"></p>
 </section></div>
@@ -576,7 +577,7 @@ footer a { color: var(--accent); }
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="engine.js?v=0.90d"></script>
+<script src="engine.js?v=0.90e"></script>
 <script>
 'use strict';
 /* ---------- geometry and tile maths (pure functions) ---------- */
@@ -1464,7 +1465,7 @@ function patPool() {
   try { if (location.protocol === 'file:' || !window.Worker) throw 0;
     const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
     const dead = () => { const P = PATW.pool; PATW.pool = null; if (P) for (const w of P) { try { w.terminate(); } catch (e) {} } for (const j of [...PATW.wait.values(), ...PATW.q]) j.no(new Error('worker')); PATW.wait.clear(); PATW.q = []; };
-    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90d'); w.busy = false;
+    PATW.pool = Array.from({ length: n }, () => { const w = new Worker('pe-worker.js?v=0.90e'); w.busy = false;
       w.onmessage = e => { const m = e.data, j = PATW.wait.get(m.id); PATW.wait.delete(m.id); w.busy = false; if (m.error) { if (j) j.no(new Error(m.error)); } else if (j) j.ok(m); patFeed(); };
       w.onerror = dead; return w; });
   } catch (e) { PATW.pool = null; }
@@ -1860,7 +1861,7 @@ $('dOrg').addEventListener('change', () => offerDests($('dOrg').value));
 const PEW = { pool: null, tried: false };
 function pePool() {
   if (PEW.tried) return PEW.pool; PEW.tried = true;
-  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90d')); } catch (e) { PEW.pool = null; }
+  try { if (location.protocol === 'file:' || !window.Worker) throw 0; const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)); PEW.pool = Array.from({ length: n }, () => new Worker('pe-worker.js?v=0.90e')); } catch (e) { PEW.pool = null; }
   return PEW.pool;
 }
 function peBatch(jobs, type, progress, alive) {
@@ -1869,7 +1870,7 @@ function peBatch(jobs, type, progress, alive) {
     const out = new Array(jobs.length), base = PEW.seq = (PEW.seq || 0) + 1e6; let next = 0, done = 0, ended = false; const pool = pePool();
     const local = async () => {            // no workers: one by one, letting the page breathe
       for (; next < jobs.length; ) { const i = next++; if (out[i]) continue; if (!alive()) { finish(null); return; }
-        const r = TA_ENGINE.pePattern({ ...jobs[i], pattern: TA_ENGINE.ANTENNAS[type].pattern }); out[i] = { re: r.phasor.map(v => v[0]), im: r.phasor.map(v => v[1]) }; progress(++done); await new Promise(r2 => setTimeout(r2)); }
+        const A0 = TA_ENGINE.ANTENNAS[type], r = jobs[i].ray ? TA_ENGINE.elevationPattern({ ...jobs[i], pattern: A0.high }) : TA_ENGINE.pePattern({ ...jobs[i], pattern: A0.pattern }); out[i] = { re: r.phasor.map(v => v[0]), im: r.phasor.map(v => v[1]) }; progress(++done); await new Promise(r2 => setTimeout(r2)); }
       finish(out);
     };
     const finish = v => { if (ended) return; ended = true; if (pool) for (const w of pool) w.onmessage = w.onerror = null; resolve(v); };
@@ -2155,7 +2156,7 @@ Object.assign(T.es, {
   v3LayT: { stack: 'Apilado: 3D, gráfico y tabla uno debajo del otro', side: 'Lado a lado: 3D a la izquierda, gráfico y tabla a la derecha (el divisor se arrastra)', only3: 'Solo el 3D', data: 'Solo el gráfico y la tabla' },
   v3CmpT: 'Comparar:', v3CmpAll: 'Ver todos los mapas', v3CmpCalc: (n, p) => `calculando ${n}… ${p} %`, v3CmpPk: (g, a, az) => `máx. ${g} dBi a ${a}, hacia ${az}°`,
   v3TabT: 'Girando la antena: ganancia máxima en cada rumbo', v3TabC: ['Rumbo', 'G máx', 'Ángulo'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Mejor rumbo: ${az}°, con ${g} dBi a ${a}. Peor: ${az2}°, con ${g2} dBi a ${a2}. Diferencia por el terreno: ${d} dB (${n} rumbos).`, v3TabNote: 'Cada fila es la antena apuntada a ese rumbo: la ganancia máxima sobre el terreno real y el ángulo de elevación donde ocurre, buscados entre 1° y 35° (onda completa). “≥ 35°” quiere decir que el máximo está más arriba. No depende del azimut elegido; la fila recuadrada es la más cercana a ese azimut. Un clic en una fila apunta la antena ahí.',
-  v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: p => (p < 50 ? `calculando… ${p} %` : `afinando a cada 5°… ${p} % (el lóbulo que se ve es cada 10°)`), v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
+  v3Lobe: 'Lóbulo 3D', v3LobeSize: 'Tamaño', v3Aim: a => `Apuntada a ${a}° (el azimut del trayecto)`, v3Turn: 'Girando la antena (cada rumbo, apuntada ahí)', v3Calc: (p, st) => (st === 'refine' ? `afinando a cada 5°… ${p} % (el lóbulo que se ve es cada 10°)` : `primera pasada, cada 10°… ${p} %`), v3SaveErr: m => `No se pudo guardar este lóbulo en el navegador (${m}): se va a calcular de nuevo la próxima vez.`, v3ReadErr: m => `No se pudieron leer los lóbulos guardados en el navegador (${m}): se calcula de nuevo.`, v3Leg: (g, n) => `rojo = máximo, ${g} dBi · azul = 30 dB menos · ${n} rumbos`,
   v3LobeNote: 'Lóbulo: diagrama de la antena (o del stack) sobre el terreno real de cada rumbo, de 1° a 90° de elevación: onda completa hasta 35,5° y rayos desde 40° (con el terreno lejano simplificado, para que los tramos chicos de una montaña lejana no reflejen como espejos), con un paso gradual entre los dos; cada valor es el promedio de 1,25° alrededor de su ángulo, igual que en las curvas de Terreno, así que en el rumbo adonde apunta la antena el lóbulo y el diagrama de Terreno dan lo mismo. Primero cada 10° y después cada 5°. El tamaño va en dB (30 dB del máximo al centro) y el color sigue a la ganancia. Fuera del rumbo de la antena el dibujo usa la forma de una Yagi (o un dipolo) de elementos de media onda; la parte de polarización vertical, hacia los costados, se calcula sobre suelo plano; y la relación frente/espalda es nominal: la real cambia varios dB con la altura y con otras antenas cerca. El 4 Square usa el ancho de haz y el frente/espalda del Designer. Cada rumbo se calcula por separado. En el dibujo 3D, y solo ahí, los rumbos se llevan a un único valor en el cenit (gradualmente desde 60°), por encima de 35,5° cada rumbo se promedia con sus dos vecinos, y la forma en azimut llega al cenit con un solo valor, como en un modelo NEC de la antena completa. La tabla por rumbo y el lóbulo desenrollado muestran los valores de cada rumbo sin esos retoques. Por encima de 35° los lóbulos altos de las Yagi pueden verse más anchos e intensos que en un modelo detallado de la antena. Con la antena a más de una longitud de onda de altura hay varios lóbulos de ganancia parecida y el máximo puede no ser el más bajo: para comparar alturas hay que mirar la figura de mérito. Es campo lejano: el tamaño del lóbulo no está a escala del mapa. Usa la distancia del trayecto como largo de cada perfil. Cada lóbulo terminado queda guardado en este navegador (los últimos 40) y no se vuelve a calcular mientras no cambien el lugar, la antena, la altura, la banda, la distancia o el suelo.',
   tab3d: '3D', v3T: 'Terreno en 3D', v3R: 'Radio', v3Ex: 'Exageración vertical', v3Dests: 'Azimuts de los destinos', v3Reset: 'Volver al inicio', v3Stat: (n, lo, hi) => `${n} × ${n} puntos · de ${lo} a ${hi} m s.n.m.`, v3No: 'Este navegador no ofrece WebGL: la vista 3D no está disponible.',
   v3Note: 'Arrastrá para girar, ruedita para acercar, Mayús + arrastrar (o botón derecho) para mover el centro, Ctrl + arrastrar (o Ctrl + ruedita) para subir y bajar la vista sin girarla, doble clic para volver al inicio. La línea naranja es el azimut del trayecto; las celestes, los destinos cargados; los mástiles, el punto del sitio y los lugares de Planificación (con su altura real, exagerada igual que el terreno; desde lejos se dibujan más altos para que se vean). Con más de 8 destinos cargados solo queda a la vista la etiqueta del más cercano al azimut elegido: las demás aparecen, y su línea se resalta, al pasar el puntero por la línea. Las etiquetas de los mástiles que se enciman se muestran de a una, y cada una aparece al pasar el puntero por la punta de su mástil. Colores por altura; azul, mar. Datos de unos 30 m: es una vista para orientarse, no un cálculo.',
@@ -2185,7 +2186,7 @@ Object.assign(T.en, {
   v3LayT: { stack: 'Stacked: 3D, chart and table one under the other', side: 'Side by side: 3D on the left, chart and table on the right (the divider can be dragged)', only3: 'Only the 3D view', data: 'Only the chart and the table' },
   v3CmpT: 'Compare:', v3CmpAll: 'See all charts at once', v3CmpCalc: (n, p) => `calculating ${n}… ${p} %`, v3CmpPk: (g, a, az) => `peak ${g} dBi at ${a}, towards ${az}°`,
   v3TabT: 'Turning the antenna: peak gain on each bearing', v3TabC: ['Bearing', 'Peak', 'Angle'], v3TabSum: (g, a, az, g2, a2, az2, d, n) => `Best bearing: ${az}°, with ${g} dBi at ${a}. Worst: ${az2}°, with ${g2} dBi at ${a2}. Difference made by the terrain: ${d} dB (${n} bearings).`, v3TabNote: 'Each row is the antenna aimed at that bearing: the peak gain over the real terrain and the elevation angle where it happens, searched between 1° and 35° (full wave). “≥ 35°” means the peak lies higher. It does not depend on the azimuth chosen; the boxed row is the nearest to that azimuth. A click on a row aims the antenna there.',
-  v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: p => (p < 50 ? `calculating… ${p} %` : `refining to every 5°… ${p} % (the lobe on screen is every 10°)`), v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
+  v3Lobe: '3D lobe', v3LobeSize: 'Size', v3Aim: a => `Aimed at ${a}° (the azimuth of the path)`, v3Turn: 'Turning the antenna (each bearing, aimed there)', v3Calc: (p, st) => (st === 'refine' ? `refining to every 5°… ${p} % (the lobe on screen is every 10°)` : `first pass, every 10°… ${p} %`), v3SaveErr: m => `This lobe could not be kept in the browser (${m}): it will be calculated again next time.`, v3ReadErr: m => `The lobes kept in the browser could not be read (${m}): it is calculated again.`, v3Leg: (g, n) => `red = maximum, ${g} dBi · blue = 30 dB less · ${n} bearings`,
   v3LobeNote: 'Lobe: pattern of the antenna (or of the stack) over the real terrain of every bearing, from 1° to 90° of elevation: full wave up to 35.5° and rays from 40° (with the far ground simplified, so that the small stretches of a far mountain do not reflect like mirrors), with a gradual passage between the two; each value is the average over 1.25° around its angle, as in the curves of the Terrain tab, so on the bearing the antenna points at the lobe and the Terrain pattern give the same. Every 10° first, then every 5°. Size is in dB (30 dB from the maximum to the centre) and the colour follows the gain. Off the bearing of the antenna the drawing uses the shape of a Yagi (or a dipole) of half-wave elements; the vertically polarised part, towards the sides, is worked out over flat ground; and the front-to-back ratio is a nominal one: the real one changes by several dB with the height and with other antennas nearby. The 4 Square uses the beamwidth and the front-to-back of the Designer. Each bearing is worked out on its own. In the 3D drawing, and only there, the bearings are brought to one value at the zenith (gradually from 60°), above 35.5° each bearing is averaged with its two neighbours, and the shape in azimuth comes to one value at the zenith, as it does in a NEC model of the whole antenna. The table by bearing and the unrolled lobe show the values of each bearing without those touches. Above 35° the high lobes of the Yagis can look wider and stronger than in a detailed model of the antenna. With the antenna more than a wavelength up there are several lobes of similar gain and the peak may not be the lowest one: to compare heights, look at the figure of merit. It is far field: the size of the lobe is not to the scale of the map. It uses the distance of the path as the length of each profile. Each finished lobe is kept in this browser (the last 40) and is not calculated again while the place, the antenna, the height, the band, the distance and the ground stay the same.',
   tab3d: '3D', v3T: 'Terrain in 3D', v3R: 'Radius', v3Ex: 'Vertical exaggeration', v3Dests: 'Azimuths of the destinations', v3Reset: 'Back to the start', v3Stat: (n, lo, hi) => `${n} × ${n} points · from ${lo} to ${hi} m a.s.l.`, v3No: 'This browser has no WebGL: the 3D view is not available.',
   v3Note: 'Drag to turn, wheel to zoom, Shift + drag (or the right button) to move the centre, Ctrl + drag (or Ctrl + wheel) to raise and lower the view without turning it, double click to go back to the start. The orange line is the azimuth of the path; the blue ones, the destinations loaded; the masts, the site point and the places of the Planning tab (at their real height, exaggerated like the terrain; from far away they are drawn taller, to be seen). With more than 8 destinations loaded only the label of the one nearest to the azimuth chosen stays on screen: the others appear, and their line stands out, with the pointer on the line. Labels of masts that would overlap show one at a time, and each appears with the pointer on the top of its mast. Colours by height; blue is sea. Data of about 30 m: a view to find your bearings, not a calculation.',
@@ -3065,9 +3066,13 @@ const LOBE = { on: false, i: 0, mode: 'aim', size: 1, key: '', run: 0, data: nul
 // antennas, heights, band, profile length (forward and behind), curvature and ground. LOBE_REV goes up when the calculation itself changes.
 const LOBE_REV = 7;   // v0.90: every bearing up to 90 degrees over its own terrain (before: full wave to 35 and flat ground above), and the bearings with a steep foot
 const lobeTx = (mode, fn) => new Promise((ok, no) => { let q; try { q = indexedDB.open('ta-lobes', 1); } catch (e) { no(e); return; } q.onupgradeneeded = () => q.result.createObjectStore('lobes', { keyPath: 'k' }); q.onerror = () => no(q.error);
-  q.onsuccess = () => { const tx = q.result.transaction('lobes', mode), r = fn(tx.objectStore('lobes')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }; });
-const lobeGet = key => lobeTx('readonly', st => st.get(key)).then(v => (v && v.d && Array.isArray(v.d.az) && Array.isArray(v.d.G) && (v.d.az.length === 72 || v.d.az.length === 36) && v.d.G.length === v.d.az.length && v.d.G[0].length === LOBE_N ? { ...v.d, done: v.d.az.length === 72 } : null)).catch(() => null);
-async function lobePut(key, D) { try { await lobeTx('readwrite', st => st.put({ k: key, t: Date.now(), d: { az: D.az.slice(), G: D.G.slice(), type: D.type, lat: D.lat, lon: D.lon, top: D.top, steep: (D.steep || []).slice(), done: D.az.length === 72 } })); const all = await lobeTx('readonly', st => st.getAll()); for (const old of (all || []).sort((a, b) => b.t - a.t).slice(40)) await lobeTx('readwrite', st => st.delete(old.k)); } catch (e) {} }
+  q.onblocked = () => no(new Error('blocked'));
+  // whatever goes wrong ends the promise: a request that throws, a transaction that fails or is aborted (no room left, for one)
+  q.onsuccess = () => { try { const tx = q.result.transaction('lobes', mode), r = fn(tx.objectStore('lobes')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error || new Error('aborted')); } catch (e) { no(e); } }; });
+const lobeGet = key => lobeTx('readonly', st => st.get(key)).then(v => (v && v.d && Array.isArray(v.d.az) && Array.isArray(v.d.G) && (v.d.az.length === 72 || v.d.az.length === 36) && v.d.G.length === v.d.az.length && v.d.G[0].length === LOBE_N ? { ...v.d, done: v.d.az.length === 72 } : null)).then(v => { lobeStoreSay('v3ReadErr', null); return v; }, e => { lobeStoreSay('v3ReadErr', e); return null; });
+// a failure to keep or to read a lobe is said under the 3D view (and in the console), and the line goes with the next one that works
+function lobeStoreSay(key, e) { const el = $('v3Store'); if (!e) { if (el.dataset.k === key) { el.hidden = true; el.textContent = ''; el.dataset.k = ''; } return; } el.dataset.k = key; el.textContent = t(key)(String((e && (e.name || e.message)) || e)); el.hidden = false; console.warn('ta-lobes:', e); }
+async function lobePut(key, D) { try { await lobeTx('readwrite', st => st.put({ k: key, t: Date.now(), d: { az: D.az.slice(), G: D.G.slice(), type: D.type, lat: D.lat, lon: D.lon, top: D.top, steep: (D.steep || []).slice(), done: D.az.length === 72 } })); const all = await lobeTx('readonly', st => st.getAll()); for (const old of (all || []).sort((a, b) => b.t - a.t).slice(40)) await lobeTx('readwrite', st => st.delete(old.k)); lobeStoreSay('v3SaveErr', null); return true; } catch (e) { lobeStoreSay('v3SaveErr', e); return false; } }
 // Elevations of the lobe: whole degrees from 1 to 90. Each bearing is worked out exactly as a curve of the Terrain tab: the full wave
 // over G_PE up to JOIN.to, rays over G_HI from JOIN.from (the ground of highKeep), joined in between and averaged over 1.25
 // degrees (five points a quarter of a degree apart); the lobe keeps the value at every whole degree. So on the bearing the antenna
@@ -3097,19 +3102,26 @@ function lobeMix(ants) { const n = ants.length, rot = ants.map(A => { const a = 
 function lobeNew(ants) { const [lat, lon] = lobePlace(ants); return { az: [], G: [], steep: [], type: ants[0].type, lat, lon, top: Math.max(...ants.map(A => elHeight(A))), done: false }; }
 // fills D: every 10 degrees first, then every 5; kept in the store after each pass. True when whole, false when left half way; a profile that cannot be fetched throws.
 async function lobeFill(D, key, ants, prog, alive, step) {
-  const f = elFreq(), n = ants.length, mix = lobeMix(ants), total = 72 * n; let made = 0;
+  // Each pass is one batch for the workers: for every antenna and bearing the full wave (G_PE) and the rays above JOIN.from (G_HI,
+  // with the pattern that has its floor towards the zenith), so nothing heavy runs in the page. prog(percent of the pass, 'first' | 'refine').
+  const f = elFreq(), n = ants.length, mix = lobeMix(ants), lamHi = 299.792458 / f, pause = () => new Promise(r2 => setTimeout(r2));   // the page breathes between the steps of a pass
   for (const first of [0, 5]) {
-    if (D.az.includes(first)) { made += 36 * n; continue; }
-    const azs = [], raws = [], pfs = [], lamHi = 299.792458 / f; for (let a = first; a < 360; a += 10) azs.push(a);
-    for (const az of azs) { if (!alive()) return false; prog(Math.round(100 * made / total)); const pf = await fetchProfile(az, D.lat, D.lon); raws.push(peProfile(pf.P)); pfs.push(pf); if (ants.some(A => steepFoot(pf.P, elHeight(A), f)) && !D.steep.includes(az)) D.steep.push(az); }
-    const per = [], perHi = []; for (const A of ants) { const base = made, a = TA_ENGINE.ANTENNAS[A.type], res = await peBatch(raws.map(r => ({ ...r, h: elHeight(A), fMHz: f, angles: G_PE, pol: a.pol })), A.type, d => prog(Math.round(100 * (base + d) / total)), alive); if (!res || !alive()) return false; per.push(res); made += azs.length;
-      // above JOIN.from: rays over each profile, with the pattern that has its floor towards the zenith
-      const hi = []; for (const [k, pf] of pfs.entries()) { const g = engineProfile(pf.P, pf.PB, { h: elHeight(A), lam: lamHi }), r = TA_ENGINE.elevationPattern({ xs: g.xs, zs: g.zs, grounds: g.grounds, h: elHeight(A), fMHz: f, pol: a.pol, pattern: a.high, angles: G_HI }); hi.push({ re: r.phasor.map(v => v[0]), im: r.phasor.map(v => v[1]) }); if (k % 6 === 5) { await new Promise(r2 => setTimeout(r2)); if (!alive()) return false; } } perHi.push(hi); }
+    if (D.az.includes(first)) continue;
+    const stage = first ? 'refine' : 'first', azs = [], raws = [], pfs = []; for (let a = first; a < 360; a += 10) azs.push(a);
+    prog(0, stage);
+    for (const az of azs) { if (!alive()) return false; const pf = await fetchProfile(az, D.lat, D.lon); raws.push(peProfile(pf.P)); pfs.push(pf); if (ants.some(A => steepFoot(pf.P, elHeight(A), f)) && !D.steep.includes(az)) D.steep.push(az); }
+    await pause(); if (!alive()) return false;
+    const per = [], perHi = [], m = azs.length, total = 2 * m * n; let made = 0;
+    for (const A of ants) { const base = made, a = TA_ENGINE.ANTENNAS[A.type], h = elHeight(A), jobs = raws.map(r => ({ ...r, h, fMHz: f, angles: G_PE, pol: a.pol }));
+      for (const [k, pf] of pfs.entries()) { const g = engineProfile(pf.P, pf.PB, { h, lam: lamHi }); jobs.push({ ray: true, xs: g.xs, zs: g.zs, grounds: g.grounds, h, fMHz: f, pol: a.pol, angles: G_HI }); if (k % 4 === 3) { await pause(); if (!alive()) return false; } }
+      const res = await peBatch(jobs, A.type, d => prog(Math.round(100 * (base + d) / total), stage), alive); if (!res || !alive()) return false;
+      per.push(res.slice(0, m)); perHi.push(res.slice(m)); made += 2 * m; }
     if (D.az.includes(first)) continue;   /* someone else filled this pass meanwhile */
+    await pause();
     azs.forEach((az, k) => { D.az.push(az); D.G.push(lobeRow(mix(per.map(r => r[k])), mix(perHi.map(r => r[k])))); });
     const ord = D.az.map((_, i) => i).sort((a, b) => D.az[a] - D.az[b]); D.az = ord.map(i => D.az[i]); D.G = ord.map(i => D.G[i]);
-    D.done = D.az.length === 72; LOBE.mem.set(key, D); lobePut(key, D);   // kept after each pass, so a run left after the first one is not lost
-    step();
+    D.done = D.az.length === 72; LOBE.mem.set(key, D); await lobePut(key, D);   // kept after each pass, so a run left after the first one is not lost
+    step(); await pause();
   }
   D.done = true; return true;
 }
@@ -3122,11 +3134,12 @@ async function lobeRun() {
   const kept = LOBE.mem.get(key) || null;   // whole, or only the first pass (every 10 degrees) when the run was left half way: then it goes on from there
   if (kept && kept.done) { LOBE.run++; LOBE.live = false; LOBE.key = key; LOBE.data = kept; LOBE.bufs = null; lobeBuild(); v3Draw(); return; }
   const id = ++LOBE.run, alive = () => { const ok = id === LOBE.run && LOBE.on && !$('tab3d').hidden; if (!ok && id === LOBE.run) LOBE.live = false; return ok; }; LOBE.live = true;
-  LOBE.key = key; LOBE.bufs = null; $('v3LobeInfo').textContent = t('v3Calc')(kept ? 50 : 0);
+  LOBE.key = key; LOBE.bufs = null; $('v3LobeInfo').textContent = t('v3Calc')(0, kept ? 'refine' : 'first');
   const D = LOBE.data = kept || lobeNew(ants);
-  if (D.az.length) { lobeBuild(); v3Draw(); }
+  // nothing of this antenna yet: the lobe that was on screen (another antenna or height) is taken away, not left as if it were this one
+  if (D.az.length) lobeBuild(); else { LOBE.mesh = null; LOBE.label = null; } v3Draw();
   lobeTable();
-  let ok = false; try { ok = await lobeFill(D, key, ants, p => { $('v3LobeInfo').textContent = t('v3Calc')(p); }, alive, () => { if (id === LOBE.run) { lobeBuild(); v3Draw(); } }); } catch (e) { if (id === LOBE.run) { LOBE.live = false; $('v3LobeInfo').textContent = t('err') + e.message; } return; }
+  let ok = false; try { ok = await lobeFill(D, key, ants, (p, st) => { if (id === LOBE.run) $('v3LobeInfo').textContent = t('v3Calc')(p, st); }, alive, () => { if (id === LOBE.run) { lobeBuild(); v3Draw(); } }); } catch (e) { if (id === LOBE.run) { LOBE.live = false; $('v3LobeInfo').textContent = t('err') + e.message; } return; }
   if (!ok || id !== LOBE.run) return; LOBE.live = false; lobeBuild(); v3Draw();
 }
 // how the 3D view, the chart and the table share the card: stacked, side by side, only one or the other. Kept in the browser.
@@ -3239,7 +3252,7 @@ async function cmpRun() {
     if (id == null || idle()) break;
     const same = () => { const a = lobeSet(id); return !!a && lobeKeyOf(a) === key && cmpWanted().includes(id); }; if (!same()) continue;
     const D = LOBE.mem.get(key) || lobeNew(ants), name = lobeName(id), alive = () => !idle() && same(); let ok = false;
-    try { ok = await lobeFill(D, key, ants, p => { $('v3CmpInfo').textContent = t('v3CmpCalc')(name, p); }, alive, lobeChartAll); } catch (e) { $('v3CmpInfo').textContent = t('err') + e.message; said = true; break; }
+    try { ok = await lobeFill(D, key, ants, (p, st) => { $('v3CmpInfo').textContent = t('v3CmpCalc')(name, Math.round(st === 'refine' ? 50 + p / 2 : p / 2)); }, alive, lobeChartAll); } catch (e) { $('v3CmpInfo').textContent = t('err') + e.message; said = true; break; }
     if (ok) lobeChartAll();
   } } finally { CMP.busy = false; if (!said) $('v3CmpInfo').textContent = ''; }
 }
