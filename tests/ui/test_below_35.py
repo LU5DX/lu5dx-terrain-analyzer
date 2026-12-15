@@ -76,7 +76,13 @@ with sync_playwright() as pw:
             # so its table is no longer the text of v0.89: every bearing within 0.3 dB and 2 degrees of it, and the same rows
             nums = lambda t: [float(x.replace(',', '.')) for x in re.findall(r'-?\d+(?:,\d+)?', t)]
             rows = [(nums(x), nums(y)) for x, y in zip(b[:-1], (g or [])[:-1])]; bad = [(x, y) for (x, y), (p, q) in zip(zip(b, g or []), rows) if len(p) != 3 or len(q) != 3 or p[0] != q[0] or abs(p[1] - q[1]) > 0.3 or abs(p[2] - q[2]) > 2]
-            T.ok(name + ': the bearings of v0.89, each peak within 0.3 dB and 2 degrees (the lobe is averaged over 1.25 degrees now)', len(g or []) == len(b) and not bad, bad[:4] or 'largest change %.1f dB, %g degrees' % (max(abs(p[1] - q[1]) for p, q in rows), max(abs(p[2] - q[2]) for p, q in rows))); continue
+            T.ok(name + ': the bearings of v0.89, each peak within 0.3 dB and 2 degrees (the lobe is averaged over 1.25 degrees now)', len(g or []) == len(b) and not bad, bad[:4] or 'largest change %.1f dB, %g degrees' % (max(abs(p[1] - q[1]) for p, q in rows), max(abs(p[2] - q[2]) for p, q in rows)))
+            # the summary under the table, with the same tolerance. Best and worst bearing: the one of v0.89, or another that was within
+            # 0.3 dB of it there (on this ground several bearings tie); its peak within 0.3 dB and 2 degrees of what v0.89 had on that
+            # bearing; the difference made by the terrain within 0.6 dB (two peaks); the same count of bearings
+            sb, sg = nums(b[-1]), nums((g or [''])[-1]); old = {p[0]: p for p, _ in rows}
+            near = lambda i: sg[i] in old and abs(old[sg[i]][1] - sb[i + 1]) <= 0.3 and abs(sg[i + 1] - old[sg[i]][1]) <= 0.3 and abs(sg[i + 2] - old[sg[i]][2]) <= 2
+            T.ok(name + ': the summary line, with the same tolerance', len(sb) == 8 and len(sg) == 8 and near(0) and near(3) and abs(sg[6] - sb[6]) <= 0.6 and sg[7] == sb[7], '%s | v0.89: %s' % ((g or [''])[-1], b[-1])); continue
         if isinstance(b, list): T.ok(name + ': the same text', g == b, '' if g == b else [(x, y) for x, y in zip(b, g or []) if x != y][:4]); continue
         worst, where = 0.0, ''
         for k, v in b.items():

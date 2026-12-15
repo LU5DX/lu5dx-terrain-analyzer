@@ -829,6 +829,70 @@ limits), which this rule does not touch; the tooth excess of +0.51 dB is Ushuaia
 To reproduce: `node evals3.js cases_real.json out.json && python report.py out.json` in `fullwave/steep_small` (and the same
 with `cases_hill.json`, `cases_bands.json`, `cases_wall.json`); `ref_305.json` there is what `tests/engine.test.js` uses.
 
+### The 3D lobe off the bearing of the antenna: dipoles and Yagis against NEC (v0.90)
+
+Up to here the 3D lobe took the shape in azimuth from a beamwidth and a front-to-back ratio. Against whole antennas in NEC-2
+over flat ground the front was right, the side was 5 to 12 dB too strong (a Yagi has a deep null off the ends of its
+elements, 30 to 43 dB down at low angles, and that shape stopped at about 23 dB) and the back of the 2-element Yagi 5 to 7 dB
+too strong from 40 degrees up.
+
+The drawing now uses, for dipoles and Yagis, towards azimuth p off the boom and elevation e:
+
+    G = A(u) E(c) [ cos2 p  H(e) + sin2 p sin2 e  V(e) ]      u = cos e cos p,   c = cos e sin p
+
+- The elements are horizontal dipoles: a horizontally polarised part as cos p and a vertically polarised one as sin p sin e,
+  each with its own ground reflection (H, V). H is what each bearing already has over its terrain; V is taken over flat ground.
+- E = (cos(pi c / 2) / (1 - c2))2 makes the elements half-wave ones in place of short ones. Without it the side of a plain
+  dipole comes out 2.2 dB too strong at 5 degrees and 0.5 at 60; with it, within 0.1 dB.
+- A(u) is the pattern of the array against the angle to the boom. Ahead of the side it is the pattern the engine works with,
+  so the front does not change. Behind, a NEC-2 model of each Yagi in free space, designed for the forward gain and the
+  front-to-back the page takes (`nec/az_cuts.py --back`), joined to the front over 20 degrees behind the side so that there
+  is no step at u = 0 (spread over azimuth at 89 degrees of the 2-element Yagi: 0.39 dB; NEC 0.36).
+- Straight up H and V are the same and every bearing gives one value by itself. Over real terrain the bearings are still
+  brought together from 60 degrees up, because each one comes from its own profile, and V goes to the same value.
+
+What is asked of it, and what it gives (`nec/az_cuts.py`, `az_cuts_results.txt`; page against NEC at 5, 10, 20, 40 and 60
+degrees, dB under the maximum of each lobe; rms / worst point, leaving out the points where NEC is more than 30 dB under its
+maximum):
+
+- **Front:** as before (it is the Terrain curve).
+- **Side:** rms of 2 dB or less, but for the 4 and 6-element Yagis (up to 3.6 dB).
+- **Back:** a nominal value. The front-to-back of a Yagi of 20 dB or more is a cancellation that moves 3 to 5 dB with the
+  height and with another antenna nearby.
+
+| Antenna | Front | Side | Back |
+|---|---|---|---|
+| 2-element Yagi, 80 m, 30 m up | 0.24 / 0.5 | 1.52 / 1.5 | 1.94 / 2.8 |
+| 3-element Yagi, 20 m, 20 m up | 0.37 / 0.7 | 1.01 / 1.1 | 2.83 / 3.3 |
+| 3-element Yagi, 20 m, 45 m up | 0.50 / 0.9 | 0.18 / 0.3 | 0.98 / 1.1 |
+| 4-element Yagi, 20 m, 20 m up | 0.14 / 0.3 | 3.15 / 3.2 | 1.32 / 1.5 |
+| 4-element Yagi, 20 m, 45 m up | 0.22 / 0.4 | 2.27 / 2.3 | 0.14 / 0.2 |
+| 5-element Yagi, 20 m, 20 m up | 0.21 / 0.4 | 0.54 / 0.7 | 0.74 / 1.4 |
+| 5-element Yagi, 20 m, 45 m up | 0.23 / 0.5 | 0.34 / 0.5 | 0.60 / 0.7 |
+| 6-element Yagi, 20 m, 20 m up | 1.06 / 2.2 | 3.55 / 3.6 | 0.47 / 0.6 |
+| 6-element Yagi, 20 m, 45 m up | 1.15 / 2.4 | 2.58 / 2.6 | 0.45 / 0.8 |
+| 8-element Yagi, 20 m, 20 m up | 1.83 / 3.2 | 0.90 / 0.9 | 0.73 / 1.2 |
+| 8-element Yagi, 20 m, 45 m up | 1.80 / 2.8 | 0.44 / 0.5 | 0.83 / 1.3 |
+| Stack of two 5-element Yagis, 20 m, 20 and 40 m up | 0.39 / 0.6 | 0.72 / 0.7 | 3.97 / 4.6 |
+| Dipole, 20 m, 20 m up | 0.01 / 0.0 | 0.07 / 0.1 | 0.01 / 0.0 |
+| Dipole, 80 m, 30 m up | 0.04 / 0.1 | 0.09 / 0.1 | 0.04 / 0.1 |
+
+- The side of the 4 and 6-element Yagis: the side is u = 0, where the page has its own level across the boom (`zenith`: -11
+  and -13 dB) and these designs have -13.6 and -16.2 dB. A difference between designs; the levels of the page are not touched
+  in v0.90.
+- The back of the 3-element Yagi at 20 m: the same model has a front-to-back of 22.7 dB at 20 m, 22.0 at 30 m and 19.0 at
+  45 m over the ground (20.0 in free space).
+- The back of the stack: two of these 5-element Yagis 20 m apart in free space, fed alike, have 18.8 dB of front-to-back
+  against 24.0 for one. Mutual coupling, which the page does not have. Front and side of the stack agree.
+- The front of the 6 and 8-element Yagis at 40 and 60 degrees is 2.2 to 3.2 dB off these designs, as it was.
+- The 3-element design has 7.21 dBi (the page takes 7.0) and no 2-element Yagi has the 5.5 dBi of the page (6.1 to 6.3 in
+  NEC): the gains of the page are not touched in v0.90 either.
+- Before the change the side was, over the five points, 7.3 dB rms off (2-element), 9.2 and 11.2 (5-element), 4.0 and 4.3 (dipole).
+
+Not measured: the delta loop, which keeps the shape it had. Verticals and the 4 Square are not touched. It is the drawing
+only: the Terrain curves, the figure of merit and the table by bearing do not use the shape in azimuth, and the stored lobes
+are the same. Test: `tests/ui/test_lobe_sides.py`.
+
 ### The 3D lobe averaged over 1.25 degrees, like the Terrain curves (v0.90)
 
 Up to here the lobe took one sample per whole degree and the Terrain curves the average of five samples a quarter of a
