@@ -85,6 +85,14 @@ def _set_site(pg, lat, lon, az=90, dist=20):
     pg.wait_for_timeout(4000)
 
 
+def _settle(pg, ms):
+    """Waits for the map tiles and fonts to finish loading (falls back to a fixed wait)."""
+    try:
+        pg.wait_for_load_state("networkidle", timeout=ms)
+    except Exception:
+        pg.wait_for_timeout(ms)
+
+
 def _add_ground(pg, kind):
     """Adds a tower / mast / vertical on the Station tab map (switches to it first)."""
     harness.tab(pg, "plan")
@@ -101,7 +109,7 @@ def _add_ground(pg, kind):
 SHOTS = [
     # Terrain tab, coastal (the richest example)
     {"name": "terrain-map-coastal", "site": "coastal", "tab": "terrain",
-     "setup": [("antenna", dict(kind="y3", band="20", height="20"))],
+     "setup": [("antenna", dict(kind="y3", band="20", height="20"))], "wait": 15000,
      "sel": "section.card:has(#map)"},
     {"name": "terrain-rose-coastal", "site": "coastal", "tab": "terrain",
      "setup": [], "wait": 7000,
@@ -124,7 +132,7 @@ SHOTS = [
     # Station tab (the inventory: lot, towers, antennas). Option values are the
     # bare keys ('tw', 'vg', ...); the label is t('ty_' + key).
     {"name": "plan-map-coastal", "site": "coastal", "tab": "plan",
-     "setup": [("ground", dict(kind="tw"))],
+     "setup": [("ground", dict(kind="tw"))], "wait": 15000,
      "sel": "section.card:has(#pmap)"},
     {"name": "plan-antennas-coastal", "site": "coastal", "tab": "plan",
      "setup": [("ground", dict(kind="tw")), ("ground", dict(kind="vg"))],
@@ -153,7 +161,7 @@ def shoot(shot, lang, outdir):
             for action, kw in shot["setup"]:
                 ACTIONS[action](pg, **kw)
             harness.tab(pg, shot["tab"])
-            pg.wait_for_timeout(shot.get("wait", 2500))
+            _settle(pg, shot.get("wait", 2500))
             el = pg.locator(shot["sel"]).first
             el.scroll_into_view_if_needed()
             el.screenshot(path=os.path.join(langdir, name))
