@@ -40,7 +40,7 @@ El método y los límites conocidos están escritos en el `docs/METHOD.md` del r
 
 ## Cargá uno
 
-En el tab Terreno, bajo **Ángulos necesarios**, tocá **Cargar .PRN** y elegí el archivo. El gráfico dibuja las barras de ángulo de llegada
+En el tab Terreno, tocá **Cargar .PRN** y elegí el archivo. El gráfico dibuja las barras de ángulo de llegada
 detrás del diagrama, y la tabla suma una columna **Figura de mérito**. El **?** al lado de **Cargar .PRN** abre
 las mismas dos fuentes.
 
