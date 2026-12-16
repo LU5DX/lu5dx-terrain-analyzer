@@ -3,16 +3,17 @@
 The full wave is a parabolic-equation march: the field is carried forward step by step over the terrain, with no rays and
 no diffraction coefficients. It is the default method for horizontal antennas and the trusted one from `1°` to `35°`.
 
-## What it marches
+## The marching grid
 
-The ground is turned into a staircase of steps an eighth of a wavelength tall (`λ/8`), and the field advances in steps of
-half a wavelength (`λ/2`). At each step the march is exact in free space at any angle. The far field is read with a sine
-transform about the local ground, each elevation angle read at the last step where its part of the field is still inside
-the computation window and above everything the terrain has left. This is the standard split-step wide-angle parabolic
-equation for propagation over irregular terrain.
+The terrain is represented as a staircase, with vertical steps of height `λ/8`, while the field is propagated in
+horizontal increments of `λ/2`. At each propagation step the free-space propagation operator is evaluated exactly, for
+every propagation angle. The far field is then obtained with a sine transform referenced to the local ground level. Each
+elevation angle is evaluated at the last propagation step for which its field component is still inside the computation
+window and clear of the terrain ahead. This is the standard split-step wide-angle parabolic-equation method for
+propagation over irregular terrain.
 
-Only the terrain *in front of* the antenna is modelled; beyond the last point the ground continues flat. The top quarter
-of the window is an absorbing layer that kills reflections from the upper boundary.
+Only the terrain *in front of* the antenna is modelled; beyond the last terrain point the ground is assumed to remain
+flat. The upper quarter of the window is an absorbing layer that suppresses reflections from the upper boundary.
 
 ## Two polarisations, two ground treatments
 
