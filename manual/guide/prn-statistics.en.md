@@ -14,8 +14,8 @@ high lobe that is almost never needed counts little; a modest lobe at the angle 
 The classic source is N6BV (the ARRL Antenna Book), the files that ship with HFTA. They exist for a fixed list of
 origins and seven destination regions, and the tool cannot ship them — you load the ones you have.
 
-If your square is not among those origins, or you want finer destinations, there is a companion project that makes its
-own: the **LU5DX PRN Generator**.
+You can also generate your own. A companion project, the **LU5DX PRN Generator**, produces the same statistics for
+any origin and destination.
 
 ## Your own statistics: the PRN Generator
 

@@ -3,7 +3,8 @@
 Open arrival-angle statistics (.PRN) for the Terrain Analyzer — for any origin, towards 146 destinations.
 
 The Terrain Analyzer weights the elevation pattern by how often each arrival angle is needed. The PRN Generator makes
-that statistics as open data, so you are not tied to the fixed origins of the N6BV files.
+that statistics as open data: you are not tied to fixed origin and destination locations — you can generate your own,
+for any square and any destination.
 
 - **Angles from VOACAP**, then checked against reality: the CQ WW and CQ WPX logs and the 2.4 billion Reverse Beacon
   Network spots since 2009.
