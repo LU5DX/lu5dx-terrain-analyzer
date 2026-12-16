@@ -30,6 +30,9 @@ helps it so much.
 **Does it work without internet?** The map and the elevation are fetched from the internet. Without it, the tool opens
 but has no ground to draw.
 
+**Does the tool track me?** The page loads Google Analytics, which sends usage data to Google. Your project and your
+files stay in your browser.
+
 **Why does the recommended height have a ≥ or ≤?** The maximum fell on the edge of the heights you tried. Widen the
 range and calculate again.
 

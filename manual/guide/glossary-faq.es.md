@@ -32,6 +32,9 @@ qué el mar la ayuda tanto.
 **¿Funciona sin internet?** El mapa y la elevación se bajan de internet. Sin internet, la herramienta abre pero no tiene
 suelo que dibujar.
 
+**¿La herramienta me rastrea?** La página carga Google Analytics, que manda datos de uso a Google. Tu proyecto y tus
+archivos quedan en tu navegador.
+
 **¿Por qué la altura recomendada tiene un ≥ o ≤?** El máximo cayó en el borde de las alturas que probaste. Ampliá el
 rango y calculá de nuevo.
 

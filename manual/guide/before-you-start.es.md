@@ -14,6 +14,7 @@ Dos cosas que vale saber de la herramienta en sí:
 
 - Es una sola página, sin cuenta, sin instalación. Todo corre en tu navegador, y el proyecto se guarda ahí —o en un
   archivo que elijas.
-- Necesita internet para el mapa y para la elevación, porque los baja de fuentes públicas.
+- Necesita internet para el mapa y para la elevación, porque los baja de fuentes públicas. La página también carga
+  Google Analytics, que manda datos de uso a Google.
 
 Cuando tengas las coordenadas y una lista más o menos de antenas, andá a **Inventariar la estación**.
