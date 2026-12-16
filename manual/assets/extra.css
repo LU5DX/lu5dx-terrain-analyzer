@@ -1,0 +1,94 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&display=swap");
+
+/* ---- Paleta del LU5DX Four Square Array Designer ---- */
+[data-md-color-scheme="default"] {
+  --d-bg: #e9eef2; --d-panel: #fbfcfd; --d-ink: #13212c; --d-muted: #566877; --d-line: #c5d0d9; --d-soft: #dde5eb;
+  --d-accent: #0a6a94; --d-hot: #cf4a12; --d-ok: #2c7a4b; --d-warn: #a86a10;
+}
+[data-md-color-scheme="slate"] {
+  --d-bg: #0c161e; --d-panel: #13222d; --d-ink: #e3ecf2; --d-muted: #8ea2b1; --d-line: #2b3f4e; --d-soft: #1b2e3b;
+  --d-accent: #58bfe6; --d-hot: #ff8b4d; --d-ok: #62c48a; --d-warn: #e2ab4a;
+}
+[data-md-color-scheme] {
+  --md-default-bg-color: var(--d-bg);
+  --md-default-fg-color: var(--d-ink);
+  --md-default-fg-color--light: var(--d-muted);
+  --md-default-fg-color--lighter: var(--d-muted);
+  --md-default-fg-color--lightest: var(--d-line);
+  --md-primary-fg-color: var(--d-bg);
+  --md-primary-fg-color--light: var(--d-soft);
+  --md-primary-fg-color--dark: var(--d-bg);
+  --md-primary-bg-color: var(--d-ink);
+  --md-primary-bg-color--light: var(--d-muted);
+  --md-accent-fg-color: var(--d-hot);
+  --md-typeset-color: var(--d-ink);
+  --md-typeset-a-color: var(--d-accent);
+  --md-code-bg-color: var(--d-panel);
+  --md-code-fg-color: var(--d-ink);
+  --md-footer-bg-color: var(--d-panel);
+  --md-footer-bg-color--dark: var(--d-bg);
+  --md-footer-fg-color: var(--d-ink);
+  --md-footer-fg-color--light: var(--d-muted);
+  --md-footer-fg-color--lighter: var(--d-muted);
+  --md-typeset-table-color: var(--d-line);
+  --md-admonition-bg-color: var(--d-panel);
+  --md-admonition-fg-color: var(--d-ink);
+}
+
+/* Encabezado y fondo del mismo color, con la línea del Designer debajo */
+.md-header { box-shadow: none; border-bottom: 2px solid var(--d-ink); }
+.md-header--shadow { box-shadow: none; }
+.md-tabs { border-bottom: 1px solid var(--d-line); }
+.md-header__title { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: .04em; text-transform: uppercase; }
+.md-search__form { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 6px; }
+.md-search__input, .md-search__input::placeholder { color: var(--d-muted); }
+.md-tabs__link { opacity: .75; }
+.md-tabs__link--active, .md-tabs__link:hover { opacity: 1; color: var(--d-accent); }
+.md-nav__link--active, .md-nav__item .md-nav__link--active { color: var(--d-accent); }
+
+/* Títulos con la tipografía del Designer */
+.md-typeset h1, .md-typeset h2, .md-typeset h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: .02em; color: var(--d-ink); }
+.md-typeset h1 { font-size: 2.3em; text-transform: uppercase; margin-bottom: .6em; }
+.md-typeset h2 { font-size: 1.7em; text-transform: uppercase; border-bottom: 1px solid var(--d-line); padding-bottom: .15em; }
+.md-typeset h3 { font-size: 1.3em; color: var(--d-accent); }
+
+/* Paneles */
+.md-typeset table:not([class]) { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 8px; font-size: .74rem; }
+.md-typeset table:not([class]) th { white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--d-muted); }
+.md-typeset table:not([class]) td { border-top: 1px solid var(--d-line); }
+.md-typeset .admonition, .md-typeset details { border: 1px solid var(--d-line); border-left: 4px solid var(--d-accent); border-radius: 8px; box-shadow: none; font-size: .74rem; }
+.md-typeset .admonition.warning, .md-typeset details.warning { border-left-color: var(--d-warn); }
+.md-typeset .admonition.tip, .md-typeset details.tip { border-left-color: var(--d-ok); }
+.md-typeset .admonition.example, .md-typeset details.example { border-left-color: var(--d-hot); }
+.md-typeset .grid.cards > ul > li { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 10px; }
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--d-accent); box-shadow: none; }
+.md-typeset .resumen { border: 1px solid var(--d-line); border-left: 4px solid var(--d-hot); padding: .2rem 1rem; background: var(--d-panel); border-radius: 8px; margin-top: 2em; }
+.md-typeset .md-button { border-radius: 6px; border-color: var(--d-line); color: var(--d-ink); font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: .7rem; }
+.md-typeset .md-button:hover { background: var(--d-soft); border-color: var(--d-accent); color: var(--d-ink); }
+.md-typeset .md-button--primary { background: var(--d-hot); border-color: var(--d-hot); color: #0c161e; font-weight: 600; }
+.md-typeset .md-button--primary:hover { background: var(--d-accent); border-color: var(--d-accent); color: #0c161e; }
+
+/* Figuras: se dibujan en claro y en modo oscuro se invierten conservando el tono */
+.md-typeset figure { margin: 1.6em auto; width: 100%; max-width: 780px; }
+.md-typeset figure a.glightbox { display: block; background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 10px; transition: border-color .15s ease; }
+.md-typeset figure a.glightbox:hover { border-color: var(--d-accent); }
+.md-typeset figure img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.md-typeset figcaption { font-size: .72rem; color: var(--d-muted); max-width: 46rem; margin-top: .6em; }
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"],
+[data-md-color-scheme="slate"] .gslide-image img[src$=".svg"] { filter: invert(1) hue-rotate(180deg) saturate(1.5) brightness(1.08); }
+
+/* Lightbox */
+.glightbox-clean .gslide-description { background: var(--d-panel); }
+.glightbox-clean .gslide-title, .glightbox-clean .gslide-desc { color: var(--d-ink); font-family: "IBM Plex Sans", sans-serif; }
+.glightbox-container .gslide-image { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 12px; padding: 12px; }
+.glightbox-container .gslide-image img { width: auto; height: auto; max-width: 92vw; max-height: 80vh; }
+.goverlay { background: rgba(6, 12, 17, .92); }
+
+/* Pestañas como botones de banda */
+.md-typeset .tabbed-labels { box-shadow: none; gap: 6px; flex-wrap: wrap; padding-bottom: 2px; }
+.md-typeset .tabbed-labels::before, .js .md-typeset .tabbed-labels::before { display: none !important; }
+.md-typeset .tabbed-labels > label { border: 1px solid var(--d-line); border-radius: 6px; padding: .35em .9em; font-family: "IBM Plex Mono", monospace; font-size: .68rem; font-weight: 500; color: var(--d-ink); background: var(--d-panel); transition: background .12s, border-color .12s; }
+.md-typeset .tabbed-labels > label:hover { border-color: var(--d-accent); color: var(--d-ink); }
+.md-typeset .tabbed-set > input:nth-child(1):checked ~ .tabbed-labels > :nth-child(1), .md-typeset .tabbed-set > input:nth-child(2):checked ~ .tabbed-labels > :nth-child(2), .md-typeset .tabbed-set > input:nth-child(3):checked ~ .tabbed-labels > :nth-child(3), .md-typeset .tabbed-set > input:nth-child(4):checked ~ .tabbed-labels > :nth-child(4), .md-typeset .tabbed-set > input:nth-child(5):checked ~ .tabbed-labels > :nth-child(5), .md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6), .md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7), .md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8) { background: var(--d-hot); border-color: var(--d-hot); color: #0c161e; }
+.md-typeset .tabbed-content { margin-top: .6em; }
+.md-typeset .tabbed-control { display: none; }

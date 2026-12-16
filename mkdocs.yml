@@ -1,0 +1,153 @@
+site_name: LU5DX Terrain Analyzer
+site_description: Manual for the LU5DX Terrain Analyzer, a tool that shows the effect of real terrain on HF antennas.
+site_author: LU5DX
+site_url: https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/
+repo_url: https://github.com/LU5DX/lu5dx-terrain-analyzer
+repo_name: LU5DX/lu5dx-terrain-analyzer
+copyright: © 2026 LU5DX · Manual CC BY-SA 4.0 · Herramienta GNU GPL v3
+
+docs_dir: manual
+
+theme:
+  name: material
+  language: en
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
+  icon:
+    logo: material/antenna
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Light mode }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.tooltips
+    - content.tabs.link
+
+plugins:
+  - search
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      zoomable: true
+      draggable: false
+      auto_caption: true
+      caption_position: bottom
+      background: none
+      shadow: false
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: es
+          name: Español
+          build: true
+          site_description: Manual del analizador de terreno para antenas de HF.
+          nav_translations:
+            Home: Inicio
+            User guide: Guía de usuario
+            Getting started: Primeros pasos
+            Before you start: Antes de empezar
+            1. Inventory your station: 1. Inventariar la estación
+            2. Define the terrain: 2. Definir el terreno
+            3. Read the elevation pattern: 3. Leer el diagrama de elevación
+            4. Arrival-angle statistics (.PRN): 4. Estadísticas de ángulos (.PRN)
+            5. Destinations: 5. Destinos
+            6. The 3D view: 6. La vista 3D
+            7. The guided report: 7. El reporte guiado
+            Projects, saving and PDF: Proyectos, guardar y PDF
+            What to believe and what not (limits): Qué creerle y qué no (límites)
+            Glossary and FAQ: Glosario y preguntas frecuentes
+            Examples: Ejemplos
+            Flat ground (Junín): Terreno plano (Junín)
+            Hilly ground (San Luis): Terreno serrano (San Luis)
+            Coastal (Valparaíso): Costero (Valparaíso)
+            Technical background: Fundamentos técnicos
+            Overview: Resumen
+            1. The model: 1. El modelo
+            2. Ray method: 2. Método de rayos
+            3. Full-wave method: 3. Método de onda completa
+            4. Antenna models: 4. Modelos de antena
+            5. Ground and sea: 5. Suelo y mar
+            6. Figure of merit and .PRN: 6. Figura de mérito y .PRN
+            7. Validation: 7. Validación
+            8. Limits of validity: 8. Límites de validez
+            9. Architecture and API: 9. Arquitectura y API
+            10. References: 10. Referencias
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - tables
+  - def_list
+  - abbr
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.arithmatex: { generic: true }
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+extra_css:
+  - assets/extra.css
+
+nav:
+  - Home: index.md
+  - User guide:
+      - Getting started: guide/index.md
+      - Before you start: guide/before-you-start.md
+      - 1. Inventory your station: guide/inventory.md
+      - 2. Define the terrain: guide/terrain.md
+      - 3. Read the elevation pattern: guide/elevation-pattern.md
+      - 4. Arrival-angle statistics (.PRN): guide/prn-statistics.md
+      - 5. Destinations: guide/destinations.md
+      - 6. The 3D view: guide/3d-view.md
+      - 7. The guided report: guide/guided-report.md
+      - Projects, saving and PDF: guide/projects-and-pdf.md
+      - What to believe and what not (limits): guide/limits.md
+      - Glossary and FAQ: guide/glossary-faq.md
+      - Examples:
+          - Flat ground (Junín): guide/examples/flat.md
+          - Hilly ground (San Luis): guide/examples/hilly.md
+          - Coastal (Valparaíso): guide/examples/coastal.md
+  - Technical background:
+      - Overview: science/index.md
+      - 1. The model: science/model.md
+      - 2. Ray method: science/ray-method.md
+      - 3. Full-wave method: science/full-wave.md
+      - 4. Antenna models: science/antennas.md
+      - 5. Ground and sea: science/ground-and-sea.md
+      - 6. Figure of merit and .PRN: science/fom-and-prn.md
+      - 7. Validation: science/validation.md
+      - 8. Limits of validity: science/limits.md
+      - 9. Architecture and API: science/architecture.md
+      - 10. References: science/references.md
