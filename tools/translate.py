@@ -1,8 +1,8 @@
 """EN→ES translation driver for the manual.
 
-Walks every manual/**/*.en.md, decides with the hash cache which pages
-actually changed, and translates them to .es.md (rioplatense Spanish) with
-the provider chosen by environment variable. Unchanged pages are skipped.
+Walks every manual/**/*.en.md, decides with the hash cache which pages actually
+changed, and translates them to .es.md (rioplatense Spanish) with the provider
+chosen by environment variable. Unchanged pages are skipped.
 
 Usage:
     python tools/translate.py            # translate everything that changed
@@ -20,14 +20,10 @@ labels (tabs, buttons, fields) must match the T.es.* tables in index.html —
 check those by hand; the model gets the voice and the terms, not the full
 glossary.
 """
-from __future__ import annotations
-
-import json
-import os
 import sys
-import urllib.request
 from pathlib import Path
 
+import llm
 import translation_cache as tc
 
 REPO = Path(__file__).parent.parent
@@ -46,68 +42,12 @@ SYSTEM = (
     "Markdown traducido, sin comentarios ni encabezados extra."
 )
 
-MODELS = {
-    "deepseek": ("https://api.deepseek.com/chat/completions", "deepseek-chat"),
-    "openai": ("https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
-    "anthropic": ("https://api.anthropic.com/v1/messages", "claude-sonnet-4-5"),
-}
-
-KEY_VARS = {
-    "deepseek": "DEEPSEEK_API_KEY",
-    "openai": "OPENAI_API_KEY",
-    "anthropic": "ANTHROPIC_API_KEY",
-}
-
-
-def provider() -> str:
-    p = os.environ.get("LLM_PROVIDER", "deepseek").lower()
-    if p not in MODELS:
-        sys.exit(f"[translate] unknown LLM_PROVIDER '{p}' (deepseek|openai|anthropic)")
-    return p
-
 
 def translate(text: str) -> str:
-    prov = provider()
-    key = os.environ.get(KEY_VARS[prov], "")
-    if not key:
-        sys.exit(f"[translate] {KEY_VARS[prov]} is not set")
-    model = os.environ.get("LLM_MODEL", MODELS[prov][1])
-    endpoint = MODELS[prov][0]
-
-    if prov == "anthropic":
-        body = json.dumps({
-            "model": model, "max_tokens": 8192, "system": SYSTEM,
-            "messages": [{"role": "user", "content": text}],
-        }).encode()
-        req = urllib.request.Request(
-            endpoint, data=body,
-            headers={
-                "x-api-key": key,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=300) as r:
-            out = json.loads(r.read())
-        return out["content"][0]["text"]
-
-    body = json.dumps({
-        "model": model, "temperature": 0.2,
-        "messages": [
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": text},
-        ],
-    }).encode()
-    req = urllib.request.Request(
-        endpoint, data=body,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=300) as r:
-        out = json.loads(r.read())
-    return out["choices"][0]["message"]["content"]
+    return llm.chat(SYSTEM, text)
 
 
-def en_files() -> list[Path]:
+def en_files() -> list:
     return sorted(MANUAL.rglob("*.en.md"))
 
 
