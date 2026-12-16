@@ -29,9 +29,10 @@ with sync_playwright() as pw:
     set_antenna(pg, 'y2', '80', '23'); settle(pg); n1 = pg.inner_text('#patNote')
     T.ok('the note under the pattern says what a "Yagi" is, only with a Yagi', 'antena genérica de tamaño completo' in n1 and 'depende del diseño' in n1 and 'genérica' not in n0, n1[:160])
     add_antennas(pg, ['35']); settle(pg)
-    T.ok('two antennas under half a wavelength (80 m, 23 and 35 m): the line under the table', pg.is_visible('#cmpLow') and '1,7 dB con dipolos' in pg.inner_text('#cmpLow'), pg.inner_text('#cmpLow'))
+    pg.click('#cmpHq'); pg.wait_for_timeout(300); box = pg.inner_text('#helpB'); pg.click('#helpX')
+    T.ok('two antennas under half a wavelength (80 m, 23 and 35 m): the "?" of the table is lit and its box says it', 'warn' in pg.get_attribute('#cmpHq', 'class') and '1,7 dB con dipolos' in box, box)
     set_antenna(pg, 'y2', '20', '23'); settle(pg)
-    T.ok('the same heights on 20 m, more than half a wavelength: no line', not pg.is_visible('#cmpLow'))
+    T.ok('the same heights on 20 m, more than half a wavelength: not lit', not pg.is_visible('#cmpHq') or 'warn' not in (pg.get_attribute('#cmpHq', 'class') or ''))
     # sweep: the line shows when a recommended height is under half a wavelength
     tab(pg, 'dest', 800); pg.set_input_files('#dFileIn', [NEAR, FAR]); pg.wait_for_timeout(800)
     pg.evaluate("() => { S.sweep.bands = ['80']; S.sweep.h0 = 10; S.sweep.h1 = 40; S.sweep.hs = 5; }"); tab(pg, 'terrain', 300); tab(pg, 'dest', 500)

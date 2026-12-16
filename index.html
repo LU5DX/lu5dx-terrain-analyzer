@@ -172,12 +172,19 @@ td input[type=number] { width: 76px; }
 .ctl label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
 .ctl select { width: auto; min-width: 150px; } .ctl input[type=number] { width: 92px; }
 #elMore { display: grid; gap: 8px; } #elMore:empty { display: none; }
-.pattop { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; justify-content: space-between; }
-.antrows { display: grid; gap: 10px; flex: 1 1 520px; min-width: 0; }
-.mini { display: grid; gap: 6px; justify-items: center; }
-canvas#mini { width: 150px; height: 150px; cursor: crosshair; touch-action: none; }
+.pathead { display: flex; gap: 10px 20px; align-items: flex-start; justify-content: space-between; } .patheadL { flex: 1 1 0; min-width: 0; display: grid; gap: 10px; } .patheadL > * { margin: 0; } .patheadL { align-content: space-between; align-self: stretch; } .optline { display: flex; flex-wrap: wrap; gap: 6px 30px; align-items: center; } .optline label { display: inline-flex; align-items: center; margin: 0; }
+.antrows { display: grid; gap: 8px; min-width: 0; margin-top: 4px; }
+.mini { display: flex; gap: 8px; align-items: center; flex: none; } .mini .minirow { flex-direction: column; gap: 5px; }
+@media (max-width: 760px) { .pathead { flex-wrap: wrap; } .patheadL { flex-basis: 100%; } }
+.foldhead { display: flex; align-items: center; gap: 12px; margin-top: 12px; min-height: 26px; } .foldbtn { display: inline-flex; align-items: center; gap: 7px; padding: 2px 8px 2px 0; border: 0; background: none; cursor: pointer; font: 600 12.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } .foldbtn:hover { color: var(--ink); }
+.foldbtn i { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: 0 3px 3px 2px; transition: transform .12s; } .foldbtn[aria-expanded=false] i { transform: rotate(-45deg); margin-bottom: 0; }
+#antSum { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--ink); } #antSum span { white-space: nowrap; } #antSum span.off { color: var(--muted); text-decoration: line-through; } #antSum .sw { margin-right: 5px; }
+.arow .anum { width: 30px; height: 34px; display: inline-flex; align-items: center; font: 600 13px var(--mono); color: var(--muted); } .arow.opts { margin-top: 4px; } .arow.opts .addbox { margin: 0 0 0 auto; align-items: center; }
+#elMore .arow label > span:not(.own) { display: none; }      /* the headings are those of the first row; a row says its own only where it differs */
+#cmpHq.warn { color: var(--warn); border-color: var(--warn); } #cmpWrap .foldhead { margin-bottom: 4px; }
+canvas#mini { width: 112px; height: 112px; cursor: crosshair; touch-action: none; }
 .minirow { display: flex; gap: 8px; align-items: center; font: 600 14px var(--mono); } .minirow b { min-width: 46px; text-align: center; }
-.arow label.c1 { width: 190px; } .arow label.c1 select { width: 100%; min-width: 0; } .arow label.c6 { width: 120px; } .arow label.c6 select { width: 100%; min-width: 0; } .arow label.c2 { width: 118px; } .arow label.c2 span { white-space: nowrap; } .arow label.stk { width: 58px; } .arow label.c5 { width: 76px; } .arow label.c5 input { width: 70px; }
+.arow { column-gap: 12px; } .arow label.c1 { width: 178px; } .arow label.c1 select { width: 100%; min-width: 0; } .arow label.c6 { width: 132px; } .arow label.c6 select { width: 100%; min-width: 0; } .arow label.c2 { width: 104px; } .arow label.c2 span { white-space: nowrap; } .arow label.stk { width: 58px; } .arow label.c5 { width: 76px; } .arow label.c5 input { width: 70px; }
 .twpick { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; } .twpick #cmpTwList { display: contents; }
 label.inline { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; } label.inline input { width: 16px; height: 16px; accent-color: var(--accent); }
 #cmpTable tr.dim td { opacity: .5; }
@@ -462,44 +469,49 @@ footer a { color: var(--accent); }
 
   <section class="card">
     <div class="head"><h2 data-i="hPat"></h2><span class="small muted" id="patStatus" role="status"></span></div>
+    <div class="pathead"><div class="patheadL">
     <div class="twpick bandrow"><span class="small muted" data-i="pBandSet"></span><span class="seg bands" id="elBands" role="radiogroup"></span><button class="btn x" id="setBring" type="button" data-i="setBring"></button><button class="btn x" id="setTake" type="button"></button><span class="small muted" id="setState" role="status"></span></div>
     <p class="note aoabar" id="aoaBar" hidden></p>
-    <div class="pattop">
-    <div class="antrows">
+    <div class="foldhead"><button class="foldbtn" id="antFoldBtn" type="button" aria-expanded="true" aria-controls="antBody"><i></i><span data-i="foldAnt"></span></button><span class="small" id="antSum" hidden></span></div>
+    </div>
+    <div class="mini"><div class="minirow"><button class="btn x" id="azDn" type="button" aria-label="-1°">−</button><b id="miniAz"></b><button class="btn x" id="azUp" type="button" aria-label="+1°">+</button></div><canvas id="mini" role="img" aria-label="Azimuth"></canvas></div>
+    </div>
+    <div class="antrows" id="antBody">
     <div class="ctl arow">
-      <label class="c1"><span><i class="sw" style="background:var(--hot)"></i><span data-i="pAnt"></span> 1</span><select id="elType"></select></label>
+      <span class="anum"><i class="sw" style="background:var(--hot)"></i>1</span>
+      <label class="c1"><span data-i="pAnt"></span><select id="elType"></select></label>
       <label class="c6"><span data-i="pTower"></span><select id="elTw"></select></label>
       <label class="c2"><span id="elHLab"></span><input type="number" id="elH" min="1" max="300" step="0.5"></label>
       <label class="stk"><span data-i="pShow"></span><input type="checkbox" id="elShow"></label>
       <label class="stk"><span data-i="pStack"></span><input type="checkbox" id="elSt"></label>
       <label class="c5"><span data-i="pPhase"></span><input type="number" id="elPh" min="0" max="180" step="5"></label>
       <span class="c4"><button class="btn" id="elDel1" type="button" data-i="elDel"></button></span>
+    </div>
+    <div id="elMore"></div>
+    <div class="ctl arow opts">
       <label hidden><span data-i="pBand"></span><select id="elBand"></select></label>
       <label><span data-i="pTol"></span><select id="elTol"></select></label>
       <label><span data-i="pMeth"></span><select id="elMeth"></select></label>
       <label><span data-i="pAoa"></span><span class="btnrow"><button class="btn" id="aoaLoad" type="button" data-i="aoaLoad"></button><button class="btn" id="aoaClr" type="button" data-i="aoaClr" hidden></button></span></label>
       <input type="file" id="aoaFile" multiple accept=".prn,.PRN,.txt,text/plain" hidden>
+      <span class="btnrow addbox"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><button class="hq" type="button" data-help="stack">?</button></span>
     </div>
-    <div id="elMore"></div>
-    <div class="btnrow"><button class="btn" id="elAdd" type="button" data-i="elAdd"></button><span class="small muted" data-i="elAddHint"></span><button class="hq" type="button" data-help="stack">?</button></div>
-    <label class="inline"><input type="checkbox" id="elOop"><span data-i="pOop"></span></label>
-    <label class="inline" style="display:flex;margin-top:6px"><input type="checkbox" id="elCurv"><span data-i="pCurv"></span><button class="hq" type="button" data-help="curv">?</button></label>
+    <div class="optline"><label class="inline"><input type="checkbox" id="elCurv"><span data-i="pCurv"></span><button class="hq" type="button" data-help="curv">?</button></label>
+    <label class="inline"><input type="checkbox" id="elOop"><span data-i="pOop"></span></label></div>
     <p id="gndPB" hidden></p>
     <p class="small muted" id="stInfo"></p>
+    </div>
     <p class="small" id="stWarn" style="color:var(--warn)" hidden></p>
     <p class="small" id="backWarn" style="color:var(--warn)" hidden></p>
-    </div>
-    <div class="mini"><canvas id="mini" role="img" aria-label="Azimuth"></canvas><div class="minirow"><button class="btn x" id="azDn" type="button" aria-label="-1°">−</button><b id="miniAz"></b><button class="btn x" id="azUp" type="button" aria-label="+1°">+</button></div></div>
-    </div>
     <p class="small muted" id="aoaInfo"></p>
-    <div class="tiles">
+    <div class="tiles" id="patTiles">
       <div class="tile"><span data-i="tPk"></span><b id="vPk">—</b><small id="vPkS"></small></div>
       <div class="tile"><span data-i="tPkFlat"></span><b id="vPkF">—</b><small id="vPkFS"></small></div>
       <div class="tile"><span data-i="tLow"></span><b id="vLow">—</b><small data-i="tLowS"></small></div>
       <div class="tile"><span data-i="tVert"></span><b id="vVert">—</b><small data-i="tVertS"></small></div>
       <div class="tile"><span data-i="tFom" id="tFomLab"></span><b id="vFom">—</b><small id="vFomS"></small></div>
     </div>
-    <div class="scroll" id="cmpWrap" hidden><table id="cmpTable"></table><p class="small muted" id="cmpNote" data-i="cmpNote" hidden></p><p class="small muted" id="cmpLow" hidden></p></div>
+    <div id="cmpWrap" hidden><div class="foldhead"><button class="foldbtn" id="cmpFoldBtn" type="button" aria-expanded="true" aria-controls="cmpBody"><i></i><span data-i="foldCmp"></span></button><button class="hq" id="cmpHq" type="button" data-help="cmp">?</button></div><div class="scroll" id="cmpBody"><table id="cmpTable"></table></div><div hidden><p id="cmpNote" data-i="cmpNote" hidden></p><p id="cmpLow" hidden></p></div></div>
     <div class="viewrow"><label class="inline spread"><input type="checkbox" id="patSpread" checked> <span data-i="patSpread"></span></label><label><span data-i="patTop"></span><select id="patTop"></select></label></div>
     <div class="sheet"><svg id="pchart" viewBox="0 0 900 300" width="100%" role="img" aria-label="Elevation pattern"></svg></div>
     <div class="legend" id="lgAnts" hidden></div>
@@ -979,7 +991,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     rHor: (a, d) => `El horizonte, visto desde 20 m sobre el suelo, queda a ${a}° por un obstáculo a ${d} km: los ángulos por debajo quedan tapados.`, rHorPct: l => ` Del total de aperturas, esos ángulos son: ${l}.`, rHorFree: 'No hay obstáculos por encima del horizontal en este azimut: los ángulos bajos salen libres.',
     rVsFlat: l => `Respecto de un terreno plano, con la antena a la altura recomendada: ${l}.`, rIn: (v, b) => `${v} en ${b} m`, rBands: '3. Por banda', rAnt: a => `4. Antenas comparadas (${a})`, rAntP: 'Lo que está cargado en el diagrama de elevación del tab Terreno en este momento.',
     rLim: 'Límites del cálculo', rLimP: 'Perfil del terreno sobre una sola línea por azimut (no hay efectos laterales), con datos de unos 30 m de resolución; árboles y construcciones no figuran. Onda completa sobre suelo real (el elegido para el lugar, y mar donde lo hay), solo terreno hacia adelante; error típico de menos de 0,5 dB contra una solución de referencia en los ángulos que llevan potencia, mayor dentro de los nulos. Los modelos de antena son genéricos. Por debajo de 2° los valores no son confiables. Las estadísticas de ángulos son las de los archivos .PRN de N6BV (ARRL). Tomalo como una guía para decidir, no como una medición.',
-    popOut: 'Pantalla completa', popIn: 'Volver (Esc)', outOpen: 'Abrir en otra ventana', outBack: 'Devolver a la ventana principal', outBlocked: 'El navegador bloqueó la ventana nueva: permití las ventanas emergentes para esta página.',
+    popOut: 'Pantalla completa', popIn: 'Volver (Esc)', foldAnt: 'Antenas', foldCmp: 'Comparación', foldOpen: 'Mostrar', foldShut: 'Ocultar', outOpen: 'Abrir en otra ventana', outBack: 'Devolver a la ventana principal', outBlocked: 'El navegador bloqueó la ventana nueva: permití las ventanas emergentes para esta página.',
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre de la pestaña Estación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', pGnd: 'Suelo del lugar:', gnd_city: 'Urbano o industrial', gnd_sand: 'Arenoso, seco', gnd_rock: 'Rocoso, serrano', gnd_avg: 'Promedio (pastoril, arcilla)', gnd_marsh: 'Húmedo, bajo, arbolado', gnd_farm: 'Agrícola, lomas bajas', gnd_rich: 'Agrícola muy fértil', gnd_custom: 'Personalizado',
     pGndNote: 'Vale para toda la tierra del perfil; el mar se detecta solo. Para antenas horizontales casi no cambia los ángulos útiles (décimas de dB; cambia la profundidad de los nulos). Para verticales y 4 Square pesa mucho: unos 9 dB a 5° entre el suelo más pobre y el agrícola muy fértil. No hay un mapa mundial de estas constantes para HF: el atlas de la UIT (P.832) y el mapa M3 de la FCC son de onda media y sirven solo de orientación. Si no sabés, dejá "Promedio".',
@@ -1075,7 +1087,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     rHor: (a, d) => `The horizon, seen from 20 m above the ground, is at ${a}° because of an obstacle ${d} km away: the angles below it are blocked.`, rHorPct: l => ` Out of all openings, those angles are: ${l}.`, rHorFree: 'Nothing rises above the horizontal on this azimuth: low angles leave freely.',
     rVsFlat: l => `Against flat ground, with the antenna at the recommended height: ${l}.`, rIn: (v, b) => `${v} on ${b} m`, rBands: '3. By band', rAnt: a => `4. Antennas compared (${a})`, rAntP: 'What is loaded in the elevation pattern of the Terrain tab right now.',
     rLim: 'Limits of the calculation', rLimP: 'Terrain profile along a single line per azimuth (no sideways effects), from data of about 30 m resolution; trees and buildings are not in it. Full wave over real ground (the one chosen for the site, and sea where there is any), forward terrain only; typical error under 0.5 dB against a reference solution at the angles that carry power, larger inside the nulls. Antenna models are generic. Below 2° the values are not reliable. Angle statistics are those of the N6BV (ARRL) .PRN files. Take it as a guide for deciding, not as a measurement.',
-    popOut: 'Full screen', popIn: 'Back (Esc)', outOpen: 'Open in another window', outBack: 'Back to the main window', outBlocked: 'The browser blocked the new window: allow pop-ups for this page.',
+    popOut: 'Full screen', popIn: 'Back (Esc)', foldAnt: 'Antennas', foldCmp: 'Comparison', foldOpen: 'Show', foldShut: 'Hide', outOpen: 'Open in another window', outBack: 'Back to the main window', outBlocked: 'The browser blocked the new window: allow pop-ups for this page.',
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Station tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', pGnd: 'Ground at the site:', gnd_city: 'Urban or industrial', gnd_sand: 'Sandy, dry', gnd_rock: 'Rocky, hilly', gnd_avg: 'Average (pastoral, clay)', gnd_marsh: 'Wet, low, wooded', gnd_farm: 'Farmland, low hills', gnd_rich: 'Very rich farmland', gnd_custom: 'Custom',
     pGndNote: 'It applies to all the land of the profile; the sea is found on its own. For horizontal antennas it hardly changes the useful angles (tenths of a dB; it changes how deep the nulls are). For verticals and the 4 Square it matters a lot: about 9 dB at 5° between the poorest ground and very rich farmland. There is no world map of these constants for HF: the ITU atlas (P.832) and the FCC M3 map are for medium wave and are only a guide. If in doubt, leave "Average".',
@@ -1640,10 +1652,19 @@ function aoaBar() {
   bar.classList.toggle('off', D.az != null && !on); bar.replaceChildren(...bits);
 }
 // the long explanations, in a box
-const HELP = { gnd: () => [t('gSoil'), [t('pGndNote'), $('gndPB').textContent]], curv: () => [t('pCurv'), [t('pCurvHelp')]], stack: () => [t('hqStack'), [t('stNeed'), t('twNote'), t('elAddHint')]] };
+const HELP = { gnd: () => [t('gSoil'), [t('pGndNote'), $('gndPB').textContent]], curv: () => [t('pCurv'), [t('pCurvHelp')]], stack: () => [t('hqStack'), [t('stNeed'), t('twNote'), t('elAddHint')]], cmp: () => [t('foldCmp'), [!$('cmpLow').hidden && $('cmpLow').textContent, !$('cmpNote').hidden && $('cmpNote').textContent]] };
 function helpOpen(key) { const h = HELP[key] && HELP[key](); if (!h) return; $('helpT').textContent = h[0]; $('helpB').replaceChildren(...h[1].filter(Boolean).map(x => mk('p', null, x))); const d = $('helpDlg'); d.dataset.key = key; if (!d.open) d.showModal(); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-help]'); if (b) { e.preventDefault(); helpOpen(b.dataset.help); } });
 $('helpX').addEventListener('click', () => $('helpDlg').close()); $('helpDlg').addEventListener('click', e => { if (e.target === $('helpDlg')) $('helpDlg').close(); });
+// The parts of the elevation pattern card that fold: where the antennas are set, and the table that compares them. Folded, the
+// antennas are one line that says what there is. The page remembers how each one was left.
+const FOLD = (() => { try { return JSON.parse(localStorage.getItem('ta-fold')) || {}; } catch (e) { return {}; } })();
+function foldShow() {
+  for (const [k, btn, body] of [['ant', 'antFoldBtn', 'antBody'], ['cmp', 'cmpFoldBtn', 'cmpBody']]) { const shut = !!FOLD[k]; $(btn).setAttribute('aria-expanded', String(!shut)); $(btn).title = t(shut ? 'foldOpen' : 'foldShut'); $(body).hidden = shut; }
+  $('antSum').hidden = !FOLD.ant;
+  $('antSum').replaceChildren(...(FOLD.ant ? antList().map((A, i) => { const x = mk('span', A.hide ? 'off' : null), sw = mk('i', 'sw'); sw.style.background = ACOL[i]; x.append(sw, (i + 1) + ' · ' + t('el_' + A.type) + (A.type === 'vg' ? '' : ' · ' + fmt(A.h, 1) + ' m') + (A.st && canStack(A) ? ' · ' + t('pStack').toLowerCase() : '')); return x; }) : []));
+}
+for (const [k, btn] of [['ant', 'antFoldBtn'], ['cmp', 'cmpFoldBtn']]) $(btn).addEventListener('click', () => { FOLD[k] = !FOLD[k]; try { localStorage.setItem('ta-fold', JSON.stringify(FOLD)); } catch (e) {} foldShow(); });
 function patControls() {
   $('elType').replaceChildren(...EL.map(k => new Option(t('el_' + k), k))); $('elType').value = S.ant.type;
   $('elBand').replaceChildren(...Object.keys(BANDS).sort((a, b) => b - a).map(b => new Option(b + ' m', b))); $('elBand').value = S.ant.band; bandButtons();
@@ -1668,21 +1689,22 @@ function patControls() {
   drawMini();
   $('elMore').replaceChildren(...S.more.map((A, k) => {
     const row = mk('div', 'ctl arow'), l1 = mk('label', 'c1'), s1 = mk('span'), sw = mk('i', 'sw'), sel = mk('select'), l2 = mk('label', 'c2'), inp = mk('input'), del = mk('button', 'btn', t('elDel'));
-    sw.style.background = ACOL[k + 1]; s1.append(sw, t('pAnt') + ' ' + (k + 2)); sel.append(...EL.map(x => new Option(t('el_' + x), x))); sel.value = A.type; l1.append(s1, sel);
+    const num = mk('span', 'anum'); sw.style.background = ACOL[k + 1]; num.append(sw, String(k + 2)); s1.append(t('pAnt') + ' ' + (k + 2)); sel.append(...EL.map(x => new Option(t('el_' + x), x))); sel.value = A.type; l1.append(s1, sel);
     inp.type = 'number'; inp.min = 1; inp.max = isVE(A.type) ? VE_MAX : H_MAX; inp.step = 0.5; inp.value = isVE(A.type) ? Math.min(VE_MAX, A.h) : A.h; inp.disabled = A.type === 'vg';
-    l2.append(mk('span', null, t(A.type === 'vg' ? 'pHNone' : isVE(A.type) ? 'pHBase' : 'pH')), inp); del.type = 'button';
+    { const lab = t(A.type === 'vg' ? 'pHNone' : isVE(A.type) ? 'pHBase' : 'pH'); l2.append(mk('span', lab !== $('elHLab').textContent ? 'own' : null, lab), inp); inp.setAttribute('aria-label', lab + ' · ' + t('pAnt') + ' ' + (k + 2)); } del.type = 'button';
     const done = () => { patControls(); computePattern(); saveProject(); };
     sel.addEventListener('change', () => { A.type = sel.value; done(); });
     inp.addEventListener('change', () => { A.h = Math.min(isVE(A.type) ? VE_MAX : H_MAX, Math.max(1, +inp.value || 15)); done(); });
     del.addEventListener('click', () => { S.more.splice(k, 1); done(); });
     const l3 = mk('label', 'stk'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!A.st && canStack(A); cb.disabled = !canStack(A); l3.append(mk('span', null, t('pStack')), cb);
     cb.addEventListener('change', () => { A.st = cb.checked; done(); });
-    const l0 = mk('label', 'stk'), sh = mk('input'); sh.type = 'checkbox'; sh.checked = !A.hide; l0.append(mk('span', null, t('pShow')), sh); sh.addEventListener('change', () => { A.hide = !sh.checked; renderPattern(); saveProject(); });
+    const l0 = mk('label', 'stk'), sh = mk('input'); sh.type = 'checkbox'; sh.checked = !A.hide; l0.append(mk('span', null, t('pShow')), sh); sh.addEventListener('change', () => { A.hide = !sh.checked; renderPattern(); saveProject(); foldShow(); });
     const l5 = mk('label', 'c5'), ph = mk('input'); ph.type = 'number'; ph.min = 0; ph.max = 180; ph.step = 5; ph.value = A.ph || 0; ph.disabled = !(A.st && canStack(A)); l5.append(mk('span', null, t('pPhase')), ph);
     ph.addEventListener('change', () => { A.ph = Math.round(Math.min(180, Math.max(0, +ph.value || 0))); done(); });
     const l6 = mk('label', 'c6'), ts = mk('select'); ts.append(...twOpts()); ts.value = twId(A); l6.append(mk('span', null, t('pTower')), ts); ts.addEventListener('change', () => { A.tw = ts.value; done(); });
-    const c4 = mk('span', 'c4'); c4.append(del); row.append(l1, l6, l2, l0, l3, l5, c4); return row;
+    const c4 = mk('span', 'c4'); c4.append(del); row.append(num, l1, l6, l2, l0, l3, l5, c4); return row;
   }));
+  foldShow();
   $('elAdd').hidden = S.more.length >= 5;
   $('aoaClr').hidden = !S.aoa;
   aoaBar();
@@ -1799,7 +1821,7 @@ function renderPattern() {
   if (stk) svg.append(el('path', { d: path(cv(stk)), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }));
   if (stk && stk.oop) svg.append(el('path', { d: path(cv(stk.oop)), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-dasharray': '9 5' }));
   // several antennas: a table that compares them, and a legend with each one
-  $('cmpWrap').hidden = !multi; $('lgAnts').hidden = !multi; $('lgOne').hidden = multi; $('lgAnts').replaceChildren(); $('cmpTable').replaceChildren();
+  $('cmpWrap').hidden = !multi; $('patTiles').hidden = multi; $('lgAnts').hidden = !multi; $('lgOne').hidden = multi; $('lgAnts').replaceChildren(); $('cmpTable').replaceChildren();
   $$('[data-i="lgFlat"]')[0].parentElement.hidden = multi;
   if (multi) {
     const line = q => { const i = pk(q.real90); let a1 = 0, a2 = 0; PANG.forEach((a, j) => { if (a >= 2 && a <= 12) { a1 += 10 ** (q.real[j] / 10); a2 += 10 ** (q.flat[j] / 10); } });
@@ -1813,7 +1835,7 @@ function renderPattern() {
         let won = false; for (const r of rows) { const v = r.q.real90[a * 4 - 1]; if (v >= top1 - 1) r.near += w; if (!won && v >= top1 - 1e-9) { r.best += w; won = true; } } }
       for (const r of rows) { r.best = tot ? 100 * r.best / tot : null; r.near = tot ? 100 * r.near / tot : null; } }
     const haveFom = rows.some(r => r.fom != null), bestF = haveFom ? Math.max(...rows.map(r => (r.fom == null ? -99 : r.fom))) : 0, bestP = Math.max(...rows.map(r => r.q.real90[r.i]));
-    const hfCol = haveFom && rows.some(r => fomDiff(r.fom, r.fomH)); $('cmpNote').hidden = !haveFom; $('cmpNote').textContent = t('cmpNote') + ' ' + t(hfCol ? 'fomTwo' : 'fomSame'); $('cmpLow').hidden = !pat.all.some(q => lowAnt(q.ant.type, S.ant.band, q.ant.h)); $('cmpLow').textContent = t('lowCmp'); const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
+    const hfCol = haveFom && rows.some(r => fomDiff(r.fom, r.fomH)); $('cmpNote').hidden = !haveFom; $('cmpNote').textContent = t('cmpNote') + ' ' + t(hfCol ? 'fomTwo' : 'fomSame'); $('cmpLow').hidden = !pat.all.some(q => lowAnt(q.ant.type, S.ant.band, q.ant.h)); $('cmpLow').textContent = t('lowCmp'); $('cmpHq').hidden = $('cmpNote').hidden && $('cmpLow').hidden; $('cmpHq').classList.toggle('warn', !$('cmpLow').hidden); const anyTw = pat.all.some(q => q.ant.tw), twLab = id => { const T = towers().find(a => a.id === id); return T ? twName(T) : t('twSite'); };
     // short headers, each explained on hover; heights also in wavelengths, and for a stack the spacing to the antenna below
     const lamT = elLam(), sIdx = stk ? stk.idx.slice().sort((a, b) => elHeight(pat.all[a].ant) - elHeight(pat.all[b].ant)) : [], sepOf = i => { const k = sIdx.indexOf(i); return k > 0 ? (elHeight(pat.all[i].ant) - elHeight(pat.all[sIdx[k - 1]].ant)) / lamT : null; }, sMid = sIdx.length ? (elHeight(pat.all[sIdx[0]].ant) + elHeight(pat.all[sIdx[sIdx.length - 1]].ant)) / 2 / lamT : null;
     thead($('cmpTable'), [[t('cAnt')], ...(anyTw ? [[t('cTw')]] : []), [t('cH'), 'n hr'], [t('ctHL'), 'n', t('ttHL')], ...(stk ? [[t('ctSep'), 'n', t('ttSep')]] : []), [t('ctPk'), 'n', t('ttPk')], [t('ctLow'), 'n', t('ttLow')], ...(haveFom ? [[t('ctFom'), 'n', t('ttFom') + ' ' + t('fomTip')], ...(hfCol ? [[t('ctFomH'), 'n', t('ttFomH')]] : []), [t('ctVs'), 'n', t('ttVs')], [t('ctFomF'), 'n', t('ttFomF') + ' ' + t('fomTip')], [t('ctEff'), 'n', t('effTip')], [t('ctWin'), 'n', t('ttWin')], [t('ctNear'), 'n', t('ttNear')]] : [])]); const tb = $('cmpTable').createTBody();
@@ -2924,7 +2946,7 @@ function drawRose() {
   drawScale(); roseZoomInfo(); drawMini();
 }
 // small copy of the 360 degree view beside the elevation pattern, to turn the antenna without scrolling up
-function drawMini() { drawMiniOn('mini', 'miniAz', 150); if (!$('tab3d').hidden) drawMiniOn('mini3', 'miniAz3', 120); }
+function drawMini() { drawMiniOn('mini', 'miniAz', 112); if (!$('tab3d').hidden) drawMiniOn('mini3', 'miniAz3', 120); }
 function drawMiniOn(cvId, lblId, size) {
   const cv = $(cvId); if (!cv) return; const dpr = window.devicePixelRatio || 1, px = Math.round(size * dpr); if (cv.width !== px) cv.width = cv.height = px;
   const g = cv.getContext('2d'), c = size / 2, R = c - 13, ink = cssRGB('--ink').join(','); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(dpr, 0, 0, dpr, 0, 0);
