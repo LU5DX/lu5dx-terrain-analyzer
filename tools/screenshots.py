@@ -101,6 +101,13 @@ def _add_ground(pg, kind):
     pg.wait_for_timeout(1200)
 
 
+def _lobe(pg, **kw):
+    """Turns the 3D lobe on and waits for it to compute (first pass, then refine)."""
+    harness.tab(pg, "v3", wait=1500)
+    pg.click("#v3LobeBtn")
+    pg.wait_for_timeout(kw.get("wait", 45000))
+
+
 # ---------------------------------------------------------------------------
 # Declarative capture list. Each entry: what site, what state, what tab, what
 # card (element) to capture. `sel` is a card container; the screenshots are
@@ -131,6 +138,10 @@ SHOTS = [
     {"name": "v3-coastal", "site": "coastal", "tab": "v3",
      "setup": [("antenna", dict(kind="y3", band="20", height="20"))], "wait": 6000,
      "sel": "#tab3d > section.card"},
+    {"name": "v3-lobe-coastal", "site": "coastal", "tab": "v3",
+     "setup": [("antenna", dict(kind="y3", band="20", height="20")),
+               ("lobe", dict(wait=45000))],
+     "sel": "#tab3d > section.card"},
     # Station tab (the inventory: lot, towers, antennas). Option values are the
     # bare keys ('tw', 'vg', ...); the label is t('ty_' + key).
     {"name": "plan-map-coastal", "site": "coastal", "tab": "plan",
@@ -148,6 +159,7 @@ ACTIONS = {
     "antenna": lambda pg, **kw: harness.set_antenna(pg, **kw),
     "add_antennas": lambda pg, **kw: harness.add_antennas(pg, kw["heights"]),
     "ground": lambda pg, **kw: _add_ground(pg, kw["kind"]),
+    "lobe": lambda pg, **kw: _lobe(pg, **kw),
 }
 
 

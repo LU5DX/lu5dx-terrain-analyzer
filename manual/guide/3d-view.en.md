@@ -4,21 +4,27 @@ The Terrain tab shows one azimuth at a time. The 3D tab shows the antenna in all
 
 ## What you see
 
-**Terrain in 3D** draws the ground around the site as a bowl, and the antenna on top. The **3D lobe** wraps the
-elevation pattern around the antenna for every bearing, so you see where the signal actually goes.
+**Terrain in 3D** draws the ground around the site as a bowl, with the antenna on top. Drag to rotate, the wheel to
+zoom.
 
-Press **3D lobe** to turn the lobe on. Drag to rotate the view, the wheel to zoom.
+<figure markdown="span">
+  ![The terrain in 3D over the coastal example](../assets/screenshots/en/v3-coastal.png)
+  <figcaption>Terrain in 3D: the ground around the site. v0.91.</figcaption>
+</figure>
+
+Press **3D lobe** to wrap the elevation pattern around the antenna for every bearing, so you see where the signal
+actually goes.
+
+<figure markdown="span">
+  ![The 3D lobe over the coastal example](../assets/screenshots/en/v3-lobe-coastal.png)
+  <figcaption>The 3D lobe, with the unrolled chart and the table on the right. v0.91.</figcaption>
+</figure>
 
 ## The unrolled lobe
 
 The chart on the side is the **View of the unrolled lobe**: the gain at every bearing and every elevation angle, laid
 out flat. Each row is the antenna aimed at that bearing — the peak gain over the real ground, and the angle where it
 happens.
-
-<figure markdown="span">
-  ![The 3D lobe over the coastal example](../assets/screenshots/en/v3-coastal.png)
-  <figcaption>The 3D lobe, coastal example. v0.91.</figcaption>
-</figure>
 
 ## What to look at
 

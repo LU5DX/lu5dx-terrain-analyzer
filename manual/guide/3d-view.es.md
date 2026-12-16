@@ -4,21 +4,27 @@ La pestaña Terreno muestra un azimut por vez. La pestaña 3D muestra la antena 
 
 ## Qué ves
 
-**Terreno en 3D** dibuja el suelo alrededor del sitio como un cuenco, con la antena arriba. El **Lóbulo 3D** envuelve el
-diagrama de elevación alrededor de la antena para cada rumbo, así que ves adónde va la señal de verdad.
+**Terreno en 3D** dibuja el suelo alrededor del sitio como un cuenco, con la antena arriba. Arrastrá para girar, la
+ruedita para acercar.
 
-Tocá **Lóbulo 3D** para encenderlo. Arrastrá para girar la vista, la ruedita para acercar.
+<figure markdown="span">
+  ![El terreno en 3D sobre el ejemplo costero](../assets/screenshots/es/v3-coastal.png)
+  <figcaption>Terreno en 3D: el suelo alrededor del sitio. v0.91.</figcaption>
+</figure>
+
+Tocá **Lóbulo 3D** para envolver el diagrama de elevación alrededor de la antena en cada rumbo, así que ves adónde va la
+señal de verdad.
+
+<figure markdown="span">
+  ![El lóbulo 3D sobre el ejemplo costero](../assets/screenshots/es/v3-lobe-coastal.png)
+  <figcaption>El lóbulo 3D, con el gráfico desenrollado y la tabla a la derecha. v0.91.</figcaption>
+</figure>
 
 ## El lóbulo desenrollado
 
 El gráfico del costado es la **Vista del lóbulo desenrollado**: la ganancia en cada rumbo y cada ángulo de elevación,
 extendida en plano. Cada fila es la antena apuntada a ese rumbo — la ganancia máxima sobre el suelo real, y el ángulo
 donde ocurre.
-
-<figure markdown="span">
-  ![El lóbulo 3D sobre el ejemplo costero](../assets/screenshots/es/v3-coastal.png)
-  <figcaption>El lóbulo 3D, ejemplo costero. v0.91.</figcaption>
-</figure>
 
 ## Qué mirar
 
