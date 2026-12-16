@@ -16,10 +16,11 @@ Provider and key, from the environment (no code changes):
     LLM_MODEL=<id>          # optional model override
 
 The translation is the model's redaction: review it before publishing. UI
-labels (tabs, buttons, fields) must match the T.es.* tables in index.html —
-check those by hand; the model gets the voice and the terms, not the full
-glossary.
+labels (tabs, buttons, fields) come from tools/state/texts.json (the T.es.*
+tables in index.html) and are handed to the model verbatim, so they are kept
+exact.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -43,8 +44,39 @@ SYSTEM = (
 )
 
 
+def glossary() -> str:
+    """The exact English→Spanish UI labels from index.html, as a compact list.
+
+    The manual refers to buttons, tabs, fields and warnings by the name the app
+    shows. Those names must never be invented or re-translated by the model, so
+    we hand them over verbatim. Returns '' if the text map is not available.
+    """
+    try:
+        data = json.loads((REPO / "tools" / "state" / "texts.json").read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    en, es = data.get("en", {}), data.get("es", {})
+    pairs, seen = [], set()
+    for k in en:
+        e, s = en[k], es.get(k)
+        if isinstance(e, str) and isinstance(s, str) and 1 <= len(e) <= 60 and e != s:
+            if e not in seen:
+                seen.add(e)
+                pairs.append(f"{e} → {s}")
+    return "\n".join(pairs)
+
+
 def translate(text: str) -> str:
-    return llm.chat(SYSTEM, text)
+    g = glossary()
+    sys_prompt = SYSTEM
+    if g:
+        sys_prompt += (
+            "\n\nEtiquetas de la interfaz (inglés → español EXACTO). Si el texto "
+            "menciona un botón, pestaña, campo o aviso de la interfaz, usá el "
+            "nombre español exacto de esta lista. Nunca lo traduzcas ni lo "
+            "inventes:\n" + g
+        )
+    return llm.chat(sys_prompt, text)
 
 
 def en_files() -> list:
