@@ -25,3 +25,7 @@ con **Exportar**.
 
 El reporte guiado se abre con **Imprimir / guardar PDF**, que se lo pasa a tu navegador para imprimir o guardar. Esa es la
 versión para conservar o para mandar.
+
+## El manual
+
+El botón **Docs** del encabezado abre este manual en una pestaña nueva. Sigue el idioma que elegiste: inglés o español.

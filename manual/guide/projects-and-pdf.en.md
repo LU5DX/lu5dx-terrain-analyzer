@@ -24,3 +24,8 @@ Other browsers cannot write to a file: the project stays in the browser, and you
 
 The guided report opens with **Print / save PDF**, which hands it to your browser to print or save. That is the version
 to keep or to send.
+
+## The manual
+
+The **Docs** button in the header opens this manual in a new tab. It follows the language you picked: English or
+Spanish.
