@@ -8,6 +8,11 @@ copyright: © 2026 LU5DX · Manual CC BY-SA 4.0 · Herramienta GNU GPL v3
 
 docs_dir: manual
 
+extra:
+  analytics:
+    provider: google
+    property: G-ZT2YRJ4BSB
+
 theme:
   name: material
   language: en
