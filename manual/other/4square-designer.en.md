@@ -8,4 +8,6 @@ Terrain Analyzer (5.4 dB over a single vertical at 20° of elevation) comes from
 The Designer covers how a vertical works, radials, ground and take-off angle, phasing, and how to build and tune a
 4 Square, in Spanish and English, with a NEC-2 design tool built into the page.
 
-Repository and site: <https://github.com/LU5DX/lu5dx-4square-designer>
+Repository: <https://github.com/LU5DX/lu5dx-4square-designer>
+
+Site: <https://lu5dx.github.io/lu5dx-4square-designer/>
