@@ -39,6 +39,15 @@ Rms difference from the full-wave reference, in dB (2 to 35°, 14.2 MHz at 10 an
 With one or a few sharp bends the engine matches the full-wave solution to `0.3 dB` or better. With many bends in a row
 it is about `2 dB`, which is the limit of the ray method — OpenHFTA does no better there.
 
+## Why full wave is the default
+
+The ray method has one failure that settled it. Sweeping the antenna height in 1 m steps over a real 14 km profile, the
+rays jumped by up to `19 dB` at low angles on 80 m, while the full-wave solution is smooth. The cause: with a `λ/8`
+tolerance the bends were 2 to 5 wavelengths apart, outside the validity of edge diffraction. The full wave does not have
+that problem, and it also places the first null where the reference does. On El Junco, azimuth 24°, the first null on
+20 m at 40 m sits at `11.0°` by the method of moments, `11.25°` by the full wave and `8.25°` by the rays. That is why
+horizontal antennas run the full wave by default.
+
 ## The full-wave march
 
 The parabolic-equation method is checked against the same referee over a hill, a cliff, slopes, shores and real profiles:

@@ -53,8 +53,8 @@ result is finite and continuous across the shadow and reflection boundaries, whi
 ## The profile the rays see
 
 The ray method is at its best with few, real bends. DEM noise and rounding create bends that are not there, so the profile
-is simplified with Douglas–Peucker: points are dropped until none of them is further than a tolerance from the line
-through its neighbours.
+is simplified with Douglas–Peucker (Douglas and Peucker, 1973): points are dropped until none of them is further than a
+tolerance from the line through its neighbours.
 
 Two tolerances are in play:
 
@@ -79,3 +79,5 @@ falls steeply from the foot of the antenna it is not the right tool at low angle
   *Proc. IEEE*, vol. 62, 1974.
 - Luebbers, "Finite conductivity uniform GTD versus knife edge diffraction in prediction of propagation path loss",
   *IEEE Trans. Antennas and Propagation*, vol. AP-32, 1984.
+- Douglas and Peucker, "Algorithms for the reduction of the number of points required to represent a digitized line or
+  its caricature", *The Canadian Cartographer*, vol. 10, no. 2, 1973.

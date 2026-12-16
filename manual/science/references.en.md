@@ -17,4 +17,8 @@ The theory the engines are written from, in the order the pages use them.
 - N6BV, "All the Right Angles".
 - The ARRL Antenna Book — the Yagi gain figures the tool aligns with.
 - RioDXGroup, *OpenHFTA* — the reimplementation of HFTA used as a black box in validation.
-- NEC-2 — the numerical electromagnetics code behind the antenna models and the high-angle patterns.
+- NEC-2, Burke and Poggio, "Numerical Electromagnetics Code (NEC) — Method of Moments", Lawrence Livermore National
+  Laboratory, 1981 — the code behind the antenna models and the high-angle patterns.
+- Harrington, *Field Computation by Moment Methods*, Macmillan, 1968 — the method used by the full-wave referee.
+- Douglas and Peucker, "Algorithms for the reduction of the number of points required to represent a digitized line or
+  its caricature", *The Canadian Cartographer*, vol. 10, no. 2, 1973 — the profile simplification.
