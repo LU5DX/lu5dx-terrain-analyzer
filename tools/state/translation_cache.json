@@ -1,0 +1,118 @@
+{
+  "guide/3d-view.en.md": {
+    "en_sha256": "4c1a401404837d0ac058c27d77fc48e2fd6b1de7a134701548d144cac0d9d661",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/before-you-start.en.md": {
+    "en_sha256": "7bff5a65845ee60e90f5643464c9ee5d025b5750203bc7f042ec29b73fa14ffe",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/destinations.en.md": {
+    "en_sha256": "6c16e8b1d2595f32540875226d194ed46ae77c7999952983cb501f4eb3564ece",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/elevation-pattern.en.md": {
+    "en_sha256": "71cbb96d895bef5e412f626a9a9b29a8609984b3dc00e8e8c836c2f36d47f0a6",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/examples/coastal.en.md": {
+    "en_sha256": "a792611da4ebba9574adbc10f796b53ba7adff30d87916a8380ca9df94c31a67",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/examples/flat.en.md": {
+    "en_sha256": "85e3e40710253f1a43f14b51ad35552719a2ae1d5be40243e937868216bea887",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/examples/hilly.en.md": {
+    "en_sha256": "15e04e2077e88fc7fbcc36a399032acda9aed9b3ed0e70c3792b321b381ef18e",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/glossary-faq.en.md": {
+    "en_sha256": "eb67c511d49bb5e7ed9e0670ef568f8585330ed66d4d5e62b91fd8d646598843",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/guided-report.en.md": {
+    "en_sha256": "3d8db0feab20c7bada9e8b02c7846fbd9653f96442cce66197b07560569b24ad",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/index.en.md": {
+    "en_sha256": "5f5cb0e2bb225a764dfacf6383e010bbf96929bf63e282806399fd6739515eed",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/inventory.en.md": {
+    "en_sha256": "448f2a215855f8f113286d3f23e8b84e20b76f491ccd6e8b4a62eff95bbf647f",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/limits.en.md": {
+    "en_sha256": "c15370f7b4b98c6d4b82dd296d81e603d20cba45598c2640bca92b95b2511c77",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/prn-statistics.en.md": {
+    "en_sha256": "8baf2466beadad812cf29be1a59cae8be73502692ab723ba0355f74d281cfaf0",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/projects-and-pdf.en.md": {
+    "en_sha256": "2b8684e68687047e9077d6a302f32eb8e8562106d3fb794e0046efe2ab34ec5d",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "guide/terrain.en.md": {
+    "en_sha256": "b3980a9707677a69cc9581f08519022142a827036c0d4fb4b17ec387df475f92",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "index.en.md": {
+    "en_sha256": "8405a398affe5edc57525d33a8aedadf0814404324528eb83e2bd89590908bda",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "other/4square-designer.en.md": {
+    "en_sha256": "40c951bdacee4261fd06ce97065f20dd27ed8d8d8c63b5ddca57903b3c3f1bfb",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "other/prn-generator.en.md": {
+    "en_sha256": "581065605fdd2a49d9ef1415c43ebfc32885ca1cffd0b551478387c61e25f742",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/antennas.en.md": {
+    "en_sha256": "9645c4cdf81e01b3bc80468eebbc1b7acf6e9d1e059ce59112ce725312c48af8",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/architecture.en.md": {
+    "en_sha256": "8b92ae79f30197a605a7fbd8a232098a0dacfff10fda6c9456ec57675d332dce",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/fom-and-prn.en.md": {
+    "en_sha256": "29a8f011cbf5ba72b825a03069af2c5a0ce1447d2e1a86642ca660d1dc582c06",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/full-wave.en.md": {
+    "en_sha256": "4c84cb2cbec65f726be5f49ac50a517c6ff58bb5f238e640c6112914e3cce61e",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/ground-and-sea.en.md": {
+    "en_sha256": "13139c08dfb64b02181538fc1dcecf1e3d92de03b277700efaa27f5279f933c7",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/index.en.md": {
+    "en_sha256": "7b61ade050437f806d0f57e29cfda907c420aca2d5161769030e22cd6ada9f20",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/limits.en.md": {
+    "en_sha256": "3eb3dde44371162164d41fcc1fd2ef3a64ae87305fe18ec7b50f915ce022f63b",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/model.en.md": {
+    "en_sha256": "bb1c80bed1b96da4e90ff679e6a102ce7ec2a77f9aa38072bd6bb779c49f78dc",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/ray-method.en.md": {
+    "en_sha256": "84e22d1fc6165d4661e8099e8140b5c069b1d84315cee25e4edaa5898dabc4a4",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/references.en.md": {
+    "en_sha256": "e155b150d534e6d954e405c621ad7fa1bcb070a786029468045e72d92c9f8a0a",
+    "translated_at": "2026-12-16T17:30:18Z"
+  },
+  "science/validation.en.md": {
+    "en_sha256": "b79ff0c796b083a8ae9291cef071a5d9d6a8da5a1a1afbcfe22e86f93eea9ec7",
+    "translated_at": "2026-12-16T17:30:18Z"
+  }
+}
