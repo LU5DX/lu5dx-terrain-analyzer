@@ -142,7 +142,9 @@ ACTIONS = {
 
 
 def shoot(shot, lang, outdir):
-    name = f"{shot['name']}.{lang}.png"
+    name = f"{shot['name']}.png"
+    langdir = os.path.join(outdir, lang)  # en/ and es/ folders: the i18n plugin would
+    os.makedirs(langdir, exist_ok=True)   # otherwise strip .en/.es from filenames and collide
     with sync_playwright() as pw:
         br, pg, srv = _open(pw, lang=lang)
         try:
@@ -154,7 +156,7 @@ def shoot(shot, lang, outdir):
             pg.wait_for_timeout(shot.get("wait", 2500))
             el = pg.locator(shot["sel"]).first
             el.scroll_into_view_if_needed()
-            el.screenshot(path=os.path.join(outdir, name))
+            el.screenshot(path=os.path.join(langdir, name))
             return name, None
         except Exception as e:  # noqa: BLE001
             return name, str(e)
