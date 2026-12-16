@@ -32,3 +32,6 @@ yours.
 
 The holes are worked out only for horizontal antennas — a vertical has no height to sweep, so there is no reference to
 compare against.
+
+Very long analyses — many bands and many destinations — depend on how powerful your computer is and can take a while.
+Start with one band and a few destinations, and only run the full analysis once the numbers look right.
