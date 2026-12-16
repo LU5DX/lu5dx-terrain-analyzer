@@ -19,7 +19,7 @@ from pathlib import Path
 
 import llm
 import translation_cache as tc
-from translate import SYSTEM as TRANSLATE_SYSTEM, translate
+from translate import translate, update_translation
 
 REPO = Path(__file__).parent.parent
 MANUAL = REPO / "manual"
@@ -114,9 +114,15 @@ def main() -> None:
             print(f"[maintain] SKIP bad path {path!r}", file=sys.stderr)
             continue
         en = MANUAL / path
+        es_file = en.with_name(en.name.replace(".en.md", ".es.md"))
+        old_en = pages.get(path, "")
+        old_es = es_file.read_text(encoding="utf-8") if es_file.exists() else ""
         en.write_text(content, encoding="utf-8")
-        es = translate(content)
-        en.with_name(en.name.replace(".en.md", ".es.md")).write_text(es, encoding="utf-8")
+        if old_en and old_es:
+            es = update_translation(old_en, content, old_es)
+        else:
+            es = translate(content)
+        es_file.write_text(es, encoding="utf-8")
         tc.record_translation(en, path)
         print(f"[maintain] updated {path}")
     tc.save()

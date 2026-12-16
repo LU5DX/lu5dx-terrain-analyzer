@@ -20,6 +20,7 @@ labels (tabs, buttons, fields) come from tools/state/texts.json (the T.es.*
 tables in index.html) and are handed to the model verbatim, so they are kept
 exact.
 """
+import difflib
 import json
 import sys
 from pathlib import Path
@@ -41,6 +42,25 @@ SYSTEM = (
     "backticks, las rutas de imágenes y de archivos, las tablas, y las unidades "
     "(m, km, MHz, dBi, dB, °). No agregues ni quites contenido. Devolvé solo el "
     "Markdown traducido, sin comentarios ni encabezados extra."
+)
+
+# Prompt for the maintenance path: the English page changed only a little, and
+# there is already a Spanish page written (or corrected) by hand. The model must
+# change only the parts that correspond to the diff and leave everything else
+# byte-for-byte untouched.
+UPDATE_SYSTEM = (
+    "Sos el traductor del manual de una herramienta de radioaficionado "
+    "(análisis de terreno para antenas de HF), al español rioplatense, con "
+    "voseo ('podés', 'Hacé clic', 'tildá', 'fijate'). Recibís: (1) el diff de "
+    "una página del manual en inglés, y (2) la página en español tal como está "
+    "hoy, ya escrita y corregida a mano. Tu tarea es producir la página en "
+    "español actualizada: traducí SOLO las partes que el diff agrega, quita o "
+    "cambia, y dejá todo lo demás EXACTAMENTE igual, carácter por carácter. "
+    "No reescribas, no reformules ni retraduzcas las frases que el diff no "
+    "toca, aunque te parezcan mejorables. Mantené intactos el Markdown, las "
+    "ecuaciones MathJax, el código entre backticks, las rutas de archivos, las "
+    "tablas y las unidades (m, km, MHz, dBi, dB, °). Devolvé solo la página "
+    "completa en español, sin comentarios ni encabezados extra."
 )
 
 
@@ -66,17 +86,47 @@ def glossary() -> str:
     return "\n".join(pairs)
 
 
-def translate(text: str) -> str:
+def _glossary_prompt() -> str:
     g = glossary()
-    sys_prompt = SYSTEM
-    if g:
-        sys_prompt += (
-            "\n\nEtiquetas de la interfaz (inglés → español EXACTO). Si el texto "
-            "menciona un botón, pestaña, campo o aviso de la interfaz, usá el "
-            "nombre español exacto de esta lista. Nunca lo traduzcas ni lo "
-            "inventes:\n" + g
+    if not g:
+        return ""
+    return (
+        "\n\nEtiquetas de la interfaz (inglés → español EXACTO). Si el texto "
+        "menciona un botón, pestaña, campo o aviso de la interfaz, usá el "
+        "nombre español exacto de esta lista. Nunca lo traduzcas ni lo "
+        "inventes:\n" + g
+    )
+
+
+def translate(text: str) -> str:
+    return llm.chat(SYSTEM + _glossary_prompt(), text)
+
+
+def update_translation(old_en: str, new_en: str, current_es: str) -> str:
+    """Translate only the diff of a page, preserving the hand-written Spanish.
+
+    Used by the maintenance pipeline: the English page changed, and there is
+    already a Spanish page. Instead of re-translating the whole page (which
+    rewrites hand-corrected sentences), we hand the model the diff and the
+    current Spanish and ask it to change only what the diff touches.
+    """
+    diff = "\n".join(
+        difflib.unified_diff(
+            old_en.splitlines(),
+            new_en.splitlines(),
+            fromfile="en",
+            tofile="en",
+            lineterm="",
         )
-    return llm.chat(sys_prompt, text)
+    )
+    user = (
+        "Diff del inglés (— quita, + agrega):\n```diff\n"
+        + diff
+        + "\n```\n\nPágina en español tal como está hoy:\n```markdown\n"
+        + current_es
+        + "\n```"
+    )
+    return llm.chat(UPDATE_SYSTEM + _glossary_prompt(), user)
 
 
 def en_files() -> list:
