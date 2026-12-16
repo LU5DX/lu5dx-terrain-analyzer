@@ -1,3 +1,25 @@
-# Flat ground (Junín)
+# Example: flat ground (Junín)
 
-_Page skeleton (stage 1). Content is written in stage 5/6 and translated in stage 7._
+The first example station sits on the pampas, near Junín, Buenos Aires. Locator FF95mk, about 80 m above sea level, and
+flat — the elevation moves only a few metres over kilometres.
+
+## What the tool shows
+
+Set the site there, aim any azimuth, and the **Elevation profile** is a nearly straight line.
+
+<figure markdown="span">
+  ![The profile over the flat example](../../assets/screenshots/en/terrain-profile-flat.png)
+  <figcaption>The profile over flat ground: nothing in the way. v0.91.</figcaption>
+</figure>
+
+## What it means
+
+With nothing in the way, the elevation pattern is almost the flat-ground pattern. The solid line sits on the dashed
+one. The figure of merit is the same as HFTA's 1° to 35°, because flat ground has nothing to change at any angle.
+
+This is the baseline: what your antenna would do if the ground did not exist. Every other site is measured against it.
+
+## When flat ground matters to you
+
+If you live on the pampas, the ground is not your problem — antenna height is. Move the height up and down in the
+Terrain tab and watch the low-angle lobe. That, not the ground, is what you are tuning.
