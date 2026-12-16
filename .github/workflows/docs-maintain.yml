@@ -1,0 +1,56 @@
+name: docs-maintain
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'engine.js'
+      - 'pe-worker.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Rebuild the UI text map
+        run: python tools/build_map.py
+
+      - name: Update the affected pages
+        if: github.event_name == 'push'
+        env:
+          LLM_PROVIDER: deepseek
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python tools/maintain.py --base ${{ github.event.before }}
+
+      - name: Regenerate screenshots
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          pip install playwright pillow
+          playwright install --with-deps chromium
+          (cd tests/ui && npm install)
+          python tools/screenshots.py
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "docs: keep the manual in step with the app"
+          branch: docs/update
+          title: "docs: manual updated for the latest app change"
+          body: |
+            Automated by `docs-maintain`. The app changed, so the affected pages
+            (and screenshots, on a manual run) were refreshed. Review the
+            model-written pages and the translation before merging.
+          delete-branch: true
