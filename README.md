@@ -8,7 +8,7 @@ Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5D
 
 **Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
 
-**Estado / Status:** v0.90, en desarrollo / work in progress. Español e inglés / Spanish and English.
+**Estado / Status:** v0.91, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
 ---
 
@@ -42,10 +42,12 @@ elevación de tus antenas y lo compara con los ángulos que la propagación real
 - "Determinar el mejor lugar": compara las torres (o los lugares de las verticales) para cada destino.
 - Exportación a PDF.
 
-**Planificación**
+**Estación**
 
-- Dibujo del lote, torres y antenas sobre el mapa. Cada torre o antena queda como lugar elegible en las otras pestañas,
+- Dibujo del lote, torres, mástiles y verticales sobre el mapa. Cada uno queda como lugar elegible en las otras pestañas,
   con su propio perfil de terreno.
+- Las antenas que hay en la estación, por banda. Un juego de antenas por banda en Terreno y en 3D, que se trae de la
+  Estación o se lleva a ella; desde Destinos, la altura recomendada se lleva a la Estación con un botón.
 
 **3D**
 
@@ -60,7 +62,11 @@ elevación de tus antenas y lo compara con los ángulos que la propagación real
   hacia cada destino: resumen, terreno, diagramas por banda, stacks, agujeros de cobertura y altura recomendada.
 - Sale en pantalla y en PDF, con un archivo de datos y un prompt para pasarle a una IA.
 
-Los proyectos se guardan en el navegador; se pueden exportar, importar y compartir con un enlace.
+Los proyectos se guardan en el navegador y se comparten con un enlace. En Chrome y Edge cada proyecto puede quedar atado
+a un archivo del disco, donde cada cambio se escribe solo; en Firefox y Safari se exportan e importan a mano. Abrir un
+archivo nunca duplica ni pisa un proyecto sin preguntar.
+
+El diagrama de elevación y el gráfico y la tabla del lóbulo se pueden sacar a una ventana propia, para un segundo monitor.
 
 ### Cómo calcula
 
@@ -157,10 +163,12 @@ pattern of your antennas, and compares it with the angles propagation actually n
 - "Find the best place": compares the towers (or the places of the verticals) for each destination.
 - PDF export.
 
-**Planning**
+**Station**
 
-- Draw the lot, towers and antennas on the map. Each tower or antenna becomes a selectable place in the other tabs, with
+- Draw the lot, towers, masts and verticals on the map. Each one becomes a selectable place in the other tabs, with
   its own terrain profile.
+- The antennas of the station, per band. One set of antennas per band in Terrain and in 3D, brought from the Station
+  or taken to it; from Destinations, the recommended height is taken to the Station with a button.
 
 **3D**
 
@@ -175,7 +183,11 @@ pattern of your antennas, and compares it with the angles propagation actually n
   towards each destination: summary, terrain, patterns per band, stacks, coverage holes and recommended height.
 - On screen and as a PDF, with a data file and a prompt to hand to an AI.
 
-Projects are saved in the browser; they can be exported, imported and shared with a link.
+Projects are saved in the browser and shared with a link. In Chrome and Edge each project can be tied to a file on the
+disk, where every change is written by itself; in Firefox and Safari they are exported and imported by hand. Opening a
+file never doubles or replaces a project without asking.
+
+The elevation pattern, and the chart and table of the lobe, can be moved to a window of their own, for a second monitor.
 
 ### How it calculates
 
