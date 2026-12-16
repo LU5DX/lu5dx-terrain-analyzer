@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/3d-view/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/3d-view/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/3d-view/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/before-you-start/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/before-you-start/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/before-you-start/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/destinations/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/destinations/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/destinations/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/elevation-pattern/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/elevation-pattern/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/elevation-pattern/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/glossary-faq/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/glossary-faq/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/glossary-faq/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/guided-report/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/guided-report/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/guided-report/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/inventory/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/inventory/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/inventory/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/limits/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/limits/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/limits/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/prn-statistics/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/prn-statistics/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/prn-statistics/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/projects-and-pdf/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/projects-and-pdf/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/projects-and-pdf/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/terrain/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/terrain/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/terrain/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/coastal/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/coastal/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/coastal/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/flat/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/flat/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/flat/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/hilly/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/hilly/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/hilly/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/antennas/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/antennas/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/antennas/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/architecture/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/architecture/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/fom-and-prn/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/fom-and-prn/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/fom-and-prn/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/full-wave/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/full-wave/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/full-wave/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ground-and-sea/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ground-and-sea/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ground-and-sea/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/limits/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/limits/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/limits/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/model/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/model/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/model/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ray-method/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ray-method/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ray-method/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/references/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/references/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/references/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/validation/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/validation/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/validation/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/3d-view/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/3d-view/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/3d-view/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/before-you-start/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/before-you-start/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/before-you-start/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/destinations/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/destinations/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/destinations/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/elevation-pattern/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/elevation-pattern/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/elevation-pattern/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/glossary-faq/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/glossary-faq/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/glossary-faq/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/guided-report/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/guided-report/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/guided-report/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/inventory/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/inventory/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/inventory/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/limits/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/limits/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/limits/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/prn-statistics/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/prn-statistics/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/prn-statistics/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/projects-and-pdf/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/projects-and-pdf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/projects-and-pdf/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/terrain/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/terrain/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/terrain/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/coastal/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/coastal/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/coastal/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/flat/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/flat/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/flat/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/hilly/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/hilly/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/hilly/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/antennas/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/antennas/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/antennas/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/architecture/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/architecture/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/fom-and-prn/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/fom-and-prn/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/fom-and-prn/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/full-wave/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/full-wave/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/full-wave/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ground-and-sea/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ground-and-sea/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ground-and-sea/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/limits/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/limits/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/limits/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/model/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/model/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/model/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ray-method/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/ray-method/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/ray-method/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/references/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/references/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/references/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/validation/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/validation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/validation/"/>
+    </url>
+</urlset>
