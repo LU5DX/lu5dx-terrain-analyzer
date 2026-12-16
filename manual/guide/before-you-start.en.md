@@ -13,6 +13,6 @@ None of it needs to be exact to begin with; you can move everything later.
 Two things worth knowing about the tool itself:
 
 - It is one page, no account, no install. Everything runs in your browser, and the project is saved there — or in a file you choose.
-- It needs the internet for the map and for the elevation, because it fetches them from public sources.
+- It needs the internet for the map and for the elevation, because it fetches them from public sources. The page also loads Google Analytics, which sends usage data to Google.
 
 Once you have the coordinates and a rough list of antennas, go to **Inventory your station**.
