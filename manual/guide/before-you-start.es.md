@@ -1,18 +1,20 @@
-# Antes de arrancar
+# Antes de empezar
 
-Unos minutos juntando datos primero, y el resto va más rápido.
+Unos minutos de juntar datos primero, y el resto sale más rápido.
 
-La herramienta necesita tres cosas de tu parte:
+La herramienta necesita tres cosas tuyas:
 
-- **Dónde** — las coordenadas (o el locator) del emplazamiento, y más o menos dónde va a ir cada torre o vertical.
-- **Qué** — las antenas que tenés o pensás poner: banda, tipo y la altura a la que colgarías cada una.
-- **Para qué lado** — las direcciones con las que realmente trabajás. Los destinos que perseguís, a grandes rasgos.
+- **Dónde** — las coordenadas (o el locator) del sitio, y más o menos dónde va a pararse cada torre o vertical.
+- **Qué** — las antenas que tenés o planeás: banda, tipo, y la altura a la que colgarías cada una.
+- **Hacia dónde** — las direcciones en las que de verdad trabajás. Los destinos que buscás, más o menos.
 
-Nada de esto necesita ser exacto al principio; podés mover todo después.
+Nada tiene que ser exacto para arrancar; después podés mover todo.
 
-Dos cosas que conviene saber de la herramienta en sí:
+Dos cosas que vale saber de la herramienta en sí:
 
-- Es una sola página, sin cuenta, sin instalación. Todo corre en tu navegador, y el proyecto se guarda ahí — o en un archivo que elijas.
-- Necesita internet para el mapa y para la elevación, porque los baja de fuentes públicas. La página también carga Google Analytics, que manda datos de uso a Google.
+- Es una sola página, sin cuenta, sin instalación. Todo corre en tu navegador, y el proyecto se guarda ahí —o en un
+  archivo que elijas.
+- Necesita internet para el mapa y para la elevación, porque los baja de fuentes públicas. La página también carga
+  Google Analytics, que manda datos de uso a Google.
 
-Cuando tengas las coordenadas y una lista aproximada de antenas, andá a **Inventariá tu estación**.
+Cuando tengas las coordenadas y una lista más o menos de antenas, andá a **Inventariar la estación**.
