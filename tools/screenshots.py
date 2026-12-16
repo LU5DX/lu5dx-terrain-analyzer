@@ -123,6 +123,8 @@ SHOTS = [
     # Terrain profile on the other two grounds, for contrast
     {"name": "terrain-profile-flat", "site": "flat", "tab": "terrain",
      "setup": [], "sel": "section.card:has(#chart)"},
+    {"name": "terrain-profile-flat5", "site": "flat", "tab": "terrain",
+     "setup": [], "dist": 5, "sel": "section.card:has(#chart)"},
     {"name": "terrain-profile-hilly", "site": "hilly", "tab": "terrain",
      "setup": [], "sel": "section.card:has(#chart)"},
     # 3D lobe
@@ -157,7 +159,7 @@ def shoot(shot, lang, outdir):
         br, pg, srv = _open(pw, lang=lang)
         try:
             site = SITES[shot["site"]]
-            _set_site(pg, site["lat"], site["lon"], site["az"], site["dist"])
+            _set_site(pg, site["lat"], site["lon"], site["az"], shot.get("dist", site["dist"]))
             for action, kw in shot["setup"]:
                 ACTIONS[action](pg, **kw)
             harness.tab(pg, shot["tab"])

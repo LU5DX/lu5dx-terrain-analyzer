@@ -12,6 +12,15 @@ Fijá el sitio ahí, apuntá cualquier azimut, y el **Perfil de elevación** es 
   <figcaption>El perfil sobre terreno plano: nada en el camino. v0.91.</figcaption>
 </figure>
 
+Las ondulaciones chicas son el ruido de 1-2 m de los datos de elevación (unos 30 m por punto). El terreno acá es
+realmente plano — el perfil simplemente auto-escala a los pocos metros de desnivel que tiene. En una distancia más corta
+se lee más plano todavía:
+
+<figure markdown="span">
+  ![El perfil sobre terreno plano, a 5 km](../../assets/screenshots/es/terrain-profile-flat5.png)
+  <figcaption>El mismo terreno, a 5 km. v0.91.</figcaption>
+</figure>
+
 ## Qué significa
 
 Sin nada en el camino, el diagrama de elevación es casi el de suelo plano. La línea sólida se apoya sobre la de puntos.

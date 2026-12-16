@@ -12,6 +12,14 @@ Set the site there, aim any azimuth, and the **Elevation profile** is a nearly s
   <figcaption>The profile over flat ground: nothing in the way. v0.91.</figcaption>
 </figure>
 
+The small ripples are the 1-2 m noise of the elevation data (about 30 m per point). The ground here really is flat — the
+profile just auto-scales to the few metres of relief it has. Over a shorter distance the line reads flatter still:
+
+<figure markdown="span">
+  ![The profile over flat ground, 5 km out](../../assets/screenshots/en/terrain-profile-flat5.png)
+  <figcaption>The same ground, 5 km out. v0.91.</figcaption>
+</figure>
+
 ## What it means
 
 With nothing in the way, the elevation pattern is almost the flat-ground pattern. The solid line sits on the dashed
