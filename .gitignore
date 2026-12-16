@@ -1,6 +1,7 @@
 node_modules/
 __pycache__/
 .venv/
+site/
 .DS_Store
 Thumbs.db
 # working notes, kept out of the repository
