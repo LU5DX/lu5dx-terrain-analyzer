@@ -326,6 +326,28 @@
   
 
       
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../other/prn-generator/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Other projects
+
+        </a>
+      </li>
+    
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -790,6 +812,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary and FAQ
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -806,6 +846,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glossary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1348,6 +1429,127 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Other projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../other/prn-generator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PRN Generator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../other/4square-designer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Four Square Array Designer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1368,6 +1570,36 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glossary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FAQ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1387,7 +1619,31 @@
 
 
 <h1 id="glossary-and-faq">Glossary and FAQ<a class="headerlink" href="#glossary-and-faq" title="Permanent link">¶</a></h1>
-<p><em>Page skeleton (stage 1). Content is written in stage 5/6 and translated in stage 7.</em></p>
+<h2 id="glossary">Glossary<a class="headerlink" href="#glossary" title="Permanent link">¶</a></h2>
+<p><strong>Azimuth</strong> — direction in degrees, measured from north and clockwise. 0° = north, 90° = east, 180° = south.</p>
+<p><strong>Elevation angle</strong> — angle above the horizon. Low angles (near 0°) carry signal to far places.</p>
+<p><strong>Figure of merit (FOM)</strong> — the gain at each angle, weighted by how often that angle is needed. Not the gain at one
+angle; the gain that actually matters, on average.</p>
+<p><strong>.PRN</strong> — the statistics file of N6BV (ARRL) that says how much of the time each arrival angle is needed, for one
+origin and one destination, band by band.</p>
+<p><strong>Full wave</strong> — the calculation that marches the field step by step over the profile as it is. The default for
+horizontal antennas.</p>
+<p><strong>Rays</strong> — the quick geometric calculation: direct ray, reflection and diffraction.</p>
+<p><strong>Stack</strong> — two or more antennas fed together, with the power split equally and no coupling between them.</p>
+<p><strong>Pseudo-Brewster angle</strong> — the angle where the reflection of a vertically polarised wave is weakest. Below it the
+reflected ray works against the direct one, which is why a vertical loses the low angles over land and why the sea
+helps it so much.</p>
+<h2 id="faq">FAQ<a class="headerlink" href="#faq" title="Permanent link">¶</a></h2>
+<p><strong>Do I need an account?</strong> No. It is one page, no server, no login.</p>
+<p><strong>Does it work without internet?</strong> The map and the elevation are fetched from the internet. Without it, the tool opens
+but has no ground to draw.</p>
+<p><strong>Why does the recommended height have a ≥ or ≤?</strong> The maximum fell on the edge of the heights you tried. Widen the
+range and calculate again.</p>
+<p><strong>Why does a vertical gain so much near the sea?</strong> Sea water reflects far better than land below the pseudo-Brewster
+angle, so the low angles that land takes away come back.</p>
+<p><strong>Why do I load the .PRN files myself?</strong> They are ARRL files; the tool cannot ship them. You load the ones you have.</p>
+<p><strong>Is this a replacement for HFTA?</strong> It is a different tool for the same job. It does not claim to beat HFTA; the
+differences are technical and listed in the limits.</p>
 
 
 

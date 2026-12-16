@@ -113,6 +113,20 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/hilly/"/>
     </url>
     <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/4square-designer/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/4square-designer/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/4square-designer/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/prn-generator/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/prn-generator/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/prn-generator/"/>
+    </url>
+    <url>
         <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/science/antennas/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>daily</changefreq>
@@ -300,6 +314,20 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/guide/examples/hilly/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/guide/examples/hilly/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/4square-designer/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/4square-designer/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/4square-designer/"/>
+    </url>
+    <url>
+        <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/prn-generator/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/other/prn-generator/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/other/prn-generator/"/>
     </url>
     <url>
         <loc>https://lu5dx.github.io/lu5dx-terrain-analyzer/docs/es/science/antennas/</loc>
