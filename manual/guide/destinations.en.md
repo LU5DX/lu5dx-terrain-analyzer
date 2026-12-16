@@ -6,7 +6,7 @@ The Destinations tab answers the real question: at what height should each anten
 
 Under **.PRN statistics**, press **Choose files** and pick one file per destination (for example HC8-US.PRN,
 HC8-EU.PRN), or **Choose folder** and point at the folder that holds them all. The origin must be yours — the files
-belong to a place, not to any station.
+belong to a place, not to any station. The **?** next to **.PRN statistics** tells you where to get the files.
 
 Then **Choose destinations…** and tick the ones to analyse. Each destination gets a **weight** from 0 to 10: the
 higher, the more it counts when the tool has to settle on a single height for everyone.
@@ -23,6 +23,9 @@ things:
 
 - **Best height for each destination** — a curve of figure of merit against height, and the recommended height on top.
 - A **summary by band** — one height that loses least against the best case of every destination, with the weights.
+
+Very long analyses — many bands and many destinations — depend on how powerful your computer is and can take a while.
+Start with one band and a few destinations, and only run the full analysis once the numbers look right.
 
 ## Read the result
 

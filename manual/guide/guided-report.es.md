@@ -1,34 +1,37 @@
 # El reporte guiado
 
-La pestaña **Reporte guiado** (la última) junta todo en un solo documento: cómo tu estación, tal como está hoy, rinde
-hacia cada destino.
+La pestaña **Reporte guiado** (la última) junta todo en un solo documento: cómo rinde tu estación, tal como está
+hoy, hacia cada destino.
 
 ## Qué necesita primero
 
-Corré la pestaña Destinos primero, con los archivos .PRN de tu lugar y las bandas que te importan. El reporte se
-construye con ese resultado.
+Corré primero la pestaña Destinos, con los archivos .PRN de tu lugar y las bandas que te interesan. El reporte se arma
+a partir de ese resultado.
 
 ## Qué trae
 
 El reporte tiene cuatro partes:
 
-1. **Recomendación** — una antena por banda, a la única altura que pierde lo menos posible contra el mejor caso de cada
+1. **Recomendación** — una antena por banda, a la única altura que menos pierde contra el mejor caso de cada
    destino, con los pesos de la tabla de destinos.
-2. **El terreno** — la altura del sitio, la pendiente sobre los primeros 500 m y 2 km, el horizonte, y a qué distancia
-   está el mar, para cada destino.
+2. **El terreno** — la altura del sitio, la pendiente en los primeros 500 m y a 2 km, el horizonte y a qué distancia está el mar,
+   para cada destino.
 3. **Por banda** — para cada banda y destino: el diagrama de elevación de lo instalado sobre las barras de ángulos
-   necesarios, y una tabla con la figura de mérito. También lista los **agujeros**: ángulos que se necesitan más del 5 %
-   del tiempo donde lo instalado cae más de 3 dB por debajo de lo que daría la mejor altura.
+   necesarios, y una tabla con la figura de mérito. También lista los **agujeros**: ángulos que hacen falta más del 5 %
+   del tiempo y donde lo instalado cae más de 3 dB bajo lo que daría la mejor altura.
 4. **Antenas comparadas** — lo que está cargado en el diagrama de elevación de la pestaña Terreno en ese momento.
 
-La última sección es **Límites del cálculo**, para que el reporte diga claramente lo que sabe y lo que no.
+La última sección son los **Límites del cálculo**, así el reporte dice claramente qué sabe y qué no.
 
-## Imprimirlo
+## Imprimilo
 
-El reporte se abre en una ventana propia, con **Imprimir / guardar PDF** para quedarte una copia. El texto es corto; la
-lectura es tuya.
+El reporte se abre en una ventana aparte, con **Imprimir / guardar PDF** para guardar una copia. El texto es corto; la lectura es
+tuya.
 
 ## Límites de este paso
 
-Los agujeros se calculan solo para antenas horizontales — una vertical no tiene altura para barrer, así que no hay
-referencia contra la cual comparar.
+Los agujeros se calculan solo para antenas horizontales — una vertical no tiene altura para barrer, así que no hay referencia
+contra la cual comparar.
+
+Los análisis muy largos — muchas bandas y muchos destinos — dependen de lo potente que sea tu computadora y pueden tardar un rato.
+Empezá con una banda y unos pocos destinos, y corré el análisis completo recién cuando los números te cierren.
