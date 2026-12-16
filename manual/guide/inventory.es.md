@@ -5,12 +5,12 @@ mástiles, y las antenas que van encima. Esta es la pestaña **Estación**, la p
 
 ## El lote y el barranco
 
-A la izquierda, debajo de **Lote**, tocá **Dibujar lote** y marcá las esquinas de tu propiedad en el mapa. Un clic en un
+A la izquierda, debajo de **Lote**, tocá **Dibujar lote** y marcá las esquinas de tu sitio en el mapa. Un clic en un
 lado agrega una esquina ahí. Cuando terminás, el área y el perímetro aparecen debajo del botón, y después podés arrastrar
 cualquier esquina.
 
-El lote es opcional, pero hace dos cosas: te dice si cada antena entra en tu propiedad, y les da a las torres un lugar
-donde caer cuando las agregás.
+El lote es opcional, pero hace dos cosas: te dice si cada antena entra dentro de los límites del lugar de emplazamiento,
+y les da a las torres un lugar donde caer cuando las agregás.
 
 Si tu terreno baja hacia el mar, marcá el **borde del barranco** del mismo modo. Le dice a la herramienta dónde cae el
 suelo, lo que cambia qué entra y a qué distancia del borde podés poner una vertical.
