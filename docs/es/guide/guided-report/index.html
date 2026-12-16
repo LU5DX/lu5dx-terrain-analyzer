@@ -801,10 +801,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#imprimirlo" class="md-nav__link">
+  <a href="#imprimilo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Imprimirlo
+        Imprimilo
       
     </span>
   </a>
@@ -1621,10 +1621,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#imprimirlo" class="md-nav__link">
+  <a href="#imprimilo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Imprimirlo
+        Imprimilo
       
     </span>
   </a>
@@ -1663,30 +1663,32 @@
 
 
 <h1 id="el-reporte-guiado">El reporte guiado<a class="headerlink" href="#el-reporte-guiado" title="Permanent link">¶</a></h1>
-<p>La pestaña <strong>Reporte guiado</strong> (la última) junta todo en un solo documento: cómo tu estación, tal como está hoy, rinde
-hacia cada destino.</p>
+<p>La pestaña <strong>Reporte guiado</strong> (la última) junta todo en un solo documento: cómo rinde tu estación, tal como está
+hoy, hacia cada destino.</p>
 <h2 id="que-necesita-primero">Qué necesita primero<a class="headerlink" href="#que-necesita-primero" title="Permanent link">¶</a></h2>
-<p>Corré la pestaña Destinos primero, con los archivos .PRN de tu lugar y las bandas que te importan. El reporte se
-construye con ese resultado.</p>
+<p>Corré primero la pestaña Destinos, con los archivos .PRN de tu lugar y las bandas que te interesan. El reporte se arma
+a partir de ese resultado.</p>
 <h2 id="que-trae">Qué trae<a class="headerlink" href="#que-trae" title="Permanent link">¶</a></h2>
 <p>El reporte tiene cuatro partes:</p>
 <ol>
-<li><strong>Recomendación</strong> — una antena por banda, a la única altura que pierde lo menos posible contra el mejor caso de cada
+<li><strong>Recomendación</strong> — una antena por banda, a la única altura que menos pierde contra el mejor caso de cada
    destino, con los pesos de la tabla de destinos.</li>
-<li><strong>El terreno</strong> — la altura del sitio, la pendiente sobre los primeros 500 m y 2 km, el horizonte, y a qué distancia
-   está el mar, para cada destino.</li>
+<li><strong>El terreno</strong> — la altura del sitio, la pendiente en los primeros 500 m y a 2 km, el horizonte y a qué distancia está el mar,
+   para cada destino.</li>
 <li><strong>Por banda</strong> — para cada banda y destino: el diagrama de elevación de lo instalado sobre las barras de ángulos
-   necesarios, y una tabla con la figura de mérito. También lista los <strong>agujeros</strong>: ángulos que se necesitan más del 5 %
-   del tiempo donde lo instalado cae más de 3 dB por debajo de lo que daría la mejor altura.</li>
+   necesarios, y una tabla con la figura de mérito. También lista los <strong>agujeros</strong>: ángulos que hacen falta más del 5 %
+   del tiempo y donde lo instalado cae más de 3 dB bajo lo que daría la mejor altura.</li>
 <li><strong>Antenas comparadas</strong> — lo que está cargado en el diagrama de elevación de la pestaña Terreno en ese momento.</li>
 </ol>
-<p>La última sección es <strong>Límites del cálculo</strong>, para que el reporte diga claramente lo que sabe y lo que no.</p>
-<h2 id="imprimirlo">Imprimirlo<a class="headerlink" href="#imprimirlo" title="Permanent link">¶</a></h2>
-<p>El reporte se abre en una ventana propia, con <strong>Imprimir / guardar PDF</strong> para quedarte una copia. El texto es corto; la
-lectura es tuya.</p>
+<p>La última sección son los <strong>Límites del cálculo</strong>, así el reporte dice claramente qué sabe y qué no.</p>
+<h2 id="imprimilo">Imprimilo<a class="headerlink" href="#imprimilo" title="Permanent link">¶</a></h2>
+<p>El reporte se abre en una ventana aparte, con <strong>Imprimir / guardar PDF</strong> para guardar una copia. El texto es corto; la lectura es
+tuya.</p>
 <h2 id="limites-de-este-paso">Límites de este paso<a class="headerlink" href="#limites-de-este-paso" title="Permanent link">¶</a></h2>
-<p>Los agujeros se calculan solo para antenas horizontales — una vertical no tiene altura para barrer, así que no hay
-referencia contra la cual comparar.</p>
+<p>Los agujeros se calculan solo para antenas horizontales — una vertical no tiene altura para barrer, así que no hay referencia
+contra la cual comparar.</p>
+<p>Los análisis muy largos — muchas bandas y muchos destinos — dependen de lo potente que sea tu computadora y pueden tardar un rato.
+Empezá con una banda y unos pocos destinos, y corré el análisis completo recién cuando los números te cierren.</p>
 
 
 

@@ -1689,7 +1689,7 @@
 <h2 id="load-the-statistics">Load the statistics<a class="headerlink" href="#load-the-statistics" title="Permanent link">¶</a></h2>
 <p>Under <strong>.PRN statistics</strong>, press <strong>Choose files</strong> and pick one file per destination (for example HC8-US.PRN,
 HC8-EU.PRN), or <strong>Choose folder</strong> and point at the folder that holds them all. The origin must be yours — the files
-belong to a place, not to any station.</p>
+belong to a place, not to any station. The <strong>?</strong> next to <strong>.PRN statistics</strong> tells you where to get the files.</p>
 <p>Then <strong>Choose destinations…</strong> and tick the ones to analyse. Each destination gets a <strong>weight</strong> from 0 to 10: the
 higher, the more it counts when the tool has to settle on a single height for everyone.</p>
 <h2 id="set-the-bands-and-the-heights">Set the bands and the heights<a class="headerlink" href="#set-the-bands-and-the-heights" title="Permanent link">¶</a></h2>
@@ -1702,6 +1702,8 @@ things:</p>
 <li><strong>Best height for each destination</strong> — a curve of figure of merit against height, and the recommended height on top.</li>
 <li>A <strong>summary by band</strong> — one height that loses least against the best case of every destination, with the weights.</li>
 </ul>
+<p>Very long analyses — many bands and many destinations — depend on how powerful your computer is and can take a while.
+Start with one band and a few destinations, and only run the full analysis once the numbers look right.</p>
 <h2 id="read-the-result">Read the result<a class="headerlink" href="#read-the-result" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Recommended height</strong> is the top of the first hump within 0.5 dB of the maximum. The other humps are listed beside
