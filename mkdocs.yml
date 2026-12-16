@@ -96,6 +96,9 @@ plugins:
             8. Limits of validity: 8. Límites de validez
             9. Architecture and API: 9. Arquitectura y API
             10. References: 10. Referencias
+            Other projects: Otros proyectos
+            PRN Generator: Generador de PRN
+            Four Square Array Designer: Diseñador de Four Square
 
 markdown_extensions:
   - admonition
@@ -151,3 +154,6 @@ nav:
       - 8. Limits of validity: science/limits.md
       - 9. Architecture and API: science/architecture.md
       - 10. References: science/references.md
+  - Other projects:
+      - PRN Generator: other/prn-generator.md
+      - Four Square Array Designer: other/4square-designer.md
