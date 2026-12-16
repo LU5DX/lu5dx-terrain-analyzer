@@ -41,7 +41,7 @@ The method and the known limits are written down in the repository's `docs/METHO
 ## Load one
 
 In the Terrain tab, under **Angles needed**, press **Load .PRN** and pick the file. The chart draws the arrival-angle
-bars behind the pattern, and the table gains a **Figure of merit** column. The **?** next to **Angles needed** opens
+bars behind the pattern, and the table gains a **Figure of merit** column. The **?** next to **Load .PRN** opens
 the same two sources.
 
 ## FOM 1–35° and FOM 1–90°
