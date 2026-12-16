@@ -8,6 +8,11 @@ on:
       - 'engine.js'
       - 'pe-worker.js'
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base commit to diff against (default: parent of HEAD)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -29,11 +34,18 @@ jobs:
         run: python tools/build_map.py
 
       - name: Update the affected pages
-        if: github.event_name == 'push'
         env:
           LLM_PROVIDER: deepseek
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: python tools/maintain.py --base ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            BASE="${{ github.event.before }}"
+          elif [ -n "${{ github.event.inputs.base }}" ]; then
+            BASE="${{ github.event.inputs.base }}"
+          else
+            BASE="HEAD~1"
+          fi
+          python tools/maintain.py --base "$BASE"
 
       - name: Regenerate screenshots
         if: github.event_name == 'workflow_dispatch'
@@ -47,7 +59,7 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           commit-message: "docs: keep the manual in step with the app"
-          branch: docs/update
+          branch: docs-update
           title: "docs: manual updated for the latest app change"
           body: |
             Automated by `docs-maintain`. The app changed, so the affected pages
