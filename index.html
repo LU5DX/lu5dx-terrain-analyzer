@@ -89,6 +89,10 @@ main.out { display: grid; gap: 20px; min-width: 0; }
 .card > .head h2 { margin-right: auto; }
 .popbtn { background: none; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font: 15px/1 var(--body); padding: 4px 7px; cursor: pointer; align-self: center; }
 .popbtn:hover { color: var(--ink); border-color: var(--accent); }
+.outbtn { margin-left: 6px; } #v3TabTop > .outbtn { float: right; margin-top: 2px; }
+body.outwin { padding: 10px 14px 14px; } body.outwin .popbtn { display: none; } body.outwin > .card { margin: 0; }
+.outbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+body.outwin > #v3Tab { display: block; } body.outwin > #v3Tab #v3TabTop h3 { margin-top: 0; } body.outwin > #v3Tab #v3Chart { height: max(320px, 42vh); }
 .card.pop { position: fixed; inset: 0; z-index: 3000; margin: 0; border-radius: 0; border: 0; overflow: auto; align-content: start; padding: 18px 22px; }
 body.haspop { overflow: hidden; }
 .card.pop #map, .card.pop #pmap { height: calc(100vh - 96px); min-height: 0; }
@@ -114,7 +118,7 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 #v3Split[data-lay=side] .lobetab { gap: 6px 14px; } #v3Split[data-lay=side] .lobetab th, #v3Split[data-lay=side] .lobetab td { padding: 2px 7px; } #v3Split[data-lay=side] .lobetab td.bar { padding: 2px 0; width: 54px; }
 #v3Split[data-lay=only3] #v3Tab { display: none; } #v3Split[data-lay=data] #v3Host { display: none; }
 .card.pop #v3Split[data-lay=side] { height: calc(100vh - 200px); } .card.pop #v3Split[data-lay=only3] #v3C { height: calc(100vh - 230px); }
-#v3ChartBox { width: 100%; position: relative; } #v3TopRow { position: absolute; top: 109px; right: 66px; margin: 0; } #v3TopRow.below { position: static; justify-content: flex-start; margin: 4px 0 2px 50px; } .chw { position: relative; } .chx, .chy { position: absolute; pointer-events: none; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); opacity: .85; } .chx { width: 1px; } .chy { height: 1px; } .chx[hidden], .chy[hidden] { display: none; } p.read { min-height: 1.4em; margin: 4px 0 0; font-variant-numeric: tabular-nums; } #v3Chart.onlytop { height: 132px; } #v3Cmp { margin: 4px 0 8px; } #v3CmpList { display: contents; } #v3CmpList i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; } #v3CmpAll[aria-pressed=true] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+#v3ChartBox { width: 100%; position: relative; } #v3TopRow { position: absolute; top: 110px; right: 66px; margin: 0; } #v3TopRow label { display: flex; align-items: center; gap: 8px; white-space: nowrap; } #v3TopRow select { width: auto; margin-left: 0; } #v3TopRow.below { position: static; justify-content: flex-start; margin: 4px 0 2px 50px; } .chw { position: relative; } .chx, .chy { position: absolute; pointer-events: none; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); opacity: .85; } .chx { width: 1px; } .chy { height: 1px; } .chx[hidden], .chy[hidden] { display: none; } p.read { min-height: 1.4em; margin: 4px 0 0; font-variant-numeric: tabular-nums; } #v3Chart.onlytop { height: 132px; } #v3Cmp { margin: 4px 0 8px; } #v3CmpList { display: contents; } #v3CmpList i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; } #v3CmpAll[aria-pressed=true] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
 #v3Grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 26px; margin-top: 10px; } #v3Grid figure { margin: 0; min-width: 0; } #v3Grid figcaption { margin-bottom: 4px; font-weight: 600; } #v3Grid canvas { display: block; width: 100%; height: 300px; cursor: crosshair; } #v3Chart { cursor: crosshair; } @media (max-width: 1000px) { #v3Grid { grid-template-columns: 1fr; } }
  #v3Chart { display: block; width: 100%; height: 400px; cursor: crosshair; } #v3ChartRead { min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .lobetab { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 6px 0 10px; } .lobetab table { width: auto; font-variant-numeric: tabular-nums; } .lobetab th, .lobetab td { text-align: right; padding: 2px 10px; } .lobetab tbody tr { cursor: pointer; } .lobetab tbody tr:hover td { background: var(--bg); } .lobetab tr.best td { color: var(--ok); font-weight: 700; } .lobetab tr.worst td { color: var(--bad); } .lobetab tr.now td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); } .lobetab td.bar { padding: 2px 0; width: 70px; } .lobetab td.bar i { display: block; height: 8px; border-radius: 2px; background: var(--accent); opacity: .75; }
@@ -898,7 +902,10 @@ if (typeof module !== 'undefined') module.exports = GEO;
 if (typeof document === 'undefined') return;
 const Z = 12;                       // ~30 m per pixel at mid latitudes, matches SRTM 1 arc-second
 const TILE_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-const $ = id => document.getElementById(id);
+const OUT = {};      // cards shown in a window of their own, by key: { win, node, mark }. The card itself is moved there, so nothing is drawn or calculated twice
+const outDocs = () => Object.values(OUT).filter(o => o.win && !o.win.closed).map(o => o.win.document);
+const $ = id => document.getElementById(id) || outDocs().map(d => d.getElementById(id)).find(Boolean) || null;
+const $$ = sel => [document, ...outDocs()].flatMap(d => [...d.querySelectorAll(sel)]);
 
 /* ---------- language ---------- */
 const T = {
@@ -972,7 +979,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     rHor: (a, d) => `El horizonte, visto desde 20 m sobre el suelo, queda a ${a}° por un obstáculo a ${d} km: los ángulos por debajo quedan tapados.`, rHorPct: l => ` Del total de aperturas, esos ángulos son: ${l}.`, rHorFree: 'No hay obstáculos por encima del horizontal en este azimut: los ángulos bajos salen libres.',
     rVsFlat: l => `Respecto de un terreno plano, con la antena a la altura recomendada: ${l}.`, rIn: (v, b) => `${v} en ${b} m`, rBands: '3. Por banda', rAnt: a => `4. Antenas comparadas (${a})`, rAntP: 'Lo que está cargado en el diagrama de elevación del tab Terreno en este momento.',
     rLim: 'Límites del cálculo', rLimP: 'Perfil del terreno sobre una sola línea por azimut (no hay efectos laterales), con datos de unos 30 m de resolución; árboles y construcciones no figuran. Onda completa sobre suelo real (el elegido para el lugar, y mar donde lo hay), solo terreno hacia adelante; error típico de menos de 0,5 dB contra una solución de referencia en los ángulos que llevan potencia, mayor dentro de los nulos. Los modelos de antena son genéricos. Por debajo de 2° los valores no son confiables. Las estadísticas de ángulos son las de los archivos .PRN de N6BV (ARRL). Tomalo como una guía para decidir, no como una medición.',
-    popOut: 'Pantalla completa', popIn: 'Volver (Esc)',
+    popOut: 'Pantalla completa', popIn: 'Volver (Esc)', outOpen: 'Abrir en otra ventana', outBack: 'Devolver a la ventana principal', outBlocked: 'El navegador bloqueó la ventana nueva: permití las ventanas emergentes para esta página.',
     pTower: 'Torre', twSite: 'Punto del sitio', twWait: 'Bajando el perfil de la torre…', twErr: 'No se pudo bajar el perfil de la torre', cTw: 'Torre', twNote: 'Cada torre de la pestaña Estación usa su propio perfil de terreno, desde su posición y en este mismo azimut. El perfil de arriba y el tab Destinos usan el punto del sitio. Un stack solo junta antenas de una misma torre.', ty_tw: 'Torre / mástil', twDef: n => `Torre ${n}`, cName: 'Nombre',
     pStack: 'Stack', pShow: 'Mostrar', pPhase: 'Fase (°)', pOop: 'Mostrar también el mismo stack con todas las antenas en fase (trazo cortado), para comparar', pGnd: 'Suelo del lugar:', gnd_city: 'Urbano o industrial', gnd_sand: 'Arenoso, seco', gnd_rock: 'Rocoso, serrano', gnd_avg: 'Promedio (pastoril, arcilla)', gnd_marsh: 'Húmedo, bajo, arbolado', gnd_farm: 'Agrícola, lomas bajas', gnd_rich: 'Agrícola muy fértil', gnd_custom: 'Personalizado',
     pGndNote: 'Vale para toda la tierra del perfil; el mar se detecta solo. Para antenas horizontales casi no cambia los ángulos útiles (décimas de dB; cambia la profundidad de los nulos). Para verticales y 4 Square pesa mucho: unos 9 dB a 5° entre el suelo más pobre y el agrícola muy fértil. No hay un mapa mundial de estas constantes para HF: el atlas de la UIT (P.832) y el mapa M3 de la FCC son de onda media y sirven solo de orientación. Si no sabés, dejá "Promedio".',
@@ -1068,7 +1075,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     rHor: (a, d) => `The horizon, seen from 20 m above the ground, is at ${a}° because of an obstacle ${d} km away: the angles below it are blocked.`, rHorPct: l => ` Out of all openings, those angles are: ${l}.`, rHorFree: 'Nothing rises above the horizontal on this azimuth: low angles leave freely.',
     rVsFlat: l => `Against flat ground, with the antenna at the recommended height: ${l}.`, rIn: (v, b) => `${v} on ${b} m`, rBands: '3. By band', rAnt: a => `4. Antennas compared (${a})`, rAntP: 'What is loaded in the elevation pattern of the Terrain tab right now.',
     rLim: 'Limits of the calculation', rLimP: 'Terrain profile along a single line per azimuth (no sideways effects), from data of about 30 m resolution; trees and buildings are not in it. Full wave over real ground (the one chosen for the site, and sea where there is any), forward terrain only; typical error under 0.5 dB against a reference solution at the angles that carry power, larger inside the nulls. Antenna models are generic. Below 2° the values are not reliable. Angle statistics are those of the N6BV (ARRL) .PRN files. Take it as a guide for deciding, not as a measurement.',
-    popOut: 'Full screen', popIn: 'Back (Esc)',
+    popOut: 'Full screen', popIn: 'Back (Esc)', outOpen: 'Open in another window', outBack: 'Back to the main window', outBlocked: 'The browser blocked the new window: allow pop-ups for this page.',
     pTower: 'Tower', twSite: 'Site point', twWait: 'Fetching the tower profile…', twErr: 'The tower profile could not be fetched', cTw: 'Tower', twNote: 'Each tower of the Station tab uses its own terrain profile, from its position and on this same azimuth. The profile above and the Destinations tab use the site point. A stack only joins antennas on one tower.', ty_tw: 'Tower / mast', twDef: n => `Tower ${n}`, cName: 'Name',
     pStack: 'Stack', pShow: 'Show', pPhase: 'Phase (°)', pOop: 'Also show the same stack with every antenna in phase (dashed line), to compare', pGnd: 'Ground at the site:', gnd_city: 'Urban or industrial', gnd_sand: 'Sandy, dry', gnd_rock: 'Rocky, hilly', gnd_avg: 'Average (pastoral, clay)', gnd_marsh: 'Wet, low, wooded', gnd_farm: 'Farmland, low hills', gnd_rich: 'Very rich farmland', gnd_custom: 'Custom',
     pGndNote: 'It applies to all the land of the profile; the sea is found on its own. For horizontal antennas it hardly changes the useful angles (tenths of a dB; it changes how deep the nulls are). For verticals and the 4 Square it matters a lot: about 9 dB at 5° between the poorest ground and very rich farmland. There is no world map of these constants for HF: the ITU atlas (P.832) and the FCC M3 map are for medium wave and are only a guide. If in doubt, leave "Average".',
@@ -1101,8 +1108,8 @@ const t = k => T[lang][k];
 function applyLang() {
   if (window.sideLabels) window.sideLabels();
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
-  document.querySelectorAll('.hq').forEach(b => { b.setAttribute('aria-label', t('hqMore')); b.title = t('hqMore'); });
+  $$('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $$('.hq').forEach(b => { b.setAttribute('aria-label', t('hqMore')); b.title = t('hqMore'); });
   $('tFomLab').title = t('fomTip');
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
   roseControls(); render(); drawRose(); renderPlan(); popSync(); patControls(); renderPattern(); renderDest(); if (!$('tabGuide').hidden) renderGuide(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
@@ -1793,7 +1800,7 @@ function renderPattern() {
   if (stk && stk.oop) svg.append(el('path', { d: path(cv(stk.oop)), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.6, 'stroke-linejoin': 'round', 'stroke-dasharray': '9 5' }));
   // several antennas: a table that compares them, and a legend with each one
   $('cmpWrap').hidden = !multi; $('lgAnts').hidden = !multi; $('lgOne').hidden = multi; $('lgAnts').replaceChildren(); $('cmpTable').replaceChildren();
-  document.querySelector('[data-i="lgFlat"]').parentElement.hidden = multi;
+  $$('[data-i="lgFlat"]')[0].parentElement.hidden = multi;
   if (multi) {
     const line = q => { const i = pk(q.real90); let a1 = 0, a2 = 0; PANG.forEach((a, j) => { if (a >= 2 && a <= 12) { a1 += 10 ** (q.real[j] / 10); a2 += 10 ** (q.flat[j] / 10); } });
       return { q, i, low: 10 * Math.log10(a1 / a2), fom: pct ? fomFull(q.real90, pct) : null, fomF: pct ? fomFull(q.flat90, pct) : null, fomH: pct ? fomHfta(q.real, pct) : null }; };
@@ -2259,13 +2266,48 @@ if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = Ma
 /* ---------- pop out: any card to full screen and back ---------- */
 var popKey = '';
 function popSync() { const on = !!document.querySelector('.card.pop'); document.body.classList.toggle('haspop', on); if (!on) popKey = '';
-  document.querySelectorAll('.popbtn').forEach(b => { const o = b.closest('.card').classList.contains('pop'); b.textContent = o ? '✕' : '⤢'; b.title = t(o ? 'popIn' : 'popOut'); b.setAttribute('aria-label', b.title); }); }
+  $$('.outbtn').forEach(b => { b.title = t('outOpen'); b.setAttribute('aria-label', b.title); }); outTitles();
+  $$('.popbtn:not(.outbtn)').forEach(b => { const o = b.closest('.card').classList.contains('pop'); b.textContent = o ? '✕' : '⤢'; b.title = t(o ? 'popIn' : 'popOut'); b.setAttribute('aria-label', b.title); }); }
 function popToggle(card) {
   const on = !card.classList.contains('pop'); document.querySelectorAll('.card.pop').forEach(c => c.classList.remove('pop'));
   if (on) card.classList.add('pop'); popKey = on ? card.dataset.pop || '' : ''; popSync(); printRedraw(); if (on) card.scrollTop = 0;
 }
 function popButton(card) { const h = card.querySelector(':scope > .head'); if (!h || h.querySelector('.popbtn')) return; const b = mk('button', 'popbtn', '⤢'); b.type = 'button'; b.title = t('popOut'); b.setAttribute('aria-label', b.title); b.addEventListener('click', () => popToggle(card)); h.append(b); }
 document.querySelectorAll('section.card').forEach(popButton);
+/* ---------- a card in a window of its own (a second monitor). The card is moved, not copied: this page keeps drawing it ---------- */
+const OUT_DEF = {
+  pat: { title: 'hPat', w: 1000, h: 900, node: () => $('pchart').closest('section.card'), host: n => n.querySelector(':scope > .head'), redraw: () => renderPattern() },
+  lobe: { title: 'v3ChT', w: 900, h: 900, node: () => $('v3Tab'), host: () => $('v3TabTop'), first: true, redraw: () => { v3Lay(); if (!$('tab3d').hidden) v3Draw(); lobeChartAll(); } }
+};
+function outTitles() { for (const o of Object.values(OUT)) { try { o.win.document.title = t(o.title) + ' · ' + (curProj() ? curProj().name : ''); } catch (e) {} } }
+function outOpen(key) {
+  const D = OUT_DEF[key]; if (OUT[key]) { try { OUT[key].win.focus(); } catch (e) {} return; }
+  let g = {}; try { g = JSON.parse(localStorage.getItem('ta-out-' + key)) || {}; } catch (e) {}
+  const w = window.open('', 'ta-out-' + key + '-' + Date.now(), 'popup=yes,width=' + (g.w || D.w) + ',height=' + (g.h || D.h) + (g.x != null ? ',left=' + g.x + ',top=' + g.y : ''));
+  if (!w) { say(t('outBlocked')); return; }
+  const d = w.document; d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title></title></head><body class="outwin"></body></html>'); d.close();
+  d.documentElement.lang = lang; if (document.documentElement.dataset.theme) d.documentElement.dataset.theme = document.documentElement.dataset.theme;
+  for (const x of document.querySelectorAll('head style, head link[rel=stylesheet]')) d.head.append(x.cloneNode(true));
+  const node = D.node(), mark = document.createComment('out ' + key), bar = mk('div', 'outbar'), back = mk('button', 'btn x', t('outBack'));
+  if (node.classList.contains('pop')) popToggle(node);
+  back.dataset.i = 'outBack'; back.type = 'button'; back.id = 'outBack'; back.addEventListener('click', () => outClose(key)); bar.append(back);
+  node.before(mark); d.body.append(bar, node); OUT[key] = { win: w, node, mark, title: D.title };
+  outTitles();
+  d.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-help]'); if (!b) return; e.preventDefault(); const dlg = $('helpDlg'); d.body.append(dlg); dlg.addEventListener('close', () => document.body.append(dlg), { once: true }); helpOpen(b.dataset.help); });
+  w.addEventListener('resize', () => { if (OUT[key]) D.redraw(); }); w.addEventListener('pagehide', () => outClose(key, true));
+  D.redraw();
+}
+// back to its place in this page: asked from the window, or because the window was closed
+function outClose(key, gone) {
+  const o = OUT[key]; if (!o) return; delete OUT[key];
+  try { const w = o.win; localStorage.setItem('ta-out-' + key, JSON.stringify({ x: w.screenX, y: w.screenY, w: w.innerWidth, h: w.innerHeight })); } catch (e) {}
+  try { const dlg = o.win.document.getElementById('helpDlg'); if (dlg) { if (dlg.open) dlg.close(); document.body.append(dlg); } } catch (e) {}
+  o.mark.replaceWith(o.node); if (!gone) { try { o.win.close(); } catch (e) {} }
+  OUT_DEF[key].redraw();
+}
+for (const key of Object.keys(OUT_DEF)) { const D = OUT_DEF[key], host = D.host(D.node()), b = mk('button', 'popbtn outbtn', '⧉'); b.type = 'button'; b.dataset.out = key; b.title = t('outOpen'); b.setAttribute('aria-label', b.title); b.addEventListener('click', () => outOpen(key)); if (D.first) host.prepend(b); else host.append(b); }
+setInterval(() => { for (const k of Object.keys(OUT)) if (OUT[k].win.closed) outClose(k, true); }, 800);      // a window closed without telling
+window.addEventListener('pagehide', () => { for (const k of Object.keys(OUT)) outClose(k); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const c = document.querySelector('.card.pop'); if (c) popToggle(c); } });
 
 /* ---------- full report: recommendation, terrain towards each destination, per-band detail ---------- */
@@ -2724,6 +2766,7 @@ const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(-
 let printing = null;
 function printPrep() {
   if (printing || document.documentElement.classList.contains('reporting')) return;
+  for (const k of Object.keys(OUT)) outClose(k);      // the printed page has every card: the ones in a window of their own come back first
   const pr = curProj(), root = document.documentElement;
   printing = { had: root.dataset.theme };
   $('printHead').textContent = t('prHead')(pr ? pr.name : '', place(S.lat, S.lon).replace(/(\w{6})\w{2}$/, '$1'), new Date().toLocaleDateString(lang === 'es' ? 'es-AR' : 'en-GB')) + ' · ' + t('foot');
@@ -3308,7 +3351,7 @@ async function lobeRun() {
 const V3LAY = { key: 'ta-v3lay', pick: null, w: null };
 try { const v = localStorage.getItem(V3LAY.key); if (['stack', 'side', 'only3', 'data'].includes(v)) V3LAY.pick = v; const w = +localStorage.getItem(V3LAY.key + '-w'); if (w >= 30 && w <= 75) V3LAY.w = w; } catch (e) {}
 function v3Lay() {
-  const has = !$('v3Tab').hidden, wide = window.innerWidth >= 1000, pick = V3LAY.pick || (window.innerWidth >= 1300 ? 'side' : 'stack'), eff = !has ? 'stack' : pick === 'side' && CMP.all ? 'data' : pick === 'side' && !wide ? 'stack' : pick, sp = $('v3Split'), seg = $('v3Lay');
+  const has = !$('v3Tab').hidden && !OUT.lobe, wide = window.innerWidth >= 1000, pick = V3LAY.pick || (window.innerWidth >= 1300 ? 'side' : 'stack'), eff = !has ? 'stack' : pick === 'side' && CMP.all ? 'data' : pick === 'side' && !wide ? 'stack' : pick, sp = $('v3Split'), seg = $('v3Lay');
   seg.hidden = !has; for (const r of seg.querySelectorAll('input')) { r.checked = r.value === pick; r.parentNode.title = t('v3LayT')[r.value]; r.setAttribute('aria-label', t('v3LayT')[r.value]); r.parentNode.hidden = r.value === 'side' && !wide; }
   if (V3LAY.w) sp.style.setProperty('--v3w', V3LAY.w + '%');
   if (sp.dataset.lay !== eff) { sp.dataset.lay = eff; if (!$('tab3d').hidden) { v3Draw(); lobeChartAll(); } }
@@ -3571,7 +3614,7 @@ function renderProj() {
   const p = curProj(); if (document.activeElement !== $('projName')) $('projName').value = p ? p.name : '';
   $('projName').setAttribute('aria-label', t('pName')); $('pDel').textContent = t('pDel'); $('pDel').classList.remove('on');
   if (!$('pMsg').textContent) $('pMsg').textContent = t('mAuto');
-  fileShow();
+  fileShow(); outTitles();
 }
 function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = name;
