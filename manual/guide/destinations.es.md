@@ -8,7 +8,7 @@ En **Estadísticas .PRN**, tocá **Elegir archivos** y elegí un archivo por des
 HC8-EU.PRN), o **Elegir carpeta** y apuntá a la carpeta que los tiene a todos. El origen tiene que ser tuyo — los archivos
 son de un lugar, no de una estación cualquiera. El **?** al lado de **Estadísticas .PRN** te dice de dónde sacar los archivos.
 
-Después **Elegí destinos…** y tildá los que querés analizar. Cada destino lleva un **peso** de 0 a 10: cuanto más alto,
+Después **Elegir destinos…** y tildá los que querés analizar. Cada destino lleva un **peso** de 0 a 10: cuanto más alto,
 más cuenta cuando la herramienta tiene que decidir una sola altura para todos.
 
 ## Fijá las bandas y las alturas
