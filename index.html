@@ -145,8 +145,8 @@ form.search { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center;
 form.search input { width: 190px; font: 14px var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); }
 form.search input.bad { border-color: var(--bad); outline: 1px solid var(--bad); }
 #here { font: 12.5px var(--mono); color: var(--muted); white-space: nowrap; }
-button.btn { font: 500 13px var(--body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
-button.btn:hover { border-color: var(--accent); }
+button.btn, a.btn { font: 500 13px var(--body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+button.btn:hover, a.btn:hover { border-color: var(--accent); }
 button.btn:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px; }
 button.btn.on { background: var(--hot); border-color: var(--hot); color: var(--panel); }
 button.btn.x { padding: 2px 8px; }
@@ -362,6 +362,7 @@ footer a { color: var(--accent); }
       <label><input type="radio" name="lang" value="es" checked><span>ES</span></label>
       <label><input type="radio" name="lang" value="en"><span>EN</span></label>
     </div>
+    <a class="btn" id="btnDocs" href="docs/" target="_blank" rel="noopener" data-i="docs"></a>
   </div>
 </header>
 
@@ -951,7 +952,7 @@ addedRow: pct => `${pct} % de la estadística de 80 m de este destino viene de h
     mxNote: 'Verde: la mejor torre para ese destino. Negrita: a menos de 0,5 dB de la mejor, o sea equivalente. Atenuado: pierde más de 0,5 dB. Las curvas de abajo son las de la mejor torre de cada destino. Torres a menos de unos 30 m una de otra caen casi en el mismo punto de los datos de terreno: sus diferencias no son significativas.',
     dTwBest: 'Determinar el mejor lugar', scTw: 'Torre', dSingleT: (tw, m, w, c) => `${tw}: pierde ${m} dB en promedio contra la mejor torre de cada destino; lo peor, ${w} dB hacia ${c}`, dCompT: 'Una sola torre y altura para todos',
     dAntHint: 'Se aplica a todas las bandas. Después podés cambiar la antena de cada banda en la lista de abajo.', scAnt: 'Antena',
-    pdf: 'PDF', dgBands: 'Bandas y antena de cada una', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
+    docs: 'Docs', pdf: 'PDF', dgBands: 'Bandas y antena de cada una', dAll: 'todas', dOnly: b => `solo ${b} m`, hDests: 'Destinos y azimuts', dcFile: 'Archivo', hSum: 'Resumen por banda', scBand: 'Banda', scComp: 'Altura para todos', scMean: 'Pérdida media', scWorst: 'Peor caso', scBest: 'Altura recomendada por destino',
     dWorkB: (b, c) => `Calculando ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculando ${b} m: ${k} de ${n} corridas de onda completa…`, dWorkP: (c, k, n) => `Bajando elevación: ${c} (${k} de ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'banda' : 'bandas'} × ${nd} destinos en ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calcular', dRunStop: 'Detener', hDest: 'Mejor altura por destino', hSweep: 'Figura de mérito según la altura',
@@ -1047,7 +1048,7 @@ addedRow: pct => `${pct} % of the 80 m statistics of this destination comes from
     mxNote: 'Green: the best tower for that destination. Bold: within 0.5 dB of the best, that is, equivalent. Dimmed: loses more than 0.5 dB. The curves below are those of the best tower of each destination. Towers less than about 30 m apart fall almost on the same point of the terrain data: their differences are not significant.',
     dTwBest: 'Find the best place', scTw: 'Tower', dSingleT: (tw, m, w, c) => `${tw}: loses ${m} dB on average against the best tower of each destination; at worst ${w} dB towards ${c}`, dCompT: 'One tower and height for all',
     dAntHint: 'Applies to every band. You can then change the antenna of each band in the list below.', scAnt: 'Antenna',
-    pdf: 'PDF', dgBands: 'Bands and the antenna of each', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
+    docs: 'Docs', pdf: 'PDF', dgBands: 'Bands and the antenna of each', dAll: 'all', dOnly: b => `only ${b} m`, hDests: 'Destinations and azimuths', dcFile: 'File', hSum: 'Summary by band', scBand: 'Band', scComp: 'One height for all', scMean: 'Mean loss', scWorst: 'Worst case', scBest: 'Recommended height per destination',
     dWorkB: (b, c) => `Calculating ${b} m, ${c}…`, dWorkN: (b, k, n) => `Calculating ${b} m: ${k} of ${n} full-wave runs…`, dWorkP: (c, k, n) => `Fetching elevation: ${c} (${k} of ${n})…`, dDoneB: (nb, nd, sec) => `${nb} ${nb === 1 ? 'band' : 'bands'} × ${nd} destinations in ${sec} s`, bandHead: (b, f) => `${b} m · ${f} MHz`,
     prHead: (name, pos, when) => `${name} · ${pos} · ${when}`,
     dRunGo: 'Calculate', dRunStop: 'Stop', hDest: 'Best height for each destination', hSweep: 'Figure of merit against height',
@@ -1124,6 +1125,7 @@ function applyLang() {
   $$('.hq').forEach(b => { b.setAttribute('aria-label', t('hqMore')); b.title = t('hqMore'); });
   $('tFomLab').title = t('fomTip');
   document.querySelectorAll('input[name=lang]').forEach(r => { r.checked = r.value === lang; });
+  $('btnDocs').href = lang === 'es' ? 'docs/es/' : 'docs/';
   roseControls(); render(); drawRose(); renderPlan(); popSync(); patControls(); renderPattern(); renderDest(); if (!$('tabGuide').hidden) renderGuide(); $('q').placeholder = t('qPh'); $('q').setAttribute('aria-label', t('qPh')); showHere(); planCursor(); renderProj();
   $('back').replaceChildren(new Option(t('backNone'), 0), new Option('250 m', 250), new Option('500 m', 500), new Option('1 km', 1000), new Option(t('backSame'), -1)); $('back').value = S.back;
 }
