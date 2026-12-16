@@ -12,7 +12,7 @@ lóbulo alto que casi nunca hace falta cuenta poco; un lóbulo modesto en el án
 ## De dónde salen los archivos
 
 La fuente clásica es N6BV (el ARRL Antenna Book), los archivos que vienen con HFTA. Existen para una lista fija de
-orígenes y siete regiones de destino, y la herramienta no los puede incluir — cargá los que tengas.
+orígenes y siete regiones de destino, y la herramienta no los puede incluir — cargás los que tengas.
 
 También podés generar los tuyos. Un proyecto compañero, el **LU5DX PRN Generator**, produce las mismas estadísticas para
 cualquier origen y destino.
@@ -21,14 +21,14 @@ cualquier origen y destino.
 
 El [LU5DX PRN Generator](https://github.com/LU5DX/lu5dx-prn-generator) produce estadísticas .PRN abiertas para cualquier origen.
 Los ángulos salen de VOACAP (Método 25, todos los modos, antenas isotrópicas en ambos extremos, las ocho bandas de HFTA, 12 meses ×
-24 horas × varios números de manchas solares), y después el modelo se contrasta contra lo que realmente se escuchó:
+24 horas × varios números de manchas solares), y después el modelo se contrasta con lo que realmente se escuchó:
 
 - los logs públicos de CQ WW y CQ WPX, contados por banda, hora UTC y zona CQ — solo conteos, sin indicativos;
 - los 2.400 millones de spots de CW y RTTY del Reverse Beacon Network, todos los días desde febrero de 2009.
 
-La corrida 2026 cubre **9.631 cuadrados de origen, cada uno hacia 146 destinos** (las 40 zonas CQ, con las grandes divididas
-más — Estados Unidos por estado, Sudamérica en detalle). En 80 m los spots observados completan lo que el modelo no abre; esas horas
-agregadas están marcadas como de menor confianza en cada archivo, en la fila `Added`.
+La corrida de 2026 cubre **9.631 cuadrados de origen, cada uno hacia 146 destinos** (las 40 zonas CQ, con las grandes divididas
+más — Estados Unidos por estado, Sudamérica en detalle). En 80 m los spots observados completan lo que el modelo
+no abre; esas horas agregadas están marcadas como de menor confianza en cada archivo, en la fila `Added`.
 
 Cómo conseguirlos: los datos se publican como un **release, separado del código** — el generador es un repositorio, los
 archivos otro, en su página de [releases](https://github.com/LU5DX/lu5dx-prn-generator/releases). Un archivo por campo
@@ -40,8 +40,8 @@ El método y los límites conocidos están escritos en el `docs/METHOD.md` del r
 
 ## Cargá uno
 
-En el tab Terreno, bajo **Ángulos necesarios**, tocá **Cargar .PRN** y elegí el archivo. El gráfico dibuja las barras de ángulo de llegada
-detrás del diagrama, y la tabla suma una columna **Figura de mérito**. El **?** al lado de **Ángulos necesarios** abre
+En el tab Terreno, tocá **Cargar .PRN** y elegí el archivo. El gráfico dibuja las barras de ángulo de llegada
+detrás del diagrama, y la tabla suma una columna **Figura de mérito**. El **?** al lado de **Cargar .PRN** abre
 las mismas dos fuentes.
 
 ## FOM 1–35° y FOM 1–90°
@@ -54,5 +54,5 @@ respuesta, porque todo llega por debajo de 35°. Para uno cercano, buena parte d
 ## Límites de este paso
 
 Los archivos N6BV son una lista fija de orígenes y regiones: si tu origen está lejos de un punto de referencia, leé los resultados
-con eso en mente. Los archivos del generador también tienen sus límites — ninguno de los dos juegos se contrasta contra ángulos de llegada
+con eso en mente. Los archivos del generador también tienen sus límites — ninguno de los dos juegos se contrasta con ángulos de llegada
 medidos, y en 80 m se sabe que el modelo pierde algunos trayectos largos interhemisféricos.
