@@ -36,8 +36,8 @@ with sync_playwright() as pw:
     pg.locator('#v3Chart').scroll_into_view_if_needed(); cb = pg.locator('#v3Chart').bounding_box(); x = cb['x'] + 50 + (cb['width'] - 116) * 0.25
     read = lambda y: (pg.mouse.move(x, cb['y'] + y), pg.wait_for_timeout(150), pg.inner_text('#v3ChartRead'))[2]
     el = lambda txt: float(txt.split(' · a ')[1].split('°')[0].replace(',', '.'))
-    r35 = read(140); T.ok('...near its top edge the reading is at about 35 degrees', 33 <= el(r35) <= 35, r35)
-    pg.select_option('#v3Top', '90'); pg.wait_for_timeout(300); r90 = read(140)
+    r35 = read(158); T.ok('...near its top edge the reading is at about 35 degrees', 33 <= el(r35) <= 35, r35)
+    pg.select_option('#v3Top', '90'); pg.wait_for_timeout(300); r90 = read(158)
     T.ok('selector to 90: the same place of the chart is now about 90 degrees, with its gain', 86 <= el(r90) <= 90 and 'dBi' in r90, r90)
     pg.mouse.move(5, 5); pg.click('#v3LobeBtn'); pg.wait_for_timeout(300)
     # statistics with time above 35 degrees on this band: the unrolled lobe opens at 90 on its own
