@@ -22,7 +22,7 @@ def height(pg, h, wait): tab(pg, 'terrain', 300); set_antenna(pg, 'y5', '20', h)
 
 with sync_playwright() as pw:
     T = Checks()
-    br, pg, errors, srv = open_app(pw, expose=('LOBE',), terrain=column_tile(profile_shape('lp1h300'), *SITE)); set_site(pg); set_antenna(pg, 'y5', '20', '20'); tab(pg, 'v3', 3000)
+    br, pg, errors, srv = open_app(pw, expose=('LOBE',), terrain=column_tile(profile_shape('lp1h300'), *SITE), worker_delay=200); set_site(pg); set_antenna(pg, 'y5', '20', '20'); tab(pg, 'v3', 3000)
     pg.evaluate("() => { window.__P = []; const el = document.querySelector('#v3LobeInfo'); new MutationObserver(() => window.__P.push([el.textContent, LOBE.key ? JSON.parse(LOBE.key)[3][0][1] : 0])).observe(el, { childList: true, characterData: true, subtree: true }); }")
     pg.click('#v3LobeBtn'); until(pg, "() => /afinando/.test(document.querySelector('#v3LobeInfo').textContent)"); pg.wait_for_timeout(700)
     s = pg.evaluate(STATE); db = pg.evaluate(DB)

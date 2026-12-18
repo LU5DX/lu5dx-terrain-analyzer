@@ -17,6 +17,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 LEAFLET = os.environ.get('LEAFLET_DIST', os.path.join(HERE, 'node_modules', 'leaflet', 'dist'))
 
+# A copy of pe-worker.js that delays every answer by __DELAY__ ms. open_app(worker_delay=...)
+# serves this instead of the real worker, so the page's worker pool answers slowly. Tests that
+# need to observe a transient in-between state of a long computation (for example the first pass
+# of the 3D lobe before it is refined) use it to make that state reliably visible: on a fast
+# machine the real workers finish before a fixed wait, so the state is missed.
+THROTTLED_WORKER = """importScripts('engine.js' + self.location.search);
+const __delay = __DELAY__;
+self.onmessage = e => {
+  const { id, o, type } = e.data;
+  const send = m => setTimeout(() => self.postMessage(m), __delay);
+  try {
+    const A = TA_ENGINE.ANTENNAS[type], r = o.ray ? TA_ENGINE.elevationPattern({ ...o, pattern: A.high }) : TA_ENGINE.pePattern({ ...o, pattern: A.pattern }), n = r.phasor.length, re = new Float64Array(n), im = new Float64Array(n);
+    for (let i = 0; i < n; i++) { re[i] = r.phasor[i][0]; im[i] = r.phasor[i][1]; }
+    send({ id, re, im });
+  } catch (err) { send({ id, error: String(err && err.message || err) }); }
+};
+"""
+
 
 def synthetic_tile():
     """A 256 x 256 Terrarium tile: height = R * 256 + G + B / 256 - 32768 (metres)."""
@@ -57,7 +75,7 @@ window.__write = async (n, txt) => { const w = await (await (await navigator.sto
 """
 
 
-def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None, files=False):
+def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None, files=False, worker_delay=0):
     """Opens the tool. Returns (browser, page, errors, server).
 
     expose: names of top-level constants of the page script to publish on window,
@@ -68,6 +86,8 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
     without it every tile is the synthetic one.
     files: True gives the page stand-ins for the file dialogs of the system (see PICKERS_OPFS); by default the page has none,
     like a browser that cannot write to a file of the disk, and "Export" is a download.
+    worker_delay: milliseconds to delay every worker answer (a throttled pe-worker.js). Makes a fast machine slow enough
+    for a test to observe the in-between states of a worker computation.
     Only the copy served to the test is changed.
     """
     if not os.path.isfile(os.path.join(LEAFLET, 'leaflet.js')):
@@ -99,6 +119,8 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
                 assert ('let %s = ' % name) in s, 'no top-level "let %s = "' % name
                 s = s.replace('let %s = ' % name, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = " % (name, name, name), 1)
             r.fulfill(body=s, content_type='text/html')
+        elif worker_delay and u.split('?')[0].endswith('/pe-worker.js'):
+            r.fulfill(body=THROTTLED_WORKER.replace('__DELAY__', str(worker_delay)), content_type='text/javascript')
         elif u.startswith(base): r.continue_()
         else: r.abort()
     pg.route('**/*', route)
