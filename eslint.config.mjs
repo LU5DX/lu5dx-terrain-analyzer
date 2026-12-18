@@ -27,6 +27,7 @@ export default [
         ...globals.browser,
         TA_ENGINE: 'readonly', // engine.js, a classic script loaded before the module
         L: 'readonly',          // Leaflet, a classic script loaded before the module
+        DOMPurify: 'readonly',  // DOMPurify, a classic script loaded before the module
       },
     },
     ...common,

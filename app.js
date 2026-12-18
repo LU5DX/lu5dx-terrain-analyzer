@@ -1579,24 +1579,28 @@ async function repExport(rec) {
   if (window.showSaveFilePicker) { try { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'HTML', accept: { 'text/html': ['.html'] } }] }), w = await h.createWritable(); await w.write(txt); await w.close(); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
   download(name, txt, 'text/html'); return true;
 }
-// a report read back from an exported page: nothing in it may run (no scripts, no handlers, no foreign links)
-function repClean(html) {
-  const doc = new DOMParser().parseFromString('<div id="x">' + html + '</div>', 'text/html'), root = doc.getElementById('x'); if (!root) return '';
-  // nothing that loads or runs may enter the page: these tags go, with their content. MathML goes
-  // too: it is the namespace-confusion vector behind mutation-XSS, and no report ever needs it.
-  // SVG stays (the pattern chart is real SVG) but its active members are listed below and removed.
-  for (const el of root.querySelectorAll('script,iframe,object,embed,link,style,meta,base,form,input,textarea,select,a,img,image,use,foreignObject,animate,animateMotion,animateTransform,set,video,audio,source,track,noscript,template,math,mtext,mglyph,annotation-xml')) el.remove();
-  // attributes are allowed by whitelist, not blocked by blacklist: an event handler or a URL
-  // that someone forgot to list cannot slip through. The report's own state travels in data-*.
-  const SAFE = new Set(['class','id','title','type','value','checked','disabled','hidden','role','aria-label','aria-hidden','aria-pressed',
-    'viewbox','x','y','x1','x2','y1','y2','cx','cy','r','d','points','fill','stroke','stroke-width','stroke-dasharray','stroke-linejoin','stroke-linecap','stroke-opacity','fill-opacity','fill-rule','clip-rule','clip-path','transform','text-anchor','font-size','font-family','font-weight','width','height','rx','ry','opacity','visibility','preserveaspectratio','xmlns','version']);
-  for (const el of root.querySelectorAll('*')) for (const at of [...el.attributes]) {
-    const n = at.name.toLowerCase();
-    if (n === 'style') { if (/url\s*\(|expression|@import|behavior/i.test(at.value)) el.removeAttribute('style'); }
-    else if (!SAFE.has(n) && !n.startsWith('data-')) el.removeAttribute(at.name);
-  }
-  return root.innerHTML;
-}
+// DOMPurify does not sanitize inline style, so apply the rule the hand-rolled sanitizer had:
+// a style that loads or runs (url(), expression(), @import, behavior) is dropped outright.
+DOMPurify.addHook('uponSanitizeAttribute', (node, data) => {
+  if (data.attrName && data.attrName.toLowerCase() === 'style' && /url\s*\(|expression|@import|behavior|-moz-binding/i.test(data.attrValue)) data.keepAttr = false;
+});
+// a report read back from an exported page: nothing in it may run (no scripts, no handlers, no foreign links).
+// DOMPurify (vendored, vendor/purify) is the sanitizer: it strips executable/embeddable content, event handlers
+// and javascript: URLs while keeping the report's own HTML and its SVG pattern chart. MathML is off (it is the
+// namespace-confusion vector behind mutation-XSS) and SVG filters too (the chart does not use them).
+const repClean = html => {
+  try {
+    return DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true, svg: true, svgFilters: false, mathMl: false },
+      // The report is data, not a page: forbid anything that loads, runs, links out or is
+      // interactive. buttons stay (the "View in Terrain" buttons travel in data-*), as do the
+      // SVG shapes of the pattern chart; DOMPurify strips every event handler and javascript: URL.
+      FORBID_TAGS: ['a', 'img', 'image', 'picture', 'video', 'audio', 'source', 'track', 'iframe',
+                    'object', 'embed', 'link', 'style', 'meta', 'base', 'form', 'input', 'textarea',
+                    'select', 'template', 'noscript'],
+    });
+  } catch (e) { return ''; }
+};
 async function repImport(file) {
   // The exported page is data, not code: read its text and pull the JSON out of the
   // <script id="ta-report"> block without ever parsing the file as HTML. The payload is
