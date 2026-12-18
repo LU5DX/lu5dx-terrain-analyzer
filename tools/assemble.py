@@ -18,7 +18,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_FILES = ("index.html", "engine.js", "pe-worker.js")
+APP_FILES = ("index.html", "engine.js", "pe-worker.js", "app.js", "geo.js", "i18n.js")
+APP_DIRS = ("vendor",)  # vendored Leaflet, served from the same site
 
 
 def run(cmd):
@@ -38,6 +39,9 @@ def main():
     for f in APP_FILES:
         shutil.copy2(os.path.join(ROOT, f), os.path.join(ROOT, "site", f))
         print("+ cp %s -> site/" % f)
+    for d in APP_DIRS:
+        shutil.copytree(os.path.join(ROOT, d), os.path.join(ROOT, "site", d))
+        print("+ cp -r %s -> site/" % d)
     print("OK: app at site/ root, manual under site/docs/")
 
 

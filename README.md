@@ -6,7 +6,7 @@ Hermana del [LU5DX Four Square Array Designer](https://github.com/LU5DX/lu5dx-4s
 A single-page web tool to analyse the effect of real terrain on HF antennas.
 Sister project of the [LU5DX Four Square Array Designer](https://github.com/LU5DX/lu5dx-4square-designer).
 
-**Abrir / Open:** https://lu5dx.github.io/lu5dx-terrain-analyzer/
+**Abrir la herramienta / Open the tool:** [lu5dx.github.io/lu5dx-terrain-analyzer](https://lu5dx.github.io/lu5dx-terrain-analyzer/)
 
 **Estado / Status:** v0.91, en desarrollo / work in progress. Español e inglés / Spanish and English.
 
