@@ -1,11 +1,10 @@
-"""Extract the UI text tables (T.es / T.en) from index.html into a compact JSON map.
+"""Extract the UI text tables (T.es / T.en) into a compact JSON map.
 
-The maintenance agent reads this instead of the 512 KB index.html: to keep the
-manual in step with the app it only needs the visible strings, not the code.
-
-The tables live in two places: the literal `const T = { es: {...}, en: {...} }`
-and the later `Object.assign(T.es, {...})` / `Object.assign(T.en, {...})` blocks.
-Both are read.
+The maintenance agent reads this instead of the app source: to keep the manual
+in step with the app it only needs the visible strings, not the code. The tables
+live in i18n.js (the module that holds `export const T = { es: {...}, en: {...} }`
+and the later `Object.assign(T.es, {...})` / `Object.assign(T.en, {...})` blocks),
+so this parser reads a clean file of only the strings — no app code to confuse it.
 
 Usage:
     python tools/build_map.py
@@ -16,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
-HTML = ROOT / "index.html"
+I18N = ROOT / "i18n.js"
 OUT = ROOT / "tools" / "state" / "texts.json"
 
 ENTRY = re.compile(r"([A-Za-z_][A-Za-z0-9_]*):\s*'((?:[^'\\]|\\.)*)'")
@@ -56,7 +55,7 @@ def _strings_in(block: str) -> dict:
 
 
 def extract() -> dict:
-    s = HTML.read_text(encoding="utf-8")
+    s = I18N.read_text(encoding="utf-8")
     langs = {"es": {}, "en": {}}
     # patterns that open an es/en table: `es: {`, `en: {` (the literal) and Object.assign(T.es, { / T.en, {
     openers = {

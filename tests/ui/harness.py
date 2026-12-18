@@ -75,6 +75,23 @@ window.__write = async (n, txt) => { const w = await (await (await navigator.sto
 """
 
 
+def _inject(s, expose, watch):
+    """Publish the names a test asks for on window, inside a JS module source.
+
+    A module's top-level const/let is not on window, so a test that reads
+    window.LOBE needs the module to set it: `const LOBE = ...` becomes
+    `const LOBE = window.LOBE = ...`, and `let pat = ...` is wrapped in a getter."""
+    for name in expose:
+        marker = 'const %s = ' % name
+        if marker in s:
+            s = s.replace(marker, 'const %s = window.%s = ' % (name, name), 1)
+    for name in watch:
+        marker = 'let %s = ' % name
+        if marker in s:
+            s = s.replace(marker, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = " % (name, name, name), 1)
+    return s
+
+
 def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), terrain=None, files=False, worker_delay=0):
     """Opens the tool. Returns (browser, page, errors, server).
 
@@ -110,15 +127,12 @@ def open_app(pw, width=1500, height=950, scheme='dark', expose=(), watch=(), ter
                 'x-amz-meta-x-imagery-sources': 'srtm/S38W060.tif, gmted/x.tif'})
         elif 'leaflet.js' in u: r.fulfill(path=os.path.join(LEAFLET, 'leaflet.js'), content_type='text/javascript')
         elif 'leaflet.css' in u: r.fulfill(path=os.path.join(LEAFLET, 'leaflet.css'), content_type='text/css')
-        elif (expose or watch) and u.split('?')[0].endswith('/index.html'):
-            s = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
-            for name in expose:
-                assert ('const %s = ' % name) in s, 'no top-level const ' + name
-                s = s.replace('const %s = ' % name, 'const %s = window.%s = ' % (name, name), 1)
-            for name in watch:
-                assert ('let %s = ' % name) in s, 'no top-level "let %s = "' % name
-                s = s.replace('let %s = ' % name, "Object.defineProperty(window, '%s', { get: () => %s, configurable: true }); let %s = " % (name, name, name), 1)
-            r.fulfill(body=s, content_type='text/html')
+        elif (expose or watch) and u.split('?')[0].endswith('/app.js'):
+            s = open(os.path.join(ROOT, 'app.js'), encoding='utf8').read()
+            r.fulfill(body=_inject(s, expose, watch), content_type='text/javascript')
+        elif (expose or watch) and u.split('?')[0].endswith('/geo.js'):
+            s = open(os.path.join(ROOT, 'geo.js'), encoding='utf8').read()
+            r.fulfill(body=_inject(s, expose, watch), content_type='text/javascript')
         elif worker_delay and u.split('?')[0].endswith('/pe-worker.js'):
             r.fulfill(body=THROTTLED_WORKER.replace('__DELAY__', str(worker_delay)), content_type='text/javascript')
         elif u.startswith(base): r.continue_()
