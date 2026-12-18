@@ -1,4 +1,3 @@
-// @ts-check
 import { T, STEEP_DEG } from './i18n.js';
 import { GEO } from './geo.js';
 
@@ -299,7 +298,7 @@ function rtControls() {
   $('rtBand').replaceChildren(...[...$('elBand').options].map(o => new Option(o.textContent, o.value))); $('rtBand').value = rt.band || S.ant.band;
   rtZoomOpts();
   $('rtBtn').setAttribute('aria-pressed', rt.on); $('rtCtl').hidden = !rt.on; $('rtNote').hidden = !rt.on; $('chart').classList.toggle('rt', rt.on);
-  const A = L[rt.i], T = twOf(A); $('rtAnt').replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); })); $('rtAnt').value = rt.i;
+  const A = L[rt.i]; $('rtAnt').replaceChildren(...L.map((a, i) => { const tw = twOf(a); return new Option(`${i + 1} · ${antLabel(a)} · ${tw ? twName(tw) : t('twSite')}`, i); })); $('rtAnt').value = rt.i;
   $('rtHLab').textContent = isVE(A.type) || A.type === 'dl' ? t('rtBase') : t('rtHgt'); $('rtH').disabled = A.type === 'vg'; $('rtH').max = isVE(A.type) ? VE_MAX : H_MAX; $('rtH').value = A.type === 'vg' ? '' : rt.h == null ? A.h : rt.h;
 }
 function rtDraw(svg, TW) {
@@ -458,7 +457,6 @@ function peProfile(P = profile) {
   return { ground: { eps: TA_ENGINE.GROUND.land.eps, sigma: TA_ENGINE.GROUND.land.sigma }, xs: land.map(q => q.d), zs: land.map((q, i) => (wet[i] ? 0 : q.h) - drop(q.d)), sea, farFrom: sea.length === 1 && last[1] === Infinity ? last[0] : null };
 }
 const usePE = A => S.ant.method !== 'ray' && !!TA_ENGINE.pePattern;
-const PEC = { eps: 1, sigma: 1e7 };
 // tol: metres, or { h, lam } for the ground of the rays above JOIN.from: fine near the antenna (which stands h above the foot) and
 // coarser with the distance beyond, without the small steep far stretches that cannot act as mirrors (TA_ENGINE.highKeep)
 function engineProfile(P = profile, PB = profileBack, tol = elTol()) {
@@ -699,7 +697,7 @@ function renderPattern() {
   let pr = 0, pf = 0; PANG.forEach((a, i) => { if (a >= 2 && a <= 12) { pr += 10 ** (pat.real[i] / 10); pf += 10 ** (pat.flat[i] / 10); } });
   $('vLow').textContent = signed1(10 * Math.log10(pr / pf)) + ' dB'; $('vVert').textContent = pat.n == null ? '—' : fmt(pat.n);
   // statistics of the angles needed: figure of merit, and bars behind the curves
-  const pct = aoaPct(), at = arr => a => arr[a * 4 - 1];
+  const pct = aoaPct();
   if (pct) {
     const fr = fomFull(pat.real90, pct), ff = fomFull(pat.flat90, pct), frH = fomHfta(pat.real, pct);
     if (fr == null) $('vFomS').textContent = t('fomNo'); else { $('vFom').textContent = fmt(fr, 1) + ' dBi'; $('vFomS').textContent = t('fomFlat')(fmt(ff, 1), signed1(fr - ff)) + (fomDiff(fr, frH) ? ' · ' + t('fomHfta')(frH == null ? '—' : fmt(frH, 1) + ' dBi') : ''); }
@@ -823,7 +821,7 @@ const DCOL = ['var(--hot)', 'var(--accent)', 'var(--ok)', 'var(--warn)', 'var(--
 let destRes = null, destRun = 0, destBusy = false, prnPool = null;
 const vertT = ty => TA_ENGINE.ANTENNAS[ty].pol === 'v';
 // Destinations: each band can have its own (horizontal) antenna; a band with none set uses the antenna chosen above
-const HOR = ['dip', 'y2', 'y3', 'y4', 'y5', 'y6', 'y8'], typeOf = b => { const r = refOf(b); if (r) return r.type; const A = S.sweep.ants = S.sweep.ants || {}; if (!EL.includes(A[b])) { const f = invAnts().find(a => a.band === b); A[b] = f ? f.type : S.ant.type; } return A[b]; }, veBase = () => Math.min(VE_MAX, S.ant.h);
+const typeOf = b => { const r = refOf(b); if (r) return r.type; const A = S.sweep.ants = S.sweep.ants || {}; if (!EL.includes(A[b])) { const f = invAnts().find(a => a.band === b); A[b] = f ? f.type : S.ant.type; } return A[b]; }, veBase = () => Math.min(VE_MAX, S.ant.h);
 const bandOrder = () => Object.keys(BANDS).sort((a, b) => b - a);
 const hasData = (d, b) => !!(d.bands[b] && d.bands[b].slice(1).some(v => v > 0));
 // bands the loaded files have data for (all of 80-10 m while nothing is loaded)
@@ -1269,16 +1267,6 @@ function terrainFacts(P) {
   const ks = GEO.firstSea(P.map(q => q.h));
   return { s500: at(500), s2k: at(2000), hor, dh, sea: ks >= 0 ? P[ks].d : null };
 }
-function reportProfile(P, az) {
-  const W = 700, H = 130, m = { l: 46, r: 8, t: 8, b: 22 }, D = P[P.length - 1].d, lo = Math.min(...P.map(q => q.h)), hi = Math.max(...P.map(q => q.h)), span = Math.max(40, hi - lo), y0 = lo - span * 0.05, y1 = y0 + span * 1.15;
-  const X = d => m.l + (W - m.l - m.r) * d / D, Y = h => m.t + (H - m.t - m.b) * (y1 - h) / (y1 - y0), svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'profile ' + az });
-  const path = P.map((q, i) => (i ? 'L' : 'M') + X(q.d).toFixed(1) + ' ' + Y(q.h).toFixed(1)).join('');
-  svg.append(el('path', { d: path + `L${X(D)} ${H - m.b}L${X(0)} ${H - m.b}Z`, fill: 'var(--accent)', 'fill-opacity': .18 }), el('path', { d: path, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
-  svg.append(el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: 'var(--muted)' }), el('circle', { cx: X(0), cy: Y(P[0].h), r: 3.5, fill: 'var(--hot)' }));
-  const xs = niceStep(D / 1000, 7); for (let v = 0; v <= D / 1000 + 1e-9; v += xs) svg.append(el('text', { x: X(v * 1000), y: H - 6, 'text-anchor': 'middle', 'font-size': 11 }, fmt(v, xs < 1 ? 1 : 0) + ' km'));
-  for (const v of [lo, hi]) svg.append(el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 }, fmt(v)));
-  return svg;
-}
 /* ---------- guided report: the station as it is (towers, antennas, heights), evaluated towards every destination ---------- */
 const inv = () => { if (!S.inv || !Array.isArray(S.inv.ants)) S.inv = { bands: [], ants: [], combos: [] }; return S.inv; };
 const gNum = a => inv().ants.filter(x => x.band === a.band).indexOf(a) + 1;
@@ -1286,7 +1274,7 @@ const gHtxt = (type, h, undec) => (type === 'vg' ? t('gGnd') : isVE(type) ? t('g
 // antennas that can be stacked: horizontal, fixed height, on one known place and band
 const gGroups = () => { const m = new Map(); for (const a of inv().ants) { if (!inv().bands.includes(a.band) || vertT(a.type) || a.h == null || a.tw === 'best') continue; const k = (twOf(a) ? a.tw : '') + '|' + a.band; if (!m.has(k)) m.set(k, []); m.get(k).push(a); } return [...m].filter(([, L]) => L.length > 1); };
 const gSubsets = L => { const out = []; for (let mask = 1; mask < (1 << L.length) - 1; mask++) { const s = L.filter((_, i) => mask >> i & 1); if (s.length > 1) out.push(s); } return out.sort((x, y) => x.length - y.length); };
-let gRunId = 0, gBusy = false, gRes = null;
+let gRunId = 0, gBusy = false;
 // The antennas of the Station: the table where each one gets its band, type, place and height. Shown in the Station tab.
 function invCard(c, save) {
   const I = inv(), wrap = mk('div', 'scroll'), tb = mk('table', 'gtab'); wrap.append(tb);
@@ -1422,7 +1410,7 @@ async function runGuide() {
       if (a.h != null) { const loss = one.per.map(q => q.best - q.now), ws = w.reduce((x, y) => x + y, 0) || 1; one.nowH = a.h; one.nowMean = loss.reduce((x, y, k) => x + y * w[k], 0) / ws; one.nowWorst = Math.max(...loss); }
       B.single.push(one); } }
   if (id !== gRunId) return;
-  out.secs = (Date.now() - t0) / 1000; gRes = out; gBusy = false; renderGuide(); st(t('gDone')(fmt(out.secs, 1))); showGuide(out);
+  out.secs = (Date.now() - t0) / 1000; gBusy = false; renderGuide(); st(t('gDone')(fmt(out.secs, 1))); showGuide(out);
 }
 const gLabel = (o, R) => (o.stack ? t('gStack')(o.stack.join(' + ')) : `${o.n} · ${t('el_' + o.type)} · ${gHtxt(o.type, o.h, o.undec)}`);
 const gShort = d => { const lb = destLabel(d); if (lb) return lb; const tt = S.dests.map(x => x.title || ''); let n = 0; if (tt.length > 1 && tt.every(Boolean)) { while (n < tt[0].length && tt.every(x => x[n] === tt[0][n])) n++; n = tt[0].lastIndexOf(' ', n - 1) + 1; } const s = (d.title || d.code).slice(n).trim(); return s ? s[0].toUpperCase() + s.slice(1) : d.code; };
@@ -1653,7 +1641,6 @@ function repList() {
       td().append(b(t('gOpenR'), () => openReport(r)), b(t('gPage'), () => repExport(r)), b(t('pDel'), async () => { try { await repTx('readwrite', st => st.delete(r.id)); } catch (e) { console.warn('ta-reports: delete failed', e); } repList(); })); }
     host.append(wrap); });
 }
-const twColG = k => ['var(--ok)', 'var(--warn)', '#a274e0', 'var(--hot)', 'var(--ink)', '#e06aa8', '#7d8a96'][k % 7];
 
 
 /* ---------- print / PDF: light colours, one column, nothing cut ---------- */
