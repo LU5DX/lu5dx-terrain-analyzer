@@ -1,13 +1,15 @@
 # Architecture and API
 
-The tool is one HTML page with a module script, an engine and a worker. No build, no server, no framework. Everything runs in the browser.
+The tool is one HTML page with three ES modules, an engine and a worker. No build, no server, no framework. Everything runs in the browser.
 
 ## The files
 
 | File | What it is |
 |---|---|
-| `index.html` | The interface markup. It loads `engine.js`, then `vendor/purify/purify.min.js`, then `app.js` as a module. |
-| `app.js` | The interface, the state, the worker pools and the `GEO` helpers — geodesy, Maidenhead, sea and figure-of-merit. |
+| `index.html` | The interface markup and styles. It loads `vendor/leaflet`, `engine.js`, `vendor/purify/purify.min.js`, then `app.js` as an ES module. |
+| `app.js` | The interface, the state and the worker pools. Imports `GEO` from `geo.js` and the texts from `i18n.js`. |
+| `geo.js` | The `GEO` helpers — geodesy, Maidenhead, sea and figure-of-merit. |
+| `i18n.js` | The language tables (`T.es` / `T.en`) and the shared constants. |
 | `engine.js` | `TA_ENGINE`: the terrain engines, the antenna models and the geometry. No dependencies; runs in Node too. |
 | `pe-worker.js` | The web worker that runs `pePattern` off the main thread. |
 | `vendor/leaflet/` | Leaflet 1.9.4, served from the same site. |

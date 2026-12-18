@@ -1,13 +1,15 @@
 # Arquitectura y API
 
-La herramienta es una página HTML con un script de módulo, un motor y un worker. Sin build, sin servidor, sin framework. Todo corre en el navegador.
+La herramienta es una página HTML con tres módulos ES, un motor y un worker. Sin build, sin servidor, sin framework. Todo corre en el navegador.
 
 ## Los archivos
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | El marcado de la interfaz. Carga `engine.js`, después `vendor/purify/purify.min.js`, después `app.js` como módulo. |
-| `app.js` | La interfaz, el estado, los pools de workers y las ayudas de `GEO` — geodesia, Maidenhead, mar y figura de mérito. |
+| `index.html` | El marcado y los estilos de la interfaz. Carga `vendor/leaflet`, `engine.js`, `vendor/purify/purify.min.js`, después `app.js` como módulo ES. |
+| `app.js` | La interfaz, el estado y los pools de workers. Importa `GEO` de `geo.js` y los textos de `i18n.js`. |
+| `geo.js` | Las ayudas de `GEO` — geodesia, Maidenhead, mar y figura de mérito. |
+| `i18n.js` | Las tablas de idioma (`T.es` / `T.en`) y las constantes compartidas. |
 | `engine.js` | `TA_ENGINE`: los motores de terreno, los modelos de antena y la geometría. Sin dependencias; corre también en Node. |
 | `pe-worker.js` | El web worker que ejecuta `pePattern` fuera del hilo principal. |
 | `vendor/leaflet/` | Leaflet 1.9.4, servido desde el mismo sitio. |
