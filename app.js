@@ -1,4 +1,5 @@
-import { T } from './i18n.js';
+// @ts-check
+import { T, STEEP_DEG } from './i18n.js';
 import { GEO } from './geo.js';
 
 /* the engine and its worker are versioned together; the version lives once (in the <script src> just above),
@@ -844,7 +845,7 @@ const destKey = () => JSON.stringify([S.lat, S.lon, S.dist, S.back, curvKey(), d
 // start"): the ground that counts is the one within three heights of the antenna plus a wavelength, so the fall is taken over that
 // distance (30 m at least: the detail of the elevation data), antenna by antenna and band by band. STEEP_DEG degrees or more, on
 // average, from the foot to that point. Falling ground only. A hillside further away changes the pattern and is calculated well.
-const STEEP_DEG = 8, STEEP_MIN = 30;
+const STEEP_MIN = 30;
 const steepDist = (h, fMHz) => Math.max(STEEP_MIN, 3 * Math.max(0, h || 0) + 299.792458 / fMHz);
 const footFall = (P, D) => { if (!P || P.length < 2) return 0; let i = 1; while (i < P.length - 1 && P[i].d < D) i++; const a = P[i - 1], b = P[i], z = b.d <= D || b.d === a.d ? b.h : a.h + (b.h - a.h) * (D - a.d) / (b.d - a.d); return Math.atan2(P[0].h - z, Math.min(D, b.d)) * 180 / Math.PI; };
 const steepFoot = (P, h, fMHz) => footFall(P, steepDist(h, fMHz)) >= STEEP_DEG;

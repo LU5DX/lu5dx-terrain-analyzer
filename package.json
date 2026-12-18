@@ -1,0 +1,15 @@
+{
+  "name": "lu5dx-terrain-analyzer",
+  "private": true,
+  "description": "LU5DX Terrain Analyzer — how real terrain shapes HF antenna patterns. ES-module front end, no build step.",
+  "scripts": {
+    "lint": "eslint app.js geo.js i18n.js engine.js pe-worker.js",
+    "typecheck": "tsc --noEmit",
+    "test:engine": "node tests/engine.test.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.20.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.0"
+  }
+}
