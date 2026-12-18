@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_FILES = ("index.html", "engine.js", "pe-worker.js", "app.js", "geo.js", "i18n.js")
+APP_FILES = ("index.html", "engine.js", "pe-worker.js", "app.js", "geo.js", "i18n.js", "ga.js")
 APP_DIRS = ("vendor",)  # vendored Leaflet, served from the same site
 
 
