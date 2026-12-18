@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "ui"))
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 import harness  # noqa: E402
+from PIL import Image  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -163,6 +164,20 @@ ACTIONS = {
 }
 
 
+def _optimize_png(path):
+    """Re-save a screenshot smaller. Charts are flat colours, so a 256-colour adaptive
+    palette is lossless there; map tiles get a little dithering but stay readable. This
+    keeps the repo from growing by ~1 MB a capture (the maps were the main offender)."""
+    try:
+        im = Image.open(path)
+        if im.mode not in ("RGB", "RGBA"):
+            im = im.convert("RGB")
+        im = im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+        im.save(path, format="PNG", optimize=True, compress_level=9)
+    except Exception:  # noqa: BLE001 — never fail a capture over an optimization
+        pass
+
+
 def shoot(shot, lang, outdir):
     name = f"{shot['name']}.png"
     langdir = os.path.join(outdir, lang)  # en/ and es/ folders: the i18n plugin would
@@ -179,6 +194,7 @@ def shoot(shot, lang, outdir):
             el = pg.locator(shot["sel"]).first
             el.scroll_into_view_if_needed()
             el.screenshot(path=os.path.join(langdir, name))
+            _optimize_png(os.path.join(langdir, name))
             return name, None
         except Exception as e:  # noqa: BLE001
             return name, str(e)
