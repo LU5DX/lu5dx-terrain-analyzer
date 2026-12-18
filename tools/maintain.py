@@ -10,6 +10,11 @@ Usage:
 
 Environment: LLM_PROVIDER + *_API_KEY (see tools/llm.py). Run tools/build_map.py
 first so tools/state/texts.json reflects the new index.html.
+
+Two passes keep the model within its output budget: first it names the pages the
+diff touches (a short list), then it rewrites each page in its own call. Only the
+English half of the text map is sent, and a page path must resolve to a real file
+under manual/ before it is ever written.
 """
 import argparse
 import json
@@ -25,20 +30,27 @@ REPO = Path(__file__).parent.parent
 MANUAL = REPO / "manual"
 WATCH = ["index.html", "engine.js", "pe-worker.js"]
 
-SYSTEM = (
-    "You maintain the English manual of the LU5DX Terrain Analyzer, a single-page web "
-    "tool that shows how real terrain affects HF antennas. The app changed; your job is "
-    "to update ONLY the manual pages whose content the change affects.\n"
+VOICE = (
     "Voice: a radio amateur explaining to another. Short sentences, second person. No "
     "\"delve\", no \"in this section we will\", no impersonal passive, no lists over ~7 "
-    "bullets.\n"
-    "Units always explicit (m, km, MHz, dBi, dB, °). Never invent a number or a UI label: "
-    "take them from the diff and the text map. Keep the state as it is now, not history.\n"
-    "Preserve markdown, MathJax (\\( \\) and \\[ \\]), backtick code, and figure paths.\n"
-    "If the diff does not affect any page's content, return an empty object.\n"
-    "Return a single JSON object: keys are page paths relative to manual/ (e.g. "
-    "\"guide/limits.en.md\"), values are the complete new markdown. Return ONLY the JSON, "
-    "no commentary, no code fence."
+    "bullets. Units always explicit (m, km, MHz, dBi, dB, °). Never invent a number or a UI "
+    "label: take them from the diff and the text map. Keep the state as it is now, not history."
+)
+
+SYSTEM_IDENTIFY = (
+    "You maintain the English manual of the LU5DX Terrain Analyzer, a single-page web tool "
+    "that shows how real terrain affects HF antennas. The app changed; look at the diff and "
+    "name the manual pages (English, *.en.md, paths relative to manual/) whose content the "
+    "change affects. Return a JSON array of paths, for example [\"guide/limits.en.md\"]. If "
+    "no page is affected, return []. Return ONLY the JSON array, no commentary."
+)
+
+SYSTEM_UPDATE = (
+    "You maintain the English manual of the LU5DX Terrain Analyzer, a single-page web tool "
+    "that shows how real terrain affects HF antennas. The app changed; update this ONE page "
+    "so it matches the change. " + VOICE + " "
+    "Preserve markdown, MathJax (\\( \\) and \\[ \\]), backtick code, and figure paths. "
+    "Return ONLY the complete new markdown of the page, no commentary, no code fence."
 )
 
 
@@ -62,30 +74,21 @@ def read_pages() -> dict[str, str]:
     return out
 
 
-def build_user(diff: str, texts: str, pages: dict[str, str]) -> str:
-    parts = ["The diff of the app:\n```\n" + diff + "\n```\n"]
-    parts.append("The English UI strings (key = label), for reference:\n```\n" + texts + "\n```\n")
-    parts.append("The current English manual pages:\n")
-    for path, content in pages.items():
-        parts.append(f"--- {path} ---\n{content}\n")
-    return "\n".join(parts)
-
-
-def parse_json(text: str) -> dict:
+def parse_json_array(text: str) -> list:
     text = text.strip()
     if text.startswith("```"):
         text = text.split("\n", 1)[1] if "\n" in text else ""
         text = text.rsplit("```", 1)[0]
-    a, b = text.find("{"), text.rfind("}")
+    a, b = text.find("["), text.rfind("]")
     if a == -1 or b <= a:
-        raise ValueError("no JSON object in the model response")
+        raise ValueError("no JSON array in the model response")
     return json.loads(text[a:b + 1])
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=None, help="commit to diff against (default: HEAD~1)")
-    ap.add_argument("--dry-run", action="store_true", help="print the prompt, do not call the model")
+    ap.add_argument("--dry-run", action="store_true", help="print the prompt sizes, do not call the model")
     args = ap.parse_args()
 
     diff = get_diff(args.base)
@@ -93,29 +96,37 @@ def main() -> None:
         print("[maintain] no change in the watched files; nothing to do")
         return
 
-    texts = (REPO / "tools" / "state" / "texts.json").read_text(encoding="utf-8")
+    state = json.loads((REPO / "tools" / "state" / "texts.json").read_text(encoding="utf-8"))
+    texts_en = json.dumps(state.get("en", {}), ensure_ascii=False, indent=1)  # only the English half
     pages = read_pages()
-    user = build_user(diff, texts, pages)
 
     if args.dry_run:
-        print(f"[maintain] prompt is {len(user)} chars (diff {len(diff)}); --dry-run: not calling the model")
+        print(f"[maintain] diff {len(diff)} chars, {len(pages)} EN pages, EN text map {len(texts_en)} chars; --dry-run: not calling the model")
         return
 
-    reply = llm.chat(SYSTEM, user, max_tokens=8192)
-    changes = parse_json(reply)
-
-    if not isinstance(changes, dict) or not changes:
+    # pass 1: which pages does the diff touch? (a short list, cheap to generate)
+    identify_user = "The diff of the app:\n```\n" + diff + "\n```\n\nThe English manual pages:\n" + "\n".join(pages.keys())
+    reply = llm.chat(SYSTEM_IDENTIFY, identify_user, max_tokens=1024)
+    affected = parse_json_array(reply)
+    if not isinstance(affected, list):
+        print("[maintain] the model returned no list of pages")
+        return
+    # a page path must be a real file under manual/ — this also rejects traversal and absolute paths
+    affected = [p for p in affected if isinstance(p, str) and p in pages]
+    if not affected:
         print("[maintain] the model reported no page changes")
         return
+    print(f"[maintain] affected pages: {', '.join(affected)}")
 
     tc.load()
-    for path, content in changes.items():
-        if not path.endswith(".en.md") or ".." in path:
-            print(f"[maintain] SKIP bad path {path!r}", file=sys.stderr)
-            continue
+    for path in affected:
+        old_en = pages[path]
+        page_user = ("The diff of the app:\n```\n" + diff + "\n```\n"
+                     "The English UI strings (key = label), for reference:\n```\n" + texts_en + "\n```\n"
+                     f"Current page {path}:\n" + old_en)
+        content = llm.chat(SYSTEM_UPDATE, page_user, max_tokens=8192)
         en = MANUAL / path
         es_file = en.with_name(en.name.replace(".en.md", ".es.md"))
-        old_en = pages.get(path, "")
         old_es = es_file.read_text(encoding="utf-8") if es_file.exists() else ""
         en.write_text(content, encoding="utf-8")
         if old_en and old_es:
