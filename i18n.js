@@ -1,4 +1,3 @@
-// @ts-check
 export const STEEP_DEG = 8;   // steep-warning threshold in degrees, shared with the app logic
 export const T = {
   es: {

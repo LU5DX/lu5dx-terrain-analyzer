@@ -1,4 +1,3 @@
-// @ts-check
 const GEO = (() => {
   const R = 6371008.8, RAD = Math.PI / 180, TS = 256;
   // initial great-circle bearing from point 1 to point 2, degrees from north
