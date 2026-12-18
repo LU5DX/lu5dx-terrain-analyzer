@@ -1596,7 +1596,10 @@ function repClean(html) {
   return root.innerHTML;
 }
 async function repImport(file) {
-  let rec = null; try { const doc = new DOMParser().parseFromString(await file.text(), 'text/html'), el = doc.getElementById('ta-report'); rec = el ? JSON.parse(el.textContent) : null; } catch (e) {}
+  // The exported page is data, not code: read its text and pull the JSON out of the
+  // <script id="ta-report"> block without ever parsing the file as HTML. The payload is
+  // written with "<" escaped to "\u003c", so no literal "</script>" can appear inside it.
+  let rec = null; try { const txt = await file.text(); const m = /<script[^>]*\bid=["']ta-report["'][^>]*>([\s\S]*?)<\/script>/i.exec(txt); rec = m ? JSON.parse(m[1]) : null; } catch (e) {}
   const str = x => typeof x === 'string';
   if (!rec || !str(rec.html) || !Array.isArray(rec.views) || !Array.isArray(rec.bands) || !str(rec.text) || !str(rec.json)) return false;
   const num = (x, d) => Number.isFinite(+x) ? +x : d, tx = (x, n) => String(x == null ? '' : x).slice(0, n || 200);
