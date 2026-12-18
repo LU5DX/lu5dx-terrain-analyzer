@@ -1,6 +1,6 @@
 """Maintenance: update the manual when the app changes.
 
-Reads the diff of index.html / engine.js / pe-worker.js, updates the affected
+Reads the diff of the watched app files (index.html and the ES modules), updates the affected
 English pages with an LLM, then re-translates the changed pages with the hash
 cache. It does not commit: the caller (the workflow) commits and opens the PR.
 
@@ -37,9 +37,17 @@ VOICE = (
     "label: take them from the diff and the text map. Keep the state as it is now, not history."
 )
 
+# The app is ES modules, not one monolith: keep the split straight so pages that describe
+# the files (science/architecture) do not fold geo.js and i18n.js into app.js.
+FILES = (
+    "The app is these files: index.html (markup and styles), app.js (interface, state, worker "
+    "pools), geo.js (geodesy, Maidenhead, sea, figure-of-merit), i18n.js (the UI texts, T.es/"
+    "T.en), engine.js (the terrain engine, TA_ENGINE), pe-worker.js (the parallel worker). "
+)
+
 SYSTEM_IDENTIFY = (
     "You maintain the English manual of the LU5DX Terrain Analyzer, a single-page web tool "
-    "that shows how real terrain affects HF antennas. The app changed; look at the diff and "
+    "that shows how real terrain affects HF antennas. " + FILES + "The app changed; look at the diff and "
     "name the manual pages (English, *.en.md, paths relative to manual/) whose content the "
     "change affects. Return a JSON array of paths, for example [\"guide/limits.en.md\"]. If "
     "no page is affected, return []. Return ONLY the JSON array, no commentary."
@@ -47,7 +55,7 @@ SYSTEM_IDENTIFY = (
 
 SYSTEM_UPDATE = (
     "You maintain the English manual of the LU5DX Terrain Analyzer, a single-page web tool "
-    "that shows how real terrain affects HF antennas. The app changed; update this ONE page "
+    "that shows how real terrain affects HF antennas. " + FILES + "The app changed; update this ONE page "
     "so it matches the change. " + VOICE + " "
     "Preserve markdown, MathJax (\\( \\) and \\[ \\]), backtick code, and figure paths. "
     "Return ONLY the complete new markdown of the page, no commentary, no code fence."
