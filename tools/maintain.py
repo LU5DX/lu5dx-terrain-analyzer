@@ -28,7 +28,7 @@ from translate import translate, update_translation
 
 REPO = Path(__file__).parent.parent
 MANUAL = REPO / "manual"
-WATCH = ["index.html", "engine.js", "pe-worker.js"]
+WATCH = ["index.html", "engine.js", "pe-worker.js", "app.js", "geo.js", "i18n.js"]
 
 VOICE = (
     "Voice: a radio amateur explaining to another. Short sentences, second person. No "
