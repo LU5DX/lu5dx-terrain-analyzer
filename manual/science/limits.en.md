@@ -49,7 +49,8 @@ disagree there, and the curve can show a step inside that band. The warning name
 
 - Elevation data arrive every ~30 m. Towers less than ~30 m apart are indistinguishable, and the first hundreds of metres
   around the tower are known to that resolution.
-- The tool depends on AWS Terrain Tiles for elevation and on unpkg for Leaflet. No network, no map.
+- The tool depends on AWS Terrain Tiles for elevation. Leaflet is served from the same site, so the map needs no other
+  host. No network, no elevation.
 - The `.PRN` arrival statistics are the ARRL / N6BV files, loaded by the user; the tool does not distribute them.
 
 ## What the tool is not

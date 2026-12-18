@@ -10,10 +10,12 @@ navegador.
 | `index.html` | Toda la interfaz. Primer script: `GEO` — geodesia, Maidenhead, mar y ayudas de figura de mérito. Segundo: la interfaz y el pool de workers. |
 | `engine.js` | `TA_ENGINE`: los motores de terreno, los modelos de antena y la geometría. Sin dependencias; corre también en Node. |
 | `pe-worker.js` | El web worker que ejecuta `pePattern` fuera del hilo principal. |
+| `vendor/leaflet/` | Leaflet 1.9.4, servido desde el mismo sitio. |
 
-`index.html` carga los otros dos con `?v=0.90e`. Ese query es el que rompe la caché: cuando cambia `engine.js` o
-`pe-worker.js`, sube el `?v=` para que ningún navegador siga corriendo un motor viejo. Olvidarlo ya causó un error. La
-página dice `v0.91` mientras el motor queda en `0.90e` — la v0.91 fue solo interfaz, el motor no se tocó.
+`index.html` carga `engine.js` con `?v=0.90e`. Ese query es el que rompe la caché: cuando cambia `engine.js`, sube el
+`?v=` para que ningún navegador siga corriendo un motor viejo. Los workers leen la versión de ese mismo `<script src>`,
+así que no pueden quedar desfasados respecto del motor. La página dice `v0.91` mientras el motor queda en `0.90e` — la
+v0.91 fue solo interfaz, el motor no se tocó.
 
 ## TA_ENGINE
 
@@ -62,5 +64,6 @@ frecuencia y su lugar en el barrido.
 
 ## Versionado
 
-Cada versión sube el número en `index.html` (cabecera, pie, ambos idiomas) y, si el motor cambió, el `?v=` de `engine.js`
-y `pe-worker.js`. Las versiones solo de interfaz mantienen el `?v=` del motor — ese es el caso v0.90 / v0.91.
+Cada versión sube el número en `index.html` (cabecera, pie, ambos idiomas) y, si el motor cambió, el `?v=` de
+`engine.js`. Los workers toman la misma versión de ese `<script src>`, así que hay un solo lugar donde subirla. Las
+versiones solo de interfaz mantienen el `?v=` del motor — ese es el caso v0.90 / v0.91.

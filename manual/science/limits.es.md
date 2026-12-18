@@ -52,7 +52,8 @@ bug.
 
 - Los datos de elevación llegan cada ~30 m. Torres a menos de ~30 m entre sí son indistinguibles, y los primeros cientos
   de metros alrededor de la torre se conocen a esa resolución.
-- La herramienta depende de AWS Terrain Tiles para la elevación y de unpkg para Leaflet. Sin red, no hay mapa.
+- La herramienta depende de AWS Terrain Tiles para la elevación. Leaflet se sirve desde el mismo sitio, así que el mapa
+  no necesita otro servidor. Sin red, no hay elevación.
 - La estadística de llegada `.PRN` es la de los archivos de ARRL / N6BV, cargada por el usuario; la herramienta no la
   distribuye.
 
