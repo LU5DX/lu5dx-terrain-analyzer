@@ -75,8 +75,8 @@ El manual se publica en `/docs/` del mismo sitio, junto con la app.
 
 ### Publicación
 
-No hay que pushear nada a `gh-pages` a mano. Un push a `main` dispara `docs.yml`, que arma el sitio (app en la
-raíz, manual en `/docs/`) y lo publica solo.
+No hay que pushear nada a `gh-pages` a mano. Un push a `main` dispara `ci.yml`, que corre los tests
+(del motor y de interfaz) y, si pasan, arma el sitio (app en la raíz, manual en `/docs/`) y lo publica solo.
 
 ### Licencia
 
@@ -153,8 +153,8 @@ The manual is published under `/docs/` of the same site, alongside the app.
 
 ### Publishing
 
-Nothing is pushed to `gh-pages` by hand. A push to `main` triggers `docs.yml`, which assembles the site (app at
-the root, manual under `/docs/`) and publishes it by itself.
+Nothing is pushed to `gh-pages` by hand. A push to `main` triggers `ci.yml`, which runs the tests
+(engine and UI) and, when they pass, assembles the site (app at the root, manual under `/docs/`) and publishes it by itself.
 
 ### Licence
 
