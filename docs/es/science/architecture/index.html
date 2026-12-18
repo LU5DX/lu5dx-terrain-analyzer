@@ -26,7 +26,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -58,7 +58,7 @@
     
       <link rel="stylesheet" href="../../../assets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -67,7 +67,7 @@
   
   
 
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-ZT2YRJ4BSB"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-ZT2YRJ4BSB",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-ZT2YRJ4BSB",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-ZT2YRJ4BSB"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-ZT2YRJ4BSB",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-ZT2YRJ4BSB",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
   
     <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
   
@@ -1759,11 +1759,16 @@ navegador.</p>
 <td><code>pe-worker.js</code></td>
 <td>El web worker que ejecuta <code>pePattern</code> fuera del hilo principal.</td>
 </tr>
+<tr>
+<td><code>vendor/leaflet/</code></td>
+<td>Leaflet 1.9.4, servido desde el mismo sitio.</td>
+</tr>
 </tbody>
 </table>
-<p><code>index.html</code> carga los otros dos con <code>?v=0.90e</code>. Ese query es el que rompe la caché: cuando cambia <code>engine.js</code> o
-<code>pe-worker.js</code>, sube el <code>?v=</code> para que ningún navegador siga corriendo un motor viejo. Olvidarlo ya causó un error. La
-página dice <code>v0.91</code> mientras el motor queda en <code>0.90e</code> — la v0.91 fue solo interfaz, el motor no se tocó.</p>
+<p><code>index.html</code> carga <code>engine.js</code> con <code>?v=0.90e</code>. Ese query es el que rompe la caché: cuando cambia <code>engine.js</code>, sube el
+<code>?v=</code> para que ningún navegador siga corriendo un motor viejo. Los workers leen la versión de ese mismo <code>&lt;script src&gt;</code>,
+así que no pueden quedar desfasados respecto del motor. La página dice <code>v0.91</code> mientras el motor queda en <code>0.90e</code> — la
+v0.91 fue solo interfaz, el motor no se tocó.</p>
 <h2 id="ta_engine">TA_ENGINE<a class="headerlink" href="#ta_engine" title="Permanent link">¶</a></h2>
 <p>La superficie exportada de <code>engine.js</code>:</p>
 <ul>
@@ -1800,8 +1805,9 @@ los mantiene honestos.</p>
 identifican por su nombre en metros; <code>GEO.parsePRN</code> lee las filas <code>0</code> a <code>90</code>, así que una banda nueva es sobre todo su
 frecuencia y su lugar en el barrido.</p>
 <h2 id="versionado">Versionado<a class="headerlink" href="#versionado" title="Permanent link">¶</a></h2>
-<p>Cada versión sube el número en <code>index.html</code> (cabecera, pie, ambos idiomas) y, si el motor cambió, el <code>?v=</code> de <code>engine.js</code>
-y <code>pe-worker.js</code>. Las versiones solo de interfaz mantienen el <code>?v=</code> del motor — ese es el caso v0.90 / v0.91.</p>
+<p>Cada versión sube el número en <code>index.html</code> (cabecera, pie, ambos idiomas) y, si el motor cambió, el <code>?v=</code> de
+<code>engine.js</code>. Los workers toman la misma versión de ese <code>&lt;script src&gt;</code>, así que hay un solo lugar donde subirla. Las
+versiones solo de interfaz mantienen el <code>?v=</code> del motor — ese es el caso v0.90 / v0.91.</p>
 
 
 
