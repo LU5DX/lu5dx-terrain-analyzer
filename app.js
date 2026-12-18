@@ -1582,8 +1582,10 @@ async function repExport(rec) {
 // a report read back from an exported page: nothing in it may run (no scripts, no handlers, no foreign links)
 function repClean(html) {
   const doc = new DOMParser().parseFromString('<div id="x">' + html + '</div>', 'text/html'), root = doc.getElementById('x'); if (!root) return '';
-  // nothing that loads or runs may enter the page: these tags go, with their content
-  for (const el of root.querySelectorAll('script,iframe,object,embed,link,style,meta,base,form,input,textarea,select,a,img,image,use,foreignObject,animate,set,video,audio,source,track,noscript,template')) el.remove();
+  // nothing that loads or runs may enter the page: these tags go, with their content. MathML goes
+  // too: it is the namespace-confusion vector behind mutation-XSS, and no report ever needs it.
+  // SVG stays (the pattern chart is real SVG) but its active members are listed below and removed.
+  for (const el of root.querySelectorAll('script,iframe,object,embed,link,style,meta,base,form,input,textarea,select,a,img,image,use,foreignObject,animate,animateMotion,animateTransform,set,video,audio,source,track,noscript,template,math,mtext,mglyph,annotation-xml')) el.remove();
   // attributes are allowed by whitelist, not blocked by blacklist: an event handler or a URL
   // that someone forgot to list cannot slip through. The report's own state travels in data-*.
   const SAFE = new Set(['class','id','title','type','value','checked','disabled','hidden','role','aria-label','aria-hidden','aria-pressed',
