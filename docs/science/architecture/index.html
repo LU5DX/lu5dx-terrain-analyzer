@@ -1736,8 +1736,7 @@
 
 
 <h1 id="architecture-and-api">Architecture and API<a class="headerlink" href="#architecture-and-api" title="Permanent link">¶</a></h1>
-<p>The tool is one HTML page with two scripts and a worker. No build, no server, no framework. Everything runs in the
-browser.</p>
+<p>The tool is one HTML page with three ES modules, an engine and a worker. No build, no server, no framework. Everything runs in the browser.</p>
 <h2 id="the-files">The files<a class="headerlink" href="#the-files" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -1749,7 +1748,19 @@ browser.</p>
 <tbody>
 <tr>
 <td><code>index.html</code></td>
-<td>The whole interface. First script: <code>GEO</code> — geodesy, Maidenhead, sea and figure-of-merit helpers. Second: the interface and the worker pool.</td>
+<td>The interface markup and styles. It loads <code>vendor/leaflet</code>, <code>engine.js</code>, <code>vendor/purify/purify.min.js</code>, then <code>app.js</code> as an ES module.</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>The interface, the state and the worker pools. Imports <code>GEO</code> from <code>geo.js</code> and the texts from <code>i18n.js</code>.</td>
+</tr>
+<tr>
+<td><code>geo.js</code></td>
+<td>The <code>GEO</code> helpers — geodesy, Maidenhead, sea and figure-of-merit.</td>
+</tr>
+<tr>
+<td><code>i18n.js</code></td>
+<td>The language tables (<code>T.es</code> / <code>T.en</code>) and the shared constants.</td>
 </tr>
 <tr>
 <td><code>engine.js</code></td>
@@ -1763,48 +1774,34 @@ browser.</p>
 <td><code>vendor/leaflet/</code></td>
 <td>Leaflet 1.9.4, served from the same site.</td>
 </tr>
+<tr>
+<td><code>vendor/purify/</code></td>
+<td>DOMPurify, used to clean report HTML before it enters the page.</td>
+</tr>
 </tbody>
 </table>
-<p><code>index.html</code> loads <code>engine.js</code> with <code>?v=0.90e</code>. That query string is the cache-buster: when <code>engine.js</code> changes, the
-<code>?v=</code> goes up so no browser keeps running an old engine. The workers read the version from that same <code>&lt;script src&gt;</code>, so
-they cannot fall out of step with the engine. The page says <code>v0.91</code> while the engine stays at <code>0.90e</code> — v0.91 was
-interface only, the engine untouched.</p>
+<p><code>index.html</code> loads <code>engine.js</code> with <code>?v=0.90e</code>. That query string is the cache-buster: when <code>engine.js</code> changes, the <code>?v=</code> goes up so no browser keeps running an old engine. The workers read the version from that same <code>&lt;script src&gt;</code>, so they cannot fall out of step with the engine. The page says <code>v0.91</code> while the engine stays at <code>0.90e</code> — v0.91 was interface only, the engine untouched.</p>
 <h2 id="ta_engine">TA_ENGINE<a class="headerlink" href="#ta_engine" title="Permanent link">¶</a></h2>
 <p>The exported surface of <code>engine.js</code>:</p>
 <ul>
-<li><code>elevationPattern({ xs, zs, h, fMHz, pol, grounds, angles, pattern, ... })</code> — the ray method. Returns <code>{ angles, field,
-  phasor }</code>.</li>
-<li><code>pePattern({ xs, zs, h, fMHz, pol, angles, pattern, sea, farFrom, ground, groundFar, ... })</code> — the full-wave method.
-  Same return shape, plus <code>info</code> with the window and step counts.</li>
+<li><code>elevationPattern({ xs, zs, h, fMHz, pol, grounds, angles, pattern, ... })</code> — the ray method. Returns <code>{ angles, field, phasor }</code>.</li>
+<li><code>pePattern({ xs, zs, h, fMHz, pol, angles, pattern, sea, farFrom, ground, groundFar, ... })</code> — the full-wave method. Same return shape, plus <code>info</code> with the window and step counts.</li>
 <li><code>simplify(xs, zs, tol)</code> — Douglas–Peucker.</li>
 <li><code>fresnel</code>, <code>transitionF</code>, <code>utdD</code> — the reflection and diffraction pieces.</li>
 <li><code>ANTENNAS</code>, <code>GROUND</code>, <code>PATTERNS</code>, <code>JOIN</code>, <code>HIGH</code> — the tables and constants.</li>
 <li><code>joinWeight</code>, <code>joinField</code>, <code>highKeep</code>, <code>steepSmall</code> — the join and the high-angle ground rules.</li>
 </ul>
-<p><code>field[i]</code> is the magnitude relative to free space (<code>1</code> = free space, <code>2</code> = perfect in-phase reflection); <code>phasor[i]</code> is
-the same field with its phase, referred to the ground under the antenna, so antennas on one mast can be added.</p>
+<p><code>field[i]</code> is the magnitude relative to free space (<code>1</code> = free space, <code>2</code> = perfect in-phase reflection); <code>phasor[i]</code> is the same field with its phase, referred to the ground under the antenna, so antennas on one mast can be added.</p>
 <h2 id="workers-and-pools">Workers and pools<a class="headerlink" href="#workers-and-pools" title="Permanent link">¶</a></h2>
-<p>The heavy work — the full wave, the lobe, the sweep — runs in a pool of web workers, capped at <code>min(8, cores − 1)</code> for
-the lobe and sweep, <code>min(6, cores − 1)</code> for the Terrain tab. Results are cached by profile, antenna, height and
-frequency. The Destinations sweep exploits a fact about the far field: it is band-limited in antenna height, so it is
-computed at Chebyshev nodes and the phasors interpolated (error at most <code>0.023 dB</code>). That is what makes a sweep of 96
-heights affordable.</p>
+<p>The heavy work — the full wave, the lobe, the sweep — runs in a pool of web workers, capped at <code>min(8, cores − 1)</code> for the lobe and sweep, <code>min(6, cores − 1)</code> for the Terrain tab. Results are cached by profile, antenna, height and frequency. The Destinations sweep exploits a fact about the far field: it is band-limited in antenna height, so it is computed at Chebyshev nodes and the phasors interpolated (error at most <code>0.023 dB</code>). That is what makes a sweep of 96 heights affordable.</p>
 <h2 id="state-and-projects">State and projects<a class="headerlink" href="#state-and-projects" title="Permanent link">¶</a></h2>
-<p>The whole project is one object <code>S</code>. It is kept in the browser — IndexedDB for saved reports and lobes, <code>localStorage</code>
-for preferences and the file handles. In Chrome and Edge a project can be tied to a file on disk, written on every change
-through the File System Access API; in Firefox and Safari it lives in the browser and is exported by hand.</p>
+<p>The whole project is one object <code>S</code>. It is kept in the browser — IndexedDB for saved reports and lobes, <code>localStorage</code> for preferences and the file handles. In Chrome and Edge a project can be tied to a file on disk, written on every change through the File System Access API; in Firefox and Safari it lives in the browser and is exported by hand.</p>
 <h2 id="adding-an-antenna">Adding an antenna<a class="headerlink" href="#adding-an-antenna" title="Permanent link">¶</a></h2>
-<p>To add a type: a row in <code>ANTENNAS</code> with <code>pol</code>, <code>gain</code> and <code>pattern</code> (and <code>zenith</code> if it should get the high-angle floor),
-plus the UI texts in the language tables and an entry in the type selector. The gain and pattern have to come from a real
-model — NEC, or the Designer — not a guess; the validation suite is what keeps those honest.</p>
+<p>To add a type: a row in <code>ANTENNAS</code> with <code>pol</code>, <code>gain</code> and <code>pattern</code> (and <code>zenith</code> if it should get the high-angle floor), plus the UI texts in the language tables and an entry in the type selector. The gain and pattern have to come from a real model — NEC, or the Designer — not a guess; the validation suite is what keeps those honest.</p>
 <h2 id="adding-a-band">Adding a band<a class="headerlink" href="#adding-a-band" title="Permanent link">¶</a></h2>
-<p>The band list, the frequency, the <code>.PRN</code> parsing and the sweep ranges all have to agree. Bands are keyed by their metre
-name; <code>GEO.parsePRN</code> reads rows <code>0</code> to <code>90</code>, so a new band is mostly a matter of its frequency and its place in the
-sweep.</p>
+<p>The band list, the frequency, the <code>.PRN</code> parsing and the sweep ranges all have to agree. Bands are keyed by their metre name; <code>GEO.parsePRN</code> reads rows <code>0</code> to <code>90</code>, so a new band is mostly a matter of its frequency and its place in the sweep.</p>
 <h2 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Permanent link">¶</a></h2>
-<p>Each version bumps the number in <code>index.html</code> (header, footer, both languages) and, if the engine changed, the <code>?v=</code> on
-<code>engine.js</code>. The workers take the same version from that <code>&lt;script src&gt;</code>, so there is one place to bump. Interface-only
-versions keep the engine's <code>?v=</code> — that is the v0.90 / v0.91 split.</p>
+<p>Each version bumps the number in <code>index.html</code> (header, footer, both languages) and, if the engine changed, the <code>?v=</code> on <code>engine.js</code>. The workers take the same version from that <code>&lt;script src&gt;</code>, so there is one place to bump. Interface-only versions keep the engine's <code>?v=</code> — that is the v0.90 / v0.91 split.</p>
 
 
 

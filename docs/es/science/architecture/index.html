@@ -1736,8 +1736,7 @@
 
 
 <h1 id="arquitectura-y-api">Arquitectura y API<a class="headerlink" href="#arquitectura-y-api" title="Permanent link">¶</a></h1>
-<p>La herramienta es una página HTML con dos scripts y un worker. Sin build, sin servidor, sin framework. Todo corre en el
-navegador.</p>
+<p>La herramienta es una página HTML con tres módulos ES, un motor y un worker. Sin build, sin servidor, sin framework. Todo corre en el navegador.</p>
 <h2 id="los-archivos">Los archivos<a class="headerlink" href="#los-archivos" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -1749,7 +1748,19 @@ navegador.</p>
 <tbody>
 <tr>
 <td><code>index.html</code></td>
-<td>Toda la interfaz. Primer script: <code>GEO</code> — geodesia, Maidenhead, mar y ayudas de figura de mérito. Segundo: la interfaz y el pool de workers.</td>
+<td>El marcado y los estilos de la interfaz. Carga <code>vendor/leaflet</code>, <code>engine.js</code>, <code>vendor/purify/purify.min.js</code>, después <code>app.js</code> como módulo ES.</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>La interfaz, el estado y los pools de workers. Importa <code>GEO</code> de <code>geo.js</code> y los textos de <code>i18n.js</code>.</td>
+</tr>
+<tr>
+<td><code>geo.js</code></td>
+<td>Las ayudas de <code>GEO</code> — geodesia, Maidenhead, mar y figura de mérito.</td>
+</tr>
+<tr>
+<td><code>i18n.js</code></td>
+<td>Las tablas de idioma (<code>T.es</code> / <code>T.en</code>) y las constantes compartidas.</td>
 </tr>
 <tr>
 <td><code>engine.js</code></td>
@@ -1763,51 +1774,34 @@ navegador.</p>
 <td><code>vendor/leaflet/</code></td>
 <td>Leaflet 1.9.4, servido desde el mismo sitio.</td>
 </tr>
+<tr>
+<td><code>vendor/purify/</code></td>
+<td>DOMPurify, usado para limpiar el HTML de los reportes antes de que entre en la página.</td>
+</tr>
 </tbody>
 </table>
-<p><code>index.html</code> carga <code>engine.js</code> con <code>?v=0.90e</code>. Ese query es el que rompe la caché: cuando cambia <code>engine.js</code>, sube el
-<code>?v=</code> para que ningún navegador siga corriendo un motor viejo. Los workers leen la versión de ese mismo <code>&lt;script src&gt;</code>,
-así que no pueden quedar desfasados respecto del motor. La página dice <code>v0.91</code> mientras el motor queda en <code>0.90e</code> — la
-v0.91 fue solo interfaz, el motor no se tocó.</p>
+<p><code>index.html</code> carga <code>engine.js</code> con <code>?v=0.90e</code>. Ese query es el que rompe la caché: cuando cambia <code>engine.js</code>, sube el <code>?v=</code> para que ningún navegador siga corriendo un motor viejo. Los workers leen la versión de ese mismo <code>&lt;script src&gt;</code>, así que no pueden quedar desfasados respecto del motor. La página dice <code>v0.91</code> mientras el motor queda en <code>0.90e</code> — la v0.91 fue solo interfaz, el motor no se tocó.</p>
 <h2 id="ta_engine">TA_ENGINE<a class="headerlink" href="#ta_engine" title="Permanent link">¶</a></h2>
 <p>La superficie exportada de <code>engine.js</code>:</p>
 <ul>
-<li><code>elevationPattern({ xs, zs, h, fMHz, pol, grounds, angles, pattern, ... })</code> — el método de rayos. Devuelve
-  <code>{ angles, field, phasor }</code>.</li>
-<li><code>pePattern({ xs, zs, h, fMHz, pol, angles, pattern, sea, farFrom, ground, groundFar, ... })</code> — el método de onda
-  completa. Misma forma de salida, más <code>info</code> con la ventana y el número de pasos.</li>
+<li><code>elevationPattern({ xs, zs, h, fMHz, pol, grounds, angles, pattern, ... })</code> — el método de rayos. Devuelve <code>{ angles, field, phasor }</code>.</li>
+<li><code>pePattern({ xs, zs, h, fMHz, pol, angles, pattern, sea, farFrom, ground, groundFar, ... })</code> — el método de onda completa. Misma forma de salida, más <code>info</code> con la ventana y el número de pasos.</li>
 <li><code>simplify(xs, zs, tol)</code> — Douglas–Peucker.</li>
 <li><code>fresnel</code>, <code>transitionF</code>, <code>utdD</code> — las piezas de reflexión y difracción.</li>
 <li><code>ANTENNAS</code>, <code>GROUND</code>, <code>PATTERNS</code>, <code>JOIN</code>, <code>HIGH</code> — las tablas y constantes.</li>
 <li><code>joinWeight</code>, <code>joinField</code>, <code>highKeep</code>, <code>steepSmall</code> — el empalme y las reglas del suelo de ángulos altos.</li>
 </ul>
-<p><code>field[i]</code> es la magnitud relativa a espacio libre (<code>1</code> = espacio libre, <code>2</code> = reflexión de suelo perfecta en fase);
-<code>phasor[i]</code> es el mismo campo con su fase, referida al suelo debajo de la antena, de modo que se pueden sumar antenas de
-un mismo mástil.</p>
+<p><code>field[i]</code> es la magnitud relativa a espacio libre (<code>1</code> = espacio libre, <code>2</code> = reflexión de suelo perfecta en fase); <code>phasor[i]</code> es el mismo campo con su fase, referida al suelo debajo de la antena, de modo que se pueden sumar antenas de un mismo mástil.</p>
 <h2 id="workers-y-pools">Workers y pools<a class="headerlink" href="#workers-y-pools" title="Permanent link">¶</a></h2>
-<p>El trabajo pesado —la onda completa, el lóbulo, el barrido— corre en un pool de web workers, con tope de <code>min(8, núcleos
-− 1)</code> para el lóbulo y el barrido, y <code>min(6, núcleos − 1)</code> para la pestaña Terreno. Los resultados se cachean por perfil,
-antena, altura y frecuencia. El barrido de Destinos aprovecha un hecho del campo lejano: es de banda limitada en la
-altura de la antena, así que se calcula en nodos de Chebyshev y se interpolan los fasores (error de <code>0,023 dB</code> como
-máximo). Eso es lo que hace viable un barrido de 96 alturas.</p>
+<p>El trabajo pesado —la onda completa, el lóbulo, el barrido— corre en un pool de web workers, con tope de <code>min(8, núcleos − 1)</code> para el lóbulo y el barrido, y <code>min(6, núcleos − 1)</code> para la pestaña Terreno. Los resultados se cachean por perfil, antena, altura y frecuencia. El barrido de Destinos aprovecha un hecho del campo lejano: es de banda limitada en la altura de la antena, así que se calcula en nodos de Chebyshev y se interpolan los fasores (error de <code>0,023 dB</code> como máximo). Eso es lo que hace viable un barrido de 96 alturas.</p>
 <h2 id="estado-y-proyectos">Estado y proyectos<a class="headerlink" href="#estado-y-proyectos" title="Permanent link">¶</a></h2>
-<p>Todo el proyecto es un objeto <code>S</code>. Se guarda en el navegador —IndexedDB para los reportes y lóbulos guardados,
-<code>localStorage</code> para las preferencias y los handles de archivo. En Chrome y Edge un proyecto puede quedar atado a un
-archivo del disco, escrito en cada cambio con la File System Access API; en Firefox y Safari vive en el navegador y se
-exporta a mano.</p>
+<p>Todo el proyecto es un objeto <code>S</code>. Se guarda en el navegador —IndexedDB para los reportes y lóbulos guardados, <code>localStorage</code> para las preferencias y los handles de archivo. En Chrome y Edge un proyecto puede quedar atado a un archivo del disco, escrito en cada cambio con la File System Access API; en Firefox y Safari vive en el navegador y se exporta a mano.</p>
 <h2 id="agregar-una-antena">Agregar una antena<a class="headerlink" href="#agregar-una-antena" title="Permanent link">¶</a></h2>
-<p>Para agregar un tipo: una fila en <code>ANTENNAS</code> con <code>pol</code>, <code>gain</code> y <code>pattern</code> (y <code>zenith</code> si debe llevar el piso de ángulos
-altos), más los textos de la interfaz en las tablas de idioma y una entrada en el selector de tipo. La ganancia y el
-diagrama tienen que salir de un modelo real —NEC, o el Designer—, no de una suposición; la suite de validación es la que
-los mantiene honestos.</p>
+<p>Para agregar un tipo: una fila en <code>ANTENNAS</code> con <code>pol</code>, <code>gain</code> y <code>pattern</code> (y <code>zenith</code> si debe llevar el piso de ángulos altos), más los textos de la interfaz en las tablas de idioma y una entrada en el selector de tipo. La ganancia y el diagrama tienen que salir de un modelo real —NEC, o el Designer—, no de una suposición; la suite de validación es la que los mantiene honestos.</p>
 <h2 id="agregar-una-banda">Agregar una banda<a class="headerlink" href="#agregar-una-banda" title="Permanent link">¶</a></h2>
-<p>La lista de bandas, la frecuencia, el parseo de <code>.PRN</code> y los rangos del barrido tienen que coincidir. Las bandas se
-identifican por su nombre en metros; <code>GEO.parsePRN</code> lee las filas <code>0</code> a <code>90</code>, así que una banda nueva es sobre todo su
-frecuencia y su lugar en el barrido.</p>
+<p>La lista de bandas, la frecuencia, el parseo de <code>.PRN</code> y los rangos del barrido tienen que coincidir. Las bandas se identifican por su nombre en metros; <code>GEO.parsePRN</code> lee las filas <code>0</code> a <code>90</code>, así que una banda nueva es sobre todo su frecuencia y su lugar en el barrido.</p>
 <h2 id="versionado">Versionado<a class="headerlink" href="#versionado" title="Permanent link">¶</a></h2>
-<p>Cada versión sube el número en <code>index.html</code> (cabecera, pie, ambos idiomas) y, si el motor cambió, el <code>?v=</code> de
-<code>engine.js</code>. Los workers toman la misma versión de ese <code>&lt;script src&gt;</code>, así que hay un solo lugar donde subirla. Las
-versiones solo de interfaz mantienen el <code>?v=</code> del motor — ese es el caso v0.90 / v0.91.</p>
+<p>Cada versión sube el número en <code>index.html</code> (cabecera, pie, ambos idiomas) y, si el motor cambió, el <code>?v=</code> de <code>engine.js</code>. Los workers toman la misma versión de ese <code>&lt;script src&gt;</code>, así que hay un solo lugar donde subirla. Las versiones solo de interfaz mantienen el <code>?v=</code> del motor — ese es el caso v0.90 / v0.91.</p>
 
 
 
