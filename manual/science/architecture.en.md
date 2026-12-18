@@ -10,10 +10,12 @@ browser.
 | `index.html` | The whole interface. First script: `GEO` — geodesy, Maidenhead, sea and figure-of-merit helpers. Second: the interface and the worker pool. |
 | `engine.js` | `TA_ENGINE`: the terrain engines, the antenna models and the geometry. No dependencies; runs in Node too. |
 | `pe-worker.js` | The web worker that runs `pePattern` off the main thread. |
+| `vendor/leaflet/` | Leaflet 1.9.4, served from the same site. |
 
-`index.html` loads the other two with `?v=0.90e`. That query string is the cache-buster: when `engine.js` or
-`pe-worker.js` changes, the `?v=` goes up so no browser keeps running an old engine. Forgetting it has already caused an
-error. The page says `v0.91` while the engine stays at `0.90e` — v0.91 was interface only, the engine untouched.
+`index.html` loads `engine.js` with `?v=0.90e`. That query string is the cache-buster: when `engine.js` changes, the
+`?v=` goes up so no browser keeps running an old engine. The workers read the version from that same `<script src>`, so
+they cannot fall out of step with the engine. The page says `v0.91` while the engine stays at `0.90e` — v0.91 was
+interface only, the engine untouched.
 
 ## TA_ENGINE
 
@@ -60,4 +62,5 @@ sweep.
 ## Versioning
 
 Each version bumps the number in `index.html` (header, footer, both languages) and, if the engine changed, the `?v=` on
-`engine.js` and `pe-worker.js`. Interface-only versions keep the engine's `?v=` — that is the v0.90 / v0.91 split.
+`engine.js`. The workers take the same version from that `<script src>`, so there is one place to bump. Interface-only
+versions keep the engine's `?v=` — that is the v0.90 / v0.91 split.
